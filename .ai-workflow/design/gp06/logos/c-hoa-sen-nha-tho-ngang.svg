@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 64" width="461" height="128" role="img" aria-label="Hà Gia">
+    <g>
+    <circle cx="32" cy="32" r="31" fill="#fbf7ef" stroke="#8a1c1c" stroke-width="2"/>
+    <circle cx="32" cy="32" r="27.5" fill="none" stroke="#b07d2b" stroke-width="0.9" stroke-dasharray="1.2 2.2"/>
+    <g fill="none" stroke="#8a1c1c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 11 C35.5 16 35.5 22 32 27 C28.5 22 28.5 16 32 11Z" fill="#8a1c1c"/>
+      <path d="M32 27 C29 23 24 20 19.5 19.5 C20.5 24 25 27 32 27Z"/>
+      <path d="M32 27 C35 23 40 20 44.5 19.5 C43.5 24 39 27 32 27Z"/>
+      <path d="M11 37 C17 35.5 22 32.5 25 30.5 H39 C42 32.5 47 35.5 53 37 C49 37.5 46 37 44 36.5 H20 C18 37 15 37.5 11 37Z" fill="#8a1c1c"/>
+      <path d="M21 36.8 V48 M43 36.8 V48 M17 48.5 H47"/>
+      <path d="M27 40 H37 V48 H27Z" stroke="#b07d2b"/>
+    </g>
+  </g>
+    <text x="76" y="36" font-family="'Quicksand','Be Vietnam Pro',sans-serif" font-size="30" font-weight="700" fill="#2a211b" letter-spacing="0.5">Hà Gia</text>
+    <text x="77" y="54" font-family="'Be Vietnam Pro',sans-serif" font-size="9.5" font-weight="600" fill="#b07d2b" letter-spacing="3.2">DÒNG HỌ HÀ</text>
+  </svg>

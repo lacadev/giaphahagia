@@ -1,0 +1,578 @@
+'use client'
+
+import { m } from 'framer-motion'
+import {
+  Calendar,
+  MapPin,
+  MessageSquare,
+  Network,
+  ScrollText,
+  Users
+} from 'lucide-react'
+import Link from 'next/link'
+import { useCallback, useContext, useMemo, useState } from 'react'
+
+import DrumMotif from '@/components/motifs/DrumMotif'
+import LotusMark from '@/components/motifs/LotusMark'
+import PersonAvatarCircle from '@/components/PersonAvatarCircle'
+import RelationshipManager from '@/components/RelationshipManager'
+import ViewOnTreeLink from '@/components/ViewOnTreeLink'
+import {
+  containerVariants,
+  itemVariants,
+  RelationshipStats
+} from '@/context/memberDetail/memberDetailShared'
+import MemberPrivateInfo from '@/context/memberDetail/MemberPrivateInfo'
+import { MemberListContext } from '@/context/memberListViewContext'
+import { useI18n } from '@/lib/i18n/useI18n'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import type { Person } from '@/types'
+import {
+  calculateAge,
+  formatDisplayDate,
+  formatLunarDate,
+  getLunarDateString,
+  getSolarDateString
+} from '@/utils/dateHelpers'
+import { isStoredLunarLeap } from '@/utils/lineageBook'
+import {
+  computeNextDeathAnniversary,
+  formatFamilyRoleBadge,
+  formatLifeSpan,
+  isPersonDeceased
+} from '@/utils/memberTableFormat'
+
+interface MemberDetailContentProps {
+  person: Person
+  privateData: Record<string, unknown> | null
+  isAdmin: boolean
+  canEdit?: boolean
+}
+
+const MAX_CHILDREN_COLLAPSED = 6
+
+function MiniTreeNode({
+  person,
+  isSelf = false,
+  inModal,
+  onSelect
+}: {
+  person: Person
+  isSelf?: boolean
+  inModal: boolean
+  onSelect: (id: string) => void
+}) {
+  const { t } = useI18n()
+  const span = formatLifeSpan(person, t)
+  const inner = (
+    <>
+      <PersonAvatarCircle person={person} size='md' showLotus />
+      <span className='min-w-0 flex-1'>
+        <span className='block truncate font-semibold text-ink'>
+          {person.full_name}
+        </span>
+        <span className='mt-0.5 flex items-center gap-1 text-xs text-ink-muted'>
+          <Calendar className='size-3.5 shrink-0' aria-hidden='true' />
+          <span className='truncate'>{span}</span>
+        </span>
+      </span>
+    </>
+  )
+
+  if (isSelf) {
+    return (
+      <div className='gp-kin-node gp-kin-node--me' aria-current='true'>
+        {inner}
+      </div>
+    )
+  }
+
+  if (inModal) {
+    return (
+      <button
+        type='button'
+        onClick={() => onSelect(person.id)}
+        className='gp-kin-node gp-focus'>
+        {inner}
+      </button>
+    )
+  }
+
+  return (
+    <Link
+      href={`/dashboard/members/${person.id}`}
+      className='gp-kin-node gp-focus no-underline'>
+      {inner}
+    </Link>
+  )
+}
+
+export default function MemberDetailContent({
+  person,
+  privateData,
+  isAdmin,
+  canEdit = false
+}: MemberDetailContentProps) {
+  const { t } = useI18n()
+  const listCtx = useContext(MemberListContext)
+  const inModal = listCtx !== undefined
+  const { persons, relationships } = useSnapshot()
+  const [relStats, setRelStats] = useState<RelationshipStats | null>(null)
+  const [showAllChildren, setShowAllChildren] = useState(false)
+
+  const handleStatsLoaded = useCallback((stats: RelationshipStats) => {
+    setRelStats(stats)
+  }, [])
+
+  const fullPerson = { ...person, ...privateData }
+  const note = (fullPerson.note as string) || ''
+  const isDeceased = isPersonDeceased(person)
+
+  // Dựng cây quan hệ nhỏ 3 tầng từ snapshot
+  const { parents, spouses, children, spousesOf } = useMemo(() => {
+    const map = new Map<string, Person>()
+    persons.forEach((p) => map.set(p.id, p))
+    const pList: Person[] = []
+    const sList: Person[] = []
+    const cList: Person[] = []
+    const sMap = new Map<string, string[]>()
+
+    for (const r of relationships) {
+      if (r.type === 'marriage') {
+        if (!sMap.has(r.person_a)) sMap.set(r.person_a, [])
+        if (!sMap.has(r.person_b)) sMap.set(r.person_b, [])
+        sMap.get(r.person_a)!.push(r.person_b)
+        sMap.get(r.person_b)!.push(r.person_a)
+        if (r.person_a === person.id) {
+          const other = map.get(r.person_b)
+          if (other) sList.push(other)
+        } else if (r.person_b === person.id) {
+          const other = map.get(r.person_a)
+          if (other) sList.push(other)
+        }
+      } else if (r.type === 'biological_child' || r.type === 'adopted_child') {
+        if (r.person_b === person.id) {
+          const par = map.get(r.person_a)
+          if (par) pList.push(par)
+        } else if (r.person_a === person.id) {
+          const ch = map.get(r.person_b)
+          if (ch) cList.push(ch)
+        }
+      }
+    }
+
+    pList.sort((a, b) =>
+      a.gender === 'male' && b.gender !== 'male'
+        ? -1
+        : a.gender !== 'male' && b.gender === 'male'
+        ? 1
+        : 0
+    )
+    cList.sort(
+      (a, b) =>
+        (a.birth_order ?? 999) - (b.birth_order ?? 999) ||
+        (a.birth_year ?? 9999) - (b.birth_year ?? 9999)
+    )
+
+    return {
+      parents: pList,
+      spouses: sList,
+      children: cList,
+      spousesOf: sMap
+    }
+  }, [persons, relationships, person.id])
+
+  const roleBadge = useMemo(
+    () => formatFamilyRoleBadge(person, spousesOf, relationships, t),
+    [person, spousesOf, relationships, t]
+  )
+
+  const ageData = useMemo(
+    () =>
+      calculateAge(
+        person.birth_year,
+        person.birth_month,
+        person.birth_day,
+        person.death_year,
+        person.death_month,
+        person.death_day,
+        isDeceased,
+        undefined,
+        {
+          year: person.death_lunar_year,
+          month: person.death_lunar_month,
+          day: person.death_lunar_day
+        }
+      ),
+    [person, isDeceased]
+  )
+
+  const annivInfo = useMemo(
+    () => computeNextDeathAnniversary(person, t),
+    [person, t]
+  )
+
+  const lifeSpan = formatLifeSpan(person, t)
+  const lifeFact =
+    ageData != null
+      ? t('detailAgeFact', { span: lifeSpan, age: ageData.age })
+      : lifeSpan
+
+  const birthDisplay = formatDisplayDate(
+    person.birth_year,
+    person.birth_month,
+    person.birth_day,
+    t
+  )
+  const deathSolarDisplay =
+    person.death_day || person.death_month || person.death_year
+      ? formatDisplayDate(
+          person.death_year,
+          person.death_month,
+          person.death_day,
+          t
+        )
+      : getSolarDateString(
+          person.death_lunar_year,
+          person.death_lunar_month,
+          person.death_lunar_day,
+          t
+        )
+  const deathLunarDisplay =
+    person.death_lunar_day ||
+    person.death_lunar_month ||
+    person.death_lunar_year
+      ? formatLunarDate(
+          {
+            day: person.death_lunar_day,
+            month: person.death_lunar_month,
+            year: person.death_lunar_year,
+            leap: isStoredLunarLeap(person)
+          },
+          t
+        )
+      : person.death_year || person.death_month || person.death_day
+      ? getLunarDateString(
+          person.death_year,
+          person.death_month,
+          person.death_day,
+          t
+        )
+      : null
+
+  const burialPlace = person.burial_place?.trim() || ''
+  const visibleChildren = showAllChildren
+    ? children
+    : children.slice(0, MAX_CHILDREN_COLLAPSED)
+  const hiddenChildrenCount = Math.max(
+    0,
+    children.length - visibleChildren.length
+  )
+
+  const handleSelectRelative = (id: string) => {
+    listCtx?.setMemberModalId(id)
+  }
+
+  return (
+    <m.div
+      variants={containerVariants}
+      initial='hidden'
+      animate='show'
+      className='space-y-5 bg-canvas p-4 sm:p-6'>
+      {/* 1. Đầu hồ sơ — Phương án A */}
+      <m.section
+        variants={itemVariants}
+        className='vui-card relative overflow-hidden p-5 sm:p-7'>
+        <span
+          className='pointer-events-none absolute top-1/2 -right-28 -translate-y-1/2 text-gold opacity-12'
+          aria-hidden='true'>
+          <DrumMotif size={380} rings={3} />
+        </span>
+
+        <div className='relative z-10 flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left'>
+          {/* Chân dung trong vành đôi vàng đồng */}
+          <div className='relative grid size-28 shrink-0 place-items-center'>
+            <svg
+              className='pointer-events-none absolute inset-0 text-gold'
+              viewBox='0 0 112 112'
+              aria-hidden='true'>
+              <circle
+                cx='56'
+                cy='56'
+                r='54'
+                fill='none'
+                stroke='currentColor'
+              />
+              <circle
+                cx='56'
+                cy='56'
+                r='49'
+                fill='none'
+                stroke='currentColor'
+                strokeDasharray='1.2 3'
+              />
+            </svg>
+            <PersonAvatarCircle person={person} size='lg' />
+          </div>
+
+          <div className='min-w-0 flex-1'>
+            <div className='flex flex-wrap justify-center gap-1.5 sm:justify-start'>
+              {person.generation != null && (
+                <span className='gp-badge gp-badge--gen'>
+                  {t('generationOf', { generation: person.generation })}
+                </span>
+              )}
+              {roleBadge && (
+                <span
+                  className={`gp-badge ${
+                    roleBadge.tone === 'inlaw'
+                      ? 'gp-badge--inlaw'
+                      : 'gp-badge--gen'
+                  }`}>
+                  {roleBadge.label}
+                </span>
+              )}
+              {isDeceased && (
+                <span className='gp-badge gp-badge--dead'>
+                  {t('tableStatusDeceased')}
+                </span>
+              )}
+            </div>
+
+            {inModal ? (
+              <h2 className='mt-2 font-display text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight'>
+                {fullPerson.full_name}
+              </h2>
+            ) : (
+              <h1 className='mt-2 font-display text-2xl font-bold text-ink sm:text-[32px] sm:leading-tight'>
+                {fullPerson.full_name}
+              </h1>
+            )}
+
+            <div className='mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm text-ink-muted sm:justify-start sm:text-[15px]'>
+              <span className='inline-flex items-center gap-1.5'>
+                <Calendar className='size-4 shrink-0' aria-hidden='true' />
+                {lifeFact}
+              </span>
+              {annivInfo && (
+                <span className='inline-flex items-center gap-1.5'>
+                  <LotusMark size={18} className='shrink-0 text-gold' />
+                  {t('detailLunarDeathFact', {
+                    date: annivInfo.lunarDayMonthShort
+                  })}
+                </span>
+              )}
+              {burialPlace && (
+                <span className='inline-flex items-center gap-1.5'>
+                  <MapPin className='size-4 shrink-0' aria-hidden='true' />
+                  {burialPlace}
+                </span>
+              )}
+            </div>
+
+            <div className='mt-4 flex flex-wrap justify-center gap-2 sm:justify-start'>
+              <Link
+                href={`/dashboard/kinship?p1=${person.id}`}
+                onClick={() => listCtx?.setMemberModalId(null)}
+                className='vui-btn'
+                data-variant='primary'
+                data-size='sm'>
+                <MessageSquare className='size-4' aria-hidden='true' />
+                {t('viewKinship')}
+              </Link>
+              <ViewOnTreeLink
+                personId={person.id}
+                className='vui-btn'
+                data-variant='secondary'
+                data-size='sm'
+              />
+            </div>
+          </div>
+        </div>
+      </m.section>
+
+      {/* 2. Khối Gia đình — Cây nhỏ 3 tầng */}
+      <m.section variants={itemVariants} className='vui-card p-5'>
+        <h2 className='mb-4 flex items-center gap-2 font-display text-lg font-bold text-ink'>
+          <Network className='size-[18px] text-gold' aria-hidden='true' />
+          {t('family')}
+        </h2>
+
+        <div className='gp-kin-tree'>
+          {parents.length > 0 && (
+            <>
+              <div className='gp-kin-level'>
+                {parents.map((p) => (
+                  <MiniTreeNode
+                    key={p.id}
+                    person={p}
+                    inModal={inModal}
+                    onSelect={handleSelectRelative}
+                  />
+                ))}
+              </div>
+              <span className='gp-kin-vline' aria-hidden='true' />
+            </>
+          )}
+
+          <div className='gp-kin-level'>
+            <MiniTreeNode
+              person={person}
+              isSelf
+              inModal={inModal}
+              onSelect={handleSelectRelative}
+            />
+            {spouses.map((s) => (
+              <MiniTreeNode
+                key={s.id}
+                person={s}
+                inModal={inModal}
+                onSelect={handleSelectRelative}
+              />
+            ))}
+          </div>
+
+          {children.length > 0 && (
+            <>
+              <span className='gp-kin-vline' aria-hidden='true' />
+              <div className='gp-kin-level'>
+                {visibleChildren.map((c) => (
+                  <MiniTreeNode
+                    key={c.id}
+                    person={c}
+                    inModal={inModal}
+                    onSelect={handleSelectRelative}
+                  />
+                ))}
+              </div>
+              {(hiddenChildrenCount > 0 || showAllChildren) &&
+                children.length > MAX_CHILDREN_COLLAPSED && (
+                  <button
+                    type='button'
+                    onClick={() => setShowAllChildren((v) => !v)}
+                    className='vui-btn mt-1'
+                    data-variant='secondary'
+                    data-size='sm'>
+                    {showAllChildren
+                      ? t('detailShowLessChildren')
+                      : t('detailMoreChildren', { count: hiddenChildrenCount })}
+                  </button>
+                )}
+            </>
+          )}
+        </div>
+      </m.section>
+
+      {/* 3. Tiểu sử (nhãn–giá trị) + Thẻ Giỗ năm nay + Thông tin riêng tư */}
+      <div className='grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'>
+        <m.section variants={itemVariants} className='vui-card p-5'>
+          <h2 className='mb-3.5 flex items-center gap-2 font-display text-lg font-bold text-ink'>
+            <ScrollText className='size-[18px] text-gold' aria-hidden='true' />
+            {t('detailBiographyTitle')}
+          </h2>
+
+          <dl className='grid grid-cols-1 gap-x-4 gap-y-2.5 text-[15px] sm:grid-cols-[140px_minmax(0,1fr)]'>
+            {person.other_names && (
+              <>
+                <dt className='text-ink-muted'>{t('otherNames')}</dt>
+                <dd className='m-0 font-medium text-ink'>
+                  {person.other_names}
+                </dd>
+              </>
+            )}
+            <dt className='text-ink-muted'>{t('birth')}</dt>
+            <dd className='m-0 font-medium text-ink'>{birthDisplay}</dd>
+
+            {isDeceased && (
+              <>
+                <dt className='text-ink-muted'>{t('death')}</dt>
+                <dd className='m-0 font-medium text-ink'>
+                  {[
+                    deathSolarDisplay,
+                    deathLunarDisplay
+                      ? `${t('lunar')} ${deathLunarDisplay}`
+                      : null
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || t('unknownDate')}
+                </dd>
+              </>
+            )}
+
+            {burialPlace && (
+              <>
+                <dt className='text-ink-muted'>{t('burialPlace')}</dt>
+                <dd className='m-0 font-medium text-ink'>{burialPlace}</dd>
+              </>
+            )}
+
+            {relStats && relStats.biologicalChildren > 0 && (
+              <>
+                <dt className='text-ink-muted'>{t('lineageBookChildren')}</dt>
+                <dd className='m-0 font-medium text-ink'>
+                  {t('quickCardChildrenCount', {
+                    count: relStats.biologicalChildren
+                  })}
+                </dd>
+              </>
+            )}
+
+            {note && (
+              <>
+                <dt className='text-ink-muted'>{t('notes')}</dt>
+                <dd className='m-0 font-normal whitespace-pre-line text-ink'>
+                  {note}
+                </dd>
+              </>
+            )}
+          </dl>
+        </m.section>
+
+        <div className='space-y-5'>
+          {annivInfo && (
+            <m.div
+              variants={itemVariants}
+              className='flex items-center gap-3.5 rounded-xl bg-accent-soft p-4'>
+              <LotusMark size={34} className='shrink-0 text-primary' />
+              <div className='min-w-0'>
+                <b className='block font-display text-base font-bold text-ink'>
+                  {t('detailAnnivThisYear', { date: annivInfo.solarDisplay })}
+                </b>
+                <p className='mt-0.5 text-sm text-ink-muted'>
+                  {t('detailAnnivMeta', {
+                    lunar: annivInfo.lunarDisplay,
+                    kind: annivInfo.kindLabel,
+                    left:
+                      annivInfo.daysUntil === 0
+                        ? t('detailAnnivToday')
+                        : t('detailAnnivDaysLeft', {
+                            days: annivInfo.daysUntil
+                          })
+                  })}
+                </p>
+              </div>
+            </m.div>
+          )}
+
+          <MemberPrivateInfo isAdmin={isAdmin} fullPerson={fullPerson} />
+        </div>
+      </div>
+
+      {/* 4. Quản lý quan hệ chi tiết (giữ nguyên anchor #relationships và chức năng thêm/xoá quan hệ) */}
+      <m.section id='relationships' variants={itemVariants}>
+        <h2 className='mb-3 flex items-center gap-2 font-display text-base font-bold text-ink sm:text-lg'>
+          <Users className='size-5 text-primary' aria-hidden='true' />
+          {t('detailManageRelationships')}
+        </h2>
+        <div className='vui-card p-4 sm:p-6'>
+          <RelationshipManager
+            person={person}
+            isAdmin={isAdmin}
+            canEdit={canEdit}
+            onStatsLoaded={handleStatsLoaded}
+          />
+        </div>
+      </m.section>
+    </m.div>
+  )
+}

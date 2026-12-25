@@ -1,0 +1,335 @@
+import type { Translate } from '@/utils/dateHelpers'
+import { vnToday } from '@/utils/dateHelpers'
+import { isStoredLunarLeap } from '@/utils/lineageBook'
+import {
+  lunarAnniversaryInYear,
+  lunarYearName,
+  solarToLunar
+} from '@/utils/lunarCalendar'
+import type { Person, Relationship } from '@/types'
+
+/** Lấy chữ cái đầu của tên gọi (từ cuối trong họ tên) để hiện avatar chữ cái. */
+export function getPersonInitial(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  return parts[parts.length - 1].charAt(0).toUpperCase()
+}
+
+export function isPersonDeceased(person: Person): boolean {
+  return Boolean(
+    person.is_deceased ||
+      person.death_year ||
+      person.death_month ||
+      person.death_day ||
+      person.death_lunar_year ||
+      person.death_lunar_month ||
+      person.death_lunar_day
+  )
+}
+
+/** Định dạng gọn cột "Năm sinh – mất" theo wireframe GP-06. */
+export function formatLifeSpan(person: Person, t: Translate): string {
+  const dead = isPersonDeceased(person)
+  const b = person.birth_year
+  const d = person.death_year ?? person.death_lunar_year
+  if (b != null && dead) {
+    return `${b} – ${d != null ? d : '?'}`
+  }
+  if (b != null) {
+    return `${b}`
+  }
+  if (dead && d != null) {
+    return `? – ${d}`
+  }
+  return t('tableUnknownBirthYear')
+}
+
+/** Rút gọn tên gọi thân mật (2 từ cuối, vd "Hà Văn Tổ" -> "Văn Tổ"). */
+function shortDisplayName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean)
+  if (parts.length <= 2) return parts.join(' ')
+  return parts.slice(-2).join(' ')
+}
+
+/** Xưng hô ngắn trước tên trong cột "Cha mẹ / vợ chồng": cụ (đời 1-2 hoặc đã mất đời <=3), ông/bà. */
+function honorificPrefix(person: Person): string {
+  const gen = person.generation ?? 99
+  if (gen <= 2) return 'cụ'
+  if (person.gender === 'female') return 'bà'
+  if (person.gender === 'male') return 'ông'
+  return ''
+}
+
+function namedWithHonorific(person: Person, preferFull = false): string {
+  const prefix = honorificPrefix(person)
+  const name = preferFull
+    ? person.full_name.trim()
+    : shortDisplayName(person.full_name)
+  return prefix ? `${prefix} ${name}` : name
+}
+
+function findMarriageNote(
+  personA: string,
+  personB: string,
+  relationships: Relationship[]
+): string | null {
+  const rel = relationships.find(
+    (r) =>
+      r.type === 'marriage' &&
+      ((r.person_a === personA && r.person_b === personB) ||
+        (r.person_a === personB && r.person_b === personA))
+  )
+  const note = rel?.note?.trim()
+  return note ? note : null
+}
+
+/**
+ * Tạo câu ngắn cho cột "Cha mẹ / vợ chồng" của bảng Phương án B:
+ *  - Có cha mẹ → "Con cụ Văn Tổ & cụ Thị Hiền"
+ *  - Không có cha mẹ nhưng có vợ/chồng → "Vợ cả cụ Văn Tổ", "Chồng bà Thị Mai", "Vợ ông Văn Trưởng"
+ *  - Là tổ gốc có con (không cha mẹ, không vợ chồng) → "—"
+ *  - Hoàn toàn chưa nối với ai → "Chưa nối"
+ */
+export function formatFamilyRelationSummary(
+  person: Person,
+  parentsOf: Map<string, string[]>,
+  spousesOf: Map<string, string[]>,
+  childrenOf: Map<string, string[]>,
+  relationships: Relationship[],
+  personMap: Map<string, Person>,
+  t: Translate
+): string {
+  const parentIds = parentsOf.get(person.id) ?? []
+  const parents = parentIds
+    .map((id) => personMap.get(id))
+    .filter((p): p is Person => Boolean(p))
+
+  if (parents.length > 0) {
+    // Ưu tiên cha trước mẹ
+    const ordered = [...parents].sort((a, b) => {
+      if (a.gender === 'male' && b.gender !== 'male') return -1
+      if (a.gender !== 'male' && b.gender === 'male') return 1
+      return 0
+    })
+    const joined = ordered
+      .slice(0, 2)
+      .map((p) => namedWithHonorific(p))
+      .join(' & ')
+    return t('tableChildOf', { parents: joined })
+  }
+
+  const spouseIds = spousesOf.get(person.id) ?? []
+  const spouses = spouseIds
+    .map((id) => personMap.get(id))
+    .filter((p): p is Person => Boolean(p))
+
+  if (spouses.length > 0) {
+    // Nếu là dâu/rể hoặc không có cha mẹ thì mô tả qua người bạn đời đầu tiên
+    const partner = spouses[0]
+    const partnerIsRoot = (parentsOf.get(partner.id)?.length ?? 0) === 0
+    const partnerLabel = namedWithHonorific(
+      partner,
+      partnerIsRoot && (partner.generation ?? 99) === 1
+    )
+    const note = findMarriageNote(person.id, partner.id, relationships)
+    if (note && person.is_in_law) {
+      return t('tableSpouseRankedOf', { rank: note, name: partnerLabel })
+    }
+    if (person.gender === 'female') {
+      return t('tableSpouseWifeOf', { name: partnerLabel })
+    }
+    if (person.gender === 'male') {
+      return t('tableSpouseHusbandOf', { name: partnerLabel })
+    }
+    return t('tableSpousePartnerOf', { name: partnerLabel })
+  }
+
+  const childIds = childrenOf.get(person.id) ?? []
+  if (childIds.length > 0) {
+    return '—'
+  }
+
+  return t('tableUnlinked')
+}
+
+export interface FamilyRoleBadge {
+  label: string
+  tone: 'gen' | 'inlaw'
+}
+
+/**
+ * Nhãn ngắn cho cột "Vai trong họ":
+ *  - Dâu / Rể (hoặc ghi chú thứ bậc vợ cả / vợ hai nếu là dâu/rể)
+ *  - Con trưởng / Con thứ N
+ */
+export function formatFamilyRoleBadge(
+  person: Person,
+  spousesOf: Map<string, string[]>,
+  relationships: Relationship[],
+  t: Translate
+): FamilyRoleBadge | null {
+  if (person.is_in_law) {
+    const spouseIds = spousesOf.get(person.id) ?? []
+    if (spouseIds.length > 0) {
+      const note = findMarriageNote(person.id, spouseIds[0], relationships)
+      if (note && /^(vợ|chồng)/i.test(note)) {
+        return { label: note, tone: 'inlaw' }
+      }
+    }
+    if (person.gender === 'female') {
+      return { label: t('inLawFemale'), tone: 'inlaw' }
+    }
+    if (person.gender === 'male') {
+      return { label: t('inLawMale'), tone: 'inlaw' }
+    }
+    return { label: t('inLawOther'), tone: 'inlaw' }
+  }
+
+  if (person.birth_order != null && person.birth_order >= 1) {
+    return {
+      label:
+        person.birth_order === 1
+          ? t('firstChild')
+          : t('nthChild', { count: person.birth_order }),
+      tone: 'gen'
+    }
+  }
+
+  return null
+}
+
+const WEEKDAYS_VI = [
+  'Chủ Nhật',
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy'
+]
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+export interface NextDeathAnniversaryInfo {
+  solarDisplay: string
+  lunarDisplay: string
+  kindLabel: string
+  daysUntil: number
+  lunarDayMonthShort: string
+}
+
+/**
+ * Tính mốc "Giỗ năm nay" (hoặc mốc giỗ sắp tới gần nhất) cho thẻ Chi tiết thành viên A.
+ */
+export function computeNextDeathAnniversary(
+  person: Person,
+  t: Translate,
+  now: Date = vnToday()
+): NextDeathAnniversaryInfo | null {
+  if (!isPersonDeceased(person)) return null
+
+  let lDay = person.death_lunar_day ?? null
+  let lMonth = person.death_lunar_month ?? null
+  let lYear = person.death_lunar_year ?? null
+  let lLeap = isStoredLunarLeap(person)
+
+  if (
+    (!lDay || !lMonth) &&
+    person.death_year &&
+    person.death_month &&
+    person.death_day
+  ) {
+    const converted = solarToLunar(
+      person.death_year,
+      person.death_month,
+      person.death_day
+    )
+    if (converted) {
+      lDay = converted.day
+      lMonth = converted.month
+      lYear = converted.year
+      lLeap = converted.leap
+    }
+  } else if (
+    lYear == null &&
+    person.death_year &&
+    person.death_month &&
+    person.death_day
+  ) {
+    const converted = solarToLunar(
+      person.death_year,
+      person.death_month,
+      person.death_day
+    )
+    if (converted) lYear = converted.year
+  }
+
+  if (!lDay || !lMonth) return null
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const todayLunar = solarToLunar(
+    today.getFullYear(),
+    today.getMonth() + 1,
+    today.getDate()
+  )
+  if (!todayLunar) return null
+
+  const candidateYears = [
+    todayLunar.year,
+    todayLunar.year + 1,
+    todayLunar.year + 2
+  ]
+
+  let chosenSolar: { year: number; month: number; day: number } | null = null
+  let chosenLunarYear = todayLunar.year
+
+  for (const ly of candidateYears) {
+    if (lYear != null && ly <= lYear) continue
+    const s = lunarAnniversaryInYear(ly, lMonth, lDay, lLeap)
+    if (!s) continue
+    const dt = new Date(s.year, s.month - 1, s.day)
+    if (dt >= today) {
+      chosenSolar = s
+      chosenLunarYear = ly
+      break
+    }
+  }
+
+  if (!chosenSolar) return null
+
+  const targetDt = new Date(
+    chosenSolar.year,
+    chosenSolar.month - 1,
+    chosenSolar.day
+  )
+  const daysUntil = Math.round(
+    (targetDt.getTime() - today.getTime()) / 86_400_000
+  )
+  const weekday = WEEKDAYS_VI[targetDt.getDay()] ?? ''
+  const solarDisplay = `${weekday} ${pad2(chosenSolar.day)}/${pad2(
+    chosenSolar.month
+  )}/${chosenSolar.year}`.trim()
+
+  const lunarMonthText = lLeap ? `${lMonth} nhuận` : `${lMonth}`
+  const lunarDayMonthShort = `${lDay}/${lunarMonthText}`
+  const yearCanChi = lunarYearName(chosenLunarYear)
+  const lunarDisplay = `${lunarDayMonthShort} ${yearCanChi}`
+
+  let kindLabel = t('detailAnnivRegular')
+  if (lYear != null) {
+    const n = chosenLunarYear - lYear
+    if (n === 1) kindLabel = t('detailAnnivFirst')
+    else if (n === 2) kindLabel = t('detailAnnivSecond')
+    else if (n >= 3) kindLabel = t('detailAnnivNth', { n })
+  }
+
+  return {
+    solarDisplay,
+    lunarDisplay,
+    kindLabel,
+    daysUntil,
+    lunarDayMonthShort
+  }
+}

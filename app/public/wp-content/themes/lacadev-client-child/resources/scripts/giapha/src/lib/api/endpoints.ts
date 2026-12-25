@@ -1,0 +1,463 @@
+import { apiFetch, apiFetchWithMeta } from '@/lib/api/client'
+import type { AccountStatusType, Person, Relationship, UserRole } from '@/types'
+
+export interface BootstrapUser {
+  id: number
+  email: string
+  display_name: string
+  role: UserRole
+  caps: string[]
+  status: AccountStatusType
+  locked_at: string | null
+}
+
+export interface FamilySettingsData {
+  introduction: string
+  kinship_terms: Record<string, string>
+}
+
+export interface BootstrapResponse {
+  user: BootstrapUser | null
+  settings: FamilySettingsData
+  data_version: string
+}
+
+export interface SnapshotResponse {
+  persons: Person[]
+  relationships: Relationship[]
+  version: string
+}
+
+export function fetchBootstrap(): Promise<BootstrapResponse> {
+  return apiFetch<BootstrapResponse>('bootstrap', { method: 'GET' })
+}
+
+export async function fetchSnapshot(etag?: string | null): Promise<{
+  notModified: boolean
+  etag: string | null
+  data?: SnapshotResponse
+}> {
+  const headers: Record<string, string> = {}
+  if (etag) {
+    headers['If-None-Match'] = etag
+  }
+
+  const res = await apiFetchWithMeta<SnapshotResponse>('snapshot', {
+    method: 'GET',
+    headers
+  })
+
+  const nextEtag = res.headers.get('ETag') || etag || null
+  if (res.status === 304) {
+    return { notModified: true, etag: nextEtag }
+  }
+  return { notModified: false, etag: nextEtag, data: res.data }
+}
+
+export function fetchPerson(id: string): Promise<Person> {
+  return apiFetch<Person>(`persons/${encodeURIComponent(id)}`, {
+    method: 'GET'
+  })
+}
+
+export function createPerson(
+  payload: Record<string, unknown>
+): Promise<Person> {
+  return apiFetch<Person>('persons', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updatePerson(
+  id: string,
+  payload: Record<string, unknown>
+): Promise<Person> {
+  return apiFetch<Person>(`persons/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deletePerson(
+  id: string,
+  requireUnlinked = false
+): Promise<{ deleted: boolean; id: string }> {
+  const qs = requireUnlinked ? '?require_unlinked=true' : ''
+  return apiFetch<{ deleted: boolean; id: string }>(
+    `persons/${encodeURIComponent(id)}${qs}`,
+    { method: 'DELETE' }
+  )
+}
+
+export function createRelationship(
+  payload: Record<string, unknown>
+): Promise<Relationship> {
+  return apiFetch<Relationship>('relationships', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function createBatch(payload: {
+  persons?: Array<Record<string, unknown>>
+  relationships?: Array<Record<string, unknown>>
+}): Promise<{ persons: Person[]; relationships: Relationship[] }> {
+  return apiFetch<{ persons: Person[]; relationships: Relationship[] }>(
+    'relationships/batch',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }
+  )
+}
+
+export function updateRelationship(
+  id: string,
+  payload: Record<string, unknown>
+): Promise<Relationship> {
+  return apiFetch<Relationship>(`relationships/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteRelationship(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch<{ deleted: boolean; id: string }>(
+    `relationships/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  )
+}
+
+export function uploadPersonAvatar(id: string, file: File): Promise<Person> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiFetch<Person>(`persons/${encodeURIComponent(id)}/avatar`, {
+    method: 'POST',
+    body: formData
+  })
+}
+
+export function deletePersonAvatar(id: string): Promise<Person> {
+  return apiFetch<Person>(`persons/${encodeURIComponent(id)}/avatar`, {
+    method: 'DELETE'
+  })
+}
+
+export function updateGenerations(
+  updates: Array<{
+    id: string
+    generation?: number | null
+    birth_order?: number | null
+    is_in_law?: boolean
+  }>
+): Promise<{ updated: number }> {
+  return apiFetch<{ updated: number }>('persons/generations', {
+    method: 'POST',
+    body: JSON.stringify({ updates })
+  })
+}
+
+export function updateFamilyIntroduction(
+  introduction: string
+): Promise<{ introduction: string }> {
+  return apiFetch<{ introduction: string }>('settings/introduction', {
+    method: 'PUT',
+    body: JSON.stringify({ introduction })
+  })
+}
+
+export function updateFamilyKinshipTerms(
+  kinshipTerms: Record<string, string>
+): Promise<{ kinship_terms: Record<string, string> }> {
+  return apiFetch<{ kinship_terms: Record<string, string> }>(
+    'settings/kinship-terms',
+    {
+      method: 'PUT',
+      body: JSON.stringify({ kinship_terms: kinshipTerms })
+    }
+  )
+}
+
+export interface CustomEventApiRecord {
+  id: string
+  name: string
+  content: string | null
+  event_date: string
+  location: string | null
+  recurrence: 'none' | 'yearly_solar' | 'yearly_lunar'
+  created_by: string | null
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export function fetchEvents(): Promise<{ events: CustomEventApiRecord[] }> {
+  return apiFetch<{ events: CustomEventApiRecord[] }>('events', {
+    method: 'GET'
+  })
+}
+
+export function createEvent(
+  payload: Record<string, unknown>
+): Promise<CustomEventApiRecord> {
+  return apiFetch<CustomEventApiRecord>('events', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateEvent(
+  id: string,
+  payload: Record<string, unknown>
+): Promise<CustomEventApiRecord> {
+  return apiFetch<CustomEventApiRecord>(`events/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteEvent(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch<{ deleted: boolean; id: string }>(
+    `events/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  )
+}
+
+export interface AdminUserApiRecord {
+  id: string
+  email: string
+  display_name?: string
+  role: UserRole
+  is_active: boolean
+  status?: AccountStatusType
+  locked_at?: string | null
+  created_at: string
+}
+
+export function fetchUsers(): Promise<{ users: AdminUserApiRecord[] }> {
+  return apiFetch<{ users: AdminUserApiRecord[] }>('users', { method: 'GET' })
+}
+
+export function createUser(payload: {
+  email: string
+  password: string
+  role: UserRole
+  is_active: boolean
+}): Promise<AdminUserApiRecord> {
+  return apiFetch<AdminUserApiRecord>('users', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateUser(
+  id: string,
+  payload: { role?: UserRole; is_active?: boolean; status?: AccountStatusType }
+): Promise<AdminUserApiRecord> {
+  return apiFetch<AdminUserApiRecord>(`users/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteUserApi(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch<{ deleted: boolean; id: string }>(
+    `users/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  )
+}
+
+export interface GalleryApiItem {
+  id: string
+  title: string
+  description: string | null
+  image_url: string
+  storage_path: string
+  event_date: string | null
+  created_by: string | null
+  created_at: string
+  person_ids: string[]
+}
+
+export interface GalleryPageResponse {
+  items: GalleryApiItem[]
+  page: number
+  pageCount: number
+  total: number
+}
+
+export function fetchGallery(params?: {
+  page?: number
+  perPage?: number
+  member?: string | null
+}): Promise<GalleryPageResponse> {
+  const qs = new URLSearchParams()
+  if (params?.page && params.page > 1) qs.set('page', String(params.page))
+  if (params?.perPage) qs.set('per_page', String(params.perPage))
+  if (params?.member) qs.set('member', params.member)
+  const suffix = qs.toString() ? `?${qs.toString()}` : ''
+  return apiFetch<GalleryPageResponse>(`gallery${suffix}`, { method: 'GET' })
+}
+
+export function uploadGalleryItem(payload: {
+  file: File
+  title: string
+  description?: string | null
+  event_date?: string | null
+  person_ids?: string[]
+}): Promise<GalleryApiItem> {
+  const fd = new FormData()
+  fd.append('file', payload.file)
+  fd.append('title', payload.title)
+  if (payload.description) fd.append('description', payload.description)
+  if (payload.event_date) fd.append('event_date', payload.event_date)
+  if (payload.person_ids && payload.person_ids.length > 0) {
+    fd.append('person_ids', JSON.stringify(payload.person_ids))
+  }
+  return apiFetch<GalleryApiItem>('gallery', {
+    method: 'POST',
+    body: fd
+  })
+}
+
+export function updateGalleryItem(
+  id: string,
+  payload: {
+    title?: string
+    description?: string | null
+    event_date?: string | null
+    person_ids?: string[]
+  }
+): Promise<GalleryApiItem> {
+  return apiFetch<GalleryApiItem>(`gallery/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteGalleryItemApi(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch<{ deleted: boolean; id: string }>(
+    `gallery/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  )
+}
+
+export function fetchExportData(
+  rootId?: string
+): Promise<Record<string, unknown>> {
+  const qs = rootId ? `?root_id=${encodeURIComponent(rootId)}` : ''
+  return apiFetch<Record<string, unknown>>(`data/export${qs}`, {
+    method: 'GET'
+  })
+}
+
+export function postRestoreBackup(payload: Record<string, unknown>): Promise<{
+  success: boolean
+  imported: {
+    persons: number
+    relationships: number
+    person_details_private: number
+    custom_events: number
+  }
+}> {
+  return apiFetch('data/restore', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function postAppendImport(payload: Record<string, unknown>): Promise<{
+  success: boolean
+  imported: {
+    persons: number
+    relationships: number
+    person_details_private: number
+    custom_events: number
+  }
+}> {
+  return apiFetch('data/append', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export interface MergePreviewApiResponse {
+  keep: Person
+  drop: Person
+  private_keep: {
+    phone_number: string | null
+    occupation: string | null
+    current_residence: string | null
+  } | null
+  private_drop: {
+    phone_number: string | null
+    occupation: string | null
+    current_residence: string | null
+  } | null
+  relationships: Array<{
+    id: string
+    type: string
+    person_a: string
+    person_b: string
+  }>
+  lineage: Array<{
+    person_a: string
+    person_b: string
+    type: 'biological_child' | 'adopted_child'
+  }>
+}
+
+export function fetchMergePreviewData(
+  keepId: string,
+  dropId: string
+): Promise<MergePreviewApiResponse> {
+  const qs = new URLSearchParams({ keep: keepId, drop: dropId }).toString()
+  return apiFetch<MergePreviewApiResponse>(`data/merge-preview?${qs}`, {
+    method: 'GET'
+  })
+}
+
+export function postMergePersons(
+  keepId: string,
+  dropId: string
+): Promise<{
+  summary: {
+    relationships_moved: number
+    relationships_dropped: number
+    details_fields_filled: number
+    person_fields_filled: number
+  }
+}> {
+  return apiFetch('data/merge', {
+    method: 'POST',
+    body: JSON.stringify({ keep_id: keepId, drop_id: dropId })
+  })
+}
+
+export function postLunarRecompute(
+  updates: Array<{
+    id: string
+    death_lunar_year: number
+    death_lunar_month: number
+    death_lunar_day: number
+    expected_solar_year?: number
+    expected_solar_month?: number
+    expected_solar_day?: number
+    expected_lunar_year?: number
+    expected_lunar_month?: number
+    expected_lunar_day?: number
+  }>
+): Promise<{ updated: number; skipped: number; failed: number }> {
+  return apiFetch('persons/lunar', {
+    method: 'POST',
+    body: JSON.stringify({ updates })
+  })
+}

@@ -1,0 +1,1807 @@
+# Copyright (C) 2026 La Cà Dev
+# This file is distributed under the same license as the La Cà Dev - Client Child theme.
+msgid ""
+msgstr ""
+"Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/lacadev-client-child\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-25T18:52:04+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: laca\n"
+
+#. Theme Name of the theme
+#: theme
+msgid "La Cà Dev - Client Child"
+msgstr ""
+
+#. Theme URI of the theme
+#. Author URI of the theme
+#: theme
+msgid "https://lacadev.com"
+msgstr ""
+
+#. Description of the theme
+#: theme
+msgid "Child theme trống (starter) của La Cà Dev - Client. Copy cùng parent sang dự án mới rồi đổi tên."
+msgstr ""
+
+#. Author of the theme
+#: theme
+msgid "La Cà Dev"
+msgstr ""
+
+#: app/hooks.php:65
+msgid "Trang chủ"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:38
+#: app/src/GiaPha/Admin/DemoAdminPage.php:39
+#: app/src/GiaPha/Admin/DemoAdminPage.php:140
+msgid "Dữ liệu mẫu Gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:49
+#: app/src/GiaPha/Rest/BaseController.php:100
+msgid "Bạn không có quyền thực hiện thao tác này."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:62
+msgid "Vui lòng tích xác nhận \"Tôi đã sao lưu cơ sở dữ liệu\" trước khi tiếp tục."
+msgstr ""
+
+#. translators: 1: phạm vi gỡ, 2: tóm tắt số lượng dự kiến gỡ
+#: app/src/GiaPha/Admin/DemoAdminPage.php:82
+#, php-format
+msgid "[Chạy thử — chưa ghi DB] Phạm vi %1$s dự kiến gỡ: %2$s."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:83
+#: app/src/GiaPha/Admin/DemoAdminPage.php:106
+msgid "Chỉ dữ liệu gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:83
+#: app/src/GiaPha/Admin/DemoAdminPage.php:106
+msgid "Toàn bộ dữ liệu mẫu"
+msgstr ""
+
+#. translators: %d: số thành viên tự thêm
+#: app/src/GiaPha/Admin/DemoAdminPage.php:89
+#, php-format
+msgid "Giữ lại %d thành viên tự thêm ngoài dữ liệu mẫu."
+msgstr ""
+
+#. translators: 1: phạm vi gỡ, 2: tóm tắt số lượng đã gỡ
+#: app/src/GiaPha/Admin/DemoAdminPage.php:105
+#, php-format
+msgid "Đã gỡ dữ liệu mẫu (%1$s): %2$s."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:116
+msgid "Bạn không có quyền truy cập trang này."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:125
+msgid "Thành viên mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:126
+msgid "Quan hệ liên quan"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:127
+msgid "Sự kiện dòng họ mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:128
+msgid "Ảnh thư viện mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:129
+msgid "Tài khoản mẫu (demo-*)"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:130
+msgid "Trang công khai mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:131
+msgid "Bài viết mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:132
+msgid "Chuyên mục mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:133
+msgid "Menu mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:136
+msgid "Bạn chắc chắn muốn gỡ dữ liệu gia phả mẫu (thành viên, quan hệ, sự kiện, ảnh, tài khoản demo-*)? Hành động này không thể hoàn tác."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:137
+msgid "Bạn chắc chắn muốn gỡ TOÀN BỘ dữ liệu mẫu gồm cả trang, bài viết, menu và khôi phục cấu hình cũ? Hành động này không thể hoàn tác."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:155
+msgid "Không có dữ liệu mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:156
+msgid "Không tìm thấy manifest dữ liệu mẫu trên trang này. Hệ thống đang chạy với dữ liệu sạch hoặc dữ liệu thật."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:160
+msgid "Trạng thái dữ liệu mẫu hiện tại"
+msgstr ""
+
+#. translators: %s: thời điểm nạp dữ liệu mẫu
+#: app/src/GiaPha/Admin/DemoAdminPage.php:166
+#, php-format
+msgid "Thời điểm nạp dữ liệu mẫu: %s"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:176
+msgid "Hạng mục"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:177
+msgid "Số bản ghi"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:191
+msgid "Lưu ý: Thành viên do bạn tự thêm ngoài dữ liệu mẫu vẫn được giữ lại, nhưng các quan hệ nối giữa người đó với thành viên mẫu sẽ bị gỡ khi thành viên mẫu bị xoá."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:197
+msgid "Gỡ dữ liệu gia phả mẫu (khuyên dùng khi lên thật)"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:198
+msgid "Chỉ gỡ thành viên, quan hệ, thông tin riêng tư, sự kiện, ảnh thư viện và các tài khoản demo-*. Giữ nguyên trang công khai, bài viết, menu, chuyên mục và Theme Options."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:206
+#: app/src/GiaPha/Admin/DemoAdminPage.php:227
+msgid "Tôi đã sao lưu cơ sở dữ liệu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:211
+msgid "Gỡ dữ liệu gia phả mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:218
+#: app/src/GiaPha/Admin/DemoAdminPage.php:232
+msgid "Gỡ toàn bộ dữ liệu mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:219
+msgid "Gỡ toàn bộ dữ liệu gia phả mẫu lẫn trang công khai, bài viết, menu, chuyên mục mẫu và khôi phục lại cấu hình trước khi nạp dữ liệu mẫu."
+msgstr ""
+
+#: app/src/GiaPha/Auth/Capabilities.php:42
+msgid "Thành viên gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Auth/Capabilities.php:49
+msgid "Biên tập viên gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Auth/Capabilities.php:57
+msgid "Quản trị gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:59
+msgid "Dữ liệu mẫu đã tồn tại (tìm thấy manifest). Hãy chạy `wp giapha demo remove --yes` trước nếu muốn nạp lại."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:73
+msgid "Không đọc được tệp dữ liệu mẫu."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:367
+msgid "Phạm vi gỡ không hợp lệ (chỉ hỗ trợ `toan-bo` hoặc `gia-pha`)."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:375
+msgid "Chưa có dữ liệu mẫu (không tìm thấy manifest `giapha_demo_manifest`)."
+msgstr ""
+
+#. translators: 1: tên bảng, 2: số dòng hiện có
+#: app/src/GiaPha/Demo/DemoSeeder.php:688
+#, php-format
+msgid "Bảng %1$s đã có %2$d dòng dữ liệu ngoài manifest. Từ chối nạp dữ liệu mẫu."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:853
+msgid "Không tạo được khung ảnh GD."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:902
+msgid "Không ghi được tệp PNG tạm."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:66
+msgid "Thành viên được ghi chép"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:70
+msgid "Thế hệ truyền nối"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:74
+msgid "Gia đình trong phả hệ"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:78
+msgid "Thống kê tổng quan dòng họ"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:97
+msgid "Đăng ký tài khoản"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:100
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:189
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:469
+#: theme/header.php:180
+#: theme/header.php:242
+#: theme/header.php:246
+#: theme/setup/assets.php:86
+msgid "Đăng nhập"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:187
+msgid "Lịch giỗ nội bộ dòng họ"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:188
+msgid "Đăng nhập tài khoản thành viên để xem các ngày giỗ sắp tới."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:199
+msgid "Chưa có ngày giỗ nào sắp tới"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:200
+msgid "Lịch giỗ tự tính từ ngày mất. Thêm ngày mất cho người đã khuất để lịch hiện ở đây."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:220
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:822
+msgid "nhuận"
+msgstr ""
+
+#. translators: 1: ngày âm lịch, 2: tháng âm lịch (+ nhuận nếu có), 3: năm Can Chi
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:225
+#, php-format
+msgid "Âm lịch %1$s/%2$s %3$s"
+msgstr ""
+
+#. translators: 1: ngày âm lịch, 2: tháng âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:232
+#, php-format
+msgid "ÂL %1$s/%2$s"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:248
+msgid "hôm nay"
+msgstr ""
+
+#. translators: %d: số ngày còn lại
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:252
+#, php-format
+msgid "còn %d ngày"
+msgstr ""
+
+#. translators: %s: tháng 2 chữ số
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:261
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:663
+#, php-format
+msgid "Th%s"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:314
+msgid "Giỗ chạp sắp tới"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:317
+msgid "Cả năm"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:384
+msgid "Chưa có tin tức nào được đăng."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:465
+msgid "Lịch giỗ chạp"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:467
+msgid "Đăng nhập để xem lịch giỗ của dòng họ."
+msgstr ""
+
+#. translators: %d: năm Dương lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:546
+#, php-format
+msgid "Lịch giỗ chạp năm %d"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:554
+msgid "Chọn năm xem lịch giỗ"
+msgstr ""
+
+#. translators: %d: năm Dương lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:577
+#, php-format
+msgid "Chưa có dữ liệu ngày mất trong năm %d."
+msgstr ""
+
+#. translators: %d: số tháng Dương lịch (1-12)
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:587
+#, php-format
+msgid "Tháng %d"
+msgstr ""
+
+#. translators: 1: thứ trong tuần, 2: ngày Dương lịch dd/mm/yyyy
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:619
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#. translators: %d: tháng Âm lịch nhuận
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:628
+#, php-format
+msgid "%d nhuận"
+msgstr ""
+
+#. translators: 1: ngày Âm lịch, 2: tháng Âm lịch (có thể kèm "nhuận"), 3: tên năm Can Chi
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:635
+#, php-format
+msgid "ÂL %1$d/%2$s năm %3$s"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:649
+msgid "Sắp tới · Hôm nay"
+msgstr ""
+
+#. translators: %d: số ngày còn lại đến ngày giỗ
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:653
+#, php-format
+msgid "Sắp tới · còn %d ngày"
+msgid_plural "Sắp tới · còn %d ngày"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:718
+msgid "Chưa rõ ngày mất"
+msgstr ""
+
+#. translators: %d: số đời trong gia phả
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:726
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:810
+#, php-format
+msgid "Đời %d"
+msgstr ""
+
+#. translators: %d: năm mất
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:733
+#, php-format
+msgid "mất năm %d"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:758
+msgid "Cách tính: 49 ngày và 100 ngày tính cả ngày mất là ngày thứ nhất; ngày giỗ tính theo âm lịch (tháng thiếu 29 ngày thì giỗ ngày 29; ngày mất tháng nhuận gặp năm không nhuận thì giỗ vào tháng thường tương ứng)."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:769
+msgid "49 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:771
+msgid "100 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:773
+msgid "Giỗ đầu (giáp năm)"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:775
+msgid "Giỗ hết (đại tường)"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:777
+msgid "Sự kiện dòng họ"
+msgstr ""
+
+#. translators: %d: số lần giỗ (từ 3 trở đi)
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:782
+#, php-format
+msgid "Giỗ lần thứ %d"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:786
+msgid "Giỗ thường"
+msgstr ""
+
+#. translators: 1: ngày mất Dương lịch, 2: ngày mất Âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:834
+#, php-format
+msgid "mất %1$s (ÂL %2$s)"
+msgstr ""
+
+#. translators: 1: ngày/tháng mất Âm lịch, 2: năm mất Âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:841
+#, php-format
+msgid "mất ÂL %1$s/%2$d"
+msgstr ""
+
+#. translators: %s: ngày/tháng mất Âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:848
+#, php-format
+msgid "mất ÂL %s"
+msgstr ""
+
+#: app/src/GiaPha/Models/EventRepository.php:95
+msgid "Không thể tạo sự kiện."
+msgstr ""
+
+#: app/src/GiaPha/Models/EventRepository.php:123
+#: app/src/GiaPha/Models/EventRepository.php:138
+#: app/src/GiaPha/Rest/EventsController.php:117
+#: app/src/GiaPha/Rest/EventsController.php:157
+msgid "Không tìm thấy sự kiện."
+msgstr ""
+
+#: app/src/GiaPha/Models/EventRepository.php:134
+msgid "Không thể cập nhật sự kiện."
+msgstr ""
+
+#: app/src/GiaPha/Models/EventRepository.php:154
+msgid "Không thể xoá sự kiện."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:185
+msgid "Không thể lưu ảnh vào thư viện."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:216
+msgid "Không thể cập nhật thông tin ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:221
+#: app/src/GiaPha/Rest/GalleryController.php:172
+#: app/src/GiaPha/Rest/GalleryController.php:253
+msgid "Không tìm thấy ảnh trong thư viện."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:241
+msgid "Có thành viên được gắn thẻ không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:246
+msgid "Không thể cập nhật thẻ thành viên cho ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:256
+msgid "Không thể lưu thẻ thành viên cho ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryRepository.php:275
+msgid "Không thể xoá ảnh khỏi thư viện."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:182
+msgid "Thành viên với mã này đã tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:187
+msgid "Không thể lưu thông tin thành viên."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:191
+msgid "Không thể đọc lại thành viên vừa tạo."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:228
+msgid "Mốc thời gian cập nhật không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:242
+msgid "Không thể cập nhật thông tin thành viên."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:248
+#: app/src/GiaPha/Models/PersonRepository.php:260
+#: app/src/GiaPha/Services/MemberService.php:42
+#: app/src/GiaPha/Services/MemberService.php:111
+#: app/src/GiaPha/Services/MemberService.php:162
+#: app/src/GiaPha/Services/MemberService.php:184
+#: app/src/GiaPha/Services/MemberService.php:216
+#: app/src/GiaPha/Services/MemberService.php:264
+msgid "Không tìm thấy thành viên."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonRepository.php:253
+msgid "Hồ sơ đã được người khác chỉnh sửa trước đó. Vui lòng tải lại."
+msgstr ""
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:146
+#: app/src/GiaPha/Services/MemberService.php:310
+#: app/src/GiaPha/Services/MemberService.php:471
+msgid "Mối quan hệ này đã tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:151
+msgid "Không thể lưu mối quan hệ."
+msgstr ""
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:155
+msgid "Không thể đọc lại mối quan hệ vừa tạo."
+msgstr ""
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:196
+msgid "Không thể cập nhật mối quan hệ."
+msgstr ""
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:200
+#: app/src/GiaPha/Services/MemberService.php:508
+#: app/src/GiaPha/Services/MemberService.php:559
+#: app/src/GiaPha/Services/MemberService.php:565
+msgid "Không tìm thấy mối quan hệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BaseController.php:36
+#: app/src/GiaPha/Rest/BaseController.php:92
+msgid "Vui lòng đăng nhập để tiếp tục."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BaseController.php:117
+msgid "Nội dung yêu cầu phải ở định dạng JSON hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DataController.php:144
+#: app/src/GiaPha/Services/DataTransferService.php:685
+msgid "Danh sách cập nhật ngày giỗ âm lịch không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/EventsController.php:112
+#: app/src/GiaPha/Rest/EventsController.php:152
+msgid "Mã sự kiện không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/EventsController.php:123
+msgid "Bạn không có quyền chỉnh sửa sự kiện này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/EventsController.php:163
+msgid "Bạn không có quyền xoá sự kiện này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:100
+#: app/src/GiaPha/Rest/PersonsController.php:146
+msgid "Vui lòng chọn tệp ảnh để tải lên."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:167
+#: app/src/GiaPha/Rest/GalleryController.php:248
+msgid "Mã ảnh không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:286
+msgid "Ngày chụp ảnh không hợp lệ (định dạng YYYY-MM-DD)."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:292
+msgid "Ngày chụp ảnh không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:312
+#: app/src/GiaPha/Rest/GalleryController.php:317
+msgid "Danh sách thẻ thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:320
+msgid "Số lượng thành viên gắn thẻ vượt quá giới hạn."
+msgstr ""
+
+#: app/src/GiaPha/Rest/GalleryController.php:325
+msgid "Mã thành viên gắn thẻ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/LocaleController.php:46
+msgid "Ngôn ngữ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/MediaController.php:66
+msgid "Không tìm thấy tệp."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:176
+msgid "Danh sách cập nhật thế hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SettingsController.php:78
+msgid "Danh sách xưng hô tuỳ chỉnh không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SettingsController.php:84
+msgid "Số lượng danh xưng tuỳ chỉnh vượt quá giới hạn cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SettingsController.php:92
+msgid "Khoá xưng hô không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:123
+msgid "Địa chỉ email không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:127
+msgid "Mật khẩu phải có ít nhất 8 ký tự."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:131
+#: app/src/GiaPha/Rest/UsersController.php:204
+msgid "Vai trò người dùng không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:135
+msgid "Email này đã được đăng ký."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:180
+#: app/src/GiaPha/Rest/UsersController.php:270
+msgid "Không tìm thấy người dùng."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:189
+msgid "Không thể tự thay đổi vai trò của chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:192
+msgid "Không thể tự thay đổi trạng thái kích hoạt của chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:207
+msgid "Không thể hạ quyền quản trị viên hệ thống WordPress."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:216
+msgid "Trạng thái tài khoản không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:225
+msgid "Không thể khoá quản trị viên hệ thống WordPress."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:234
+msgid "Không thể hạ quyền hoặc khoá quản trị viên cuối cùng."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:265
+msgid "Không thể tự xoá tài khoản của chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:274
+msgid "Không thể xoá quản trị viên hệ thống WordPress từ màn hình này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:281
+msgid "Tài khoản này còn vai trò khác trên website, hãy xoá trong trang quản trị WordPress."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:288
+msgid "Không thể xoá quản trị viên cuối cùng."
+msgstr ""
+
+#: app/src/GiaPha/Rest/UsersController.php:301
+msgid "Không thể xoá người dùng."
+msgstr ""
+
+#. translators: 1: tên website, 2: email tài khoản chờ duyệt
+#: app/src/GiaPha/Services/ApprovalService.php:99
+#, php-format
+msgid "[%1$s] Tài khoản mới chờ duyệt: %2$s"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:105
+msgid "Có một tài khoản mới đăng ký và đang chờ quản trị viên phê duyệt để truy cập ứng dụng gia phả:"
+msgstr ""
+
+#. translators: 1: tên hiển thị, 2: địa chỉ email
+#: app/src/GiaPha/Services/ApprovalService.php:108
+#, php-format
+msgid "Họ tên / Tên đăng nhập: %1$s (%2$s)"
+msgstr ""
+
+#. translators: %s: liên kết xác nhận duyệt tài khoản
+#: app/src/GiaPha/Services/ApprovalService.php:114
+#, php-format
+msgid "Mở liên kết sau để xác nhận duyệt tài khoản (hiệu lực 7 ngày, dùng một lần): %s"
+msgstr ""
+
+#. translators: %s: đường dẫn trang quản lý người dùng
+#: app/src/GiaPha/Services/ApprovalService.php:119
+#, php-format
+msgid "Hoặc quản lý trực tiếp tại: %s"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:143
+msgid "Bạn không có quyền phê duyệt tài khoản."
+msgstr ""
+
+#. translators: %s: email tài khoản vừa được duyệt
+#: app/src/GiaPha/Services/ApprovalService.php:167
+#, php-format
+msgid "Đã phê duyệt tài khoản %s. Người dùng có thể đăng nhập và sử dụng gia phả ngay bây giờ."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:202
+msgid "Không có quyền truy cập"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:203
+msgid "Chỉ quản trị viên đang hoạt động mới có thể phê duyệt tài khoản."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:213
+msgid "Phiên xác nhận đã hết hạn"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:214
+msgid "Mã bảo mật không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang và thử lại."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:222
+msgid "Đã phê duyệt tài khoản"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:222
+msgid "Không thể phê duyệt"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:232
+msgid "Liên kết không còn hiệu lực"
+msgstr ""
+
+#. translators: 1: tên hiển thị, 2: địa chỉ email
+#: app/src/GiaPha/Services/ApprovalService.php:242
+#, php-format
+msgid "Xác nhận kích hoạt tài khoản %1$s (%2$s) truy cập ứng dụng gia phả?"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:250
+msgid "Xác nhận duyệt tài khoản"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:253
+msgid "Phê duyệt tài khoản mới"
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:266
+msgid "Liên kết phê duyệt không hợp lệ hoặc đã được sử dụng."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:281
+msgid "Liên kết phê duyệt không hợp lệ, đã hết hạn hoặc đã bị thu hồi."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:293
+msgid "Liên kết phê duyệt này đã được sử dụng trước đó."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:302
+msgid "Liên kết phê duyệt đã hết hạn. Vui lòng duyệt trực tiếp trong trang Quản lý người dùng."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:312
+msgid "Tài khoản này đang bị khoá nên không thể phê duyệt qua liên kết email."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:320
+msgid "Tài khoản này đã được kích hoạt trước đó."
+msgstr ""
+
+#: app/src/GiaPha/Services/ApprovalService.php:371
+msgid "Mở trang Quản lý người dùng →"
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:201
+msgid "Không thể xoá dữ liệu cũ khi phục hồi."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:365
+#: app/src/GiaPha/Services/DataTransferService.php:422
+#: app/src/GiaPha/Services/DataTransferService.php:695
+#: app/src/GiaPha/Services/GenerationService.php:55
+#: app/src/GiaPha/Services/MemberService.php:37
+#: app/src/GiaPha/Services/MemberService.php:101
+#: app/src/GiaPha/Services/MemberService.php:157
+#: app/src/GiaPha/Services/MemberService.php:211
+#: app/src/GiaPha/Services/MemberService.php:259
+msgid "Mã thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:368
+#: app/src/GiaPha/Services/DataTransferService.php:425
+msgid "Không thể gộp cùng một thành viên."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:374
+msgid "Không tìm thấy thành viên cần gộp."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:451
+msgid "Thành viên được giữ lại không còn tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:454
+msgid "Thành viên cần gộp không còn tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:691
+msgid "Dữ liệu cập nhật ngày giỗ âm lịch không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:702
+msgid "Ngày mất âm lịch không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:797
+msgid "Cấu trúc tệp sao lưu không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:801
+msgid "Tệp sao lưu không có thành viên nào."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:811
+msgid "Số lượng bản ghi vượt quá giới hạn cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:819
+msgid "Số lượng dòng không khớp với thông tin kiểm đếm."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:828
+msgid "Mã thành viên trong tệp sao lưu không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:832
+msgid "Có mã thành viên trùng lặp trong tệp sao lưu."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:847
+msgid "Dữ liệu quan hệ trong tệp sao lưu không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:854
+msgid "Quan hệ tham chiếu tới thành viên không có trong tệp."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:869
+msgid "Mã thành viên thông tin riêng tư không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:899
+msgid "Dữ liệu sự kiện trong tệp sao lưu không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:981
+msgid "Mối quan hệ bị trùng lặp trong tệp sao lưu."
+msgstr ""
+
+#: app/src/GiaPha/Services/DataTransferService.php:983
+msgid "Không thể nhập mối quan hệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/GenerationService.php:42
+msgid "Số lượng cập nhật thế hệ vượt quá giới hạn cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Services/GenerationService.php:50
+msgid "Dữ liệu cập nhật thế hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/GenerationService.php:131
+msgid "Không thể cập nhật thế hệ thành viên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:79
+msgid "Thư mục lưu ảnh không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:84
+msgid "Tải ảnh lên thất bại."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:89
+msgid "Không đọc được tệp ảnh tải lên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:96
+msgid "Dung lượng ảnh vượt quá giới hạn cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:116
+msgid "Chỉ hỗ trợ ảnh định dạng JPEG, PNG, GIF hoặc WebP."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:128
+msgid "Ảnh có kích thước quá lớn."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:136
+msgid "Không thể tạo thư mục lưu ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:143
+msgid "Tệp ảnh không hợp lệ hoặc bị hỏng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MediaStorage.php:169
+msgid "Không thể xử lý và lưu tệp ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:78
+#: app/src/GiaPha/Services/MemberService.php:452
+msgid "Không thể lưu thông tin riêng tư."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:132
+msgid "Không thể cập nhật thông tin riêng tư."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:173
+msgid "Không thể xoá thành viên đang có mối quan hệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:306
+#: app/src/GiaPha/Services/MemberService.php:432
+msgid "Không tìm thấy thành viên liên quan."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:337
+msgid "Danh sách tạo hàng loạt không được rỗng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:343
+msgid "Số lượng thành viên trong một lượt vượt quá giới hạn cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:351
+msgid "Số lượng quan hệ trong một lượt vượt quá giới hạn cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:361
+msgid "Dữ liệu thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:368
+msgid "Mã tạm bị trùng lặp."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:390
+msgid "Dữ liệu quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:402
+#: app/src/GiaPha/Services/Validator.php:343
+msgid "Mã thành viên thứ nhất không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:405
+#: app/src/GiaPha/Services/Validator.php:348
+msgid "Mã thành viên thứ hai không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:408
+#: app/src/GiaPha/Services/Validator.php:352
+msgid "Không thể tạo quan hệ với chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:503
+#: app/src/GiaPha/Services/MemberService.php:554
+msgid "Mã mối quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:523
+#: app/src/GiaPha/Services/MemberService.php:527
+msgid "Mốc thời gian không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:76
+#: app/src/GiaPha/Services/Validator.php:88
+#: app/src/GiaPha/Services/Validator.php:108
+#: app/src/GiaPha/Services/Validator.php:120
+msgid "Trường bắt buộc không được để trống."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:82
+msgid "Giá trị chuỗi không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:114
+msgid "Giá trị văn bản không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:140
+msgid "Giá trị không nằm trong danh sách cho phép."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:156
+#: app/src/GiaPha/Services/Validator.php:166
+msgid "Giá trị phải là số nguyên."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:170
+msgid "Giá trị số nằm ngoài phạm vi hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:313
+msgid "Ngày sinh dương lịch không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:322
+msgid "Ngày mất dương lịch không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:389
+msgid "Ngày sự kiện không hợp lệ (định dạng YYYY-MM-DD)."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:395
+msgid "Ngày sự kiện không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:425
+msgid "Kiểu lặp sự kiện không hợp lệ."
+msgstr ""
+
+#. translators: %d: số ký tự tối đa
+#: app/src/GiaPha/Services/Validator.php:477
+#, php-format
+msgid "Nội dung vượt quá giới hạn %d ký tự."
+msgstr ""
+
+#: theme/archive.php:38
+msgid "Lọc theo chuyên mục"
+msgstr ""
+
+#: theme/archive.php:40
+msgid "Tất cả"
+msgstr ""
+
+#: theme/archive.php:71
+msgid "Chưa có bài viết nào trong chuyên mục này."
+msgstr ""
+
+#: theme/footer.php:76
+#: theme/header.php:124
+msgid "Hà Gia"
+msgstr ""
+
+#: theme/footer.php:77
+#: theme/header.php:125
+msgid "DÒNG HỌ HÀ"
+msgstr ""
+
+#. translators: %s: ngày giỗ tổ âm lịch
+#: theme/footer.php:90
+#, php-format
+msgid "Ngày giỗ tổ: %s"
+msgstr ""
+
+#: theme/footer.php:102
+msgid "Nhà thờ họ & Liên hệ"
+msgstr ""
+
+#: theme/footer.php:112
+msgid "Điện thoại:"
+msgstr ""
+
+#: theme/footer.php:118
+msgid "Email:"
+msgstr ""
+
+#: theme/footer.php:141
+msgid "Liên kết nhanh"
+msgstr ""
+
+#: theme/footer.php:143
+msgid "Menu chân trang"
+msgstr ""
+
+#. translators: %s: liên kết đơn vị xây dựng trang web
+#: theme/footer.php:185
+#, php-format
+msgid "Xây dựng bởi %s"
+msgstr ""
+
+#: theme/footer.php:203
+msgid "Lên đầu trang"
+msgstr ""
+
+#: theme/footer.php:214
+msgid "Gọi điện liên hệ"
+msgstr ""
+
+#: theme/footer.php:228
+msgid "Liên hệ qua Zalo"
+msgstr ""
+
+#: theme/footer.php:239
+msgid "Liên hệ nhanh"
+msgstr ""
+
+#: theme/footer.php:240
+msgid "Mở danh sách liên hệ nhanh"
+msgstr ""
+
+#. translators: %s: tên trang web
+#: theme/giapha/app-shell.php:26
+#, php-format
+msgid "Gia phả — %s"
+msgstr ""
+
+#: theme/giapha/app-shell.php:45
+msgid "Vui lòng bật JavaScript để sử dụng ứng dụng Gia phả."
+msgstr ""
+
+#: theme/header.php:61
+msgid "Chuyển đến nội dung chính"
+msgstr ""
+
+#: theme/header.php:132
+msgid "Menu chính"
+msgstr ""
+
+#: theme/header.php:153
+msgid "Mở tìm kiếm"
+msgstr ""
+
+#: theme/header.php:167
+#: theme/header.php:175
+#: theme/header.php:232
+#: theme/header.php:239
+msgid "Vào gia phả"
+msgstr ""
+
+#: theme/header.php:170
+#: theme/header.php:235
+msgid "Đăng xuất"
+msgstr ""
+
+#: theme/header.php:190
+msgid "Mở menu điều hướng"
+msgstr ""
+
+#: theme/header.php:203
+msgid "Menu điều hướng"
+msgstr ""
+
+#: theme/header.php:210
+msgid "Đóng menu"
+msgstr ""
+
+#: theme/header.php:215
+msgid "Menu di động"
+msgstr ""
+
+#: theme/header.php:259
+#: theme/header.php:273
+#: theme/search.php:130
+msgid "Tìm kiếm"
+msgstr ""
+
+#: theme/header.php:261
+msgid "Đóng"
+msgstr ""
+
+#: theme/header.php:265
+msgid "Từ khóa tìm kiếm"
+msgstr ""
+
+#: theme/header.php:270
+msgid "Nhập từ khóa tìm kiếm…"
+msgstr ""
+
+#: theme/header.php:284
+msgid "Đang tìm kiếm…"
+msgstr ""
+
+#: theme/header.php:285
+msgid "Không thể tải kết quả tìm kiếm. Vui lòng thử lại."
+msgstr ""
+
+#. Template Name of the theme
+msgid "Trang Liên hệ"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:73
+msgid "Thông tin ban liên lạc"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:78
+msgid "Nhà thờ họ"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:85
+msgid "Địa chỉ"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:92
+msgid "Điện thoại"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:101
+msgid "Ban liên lạc"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:110
+#: theme/setup/assets.php:84
+msgid "Email"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:119
+msgid "Giờ tiếp khách"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:150
+msgid "Gửi lời nhắn cho dòng họ"
+msgstr ""
+
+#. translators: %s: địa chỉ email liên hệ
+#: theme/page_templates/template-contact.php:162
+#, php-format
+msgid "Quý con cháu có thể gửi thông tin đóng góp qua email %s hoặc liên hệ trực tiếp với ban liên lạc."
+msgstr ""
+
+#: theme/page_templates/template-contact.php:166
+msgid "Quý con cháu vui lòng liên hệ trực tiếp với ban liên lạc dòng họ để được hỗ trợ."
+msgstr ""
+
+#: theme/search.php:51
+msgid "Bài viết"
+msgstr ""
+
+#: theme/search.php:71
+msgid "Trang"
+msgstr ""
+
+#. translators: %s: từ khóa tìm kiếm
+#: theme/search.php:126
+#, php-format
+msgid "Tìm kiếm: %s"
+msgstr ""
+
+#. translators: 1: số kết quả, 2: từ khóa tìm kiếm
+#: theme/search.php:138
+#, php-format
+msgid "%1$d kết quả cho \"%2$s\""
+msgstr ""
+
+#: theme/search.php:150
+msgid "Lọc theo loại kết quả"
+msgstr ""
+
+#. translators: %s: tên nhóm loại nội dung
+#: theme/search.php:170
+#, php-format
+msgid "%s liên quan"
+msgstr ""
+
+#. translators: 1: số hiển thị, 2: tổng số
+#: theme/search.php:183
+#, php-format
+msgid "hiển thị %1$d/%2$d"
+msgstr ""
+
+#: theme/search.php:213
+msgid "Xem thêm"
+msgstr ""
+
+#. translators: %s: từ khóa tìm kiếm
+#: theme/search.php:226
+#, php-format
+msgid "Không tìm thấy kết quả nào cho \"%s\""
+msgstr ""
+
+#: theme/search.php:231
+msgid "Vui lòng thử lại với từ khóa khác."
+msgstr ""
+
+#: theme/setup/assets.php:82
+msgid "Tên đăng nhập"
+msgstr ""
+
+#: theme/setup/assets.php:83
+msgid "Ví dụ: nguyenvana"
+msgstr ""
+
+#: theme/setup/assets.php:85
+msgid "email@vidu.com"
+msgstr ""
+
+#: theme/setup/page_meta.php:17
+msgid "Breadcrumb"
+msgstr ""
+
+#: theme/setup/page_meta.php:22
+msgid "Ẩn breadcrumb trên trang này"
+msgstr ""
+
+#: theme/setup/page_meta.php:24
+msgid "Mặc định breadcrumb vẫn hiển thị — đánh dấu vào đây nếu muốn ẩn riêng cho trang này."
+msgstr ""
+
+#: theme/setup/theme-options.php:18
+msgid "Laca Theme"
+msgstr ""
+
+#: theme/setup/theme-options.php:21
+msgid "Thương hiệu"
+msgstr ""
+
+#: theme/setup/theme-options.php:22
+msgid "Giới thiệu mục Thương hiệu"
+msgstr ""
+
+#: theme/setup/theme-options.php:23
+msgid "Thương hiệu dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:23
+msgid "Thiết lập logo và ảnh đại diện mặc định dùng chung cho toàn bộ trang tin và trang giới thiệu dòng họ."
+msgstr ""
+
+#: theme/setup/theme-options.php:25
+msgid "Logo chính (nền sáng)"
+msgstr ""
+
+#: theme/setup/theme-options.php:27
+msgid "Hiển thị trên thanh tiêu đề nền sáng. Để trống sẽ hiển thị tên dòng họ dạng chữ."
+msgstr ""
+
+#: theme/setup/theme-options.php:28
+msgid "Logo trắng (nền tối)"
+msgstr ""
+
+#: theme/setup/theme-options.php:30
+msgid "Hiển thị ở chân trang nền đỏ thẫm."
+msgstr ""
+
+#: theme/setup/theme-options.php:31
+msgid "Ảnh mặc định cho bài viết"
+msgstr ""
+
+#: theme/setup/theme-options.php:33
+msgid "Dùng khi bài viết tin tức chưa có ảnh đại diện riêng."
+msgstr ""
+
+#: theme/setup/theme-options.php:36
+msgid "Giao diện"
+msgstr ""
+
+#: theme/setup/theme-options.php:37
+msgid "Giới thiệu mục Giao diện"
+msgstr ""
+
+#: theme/setup/theme-options.php:38
+msgid "Khung giao diện trang web"
+msgstr ""
+
+#: theme/setup/theme-options.php:38
+msgid "Chọn kiểu khung tràn rộng (Fluid) hoặc cố định chiều rộng căn giữa (Boxed) áp dụng mặc định cho toàn trang."
+msgstr ""
+
+#: theme/setup/theme-options.php:40
+msgid "Chế độ khung giao diện"
+msgstr ""
+
+#: theme/setup/theme-options.php:42
+msgid "Fluid (Toàn chiều rộng + lề chuẩn)"
+msgstr ""
+
+#: theme/setup/theme-options.php:43
+msgid "Boxed (Cố định chiều rộng tối đa, căn giữa)"
+msgstr ""
+
+#: theme/setup/theme-options.php:46
+msgid "Mặc định dùng Fluid. Từng trang riêng lẻ vẫn có thể ghi đè trong cột bên phải trình soạn thảo."
+msgstr ""
+
+#: theme/setup/theme-options.php:49
+msgid "Dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:50
+msgid "Giới thiệu mục Dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:51
+msgid "Thông tin dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:51
+msgid "Tên dòng họ, khẩu hiệu, nhà thờ họ và ngày giỗ tổ sẽ hiển thị đồng bộ ở đầu trang, chân trang và trang liên hệ."
+msgstr ""
+
+#: theme/setup/theme-options.php:53
+msgid "Tên dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:55
+msgid "VD: Họ Hà"
+msgstr ""
+
+#: theme/setup/theme-options.php:56
+msgid "Nếu để trống sẽ lấy theo tên website trong Cài đặt → Tổng quan."
+msgstr ""
+
+#: theme/setup/theme-options.php:57
+msgid "Câu khẩu hiệu"
+msgstr ""
+
+#: theme/setup/theme-options.php:59
+msgid "VD: Uống nước nhớ nguồn"
+msgstr ""
+
+#: theme/setup/theme-options.php:60
+msgid "Tên nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:62
+msgid "VD: Nhà thờ họ Hà"
+msgstr ""
+
+#: theme/setup/theme-options.php:63
+msgid "Ngày giỗ tổ (âm lịch)"
+msgstr ""
+
+#: theme/setup/theme-options.php:65
+msgid "VD: Mùng 10 tháng 3 âm lịch"
+msgstr ""
+
+#: theme/setup/theme-options.php:66
+msgid "Ghi chú cuối trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:68
+msgid "Đoạn ghi chú ngắn hiển thị dưới chân trang (tuỳ chọn)."
+msgstr ""
+
+#: theme/setup/theme-options.php:69
+msgid "Cho phép khách xem gia phả không cần đăng nhập"
+msgstr ""
+
+#: theme/setup/theme-options.php:72
+msgid "Tắt để chỉ thành viên đã đăng nhập mới xem được."
+msgstr ""
+
+#: theme/setup/theme-options.php:75
+msgid "Liên hệ"
+msgstr ""
+
+#: theme/setup/theme-options.php:76
+msgid "Giới thiệu mục Liên hệ"
+msgstr ""
+
+#: theme/setup/theme-options.php:77
+msgid "Thông tin liên hệ ban liên lạc & nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:77
+msgid "Địa chỉ, điện thoại, email, bản đồ và liên kết mạng xã hội hiển thị tại chân trang, nút nổi và trang Liên hệ. Kênh nào bỏ trống sẽ tự động ẩn."
+msgstr ""
+
+#: theme/setup/theme-options.php:79
+msgid "Địa chỉ nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:81
+msgid "Nhập địa chỉ nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:82
+msgid "Giờ tiếp khách / mở cửa nhà thờ"
+msgstr ""
+
+#: theme/setup/theme-options.php:84
+msgid "VD: Chủ nhật, 8:00–11:00"
+msgstr ""
+
+#: theme/setup/theme-options.php:86
+msgid "Số điện thoại chính"
+msgstr ""
+
+#: theme/setup/theme-options.php:88
+msgid "VD: 0900 000 000"
+msgstr ""
+
+#: theme/setup/theme-options.php:89
+msgid "Địa chỉ email liên hệ"
+msgstr ""
+
+#: theme/setup/theme-options.php:91
+msgid "VD: lienhe@example.test"
+msgstr ""
+
+#: theme/setup/theme-options.php:93
+msgid "Danh sách số điện thoại ban liên lạc"
+msgstr ""
+
+#: theme/setup/theme-options.php:96
+msgid "Tên liên hệ / chức vụ"
+msgstr ""
+
+#: theme/setup/theme-options.php:97
+msgid "Số điện thoại"
+msgstr ""
+
+#: theme/setup/theme-options.php:101
+msgid "Mã nhúng bản đồ Google Maps (iframe)"
+msgstr ""
+
+#: theme/setup/theme-options.php:103
+msgid "Dán thẻ iframe từ Google Maps → Chia sẻ → Nhúng bản đồ (tuỳ chọn)."
+msgstr ""
+
+#: theme/setup/theme-options.php:105
+msgid "Mạng xã hội & kênh kết nối"
+msgstr ""
+
+#: theme/setup/theme-options.php:106
+msgid "Liên kết Facebook"
+msgstr ""
+
+#: theme/setup/theme-options.php:109
+msgid "Liên kết YouTube"
+msgstr ""
+
+#: theme/setup/theme-options.php:112
+msgid "Liên kết TikTok"
+msgstr ""
+
+#: theme/setup/theme-options.php:115
+msgid "Liên kết Zalo"
+msgstr ""
+
+#: theme/setup/theme-options.php:120
+msgid "Chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:121
+msgid "Giới thiệu mục Chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:122
+msgid "Liên kết nhanh ở chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:122
+msgid "Các cột liên kết bổ sung bên cạnh menu chân trang (Giao diện → Menu → Footer Menu). Tên dòng họ, địa chỉ, điện thoại, email được tự động lấy từ tab Dòng họ và Liên hệ."
+msgstr ""
+
+#: theme/setup/theme-options.php:124
+msgid "Cột liên kết 1"
+msgstr ""
+
+#: theme/setup/theme-options.php:128
+#: theme/setup/theme-options.php:139
+msgid "Tên hiển thị"
+msgstr ""
+
+#: theme/setup/theme-options.php:129
+#: theme/setup/theme-options.php:140
+msgid "Đường dẫn"
+msgstr ""
+
+#: theme/setup/theme-options.php:135
+msgid "Cột liên kết 2"
+msgstr ""
+
+#: theme/setup/theme-options.php:147
+msgid "Block Marketplace"
+msgstr ""
+
+#: theme/setup/theme-options.php:148
+msgid "Kho Block Gutenberg"
+msgstr ""
+
+#: theme/setup/theme-options.php:152
+msgid "Không tìm thấy class BlockMarketplace."
+msgstr ""
+
+#: theme/setup/theme-options.php:156
+msgid "Scripts"
+msgstr ""
+
+#: theme/setup/theme-options.php:157
+msgid "Giới thiệu mục Scripts"
+msgstr ""
+
+#: theme/setup/theme-options.php:158
+msgid "Mã nhúng Header / Footer"
+msgstr ""
+
+#: theme/setup/theme-options.php:158
+msgid "Chèn mã theo dõi vào phần đầu hoặc cuối trang công khai (ví dụ Google Analytics). Chỉ dán mã từ nguồn tin cậy."
+msgstr ""
+
+#: theme/setup/theme-options.php:160
+msgid "Mã chèn vào Header"
+msgstr ""
+
+#: theme/setup/theme-options.php:161
+msgid "Mã chèn vào Footer"
+msgstr ""
+
+#: theme/single.php:61
+msgid "Bài viết liên quan"
+msgstr ""
+
+#. translators: %s: khoảng thời gian trước
+#: theme/template-parts/comment-single.php:42
+#, php-format
+msgid "%s trước"
+msgstr ""
+
+#: theme/template-parts/comment-single.php:52
+msgid "Bình luận của bạn đang chờ duyệt."
+msgstr ""
+
+#: theme/template-parts/page-hero.php:38
+msgid "Tin tức"
+msgstr ""
+
+#. translators: %d: số phút đọc
+#: theme/template-parts/page-hero.php:104
+#, php-format
+msgid "%d phút đọc"
+msgstr ""
+
+#: theme/template-parts/share_box.php:18
+msgid "Chia sẻ bài viết:"
+msgstr ""
+
+#: theme/template-parts/share_box.php:26
+msgid "Chia sẻ lên Facebook"
+msgstr ""
+
+#: theme/template-parts/share_box.php:39
+msgid "Chia sẻ lên X"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:21
+msgid "top"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:22
+msgid "left"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:23
+msgid "bottom"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:24
+msgid "right"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:28
+msgid "Desktop"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:29
+#: block-gutenberg/utils/inspector-panels.js:43
+msgid "Tablet"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:30
+#: block-gutenberg/utils/inspector-panels.js:44
+msgid "Mobile"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:42
+msgid "PC"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:242
+msgid "Responsive"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:261
+msgid "Margin"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:308
+msgid "Padding"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:415
+msgid "Background color"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:425
+msgid "Opacity (0 = transparent)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:465
+msgid "Tiêu đề"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:497
+msgid "Phụ đề"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:532
+#: block-gutenberg/utils/inspector-panels.js:591
+msgid "Cấu hình block"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:660
+#: block-gutenberg/utils/inspector-panels.js:672
+#: block-gutenberg/utils/inspector-panels.js:685
+msgid "Spacing"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:687
+msgid "Margin top (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:695
+msgid "Margin bottom (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:705
+msgid "Padding top (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:713
+msgid "Padding bottom (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:739
+msgid "Khung"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:740
+msgid "Chế độ khung của block: Kế thừa (mặc định), Fluid (toàn rộng) hoặc Boxed (căn giữa 1440px)."
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:752
+msgid "Kế thừa"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:756
+msgid "Fluid (Toàn rộng)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:760
+msgid "Boxed (Cố định chiều rộng, căn giữa)"
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:37
+msgid "Cỡ chữ (px). Để 0 = cỡ mặc định. Tablet/Mobile để 0 sẽ dùng cỡ của màn hình lớn hơn."
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:72
+msgid "Đoạn văn (p)"
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:73
+msgid "Khối thường (div)"
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:87
+msgid "Chọn đúng thứ bậc tiêu đề của trang (chuẩn SEO): mỗi trang chỉ 1 H1, rồi H2 → H3… Không đổi giao diện."
+msgstr ""

@@ -1,0 +1,75 @@
+'use client'
+
+import { m } from 'framer-motion'
+
+import { Seal } from '@/components/ui/seal'
+import { itemVariants } from '@/context/memberDetail/memberDetailShared'
+import { useI18n } from '@/lib/i18n/useI18n'
+import { Person } from '@/types'
+
+interface MemberNameHeaderProps {
+  person: Person
+  fullName: string
+  isDeceased: boolean
+}
+
+export default function MemberNameHeader({
+  person,
+  fullName,
+  isDeceased
+}: MemberNameHeaderProps) {
+  const { t } = useI18n()
+  return (
+    <m.div
+      variants={itemVariants}
+      className='flex flex-col items-start justify-between sm:flex-row sm:items-center'>
+      <div>
+        <h1 className='flex flex-wrap items-center gap-2 font-display text-2xl font-semibold text-ink sm:gap-3 sm:text-3xl'>
+          {fullName}
+          {isDeceased && (
+            <span className='vui-tag font-sans whitespace-nowrap'>
+              {t('deceased')}
+            </span>
+          )}
+          {person.is_in_law && (
+            <span
+              className='vui-tag font-sans whitespace-nowrap'
+              data-tone={
+                person.gender === 'female'
+                  ? 'highlight'
+                  : person.gender === 'male'
+                  ? 'info'
+                  : undefined
+              }>
+              {person.gender === 'female'
+                ? t('daughterInLaw')
+                : person.gender === 'male'
+                ? t('sonInLaw')
+                : t('inLawOther')}
+            </span>
+          )}
+          {person.birth_order != null && !person.is_in_law && (
+            <span className='vui-tag font-sans whitespace-nowrap'>
+              {person.birth_order === 1
+                ? t('firstChild')
+                : t('nthChild', { count: person.birth_order })}
+            </span>
+          )}
+          {person.generation != null && (
+            <Seal
+              size='sm'
+              label={t('generationLabel', { generation: person.generation })}>
+              {person.generation}
+            </Seal>
+          )}
+        </h1>
+        {person.other_names && (
+          <p className='mt-1.5 text-sm text-ink-muted'>
+            {t('otherNames')}:{' '}
+            <span className='font-medium text-ink'>{person.other_names}</span>
+          </p>
+        )}
+      </div>
+    </m.div>
+  )
+}

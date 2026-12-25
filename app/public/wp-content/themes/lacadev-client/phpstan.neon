@@ -1,0 +1,16 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 1
+    phpVersion: 80100
+    paths:
+        - app/src
+    excludePaths:
+        analyseAndScan:
+            - app/src/Databases/DB.php (?)
+            - app/src/Models/Post.php (?)
+        # Module Shop cần stub WooCommerce (CI chưa cài) — bỏ khỏi phân tích, vẫn quét để biết class.
+        analyse:
+            - app/src/Features/Shop
+    reportUnmatchedIgnoredErrors: false

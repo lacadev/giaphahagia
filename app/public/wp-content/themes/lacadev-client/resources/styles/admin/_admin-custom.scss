@@ -1,0 +1,391 @@
+@use "../theme/abstracts/variables.scss" as *;
+@use "../theme/abstracts/mixin.scss" as *;
+
+// ============================================================
+// LacaDev Admin UI — Dark Sidebar Minimalism
+// ============================================================
+
+// ─── Base ────────────────────────────────────────────────────
+
+body.wp-admin {
+  background: var(--laca-bg-subtle);
+  font-family: var(--laca-font) !important;
+}
+
+h1.wp-block-post-title {
+  line-height: 1.3 !important;
+  margin-bottom: 3rem !important;
+  text-align: center !important;
+}
+// (Các khối Admin Bar, Sidebar, Core Controls, Postbox, WP List Table, Notices đã được chuẩn hoá vào skins/_wp-chrome.scss và skins/_wp-core.scss)
+
+
+// ─── LacaDev Dashboard Widgets ───────────────────────────────
+
+.laca-stat-card {
+  background: var(--laca-bg);
+  border-radius: 12px;
+  padding: 20px 24px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  .laca-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--laca-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .laca-stat-number {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--laca-fg);
+    line-height: 1;
+  }
+
+  .laca-stat-label {
+    font-size: 12px;
+    color: rgba(0,0,0,0.48);
+    margin-top: 2px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+// ─── LacaDev AI Chat ─────────────────────────────────────────
+
+.laca-ai-chat-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 99999;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--laca-accent);
+  color: var(--laca-bg);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(46, 162, 204, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+
+  svg { width: 22px; height: 22px; }
+
+  &:hover {
+    transform: scale(1.12);
+    box-shadow: 0 6px 28px rgba(46, 162, 204, 0.55);
+  }
+
+  &.laca-ai-open {
+    transform: rotate(45deg) scale(0.95);
+    background: var(--laca-fg);
+  }
+}
+
+.laca-ai-chat-window {
+  position: fixed;
+  bottom: 92px;
+  right: 28px;
+  z-index: 99998;
+  width: 360px;
+  max-height: 520px;
+  background: var(--laca-bg);
+  border-radius: 16px;
+  box-shadow: 0 16px 60px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.06);
+  transform: translateY(20px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+
+  &.laca-ai-visible {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  @include maxWidth($sm) {
+    width: calc(100vw - 24px);
+    right: 12px;
+    bottom: 80px;
+  }
+}
+
+.laca-ai-chat-header {
+  background: var(--laca-fg);
+  color: var(--laca-bg);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+
+  .laca-ai-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .laca-ai-title {
+    flex: 1;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .laca-ai-context {
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .laca-ai-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--laca-success);
+    flex-shrink: 0;
+
+    &.laca-ai-thinking {
+      animation: laca-pulse 1.2s ease-in-out infinite;
+      background: var(--laca-warning);
+    }
+  }
+}
+
+.laca-ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 200px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.1) transparent;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.12);
+    border-radius: 4px;
+  }
+}
+
+.laca-ai-msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  animation: laca-msg-in 0.2s ease;
+
+  &--user {
+    align-self: flex-end;
+    background: var(--laca-accent);
+    color: var(--laca-bg);
+    border-radius: 12px 12px 3px 12px;
+  }
+
+  &--ai {
+    align-self: flex-start;
+    background: var(--laca-bg-muted);
+    color: var(--laca-fg);
+    border-radius: 12px 12px 12px 3px;
+
+    code {
+      background: rgba(0,0,0,0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+  }
+
+  &--thinking {
+    align-self: flex-start;
+    background: var(--laca-bg-muted);
+    color: rgba(0,0,0,0.4);
+    border-radius: 12px 12px 12px 3px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 12px 16px;
+
+    span {
+      width: 6px;
+      height: 6px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 50%;
+      animation: laca-dots 1.2s ease-in-out infinite;
+
+      &:nth-child(2) { animation-delay: 0.2s; }
+      &:nth-child(3) { animation-delay: 0.4s; }
+    }
+  }
+}
+
+.laca-ai-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 160px;
+  gap: 8px;
+  color: rgba(0,0,0,0.3);
+  font-size: 13px;
+  text-align: center;
+
+  .laca-ai-empty-icon {
+    font-size: 36px;
+    opacity: 0.5;
+  }
+}
+
+.laca-ai-chat-footer {
+  padding: 12px 14px;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+
+  textarea {
+    flex: 1;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: $themeFont;
+    resize: none;
+    outline: none;
+    min-height: 40px;
+    max-height: 100px;
+    transition: border-color 0.15s ease;
+    color: var(--laca-fg);
+
+    &:focus { border-color: var(--laca-accent); }
+    &::placeholder { color: rgba(0,0,0,0.3); }
+  }
+
+  button {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--laca-accent);
+    color: var(--laca-bg);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    align-self: flex-end;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+
+    &:hover:not(:disabled) {
+      opacity: 0.88;
+      transform: scale(1.08);
+    }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    svg { width: 16px; height: 16px; }
+  }
+}
+
+// ─── Project Charts ──────────────────────────────────────────
+
+#laca-project-charts-widget {
+  background: var(--laca-bg, #fff);
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid var(--laca-border, rgba(0,0,0,0.06));
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.laca-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 24px;
+  margin-top: 16px;
+
+  @include maxWidth($lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.laca-chart-panel {
+  h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--laca-fg-muted, rgba(0,0,0,0.55));
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 12px;
+  }
+
+  canvas {
+    max-height: 220px;
+  }
+}
+
+// ─── Keyframes ───────────────────────────────────────────────
+
+@keyframes laca-dots {
+  0%, 80%, 100% { transform: scale(1); opacity: 0.5; }
+  40%            { transform: scale(1.3); opacity: 1; }
+}
+
+@keyframes laca-msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes laca-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+// ─── Thumbnail Column (extracted from hooks.php) ─────────────
+
+.thumbnail-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.thumbnail-preview {
+  max-width: 5rem;
+  max-height: 5rem;
+  display: block;
+}
+
+// Column-specific styles are maintained in _admin-column-style.scss
+
+#wpadminbar .quicklinks #wp-admin-bar-woocommerce-site-visibility-badge a.ab-item {
+  background-color: transparent !important;
+}

@@ -1,0 +1,1286 @@
+/* ── Wrap & header ────────────────────────────────────────────────── */
+.laca-cf-wrap {
+    max-width: 100%;
+}
+
+.laca-cf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    gap: 15px;
+
+    h1 { margin: 0 0 5px; }
+}
+
+.laca-cf-subtitle { margin: 0; color: var(--laca-fg-muted); }
+.laca-cf-btn-new { white-space: nowrap; }
+
+.laca-cf-notice {
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    border-left: 4px solid;
+
+    &--success {
+        background: var(--laca-success-bg);
+        border-color: var(--laca-success);
+        color: var(--laca-success);
+    }
+    
+    &--error {
+        background: var(--laca-danger-bg);
+        border-color: var(--laca-danger);
+        color: var(--laca-danger);
+    }
+
+    &--warning {
+        background: var(--laca-warning-bg);
+        border-color: var(--laca-warning);
+        color: var(--laca-warning);
+    }
+}
+
+.laca-cf-empty {
+    padding: 30px;
+    text-align: center;
+    background: var(--laca-bg-subtle);
+    border: 1px dashed var(--laca-border);
+    border-radius: 4px;
+}
+
+.laca-cf-table {
+    th, td { vertical-align: middle; }
+}
+
+.laca-cf-row-unread {
+    background: var(--laca-warning-bg) !important;
+    font-weight: 600;
+}
+
+.laca-cf-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+
+    &--unread { background: var(--laca-danger); color: var(--laca-bg); }
+    &--total  { background: var(--laca-accent); color: var(--laca-bg); padding: 5px 12px; font-size: 14px; }
+}
+
+.laca-cf-shortcode {
+    background: var(--laca-bg-muted);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+/* ── Page grid ────────────────────────────────────────────────────── */
+.laca-cf-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    align-items: start;
+}
+
+.laca-cf-col-main, 
+.laca-cf-col-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.laca-cf-card {
+    background: var(--laca-bg);
+    border: 1px solid var(--laca-border);
+    border-radius: 4px;
+    padding: 20px;
+
+    h2 {
+        margin-top: 0;
+        font-size: 16px;
+        border-bottom: 1px solid var(--laca-border);
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+}
+
+/* ── Rows builder ─────────────────────────────────────────────────── */
+.laca-cf-rows-builder {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.laca-cf-fields-empty {
+    color: var(--laca-fg-subtle);
+    text-align: center;
+    padding: 24px;
+    background: var(--laca-bg-subtle);
+    border: 1px dashed var(--laca-border);
+    border-radius: 4px;
+    margin: 0 0 12px;
+}
+
+/* Layout row */
+.laca-cf-layout-row {
+    border: 1px solid var(--laca-border);
+    border-radius: 6px;
+    background: var(--laca-bg-subtle);
+    overflow: hidden;
+}
+
+.laca-cf-row-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    background: var(--laca-bg-muted);
+    border-bottom: 1px solid var(--laca-border);
+}
+
+.lcf-row-drag-handle {
+    cursor: grab;
+    color: var(--laca-fg-subtle);
+    flex-shrink: 0;
+    padding: 4px 4px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+
+    &:hover { color: var(--laca-accent); background: var(--laca-accent-subtle); cursor: grab; }
+    &:active { cursor: grabbing; }
+}
+
+.lcf-row-label {
+    flex: 1;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--laca-fg-muted);
+    letter-spacing: 0.02em;
+}
+
+.lcf-remove-row-btn,
+.lcf-remove-field-btn {
+    padding: 2px 8px;
+    border: 1px solid var(--laca-danger);
+    background: var(--laca-bg);
+    color: var(--laca-danger);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    white-space: nowrap;
+
+    &:hover { background: var(--laca-danger-bg); }
+}
+
+.lcf-remove-field-btn {
+    padding: 1px 6px;
+    flex-shrink: 0;
+    line-height: 1.5;
+}
+
+// Trước đây chưa có style riêng — dùng mặc định của trình duyệt (không
+// khớp với nút Xoá bên cạnh, trông như 2 phong cách khác nhau).
+.lcf-duplicate-field-btn {
+    padding: 1px 7px;
+    flex-shrink: 0;
+    line-height: 1.5;
+    border: 1px solid var(--laca-accent);
+    background: var(--laca-bg);
+    color: var(--laca-accent);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    white-space: nowrap;
+
+    &:hover { background: var(--laca-accent-subtle); }
+}
+
+/* Column slots */
+.laca-cf-row-content {
+    display: flex;
+    gap: 0;
+    min-height: 80px;
+}
+
+.laca-cf-col-slot {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px dashed var(--laca-border);
+
+    &:last-child { border-right: none; }
+}
+
+.laca-cf-col-header {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--laca-fg-muted);
+    background: var(--laca-bg-muted);
+    border-bottom: 1px dashed var(--laca-border);
+    text-align: center;
+    letter-spacing: 0.02em;
+}
+
+.laca-cf-col-drop {
+    flex: 1;
+    min-height: 60px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: background 0.15s;
+
+    &.sortable-over { background: var(--laca-accent-subtle); }
+}
+
+.lcf-col-empty-hint {
+    border: 1px dashed var(--laca-border);
+    border-radius: 4px;
+    padding: 12px 10px;
+    text-align: center;
+    color: var(--laca-fg-subtle);
+    font-size: 11px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.laca-cf-col-add-field {
+    padding: 8px 10px;
+    border-top: 1px dashed var(--laca-border);
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    background: var(--laca-bg-muted);
+
+    // select và button trước đây cùng khai báo height:26px nhưng <select>
+    // vẫn cao hơn button trên thực tế — do <select> mặc định box-sizing:
+    // content-box (border/padding CỘNG THÊM vào height thay vì nằm trong),
+    // trong khi <button> lại theo border-box — ép box-sizing giống nhau cho
+    // cả 2 mới thực sự bằng chiều cao.
+    select,
+    button {
+        box-sizing: border-box;
+        height: 40px;
+        font-size: 16px !important;
+        font-weight: 500 !important;
+    }
+
+    select {
+        flex: 1;
+        font-size: 12px;
+        padding: 0 8px;
+        border: 1px solid var(--laca-border);
+        border-radius: 4px;
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 14px;
+        font-size: 12px;
+        background: var(--laca-accent);
+        color: var(--laca-bg);
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        font-weight: 600;
+
+        &:hover { background: var(--laca-accent-hover); }
+    }
+
+    // Dấu "+" to hơn hẳn chữ "Field" bên cạnh — nhìn rõ đây là nút thêm mới,
+    // không bị lẫn với các nút/chữ khác trong hàng.
+    .lcf-add-field-plus {
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1;
+    }
+}
+
+/* ── Field card (accordion) ───────────────────────────────────────── */
+.laca-cf-field-card {
+    border: 1px solid var(--laca-border);
+    border-radius: 4px;
+    background: var(--laca-bg);
+    overflow: hidden;
+
+    &.is-open {
+        .lcf-toggle-icon { transform: rotate(180deg); }
+        .laca-cf-field-card-body { display: block; }
+    }
+}
+
+.laca-cf-field-card-header {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 9px;
+    background: var(--laca-bg-subtle);
+    cursor: pointer;
+    user-select: none;
+
+    &:hover { background: var(--laca-bg-muted); }
+}
+
+.lcf-field-drag-handle {
+    cursor: grab;
+    color: var(--laca-border);
+    flex-shrink: 0;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+
+    &:hover { color: var(--laca-accent); cursor: grab; }
+    &:active { cursor: grabbing; }
+}
+
+.lcf-type-badge {
+    background: var(--laca-accent);
+    color: var(--laca-bg);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+}
+
+.lcf-label-preview {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lcf-badge-vis {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    white-space: nowrap;
+    line-height: 1.3;
+    vertical-align: middle;
+
+    &.is-shown {
+        background: var(--laca-success-bg);
+        color: var(--laca-success);
+        border: 1px solid var(--laca-success-bg);
+    }
+
+    &.is-hidden {
+        background: var(--laca-bg-muted);
+        color: var(--laca-fg-muted);
+        border: 1px solid var(--laca-border);
+    }
+}
+
+.lcf-toggle-icon {
+    color: var(--laca-fg-subtle);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.laca-cf-field-card-body {
+    display: none;
+    padding: 11px 12px;
+    border-top: 1px solid var(--laca-border);
+    background: var(--laca-bg);
+}
+
+/* Field inputs inside accordion */
+.lcf-field-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lcf-input-grid {
+    display: grid;
+    gap: 10px;
+
+    &--70-30 {
+        grid-template-columns: 6.2fr 3.8fr;
+        align-items: end;
+
+        @media (max-width: 640px) {
+            grid-template-columns: 1fr;
+            align-items: stretch;
+        }
+    }
+
+    &--50-50 {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+
+        @media (max-width: 640px) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.lcf-checkbox-wrap {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    padding-bottom: 3px;
+
+    &.lcf-checkboxes-col {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 5px;
+        min-height: auto;
+        padding-bottom: 2px;
+    }
+}
+
+.lcf-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--laca-fg);
+    user-select: none;
+    line-height: 1.3;
+
+    input[type="checkbox"] {
+        margin: 0;
+        cursor: pointer;
+    }
+}
+
+.lcf-input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.lcf-label {
+    font-size: 12px;
+    font-weight: 600;
+    display: block;
+}
+
+.lcf-name-hint {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--laca-fg-subtle);
+}
+
+/* ── Field "content" — toolbar đậm/nghiêng/link ─────────────────────── */
+.lcf-content-toolbar {
+    display: flex;
+    gap: 6px;
+    margin: 4px 0 6px;
+
+    button {
+        padding: 4px 10px;
+        font-size: 12px;
+        border: 1px solid var(--laca-border);
+        background: var(--laca-bg);
+        border-radius: 3px;
+        cursor: pointer;
+
+        &:hover { background: var(--laca-bg-muted); }
+    }
+}
+
+/* ── Dịch sang ngôn ngữ khác (i18n) cho từng field ──────────────────── */
+.lcf-i18n-wrap {
+    margin-top: 10px;
+    border-top: 1px dashed var(--laca-border);
+    padding-top: 8px;
+}
+
+.lcf-i18n-toggle {
+    width: 100%;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px dashed var(--laca-accent);
+    background: var(--laca-accent-subtle);
+    color: var(--laca-accent);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+
+    &:hover { background: var(--laca-accent-subtle); }
+}
+
+.lcf-i18n-block {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--laca-bg-subtle);
+    border: 1px solid var(--laca-border);
+    border-radius: 4px;
+}
+
+.lcf-i18n-wrap.is-open .lcf-i18n-block { display: flex; }
+
+.lcf-i18n-lang-group {
+    padding: 8px 10px;
+    background: var(--laca-bg);
+    border: 1px solid var(--laca-border);
+    border-radius: 4px;
+}
+
+.lcf-i18n-lang-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+
+    span {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--laca-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+}
+
+.lcf-i18n-ai-btn {
+    padding: 3px 9px;
+    border: 1px solid var(--laca-accent);
+    background: var(--laca-accent-subtle);
+    color: var(--laca-accent);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover { background: var(--laca-accent-subtle); }
+    &:disabled { opacity: 0.6; cursor: default; }
+}
+
+/* ── Add-row palette ──────────────────────────────────────────────── */
+.laca-cf-add-row-palette {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--laca-border);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.lcf-palette-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--laca-fg-muted);
+    white-space: nowrap;
+}
+
+.lcf-add-row-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--laca-accent);
+    background: var(--laca-bg);
+    color: var(--laca-accent);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+
+    &:hover { background: var(--laca-accent-subtle); }
+}
+
+/* Mini column-layout preview icons inside buttons */
+.lcf-row-preview {
+    display: inline-flex;
+    gap: 1px;
+    align-items: center;
+    height: 14px;
+
+    &::before, &::after {
+        content: '';
+        display: block;
+        background: var(--laca-accent);
+        border-radius: 1px;
+        height: 14px;
+    }
+}
+
+.lcf-rp-1::before  { width: 18px; }
+.lcf-rp-2::before  { width: 9px; } .lcf-rp-2::after  { width: 9px; }
+.lcf-rp-3 { gap: 1px; }
+.lcf-rp-3::before  { width: 6px; } .lcf-rp-3::after  { width: 6px; }
+.lcf-rp-3 span::before { content:''; display:block; width:6px; height:14px; background:var(--laca-accent); border-radius:1px; }
+.lcf-rp-4::before  { width: 5px; } .lcf-rp-4::after  { width: 5px; }
+.lcf-rp-1-2::before { width: 6px; } .lcf-rp-1-2::after { width: 12px; }
+.lcf-rp-2-1::before { width: 12px; } .lcf-rp-2-1::after { width: 6px; }
+
+
+/* ── Drag states ──────────────────────────────────────────────────── */
+.lcf-ghost    { opacity: 0.3; background: var(--laca-accent-subtle) !important; }
+.lcf-dragging { opacity: 0.85; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+
+
+/* ── Email cards ──────────────────────────────────────────────────── */
+.laca-cf-field-group {
+    margin-bottom: 12px;
+
+    label {
+        display: block;
+        font-weight: 600;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+}
+
+.laca-cf-email-body {
+    font-family: monospace;
+    font-size: 12px;
+    resize: vertical;
+}
+
+/* ── Email Mode Switcher & Toolbars ────────────────────────────────── */
+.lcf-email-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    .lcf-email-section-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--laca-fg);
+    }
+}
+
+.lcf-email-mode-toggle {
+    display: inline-flex;
+    background: var(--laca-bg-muted);
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid var(--laca-border);
+    gap: 2px;
+
+    .lcf-mode-btn {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        border: none;
+        background: transparent;
+        color: var(--laca-fg-muted);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        &:hover {
+            color: var(--laca-fg);
+        }
+
+        &.is-active {
+            background: var(--laca-bg);
+            color: var(--laca-fg);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+    }
+}
+
+.lcf-email-body-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+
+    .lcf-form-label {
+        margin-bottom: 0;
+    }
+}
+
+.lcf-email-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    button {
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--laca-bg);
+        border: 1px solid var(--laca-border);
+        border-radius: 4px;
+        color: var(--laca-fg);
+        cursor: pointer;
+        line-height: 1.4;
+        transition: all 0.15s ease;
+
+        &:hover {
+            background: var(--laca-bg-subtle);
+            border-color: var(--laca-fg-subtle);
+            color: var(--laca-fg);
+        }
+    }
+
+    .lcf-btn-allfields {
+        background: var(--laca-success-bg);
+        border-color: var(--laca-success);
+        color: var(--laca-success);
+
+        &:hover {
+            background: var(--laca-success-bg);
+            border-color: var(--laca-success);
+            color: var(--laca-success);
+        }
+    }
+}
+
+.lcf-email-mode-hint {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: var(--laca-fg-muted);
+}
+
+.lcf-email-vars-box {
+    background: var(--laca-accent-subtle);
+    border: 1px solid var(--laca-accent-muted);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+
+    .lcf-email-vars-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed var(--laca-accent-muted);
+
+        .lcf-email-vars-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--laca-fg);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lcf-email-vars-tip {
+            font-size: 11px;
+            color: var(--laca-fg-muted);
+            font-style: italic;
+        }
+    }
+
+    .lcf-email-vars-section {
+        margin-bottom: 10px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        .lcf-email-vars-subhead {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--laca-fg-muted);
+            margin-bottom: 6px;
+        }
+    }
+
+    .lcf-email-vars-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .lcf-email-vars-empty {
+        font-size: 12px;
+        color: var(--laca-fg-subtle);
+        font-style: italic;
+    }
+
+    .lcf-var-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--laca-bg);
+        border: 1px solid var(--laca-accent-muted);
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-size: 12px;
+        line-height: 1.3;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        user-select: none;
+        outline: none;
+        color: var(--laca-fg);
+        font-family: inherit;
+
+        code {
+            background: var(--laca-accent-subtle);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: var(--laca-accent-fg);
+            font-weight: 700;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .lcf-var-label {
+            color: var(--laca-fg-muted);
+            font-size: 11px;
+        }
+
+        &:hover {
+            background: var(--laca-accent-subtle);
+            border-color: var(--laca-accent);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 115, 170, 0.15);
+
+            code {
+                color: var(--laca-accent-fg);
+                background: var(--laca-accent-subtle);
+            }
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+
+        &.is-copied {
+            background: var(--laca-success-bg);
+            border-color: var(--laca-success);
+            color: var(--laca-success);
+
+            code {
+                background: var(--laca-success-bg);
+                color: var(--laca-success);
+            }
+
+            .lcf-var-label {
+                color: var(--laca-success);
+                font-weight: 600;
+            }
+        }
+
+        &.is-system {
+            background: var(--laca-bg-subtle);
+            border-color: var(--laca-border);
+
+            code {
+                background: var(--laca-bg-muted);
+                color: var(--laca-fg-muted);
+            }
+
+            &:hover {
+                background: var(--laca-bg-muted);
+                border-color: var(--laca-fg-subtle);
+            }
+        }
+
+        &.is-all-fields {
+            background: var(--laca-success-bg);
+            border-color: var(--laca-success);
+
+            code {
+                background: var(--laca-success-bg);
+                color: var(--laca-success);
+                font-weight: 800;
+            }
+
+            .lcf-var-badge {
+                color: var(--laca-success);
+                font-weight: 700;
+            }
+
+            &:hover {
+                background: var(--laca-success-bg);
+                border-color: var(--laca-success);
+                box-shadow: 0 2px 4px rgba(34, 197, 94, 0.2);
+            }
+        }
+    }
+}
+
+.laca-cf-var-hint {
+    background: var(--laca-accent-subtle);
+    border: 1px solid var(--laca-accent-muted);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-top: 10px;
+
+    code {
+        background: var(--laca-accent-subtle);
+        padding: 1px 4px;
+        border-radius: 3px;
+        margin-right: 3px;
+        font-size: 11px;
+    }
+}
+
+.required { color: var(--laca-danger); }
+
+
+/* ── Builder shell and preview additions ───────────────────────────── */
+.laca-cf-builder-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    align-items: start;
+    border: 1px solid var(--laca-border);
+    border-radius: 6px;
+    background: var(--laca-bg-muted);
+}
+
+.laca-cf-builder-controls {
+    background: var(--laca-bg);
+    border-right: 1px solid var(--laca-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.laca-cf-builder-preview {
+    background: var(--laca-bg-subtle);
+    position: sticky;
+    top: 32px;
+    height: calc(100vh - 100px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.lcf-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--laca-border);
+    background: var(--laca-bg-subtle);
+    flex-shrink: 0;
+}
+
+.lcf-tab-btn {
+    flex: 1;
+    padding: 10px 6px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--laca-fg-muted);
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+
+    &:hover {
+        color: var(--laca-accent);
+        background: var(--laca-bg-muted);
+    }
+
+    &.is-active {
+        color: var(--laca-accent);
+        border-bottom-color: var(--laca-accent);
+        background: var(--laca-bg);
+    }
+}
+
+.lcf-tab-panel {
+    display: none;
+    flex: 1;
+
+    &.is-active {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.lcf-panel-inner {
+    padding: 16px;
+    flex: 1;
+}
+
+.lcf-form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--laca-fg);
+}
+
+.lcf-actions-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--laca-border);
+    background: var(--laca-bg-subtle);
+    flex-shrink: 0;
+    position: sticky;
+    bottom: 0;
+    z-index: 1000;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+}
+
+.lcf-style-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.lcf-color-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    input[type=color] {
+        width: 36px;
+        height: 32px;
+        padding: 2px;
+        border: 1px solid var(--laca-border);
+        border-radius: 4px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+}
+
+.lcf-color-text {
+    width: 80px;
+    font-size: 12px;
+    padding: 5px 8px;
+    border: 1px solid var(--laca-border);
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+.lcf-range-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    input[type=range] { flex: 1; }
+}
+
+.lcf-range-num {
+    width: 48px;
+    font-size: 12px;
+    padding: 4px 6px;
+    border: 1px solid var(--laca-border);
+    border-radius: 4px;
+    text-align: center;
+}
+
+.lcf-range-unit {
+    font-size: 11px;
+    color: var(--laca-fg-muted);
+}
+
+.lcf-email-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--laca-border);
+    color: var(--laca-fg);
+}
+
+.lcf-preview-switcher {
+    display: flex;
+    border-bottom: 1px solid var(--laca-border);
+    background: var(--laca-border);
+    flex-shrink: 0;
+}
+
+.lcf-pv-tab {
+    flex: 1;
+    padding: 9px 8px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--laca-fg-muted);
+    transition: color .15s, border-color .15s;
+
+    &:hover { color: var(--laca-accent); }
+    &.is-active {
+        color: var(--laca-accent);
+        border-bottom-color: var(--laca-accent);
+        background: var(--laca-bg-subtle);
+    }
+}
+
+.lcf-preview-viewport {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.lcf-pv-panel {
+    display: none;
+    
+    &.is-active { display: block; }
+}
+
+.lcf-pv-form-wrap { padding: 20px; }
+.lcf-pv-email-wrap { padding: 16px; }
+
+.lcf-pv-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lcf-pv-row { align-items: start; }
+.lcf-pv-field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.lcf-pv-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lcf-label-color, var(--laca-fg));
+    display: var(--lcf-label-display, block);
+}
+
+.lcf-pv-input {
+    width: 100%;
+    padding: var(--lcf-input-spacing, 9px 12px) !important;
+    border: 1px solid var(--lcf-input-border, var(--laca-border)) !important;
+    border-radius: var(--lcf-input-radius, 6px) !important;
+    font-size: 13px;
+    box-sizing: border-box;
+    background: var(--laca-bg);
+    font-family: inherit;
+
+    &:focus {
+        outline: none;
+        border-color: var(--lcf-primary, var(--laca-accent)) !important;
+    }
+}
+
+.lcf-pv-content {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--laca-fg);
+
+    a { color: var(--lcf-primary, var(--laca-accent)); }
+}
+
+.lcf-pv-btn {
+    padding: 10px 24px;
+    background: var(--lcf-primary, var(--laca-accent));
+    color: var(--laca-bg);
+    border: none;
+    border-radius: var(--lcf-btn-radius, 6px);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: default;
+}
+
+.lcf-pv-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--laca-fg-subtle);
+    font-size: 13px;
+}
+
+.lcf-pv-email-content {
+    background: var(--laca-bg);
+    border: 1px solid var(--laca-border);
+    border-radius: 6px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 500px;
+    overflow-y: auto;
+
+    &.is-html { white-space: normal; }
+}
+
+@media (max-width: 1200px) {
+    .laca-cf-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1100px) {
+    .laca-cf-builder-shell { grid-template-columns: 1fr; }
+    .laca-cf-builder-controls {
+        position: static;
+        min-height: 500px;
+    }
+    .laca-cf-builder-preview {
+        position: static;
+        height: auto;
+        max-height: 500px;
+        border-top: 1px solid var(--laca-border);
+    }
+}
+
+// ─── Contact Form Helper & Utility Classes (Chakra Tokens) ───────────
+.lcf-small-normal { font-weight: 400; }
+
+.lcf-popup-defaults-panel {
+    background: var(--laca-bg);
+    border: 1px solid var(--laca-border);
+    border-radius: var(--laca-radius-l3);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.lcf-col-full { grid-column: 1 / -1; }
+.lcf-section-title-space { margin: 18px 0 4px; }
+.lcf-section-title-sm { margin: 14px 0 4px; }
+.lcf-checkbox-spaced { margin: 0 0 10px; }
+.lcf-help-spaced { margin: 0 0 10px; }
+
+.lcf-dashicon-tag {
+    font-size: 16px;
+    line-height: 1.2;
+    width: 16px;
+    height: 16px;
+}
+
+.lcf-cursor-pointer { cursor: pointer; }
+.lcf-inline-form { display: inline; }
+
+.lcf-sub-header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.lcf-mt-6 { margin-top: 6px; }
+.lcf-mt-20 { margin-top: 20px; }
+.lcf-mt-24 { margin-top: 24px; }
+.lcf-mb-12 { margin-bottom: 12px; }
+.lcf-ml-8 { margin-left: 8px; }
+.lcf-contents { display: contents; }
+

@@ -1,0 +1,79 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.gp-single-page {
+  padding: rem(40) 0 rem(64);
+}
+
+.gp-single-article {
+  max-width: rem(780);
+  margin-inline: auto;
+  background: $surfaceBg;
+  border: 1px solid $borderColor;
+  border-radius: $radiusCard;
+  padding: rem(36);
+
+  &__featured {
+    margin: 0 0 rem(28);
+    border-radius: $radiusSm;
+    overflow: hidden;
+  }
+
+  &__img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  &__content {
+    max-width: 72ch;
+    margin-inline: auto;
+    font-size: rem(17);
+    line-height: 1.75;
+    color: $textColor;
+
+    h2 {
+      margin-top: rem(28);
+      margin-bottom: rem(12);
+      color: $primaryColor;
+
+      @include resFont(rem(21), rem(26));
+    }
+
+    h3 {
+      margin-top: rem(22);
+      margin-bottom: rem(10);
+      color: $darkColor;
+
+      @include resFont(rem(18), rem(21));
+    }
+
+    p {
+      margin-bottom: rem(16);
+    }
+  }
+
+  &__footer {
+    margin-top: rem(32);
+    padding-top: rem(20);
+    border-top: 1px solid $borderColor;
+  }
+
+  @include maxWidth($sm) {
+    padding: rem(20);
+  }
+}
+
+.gp-related-posts {
+  max-width: rem(1160);
+  margin: rem(48) auto 0;
+
+  &__title {
+    margin: 0 0 rem(8);
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $darkColor;
+
+    @include resFont(rem(22), rem(28));
+  }
+}

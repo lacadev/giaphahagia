@@ -1,0 +1,80 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(8);
+  min-height: rem(44);
+  padding: 0 rem(20);
+  border-radius: $radiusPill;
+  font-family: $mainFont;
+  font-weight: $semiBold;
+  font-size: rem(15);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+  line-height: 1;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px $focusRing;
+  }
+
+  &--primary {
+    background: $primaryColor;
+    color: $onPrimary !important;
+
+    &:hover {
+      background: $primaryHover;
+      color: $onPrimary !important;
+    }
+  }
+
+  &--outline {
+    border-color: $borderStrong;
+    color: $darkColor !important;
+    background: $surfaceBg;
+
+    &:hover {
+      background: $bgDeep;
+      color: $darkColor !important;
+    }
+  }
+
+  &--white {
+    background: $onPrimary;
+    color: $primaryColor !important;
+
+    &:hover {
+      background: $accentSoft;
+      color: $primaryHover !important;
+    }
+  }
+
+  &--ghost-light {
+    border-color: rgba($onPrimary, 0.7);
+    color: $onPrimary !important;
+    background: transparent;
+
+    &:hover {
+      background: rgba($onPrimary, 0.14);
+      color: $onPrimary !important;
+    }
+  }
+
+  &--sm {
+    min-height: rem(36);
+    padding: 0 rem(14);
+    font-size: rem(14);
+  }
+
+  &--lg {
+    min-height: rem(46);
+    padding: 0 rem(24);
+    font-size: rem(15);
+  }
+}

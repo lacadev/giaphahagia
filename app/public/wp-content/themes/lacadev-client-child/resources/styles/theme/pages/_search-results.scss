@@ -1,0 +1,93 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.search-results-page {
+  &__subtitle {
+    margin: rem(10) 0 0;
+    color: $mutedColor;
+    font-size: rem(15);
+  }
+
+  &__body {
+    padding-top: rem(32);
+    padding-bottom: rem(64);
+  }
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: rem(16);
+    margin: 0 0 rem(32);
+    padding-bottom: rem(14);
+    border-bottom: 1px solid $borderColor;
+  }
+
+  &__tab {
+    font-family: $subFont;
+    font-size: rem(15);
+    font-weight: $semiBold;
+    color: $mutedColor;
+    text-decoration: none;
+    padding-bottom: rem(4);
+    border-bottom: 2px solid transparent;
+
+    &:hover,
+    &.is-active {
+      color: $primaryColor;
+      border-color: $primaryColor;
+    }
+  }
+
+  &__empty {
+    padding: rem(48) rem(24);
+    text-align: center;
+    background: $cardBg;
+    border: 1px solid $borderColor;
+    border-radius: $rLg;
+    color: $mutedColor;
+
+    h2 {
+      margin: 0 0 rem(8);
+      font-size: rem(22);
+      color: $darkColor;
+    }
+  }
+}
+
+.search-section {
+  margin-bottom: rem(48);
+  scroll-margin-top: rem(96);
+
+  &__title {
+    margin: 0 0 rem(20);
+    font-family: $subFont;
+    font-size: rem(22);
+    color: $primaryDark;
+  }
+
+  &__count {
+    font-family: $mainFont;
+    font-weight: $regular;
+    font-size: rem(14);
+    color: $mutedColor;
+  }
+
+  .list-post {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: rem(24);
+
+    @include maxWidth($lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include maxWidth($sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .load-more-container {
+    text-align: center;
+    margin-top: rem(28);
+  }
+}

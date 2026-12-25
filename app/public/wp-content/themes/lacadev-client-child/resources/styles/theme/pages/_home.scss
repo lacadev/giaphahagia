@@ -1,0 +1,723 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+// Hoa văn dùng chung trên trang công khai
+.gp-motif-band {
+  width: 100%;
+  line-height: 0;
+  color: $motifColor;
+  opacity: 0.55;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.gp-motif-lotus {
+  display: inline-flex;
+  align-items: center;
+  color: $accentColor;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.gp-eyebrow {
+  margin: 0;
+  font-family: $mainFont;
+  font-size: rem(13);
+  font-weight: $semiBold;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $accentText;
+}
+
+.gp-sec-title {
+  margin-bottom: rem(20);
+
+  > .wp-block-group__inner-container {
+    display: flex;
+    align-items: center;
+    gap: rem(12);
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: rem(28);
+    color: $darkColor;
+
+    @include maxWidth($sm) {
+      font-size: rem(23);
+    }
+  }
+
+  &__more {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(6);
+    padding: rem(6) rem(8);
+    border-radius: $radiusPill;
+    font-size: rem(14);
+    font-weight: $semiBold;
+    color: $primaryColor;
+    text-decoration: none;
+
+    &:hover {
+      background: $bgDeep;
+      color: $primaryHover;
+    }
+  }
+}
+
+// Thẻ "Giỗ chạp sắp tới" (Shortcode [giapha_gio_sap_toi])
+.gp-altar {
+  position: relative;
+  overflow: hidden;
+  background: $surfaceBg;
+  border: 1px solid $borderColor;
+  border-radius: $radiusCard;
+
+  &__drum {
+    position: absolute;
+    right: rem(-160);
+    top: rem(-160);
+    color: $motifColor;
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  &__head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(12);
+    padding: rem(14) rem(18);
+    border-bottom: 1px solid $borderColor;
+  }
+
+  &__title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(8);
+    font-family: $subFont;
+    font-size: rem(20);
+    font-weight: $bold;
+    color: $darkColor;
+  }
+
+  &__lotus {
+    display: inline-flex;
+    color: $motifColor;
+    line-height: 0;
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(4);
+    padding: rem(6) rem(8);
+    border-radius: $radiusPill;
+    font-size: rem(14);
+    font-weight: $semiBold;
+    color: $primaryColor;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background: $bgDeep;
+      color: $primaryHover;
+    }
+  }
+}
+
+.gp-upcoming {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+
+  &__item {
+    display: grid;
+    grid-template-columns: rem(70) minmax(0, 1fr) auto;
+    gap: rem(14);
+    align-items: center;
+    padding: rem(14) rem(18);
+
+    & + & {
+      border-top: 1px solid $borderColor;
+    }
+
+    &--next {
+      background: $accentSoft;
+    }
+
+    @include maxWidth($sm) {
+      grid-template-columns: rem(62) minmax(0, 1fr);
+      gap: rem(6) rem(12);
+      padding: rem(12) rem(14);
+    }
+  }
+
+  &__date {
+    text-align: center;
+    border: 1px solid $borderStrong;
+    border-radius: rem(10);
+    padding: rem(6) 0;
+    background: $pageBg;
+    line-height: 1.1;
+  }
+
+  &__day {
+    display: block;
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(22);
+    color: $primaryColor;
+  }
+
+  &__month {
+    display: block;
+    margin-top: rem(2);
+    font-size: rem(12);
+    color: $mutedColor;
+  }
+
+  &__info {
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: rem(15.5);
+    font-weight: $semiBold;
+    color: $darkColor;
+    line-height: 1.35;
+  }
+
+  &__name-link {
+    color: $darkColor;
+    text-decoration: none;
+
+    &:hover {
+      color: $primaryColor;
+      text-decoration: underline;
+    }
+  }
+
+  &__meta {
+    margin-top: rem(2);
+    font-size: rem(13.5);
+    color: $mutedColor;
+    line-height: 1.45;
+  }
+
+  &__short {
+    display: none;
+  }
+
+  &__when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: rem(6);
+
+    @include maxWidth($sm) {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: rem(22);
+    padding: 0 rem(8);
+    border-radius: rem(6);
+    background: $accentSoft;
+    color: $accentText;
+    font-size: rem(12);
+    font-weight: $semiBold;
+    white-space: nowrap;
+
+    &--warn {
+      background: $warningBg;
+      color: $warningColor;
+    }
+  }
+
+  &__left {
+    font-size: rem(13);
+    color: $mutedColor;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: rem(10);
+    text-align: center;
+    padding: rem(36) rem(20);
+  }
+
+  &__empty-icon {
+    color: $motifColor;
+    line-height: 0;
+  }
+
+  &__empty-title {
+    margin: 0;
+    font-family: $subFont;
+    font-size: rem(18);
+    font-weight: $bold;
+    color: $darkColor;
+  }
+
+  &__empty-desc {
+    margin: 0;
+    max-width: rem(340);
+    font-size: rem(14);
+    color: $mutedColor;
+  }
+
+  @media (max-width: 640px) {
+    &__long {
+      display: none;
+    }
+
+    &__short {
+      display: inline;
+    }
+
+    &__item:not(&__item--next) &__left {
+      display: none;
+    }
+  }
+}
+
+// Trang chủ Phương án B
+.gp-home {
+  // 1. Hero chia đôi: trái giới thiệu, phải thẻ giỗ sắp tới
+  .gp-home-hero--split {
+    padding: rem(56) 0 rem(44);
+
+    > .wp-block-group__inner-container {
+      max-width: rem(1160);
+      margin-inline: auto;
+
+      @include container-gutter;
+    }
+
+    .gp-home-hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: rem(36);
+      align-items: center;
+      margin: 0;
+
+      @include maxWidth($md) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: rem(28);
+      }
+    }
+
+    h1 {
+      margin: rem(12) 0 0;
+      font-family: $subFont;
+      font-weight: $bold;
+      color: $primaryColor;
+      line-height: 1.15;
+
+      @include resFont(rem(36), rem(54));
+    }
+
+    .gp-home-hero__lead {
+      margin: rem(14) 0 0;
+      max-width: rem(540);
+      font-size: rem(18);
+      line-height: 1.65;
+      color: $mutedColor;
+
+      @include maxWidth($sm) {
+        font-size: rem(16);
+      }
+    }
+
+    .gp-home-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: rem(12);
+      margin-top: rem(24);
+
+      @include maxWidth($sm) {
+        .btn-pill {
+          flex: 1 1 100%;
+        }
+      }
+    }
+
+    @include maxWidth($sm) {
+      padding: rem(36) 0 rem(32);
+    }
+  }
+
+  // 2. Thống kê ([giapha_thong_ke]) — 1 thẻ liền 3 ô ngăn bằng viền mảnh
+  .gp-home-stats {
+    padding: rem(28) 0 0;
+
+    > .wp-block-group__inner-container {
+      max-width: rem(1160);
+      margin-inline: auto;
+
+      @include container-gutter;
+    }
+  }
+
+  // 3. Cội nguồn & câu đối viền đôi vàng đồng
+  .gp-home-intro {
+    padding: rem(56) 0 0;
+
+    > .wp-block-group__inner-container {
+      max-width: rem(1160);
+      margin-inline: auto;
+
+      @include container-gutter;
+    }
+
+    .wp-block-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: rem(40);
+      align-items: center;
+      margin: 0;
+
+      @include maxWidth($md) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: rem(24);
+      }
+    }
+
+    h2 {
+      margin: rem(8) 0 rem(14);
+      color: $darkColor;
+
+      @include resFont(rem(24), rem(30));
+    }
+
+    p:not(.gp-eyebrow) {
+      margin: 0 0 rem(12);
+      font-size: rem(17);
+      line-height: 1.7;
+      color: $textColor;
+    }
+
+    .gp-home-intro__action {
+      margin: rem(18) 0 0 !important;
+    }
+
+    .gp-home-couplet {
+      background: $surfaceBg;
+      border: 1px solid $accentColor;
+      outline: 1px solid $accentColor;
+      outline-offset: rem(-8);
+      border-radius: $radiusCard;
+      padding: rem(30) rem(24);
+      text-align: center;
+
+      p {
+        font-family: $subFont;
+        font-size: rem(20);
+        font-weight: $semiBold;
+        color: $primaryColor;
+        line-height: 1.6;
+        margin: 0 0 rem(10);
+
+        &:last-child {
+          margin-bottom: 0;
+          font-family: $mainFont;
+          font-size: rem(13.5);
+          font-weight: $regular;
+          color: $mutedColor;
+        }
+      }
+    }
+
+    @include maxWidth($sm) {
+      padding-top: rem(40);
+    }
+  }
+
+  // 4. Các ngày lễ trọng (3 thẻ có hoa sen)
+  .gp-home-rituals {
+    padding: rem(56) 0 0;
+
+    > .wp-block-group__inner-container {
+      max-width: rem(1160);
+      margin-inline: auto;
+
+      @include container-gutter;
+    }
+
+    .wp-block-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: rem(16);
+      margin: 0;
+
+      @include maxWidth($md) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .gp-ritual-card {
+      background: $surfaceBg;
+      border: 1px solid $borderColor;
+      border-radius: $radiusCard;
+      padding: rem(20);
+      height: 100%;
+
+      > .wp-block-group__inner-container {
+        display: grid;
+        gap: rem(8);
+        align-content: start;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: rem(19);
+        color: $darkColor;
+      }
+
+      &__when {
+        margin: 0;
+        font-size: rem(13.5);
+        font-weight: $semiBold;
+        color: $primaryColor;
+      }
+
+      p:last-child {
+        margin: 0;
+        font-size: rem(15);
+        color: $mutedColor;
+        line-height: 1.6;
+      }
+    }
+
+    @include maxWidth($sm) {
+      padding-top: rem(40);
+    }
+  }
+
+  // 5. Tin tức & hoạt động ([giapha_tin_moi])
+  .gp-home-news {
+    padding: rem(56) 0 0;
+
+    > .wp-block-group__inner-container {
+      max-width: rem(1160);
+      margin-inline: auto;
+
+      @include container-gutter;
+    }
+
+    @include maxWidth($sm) {
+      padding-top: rem(40);
+    }
+  }
+
+  // 6. Khối kêu gọi nền đỏ có trống đồng mờ
+  .gp-home-cta {
+    padding: rem(56) 0 0;
+
+    > .wp-block-group__inner-container {
+      max-width: rem(1160);
+      margin-inline: auto;
+
+      @include container-gutter;
+    }
+
+    &__box {
+      position: relative;
+      overflow: hidden;
+      padding: rem(40) rem(28);
+      text-align: center;
+      background: $primaryColor;
+      color: $onPrimary;
+      border-radius: $radiusCard;
+
+      .gp-motif-drum {
+        position: absolute;
+        right: rem(-120);
+        top: 50%;
+        transform: translateY(-50%);
+        color: $accentSoft;
+        opacity: 0.16;
+        pointer-events: none;
+      }
+
+      > .wp-block-group__inner-container {
+        position: relative;
+        z-index: 1;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: rem(28);
+        color: $onPrimary;
+
+        @include maxWidth($sm) {
+          font-size: rem(23);
+        }
+      }
+
+      p {
+        margin: rem(8) auto 0;
+        max-width: rem(540);
+        color: rgba($onPrimary, 0.92);
+        font-size: rem(16);
+      }
+    }
+
+    &__actions {
+      margin-top: rem(20);
+    }
+
+    @include maxWidth($sm) {
+      padding-top: rem(40);
+
+      &__box {
+        padding: rem(28) rem(20);
+      }
+    }
+  }
+}
+
+// Lưới tin trang chủ (16:10, không ảnh → nền vàng nhạt + hoa sen)
+.gp-news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: rem(20);
+
+  @include maxWidth($md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include maxWidth($sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gp-news-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-decoration: none;
+  background: $surfaceBg;
+  border: 1px solid $borderColor;
+  border-radius: $radiusCard;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: $pageBg;
+  }
+
+  &__thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: $bgDeep;
+    display: grid;
+    place-items: center;
+    color: $motifColor;
+    overflow: hidden;
+  }
+
+  &__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__placeholder {
+    display: inline-flex;
+    color: $motifColor;
+  }
+
+  &__body {
+    padding: rem(16) rem(18) rem(18);
+    display: grid;
+    gap: rem(6);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $subFont;
+    font-size: rem(18);
+    font-weight: $bold;
+    line-height: 1.35;
+    color: $darkColor;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__meta {
+    font-size: rem(13);
+    color: $mutedColor;
+  }
+}
+
+// Shortcode [giapha_thong_ke] (1 thẻ 3 ô)
+.gp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: $surfaceBg;
+  border: 1px solid $borderColor;
+  border-radius: $radiusCard;
+  overflow: hidden;
+
+  &__item {
+    padding: rem(22) rem(16);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: rem(4);
+
+    & + & {
+      border-left: 1px solid $borderColor;
+    }
+  }
+
+  &__value {
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $primaryColor;
+    line-height: 1.1;
+
+    @include resFont(rem(28), rem(36));
+  }
+
+  &__label {
+    font-size: rem(14);
+    font-weight: $regular;
+    color: $mutedColor;
+  }
+
+  @include maxWidth($xs) {
+    &__item {
+      padding: rem(16) rem(8);
+    }
+
+    &__label {
+      font-size: rem(12.5);
+    }
+  }
+}

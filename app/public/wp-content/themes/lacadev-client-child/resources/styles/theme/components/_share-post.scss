@@ -1,0 +1,52 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.share-post-clean {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: rem(12);
+
+  .share-label {
+    font-weight: $medium;
+    color: $mutedColor;
+    font-size: rem(14);
+  }
+
+  .social-share-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: rem(10);
+
+    li {
+      a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: rem(38);
+        height: rem(38);
+        border-radius: 50%;
+        border: 1px solid $borderColor;
+        background: $pageBg;
+        color: $darkColor;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+        &:hover {
+          color: $white;
+        }
+      }
+
+      &.facebook a:hover {
+        background-color: $brandFacebook;
+        border-color: $brandFacebook;
+      }
+
+      &.twitter a:hover {
+        background-color: $brandTwitter;
+        border-color: $brandTwitter;
+      }
+    }
+  }
+}

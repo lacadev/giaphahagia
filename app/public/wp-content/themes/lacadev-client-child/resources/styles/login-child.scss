@@ -1,0 +1,177 @@
+/**
+ * Child theme override cho các form phụ trên wp-login.php
+ * (đăng ký, quên mật khẩu, đặt lại mật khẩu) đồng bộ phong cách với form#loginform của parent.
+ * Không tác động lên form#loginform để giữ nguyên trang đăng nhập.
+ */
+
+body.login {
+  #login {
+    form#registerform,
+    form#lostpasswordform,
+    form#resetpassform {
+      padding: 0 2rem 1.75rem;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+
+      p {
+        margin-bottom: 1.125rem;
+        float: none !important;
+        clear: both;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.375rem;
+        font-family: var(--laca-font);
+        font-weight: 600;
+        color: var(--lf-text);
+        font-size: 0.875rem;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      input[type="email"],
+      #user_login,
+      #user_email,
+      #pass1,
+      #pass2 {
+        width: 100% !important;
+        height: 3rem !important;
+        padding: 0 1rem !important;
+        font-size: 1rem !important;
+        font-family: var(--laca-font) !important;
+        color: var(--lf-input-text) !important;
+        background-color: var(--lf-input-bg) !important;
+        border: 1px solid var(--lf-input-border) !important;
+        border-radius: 0.625rem !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+
+        &:hover {
+          border-color: var(--lf-input-border-hover) !important;
+        }
+
+        &:focus {
+          border-color: var(--lf-accent) !important;
+          outline: none !important;
+          box-shadow: 0 0 0 3px var(--lf-ring) !important;
+        }
+
+        &::placeholder {
+          color: var(--lf-placeholder) !important;
+          opacity: 1;
+        }
+
+        &:-webkit-autofill {
+          -webkit-text-fill-color: var(--lf-input-text) !important;
+          caret-color: var(--lf-input-text);
+          transition: background-color 9999s ease-out 0s !important;
+        }
+      }
+
+      #pass1,
+      #pass2 {
+        padding-right: 3rem !important;
+      }
+
+      .user-pass-wrap,
+      .user-pass1-wrap,
+      .user-pass2-wrap {
+        margin-bottom: 1.125rem;
+
+        .wp-pwd {
+          position: relative;
+          margin: 0;
+
+          .wp-hide-pw {
+            position: absolute;
+            right: 0.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--lf-placeholder) !important;
+            padding: 0;
+            cursor: pointer;
+            z-index: 10;
+
+            &:hover {
+              color: var(--lf-accent) !important;
+            }
+
+            .dashicons {
+              font-size: 20px;
+              width: 20px;
+              height: 20px;
+              line-height: 20px;
+            }
+          }
+        }
+      }
+
+      #reg_passmail,
+      .description,
+      .indicator-hint {
+        margin: 0 0 1.25rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--lf-muted);
+      }
+
+      .pw-weak {
+        margin: 0 0 1.125rem;
+
+        label {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-weight: 500;
+          color: var(--lf-muted);
+        }
+      }
+
+      .submit {
+        margin: 0;
+        float: none !important;
+        clear: both;
+
+        input#wp-submit,
+        button#wp-submit {
+          width: 100% !important;
+          height: 3rem !important;
+          padding: 0 !important;
+          font-size: 1rem !important;
+          font-weight: 700 !important;
+          background: var(--lf-accent) !important;
+          color: var(--lf-accent-fg) !important;
+          border: none !important;
+          border-radius: 0.625rem !important;
+          cursor: pointer !important;
+          transition: background-color 0.2s ease, box-shadow 0.2s ease !important;
+          text-shadow: none !important;
+          box-shadow: none !important;
+          float: none !important;
+
+          &:hover {
+            background: var(--lf-accent-hover) !important;
+          }
+
+          &:focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 3px var(--lf-ring) !important;
+          }
+        }
+      }
+    }
+  }
+}

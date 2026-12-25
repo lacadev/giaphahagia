@@ -1,0 +1,49 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.laca-contact-form-wrap {
+  --cf-primary: #{$primaryColor};
+  --cf-secondary: #{$darkColor};
+  --cf-input-border: #{$borderColor};
+  --cf-input-radius: #{rem(8)};
+  --cf-input-spacing: #{rem(12)} #{rem(14)};
+  --cf-label-color: #{$darkColor};
+  --cf-btn-radius: 999px;
+  --cf-submit-align: flex-start;
+  --cf-submit-margin-top: #{rem(8)};
+  --cf-submit-width: auto;
+}
+
+.laca-contact-form {
+  gap: rem(16);
+}
+
+.laca-cf-input,
+.laca-cf-textarea,
+.laca-cf-select {
+  font-family: $mainFont;
+  font-weight: $regular;
+  color: $darkColor;
+  background: $pageBg;
+
+  &::placeholder {
+    color: $mutedColor;
+  }
+
+  @include resFont(rem(14), rem(15));
+}
+
+.laca-cf-label {
+  font-family: $mainFont;
+  font-weight: $medium;
+  color: $darkColor;
+
+  @include resFont(rem(14), rem(14));
+}
+
+.laca-cf-submit-btn {
+  font-family: $mainFont;
+  font-weight: $semiBold;
+  padding: rem(12) rem(28);
+  border-radius: $rPill !important;
+}

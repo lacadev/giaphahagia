@@ -1,0 +1,261 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+body:not(.wp-admin) {
+  font-family: $mainFont !important;
+  line-height: 1.65 !important;
+  background-color: $pageBg;
+  color: $textColor;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+
+  @include resFont(rem(15), rem(16));
+}
+
+body.menu-open {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: $subFont;
+  font-weight: $bold;
+  color: $darkColor;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+a {
+  color: $primaryColor;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $primaryHover;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px $focusRing;
+}
+
+main#main_content {
+  padding-top: 0;
+  min-height: 60vh;
+}
+
+:root {
+  --laca-container-max: #{rem(1160)};
+}
+
+body.laca-layout-boxed {
+  --laca-container-max: #{rem(1160)};
+}
+
+body.laca-layout-fluid {
+  --laca-container-max: #{rem(1240)};
+}
+
+.is-layout-boxed {
+  --laca-container-max: #{rem(1160)};
+}
+
+.is-layout-fluid {
+  --laca-container-max: #{rem(1240)};
+}
+
+.container {
+  max-width: rem(1160);
+  margin-inline: auto;
+
+  @include container-gutter;
+}
+
+.container-fluid {
+  max-width: var(--laca-container-max, #{rem(1160)});
+  margin-inline: auto;
+
+  @include container-gutter;
+}
+
+.container-fluid .container-fluid,
+.wp-block-column .container-fluid,
+.wp-block-columns .container-fluid {
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+
+// Page Hero dùng chung (nền giấy đậm nhẹ + trống đồng mờ)
+.page-hero {
+  background-color: $bgDeep;
+  border-bottom: 1px solid $borderColor;
+  padding: rem(44) 0 rem(36);
+  position: relative;
+  overflow: hidden;
+
+  &__drum {
+    position: absolute;
+    right: rem(-120);
+    top: 50%;
+    transform: translateY(-50%);
+    color: $motifColor;
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__breadcrumb {
+    margin-bottom: rem(10);
+    font-size: rem(14);
+    color: $mutedColor;
+
+    a {
+      color: $mutedColor;
+      text-decoration: none;
+
+      &:hover {
+        color: $primaryColor;
+      }
+    }
+  }
+
+  .page-title {
+    margin: 0;
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $primaryColor;
+
+    @include resFont(rem(28), rem(40));
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: rem(14);
+    margin-top: rem(14);
+    font-size: rem(14);
+    color: $mutedColor;
+  }
+
+  &__meta-cat {
+    display: inline-block;
+    padding: rem(3) rem(12);
+    border-radius: $radiusPill;
+    background: $accentSoft;
+    color: $accentText !important;
+    font-weight: $semiBold;
+    font-size: rem(13);
+    text-decoration: none;
+
+    &:hover {
+      background: $primaryColor;
+      color: $onPrimary !important;
+    }
+  }
+
+  &__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(6);
+  }
+
+  .page-excerpt {
+    margin-top: rem(12);
+    max-width: rem(700);
+    font-size: rem(17);
+    color: $mutedColor;
+  }
+
+  @include maxWidth($sm) {
+    padding: rem(32) 0 rem(28);
+  }
+}
+
+// Nội dung trang văn bản (page.php) — thân bài >= 17px, ~72 ký tự
+.gp-page-body {
+  padding: rem(44) 0 rem(64);
+
+  @include maxWidth($sm) {
+    padding: rem(28) 0 rem(48);
+  }
+}
+
+.gp-prose {
+  max-width: 72ch;
+  margin-inline: auto;
+  font-size: rem(17);
+  line-height: 1.75;
+
+  h2 {
+    margin-top: rem(32);
+    margin-bottom: rem(12);
+    color: $primaryColor;
+
+    @include resFont(rem(22), rem(28));
+  }
+
+  h3 {
+    margin-top: rem(24);
+    margin-bottom: rem(10);
+    color: $darkColor;
+
+    @include resFont(rem(18), rem(21));
+  }
+
+  p,
+  ul,
+  ol {
+    margin-bottom: rem(16);
+  }
+
+  ul,
+  ol {
+    padding-left: rem(22);
+  }
+
+  li {
+    margin-bottom: rem(6);
+  }
+
+  .wp-block-table {
+    margin: rem(24) 0;
+    overflow-x: auto;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: $surfaceBg;
+      border: 1px solid $borderColor;
+      border-radius: $radiusCard;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: rem(12) rem(14);
+      border-bottom: 1px solid $borderColor;
+      text-align: left;
+      font-size: rem(15);
+    }
+
+    th {
+      background: $bgDeep;
+      color: $darkColor;
+      font-weight: $semiBold;
+    }
+  }
+
+  @include container-gutter;
+}

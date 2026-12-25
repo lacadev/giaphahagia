@@ -1,0 +1,535 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: $surfaceBg;
+  border-bottom: 1px solid $borderColor;
+  transition: box-shadow 0.2s ease;
+
+  &.is-scrolled {
+    box-shadow: 0 2px 12px rgba(42, 33, 27, 0.06);
+  }
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(20);
+    min-height: rem(72);
+
+    @include maxWidth($md) {
+      min-height: rem(60);
+      gap: rem(10);
+    }
+  }
+
+  &__logo {
+    flex: 0 0 auto;
+  }
+
+  &__logo-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    border-radius: $radiusSm;
+  }
+
+  &__logo-img {
+    display: block;
+    height: rem(40);
+    width: auto;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(10);
+  }
+
+  &__brand-seal {
+    display: inline-flex;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  &__brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__brand-title {
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(22);
+    line-height: 1;
+    color: $darkColor;
+
+    @include maxWidth($sm) {
+      font-size: rem(19);
+    }
+  }
+
+  &__brand-sub {
+    display: block;
+    margin-top: rem(4);
+    font-family: $mainFont;
+    font-size: rem(12);
+    font-weight: $semiBold;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    color: $accentText;
+  }
+
+  &__nav {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+
+    @include maxWidth($md) {
+      display: none;
+    }
+  }
+
+  &__menu-list {
+    display: flex;
+    align-items: center;
+    gap: rem(4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > li {
+      position: relative;
+
+      > a {
+        display: inline-flex;
+        align-items: center;
+        padding: rem(8) rem(12);
+        border-radius: $radiusSm;
+        font-family: $mainFont;
+        font-size: rem(15);
+        font-weight: $medium;
+        color: $darkColor;
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+          background: $bgDeep;
+          color: $darkColor;
+        }
+      }
+
+      &.current-menu-item > a,
+      &.current_page_item > a,
+      &.current-menu-ancestor > a,
+      &.actived-menu > a {
+        color: $primaryColor;
+        font-weight: $semiBold;
+        border-radius: 0;
+        box-shadow: inset 0 -2px 0 $primaryColor;
+
+        &:hover {
+          background: transparent;
+          color: $primaryColor;
+        }
+      }
+
+      > .sub-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        min-width: rem(220);
+        margin: 0;
+        padding: rem(8) 0;
+        list-style: none;
+        background: $surfaceBg;
+        border: 1px solid $borderColor;
+        border-radius: $radiusCard;
+        box-shadow: $cardShadowHover;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(rem(6));
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        z-index: 950;
+
+        li a {
+          display: block;
+          padding: rem(9) rem(16);
+          font-size: rem(14);
+          color: $darkColor;
+          text-decoration: none;
+
+          &:hover {
+            background: $bgDeep;
+            color: $primaryColor;
+          }
+        }
+      }
+
+      &:hover > .sub-menu,
+      &:focus-within > .sub-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+    }
+  }
+
+  &__right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: rem(10);
+
+    @include maxWidth($md) {
+      margin-left: auto;
+    }
+  }
+
+  &__icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: rem(40);
+    height: rem(40);
+    border-radius: $radiusPill;
+    border: 1px solid $borderStrong;
+    background: $surfaceBg;
+    color: $darkColor;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: $bgDeep;
+    }
+  }
+
+  &__auth {
+    display: flex;
+    align-items: center;
+    gap: rem(10);
+
+    @include maxWidth($sm) {
+      .header__cta {
+        width: rem(40);
+        height: rem(40);
+        min-height: rem(40);
+        padding: 0;
+      }
+
+      .header__cta-label,
+      .header__logout-link {
+        display: none;
+      }
+    }
+  }
+
+  &__logout-link {
+    font-size: rem(14);
+    font-weight: $medium;
+    color: $mutedColor;
+    text-decoration: none;
+
+    &:hover {
+      color: $primaryColor;
+      text-decoration: underline;
+    }
+  }
+
+  &__hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: rem(5);
+    width: rem(40);
+    height: rem(40);
+    padding: 0;
+    border: 1px solid $borderStrong;
+    border-radius: $radiusPill;
+    background: $surfaceBg;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: $bgDeep;
+    }
+
+    span {
+      display: block;
+      width: rem(18);
+      height: 2px;
+      background: $darkColor;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    &.active span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    &.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    &.active span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    @include maxWidth($md) {
+      display: inline-flex;
+      order: -1;
+    }
+  }
+
+  // Overlay menu di động
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+
+    &.active {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &__overlay-backdrop {
+    position: absolute;
+    inset: 0;
+    background: $overlayBackdrop;
+  }
+
+  &__overlay-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(86vw, rem(300));
+    height: 100%;
+    background: $surfaceBg;
+    border-right: 1px solid $borderColor;
+    padding: rem(20) rem(16);
+    overflow-y: auto;
+    box-shadow: $cardShadowHover;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &__overlay.active &__overlay-panel {
+    transform: translateX(0);
+  }
+
+  &__overlay-close {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    margin-bottom: rem(16);
+    width: rem(40);
+    height: rem(40);
+    border: 1px solid $borderStrong;
+    border-radius: $radiusPill;
+    background: $surfaceBg;
+    cursor: pointer;
+
+    &:hover {
+      background: $bgDeep;
+    }
+
+    span {
+      position: absolute;
+      width: rem(18);
+      height: 2px;
+      background: $darkColor;
+
+      &:first-child {
+        transform: rotate(45deg);
+      }
+
+      &:last-child {
+        transform: rotate(-45deg);
+      }
+    }
+  }
+
+  &__overlay-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: rem(4);
+
+    li {
+      a {
+        display: flex;
+        align-items: center;
+        min-height: rem(44);
+        padding: 0 rem(12);
+        border-radius: rem(10);
+        font-size: rem(16);
+        font-weight: $medium;
+        color: $darkColor;
+        text-decoration: none;
+
+        &:hover {
+          background: $bgDeep;
+        }
+      }
+
+      &.current-menu-item > a,
+      &.current_page_item > a {
+        background: $accentSoft;
+        color: $primaryColor;
+        font-weight: $semiBold;
+      }
+
+      .sub-menu {
+        display: none;
+        list-style: none;
+        margin: rem(4) 0;
+        padding: 0 0 0 rem(16);
+
+        li a {
+          min-height: rem(38);
+          font-size: rem(15);
+          color: $mutedColor;
+        }
+      }
+
+      &.open > .sub-menu {
+        display: block;
+      }
+    }
+  }
+
+  &__overlay-auth {
+    display: flex;
+    flex-direction: column;
+    gap: rem(12);
+    margin-top: rem(24);
+    text-align: center;
+  }
+
+  &__overlay-logout {
+    font-size: rem(14);
+    color: $mutedColor;
+    text-decoration: underline;
+  }
+
+  // Popup tìm kiếm
+  &__popup {
+    position: fixed;
+    inset: 0;
+    z-index: 1150;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+
+    &.active {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &__popup-backdrop {
+    position: absolute;
+    inset: 0;
+    background: $overlayBackdrop;
+  }
+
+  &__popup-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(92vw, rem(500));
+    height: 100%;
+    background: $pageBg;
+    padding: rem(28) rem(24);
+    overflow-y: auto;
+    box-shadow: $cardShadowHover;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
+
+  &__popup.active &__popup-panel {
+    transform: translateX(0);
+  }
+
+  &__popup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: rem(20);
+  }
+
+  &__popup-title {
+    margin: 0;
+    font-family: $subFont;
+    font-size: rem(22);
+    color: $primaryColor;
+  }
+
+  &__popup-close {
+    padding: rem(6) rem(14);
+    border: 1px solid $borderStrong;
+    border-radius: $radiusPill;
+    background: $surfaceBg;
+    color: $darkColor;
+    font-size: rem(14);
+    font-weight: $medium;
+    cursor: pointer;
+
+    &:hover {
+      background: $bgDeep;
+    }
+  }
+
+  &__search-form {
+    display: flex;
+    gap: rem(8);
+
+    input[type="search"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: rem(44);
+      padding: 0 rem(16);
+      border: 1px solid $borderStrong;
+      border-radius: $radiusPill;
+      background: $surfaceBg;
+      color: $darkColor;
+      font-family: $mainFont;
+      font-size: rem(15);
+    }
+
+    button[type="submit"] {
+      flex: 0 0 auto;
+      width: rem(44);
+      height: rem(44);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: $radiusPill;
+      background: $primaryColor;
+      color: $onPrimary;
+      cursor: pointer;
+
+      &:hover {
+        background: $primaryHover;
+      }
+    }
+  }
+
+  &__search-results {
+    margin-top: rem(20);
+  }
+}

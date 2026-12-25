@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 64" width="461" height="128" role="img" aria-label="Hà Gia">
+  <g>
+    <rect x="1" y="1" width="62" height="62" rx="9" fill="#8a1c1c"/>
+    <rect x="5.5" y="5.5" width="53" height="53" rx="5" fill="none" stroke="#b07d2b" stroke-width="1.6"/>
+    <text x="32" y="29" text-anchor="middle" font-family="'Noto Serif CJK SC','Noto Serif SC','Songti SC','STSong','SimSun',serif" font-size="22" font-weight="700" fill="#fbf7ef">何</text>
+    <text x="32" y="52" text-anchor="middle" font-family="'Noto Serif CJK SC','Noto Serif SC','Songti SC','STSong','SimSun',serif" font-size="22" font-weight="700" fill="#fbf7ef">家</text>
+  </g>
+  <text x="76" y="36" font-family="'Quicksand','Be Vietnam Pro',sans-serif" font-size="30" font-weight="700" fill="#2a211b" letter-spacing="0.5">Hà Gia</text>
+  <text x="77" y="54" font-family="'Be Vietnam Pro',sans-serif" font-size="9.5" font-weight="600" fill="#7f5a1a" letter-spacing="3.2">DÒNG HỌ HÀ</text>
+</svg>

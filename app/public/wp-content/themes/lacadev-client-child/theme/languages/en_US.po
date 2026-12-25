@@ -1,0 +1,6783 @@
+# English (US) translations for Gia Phả OS (La Cà Dev - Client Child)
+# Copyright (c) 2026 HomieLab / La Cà Dev
+msgid ""
+msgstr ""
+"Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/lacadev-client-"
+"child\n"
+"POT-Creation-Date: 2026-12-25T18:52:04+00:00\n"
+"PO-Revision-Date: 2026-12-25T03:14:21+0000\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: laca\n"
+
+#. Theme Name of the theme
+#: theme
+msgid "La Cà Dev - Client Child"
+msgstr ""
+
+#. Theme URI of the theme
+#. Author URI of the theme
+#: theme
+msgid "https://lacadev.com"
+msgstr ""
+
+#. Description of the theme
+#: theme
+msgid ""
+"Child theme trống (starter) của La Cà Dev - Client. Copy cùng parent sang dự "
+"án mới rồi đổi tên."
+msgstr ""
+
+#. Author of the theme
+#: theme
+msgid "La Cà Dev"
+msgstr ""
+
+#: app/hooks.php:65
+msgid "Trang chủ"
+msgstr "Home"
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:38
+#: app/src/GiaPha/Admin/DemoAdminPage.php:39
+#: app/src/GiaPha/Admin/DemoAdminPage.php:140
+msgid "Dữ liệu mẫu Gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:49
+#: app/src/GiaPha/Rest/BaseController.php:100
+msgid "Bạn không có quyền thực hiện thao tác này."
+msgstr "You do not have permission to perform this action."
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:62
+msgid ""
+"Vui lòng tích xác nhận \"Tôi đã sao lưu cơ sở dữ liệu\" trước khi tiếp tục."
+msgstr ""
+
+#. translators: 1: phạm vi gỡ, 2: tóm tắt số lượng dự kiến gỡ
+#: app/src/GiaPha/Admin/DemoAdminPage.php:82
+#, php-format
+msgid "[Chạy thử — chưa ghi DB] Phạm vi %1$s dự kiến gỡ: %2$s."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:83
+#: app/src/GiaPha/Admin/DemoAdminPage.php:106
+msgid "Chỉ dữ liệu gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:83
+#: app/src/GiaPha/Admin/DemoAdminPage.php:106
+msgid "Toàn bộ dữ liệu mẫu"
+msgstr ""
+
+#. translators: %d: số thành viên tự thêm
+#: app/src/GiaPha/Admin/DemoAdminPage.php:89
+#, php-format
+msgid "Giữ lại %d thành viên tự thêm ngoài dữ liệu mẫu."
+msgstr ""
+
+#. translators: 1: phạm vi gỡ, 2: tóm tắt số lượng đã gỡ
+#: app/src/GiaPha/Admin/DemoAdminPage.php:105
+#, php-format
+msgid "Đã gỡ dữ liệu mẫu (%1$s): %2$s."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:116
+msgid "Bạn không có quyền truy cập trang này."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:125
+msgid "Thành viên mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:126
+msgid "Quan hệ liên quan"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:127
+msgid "Sự kiện dòng họ mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:128
+msgid "Ảnh thư viện mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:129
+msgid "Tài khoản mẫu (demo-*)"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:130
+msgid "Trang công khai mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:131
+msgid "Bài viết mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:132
+msgid "Chuyên mục mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:133
+msgid "Menu mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:136
+msgid ""
+"Bạn chắc chắn muốn gỡ dữ liệu gia phả mẫu (thành viên, quan hệ, sự kiện, "
+"ảnh, tài khoản demo-*)? Hành động này không thể hoàn tác."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:137
+msgid ""
+"Bạn chắc chắn muốn gỡ TOÀN BỘ dữ liệu mẫu gồm cả trang, bài viết, menu và "
+"khôi phục cấu hình cũ? Hành động này không thể hoàn tác."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:155
+msgid "Không có dữ liệu mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:156
+msgid ""
+"Không tìm thấy manifest dữ liệu mẫu trên trang này. Hệ thống đang chạy với "
+"dữ liệu sạch hoặc dữ liệu thật."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:160
+msgid "Trạng thái dữ liệu mẫu hiện tại"
+msgstr ""
+
+#. translators: %s: thời điểm nạp dữ liệu mẫu
+#: app/src/GiaPha/Admin/DemoAdminPage.php:166
+#, php-format
+msgid "Thời điểm nạp dữ liệu mẫu: %s"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:176
+msgid "Hạng mục"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:177
+msgid "Số bản ghi"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:191
+msgid ""
+"Lưu ý: Thành viên do bạn tự thêm ngoài dữ liệu mẫu vẫn được giữ lại, nhưng "
+"các quan hệ nối giữa người đó với thành viên mẫu sẽ bị gỡ khi thành viên mẫu "
+"bị xoá."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:197
+msgid "Gỡ dữ liệu gia phả mẫu (khuyên dùng khi lên thật)"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:198
+msgid ""
+"Chỉ gỡ thành viên, quan hệ, thông tin riêng tư, sự kiện, ảnh thư viện và các "
+"tài khoản demo-*. Giữ nguyên trang công khai, bài viết, menu, chuyên mục và "
+"Theme Options."
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:206
+#: app/src/GiaPha/Admin/DemoAdminPage.php:227
+msgid "Tôi đã sao lưu cơ sở dữ liệu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:211
+msgid "Gỡ dữ liệu gia phả mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:218
+#: app/src/GiaPha/Admin/DemoAdminPage.php:232
+msgid "Gỡ toàn bộ dữ liệu mẫu"
+msgstr ""
+
+#: app/src/GiaPha/Admin/DemoAdminPage.php:219
+msgid ""
+"Gỡ toàn bộ dữ liệu gia phả mẫu lẫn trang công khai, bài viết, menu, chuyên "
+"mục mẫu và khôi phục lại cấu hình trước khi nạp dữ liệu mẫu."
+msgstr ""
+
+#: app/src/GiaPha/Auth/Capabilities.php:42
+msgid "Thành viên gia phả"
+msgstr "Family Tree Member"
+
+#: app/src/GiaPha/Auth/Capabilities.php:49
+msgid "Biên tập viên gia phả"
+msgstr "Family Tree Editor"
+
+#: app/src/GiaPha/Auth/Capabilities.php:57
+msgid "Quản trị gia phả"
+msgstr "Family Tree Admin"
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:59
+msgid ""
+"Dữ liệu mẫu đã tồn tại (tìm thấy manifest). Hãy chạy `wp giapha demo remove "
+"--yes` trước nếu muốn nạp lại."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:73
+msgid "Không đọc được tệp dữ liệu mẫu."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:367
+msgid "Phạm vi gỡ không hợp lệ (chỉ hỗ trợ `toan-bo` hoặc `gia-pha`)."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:375
+msgid "Chưa có dữ liệu mẫu (không tìm thấy manifest `giapha_demo_manifest`)."
+msgstr ""
+
+#. translators: 1: tên bảng, 2: số dòng hiện có
+#: app/src/GiaPha/Demo/DemoSeeder.php:688
+#, php-format
+msgid ""
+"Bảng %1$s đã có %2$d dòng dữ liệu ngoài manifest. Từ chối nạp dữ liệu mẫu."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:853
+msgid "Không tạo được khung ảnh GD."
+msgstr ""
+
+#: app/src/GiaPha/Demo/DemoSeeder.php:902
+msgid "Không ghi được tệp PNG tạm."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:66
+msgid "Thành viên được ghi chép"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:70
+msgid "Thế hệ truyền nối"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:74
+msgid "Gia đình trong phả hệ"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:78
+msgid "Thống kê tổng quan dòng họ"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:97
+msgid "Đăng ký tài khoản"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:100
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:189
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:469 theme/header.php:180
+#: theme/header.php:242 theme/header.php:246 theme/setup/assets.php:86
+msgid "Đăng nhập"
+msgstr "Log in"
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:187
+msgid "Lịch giỗ nội bộ dòng họ"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:188
+msgid "Đăng nhập tài khoản thành viên để xem các ngày giỗ sắp tới."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:199
+msgid "Chưa có ngày giỗ nào sắp tới"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:200
+msgid ""
+"Lịch giỗ tự tính từ ngày mất. Thêm ngày mất cho người đã khuất để lịch hiện "
+"ở đây."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:220
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:822
+msgid "nhuận"
+msgstr "leap"
+
+#. translators: 1: ngày âm lịch, 2: tháng âm lịch (+ nhuận nếu có), 3: năm Can Chi
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:225
+#, php-format
+msgid "Âm lịch %1$s/%2$s %3$s"
+msgstr ""
+
+#. translators: 1: ngày âm lịch, 2: tháng âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:232
+#, php-format
+msgid "ÂL %1$s/%2$s"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:248
+msgid "hôm nay"
+msgstr ""
+
+#. translators: %d: số ngày còn lại
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:252
+#, php-format
+msgid "còn %d ngày"
+msgstr ""
+
+#. translators: %s: tháng 2 chữ số
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:261
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:663
+#, php-format
+msgid "Th%s"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:314
+msgid "Giỗ chạp sắp tới"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:317
+msgid "Cả năm"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:384
+msgid "Chưa có tin tức nào được đăng."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:465
+msgid "Lịch giỗ chạp"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:467
+msgid "Đăng nhập để xem lịch giỗ của dòng họ."
+msgstr ""
+
+#. translators: %d: năm Dương lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:546
+#, php-format
+msgid "Lịch giỗ chạp năm %d"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:554
+msgid "Chọn năm xem lịch giỗ"
+msgstr ""
+
+#. translators: %d: năm Dương lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:577
+#, php-format
+msgid "Chưa có dữ liệu ngày mất trong năm %d."
+msgstr ""
+
+#. translators: %d: số tháng Dương lịch (1-12)
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:587
+#, php-format
+msgid "Tháng %d"
+msgstr ""
+
+#. translators: 1: thứ trong tuần, 2: ngày Dương lịch dd/mm/yyyy
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:619
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#. translators: %d: tháng Âm lịch nhuận
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:628
+#, php-format
+msgid "%d nhuận"
+msgstr ""
+
+#. translators: 1: ngày Âm lịch, 2: tháng Âm lịch (có thể kèm "nhuận"), 3: tên năm Can Chi
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:635
+#, php-format
+msgid "ÂL %1$d/%2$s năm %3$s"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:649
+msgid "Sắp tới · Hôm nay"
+msgstr ""
+
+#. translators: %d: số ngày còn lại đến ngày giỗ
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:653
+#, php-format
+msgid "Sắp tới · còn %d ngày"
+msgid_plural "Sắp tới · còn %d ngày"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:718
+msgid "Chưa rõ ngày mất"
+msgstr ""
+
+#. translators: %d: số đời trong gia phả
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:726
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:810
+#, php-format
+msgid "Đời %d"
+msgstr ""
+
+#. translators: %d: năm mất
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:733
+#, php-format
+msgid "mất năm %d"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:758
+msgid ""
+"Cách tính: 49 ngày và 100 ngày tính cả ngày mất là ngày thứ nhất; ngày giỗ "
+"tính theo âm lịch (tháng thiếu 29 ngày thì giỗ ngày 29; ngày mất tháng nhuận "
+"gặp năm không nhuận thì giỗ vào tháng thường tương ứng)."
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:769
+msgid "49 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:771
+msgid "100 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:773
+msgid "Giỗ đầu (giáp năm)"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:775
+msgid "Giỗ hết (đại tường)"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:777
+msgid "Sự kiện dòng họ"
+msgstr ""
+
+#. translators: %d: số lần giỗ (từ 3 trở đi)
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:782
+#, php-format
+msgid "Giỗ lần thứ %d"
+msgstr ""
+
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:786
+msgid "Giỗ thường"
+msgstr ""
+
+#. translators: 1: ngày mất Dương lịch, 2: ngày mất Âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:834
+#, php-format
+msgid "mất %1$s (ÂL %2$s)"
+msgstr ""
+
+#. translators: 1: ngày/tháng mất Âm lịch, 2: năm mất Âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:841
+#, php-format
+msgid "mất ÂL %1$s/%2$d"
+msgstr ""
+
+#. translators: %s: ngày/tháng mất Âm lịch
+#: app/src/GiaPha/Frontend/PublicShortcodes.php:848
+#, php-format
+msgid "mất ÂL %s"
+msgstr ""
+
+#: app/src/GiaPha/Models/EventRepository.php:95
+msgid "Không thể tạo sự kiện."
+msgstr "Could not create the event."
+
+#: app/src/GiaPha/Models/EventRepository.php:123
+#: app/src/GiaPha/Models/EventRepository.php:138
+#: app/src/GiaPha/Rest/EventsController.php:117
+#: app/src/GiaPha/Rest/EventsController.php:157
+msgid "Không tìm thấy sự kiện."
+msgstr "Event not found."
+
+#: app/src/GiaPha/Models/EventRepository.php:134
+msgid "Không thể cập nhật sự kiện."
+msgstr "Could not update the event."
+
+#: app/src/GiaPha/Models/EventRepository.php:154
+msgid "Không thể xoá sự kiện."
+msgstr "Could not delete the event."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:185
+msgid "Không thể lưu ảnh vào thư viện."
+msgstr "Could not save photo to the gallery."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:216
+msgid "Không thể cập nhật thông tin ảnh."
+msgstr "Could not update photo details."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:221
+#: app/src/GiaPha/Rest/GalleryController.php:172
+#: app/src/GiaPha/Rest/GalleryController.php:253
+msgid "Không tìm thấy ảnh trong thư viện."
+msgstr "Photo not found in the gallery."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:241
+msgid "Có thành viên được gắn thẻ không tồn tại."
+msgstr "One or more tagged members do not exist."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:246
+msgid "Không thể cập nhật thẻ thành viên cho ảnh."
+msgstr "Could not update member tags for the photo."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:256
+msgid "Không thể lưu thẻ thành viên cho ảnh."
+msgstr "Could not save member tags for the photo."
+
+#: app/src/GiaPha/Models/GalleryRepository.php:275
+msgid "Không thể xoá ảnh khỏi thư viện."
+msgstr "Could not delete photo from the gallery."
+
+#: app/src/GiaPha/Models/PersonRepository.php:182
+msgid "Thành viên với mã này đã tồn tại."
+msgstr "A member with this ID already exists."
+
+#: app/src/GiaPha/Models/PersonRepository.php:187
+msgid "Không thể lưu thông tin thành viên."
+msgstr "Could not save member details."
+
+#: app/src/GiaPha/Models/PersonRepository.php:191
+msgid "Không thể đọc lại thành viên vừa tạo."
+msgstr "Could not read the newly created member."
+
+#: app/src/GiaPha/Models/PersonRepository.php:228
+msgid "Mốc thời gian cập nhật không hợp lệ."
+msgstr "Invalid updated timestamp."
+
+#: app/src/GiaPha/Models/PersonRepository.php:242
+msgid "Không thể cập nhật thông tin thành viên."
+msgstr "Could not update member details."
+
+#: app/src/GiaPha/Models/PersonRepository.php:248
+#: app/src/GiaPha/Models/PersonRepository.php:260
+#: app/src/GiaPha/Services/MemberService.php:42
+#: app/src/GiaPha/Services/MemberService.php:111
+#: app/src/GiaPha/Services/MemberService.php:162
+#: app/src/GiaPha/Services/MemberService.php:184
+#: app/src/GiaPha/Services/MemberService.php:216
+#: app/src/GiaPha/Services/MemberService.php:264
+msgid "Không tìm thấy thành viên."
+msgstr "Member not found."
+
+#: app/src/GiaPha/Models/PersonRepository.php:253
+msgid "Hồ sơ đã được người khác chỉnh sửa trước đó. Vui lòng tải lại."
+msgstr "This profile was edited by someone else. Please reload."
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:146
+#: app/src/GiaPha/Services/MemberService.php:310
+#: app/src/GiaPha/Services/MemberService.php:471
+msgid "Mối quan hệ này đã tồn tại."
+msgstr "This relationship already exists."
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:151
+msgid "Không thể lưu mối quan hệ."
+msgstr "Could not save relationship."
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:155
+msgid "Không thể đọc lại mối quan hệ vừa tạo."
+msgstr "Could not read the newly created relationship."
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:196
+msgid "Không thể cập nhật mối quan hệ."
+msgstr "Could not update relationship."
+
+#: app/src/GiaPha/Models/RelationshipRepository.php:200
+#: app/src/GiaPha/Services/MemberService.php:508
+#: app/src/GiaPha/Services/MemberService.php:559
+#: app/src/GiaPha/Services/MemberService.php:565
+msgid "Không tìm thấy mối quan hệ."
+msgstr "Relationship not found."
+
+#: app/src/GiaPha/Rest/BaseController.php:36
+#: app/src/GiaPha/Rest/BaseController.php:92
+msgid "Vui lòng đăng nhập để tiếp tục."
+msgstr "Please sign in to continue."
+
+#: app/src/GiaPha/Rest/BaseController.php:117
+msgid "Nội dung yêu cầu phải ở định dạng JSON hợp lệ."
+msgstr "Request body must be valid JSON."
+
+#: app/src/GiaPha/Rest/DataController.php:144
+#: app/src/GiaPha/Services/DataTransferService.php:685
+msgid "Danh sách cập nhật ngày giỗ âm lịch không hợp lệ."
+msgstr "Invalid lunar death date update list."
+
+#: app/src/GiaPha/Rest/EventsController.php:112
+#: app/src/GiaPha/Rest/EventsController.php:152
+msgid "Mã sự kiện không hợp lệ."
+msgstr "Invalid event ID."
+
+#: app/src/GiaPha/Rest/EventsController.php:123
+msgid "Bạn không có quyền chỉnh sửa sự kiện này."
+msgstr "You do not have permission to edit this event."
+
+#: app/src/GiaPha/Rest/EventsController.php:163
+msgid "Bạn không có quyền xoá sự kiện này."
+msgstr "You do not have permission to delete this event."
+
+#: app/src/GiaPha/Rest/GalleryController.php:100
+#: app/src/GiaPha/Rest/PersonsController.php:146
+msgid "Vui lòng chọn tệp ảnh để tải lên."
+msgstr "Please choose an image file to upload."
+
+#: app/src/GiaPha/Rest/GalleryController.php:167
+#: app/src/GiaPha/Rest/GalleryController.php:248
+msgid "Mã ảnh không hợp lệ."
+msgstr "Invalid photo ID."
+
+#: app/src/GiaPha/Rest/GalleryController.php:286
+msgid "Ngày chụp ảnh không hợp lệ (định dạng YYYY-MM-DD)."
+msgstr "Invalid photo date (expected YYYY-MM-DD)."
+
+#: app/src/GiaPha/Rest/GalleryController.php:292
+msgid "Ngày chụp ảnh không tồn tại."
+msgstr "Photo date is not a valid calendar date."
+
+#: app/src/GiaPha/Rest/GalleryController.php:312
+#: app/src/GiaPha/Rest/GalleryController.php:317
+msgid "Danh sách thẻ thành viên không hợp lệ."
+msgstr "Invalid member tag list."
+
+#: app/src/GiaPha/Rest/GalleryController.php:320
+msgid "Số lượng thành viên gắn thẻ vượt quá giới hạn."
+msgstr "Too many tagged members."
+
+#: app/src/GiaPha/Rest/GalleryController.php:325
+msgid "Mã thành viên gắn thẻ không hợp lệ."
+msgstr "Invalid tagged member ID."
+
+#: app/src/GiaPha/Rest/LocaleController.php:46
+msgid "Ngôn ngữ không hợp lệ."
+msgstr "Invalid locale."
+
+#: app/src/GiaPha/Rest/MediaController.php:66
+msgid "Không tìm thấy tệp."
+msgstr "File not found."
+
+#: app/src/GiaPha/Rest/PersonsController.php:176
+msgid "Danh sách cập nhật thế hệ không hợp lệ."
+msgstr "Invalid generation update list."
+
+#: app/src/GiaPha/Rest/SettingsController.php:78
+msgid "Danh sách xưng hô tuỳ chỉnh không hợp lệ."
+msgstr "Invalid custom kinship terms list."
+
+#: app/src/GiaPha/Rest/SettingsController.php:84
+msgid "Số lượng danh xưng tuỳ chỉnh vượt quá giới hạn cho phép."
+msgstr "Too many custom kinship terms."
+
+#: app/src/GiaPha/Rest/SettingsController.php:92
+msgid "Khoá xưng hô không hợp lệ."
+msgstr "Invalid kinship term key."
+
+#: app/src/GiaPha/Rest/UsersController.php:123
+msgid "Địa chỉ email không hợp lệ."
+msgstr "The email address is invalid."
+
+#: app/src/GiaPha/Rest/UsersController.php:127
+msgid "Mật khẩu phải có ít nhất 8 ký tự."
+msgstr "The password must be at least 8 characters."
+
+#: app/src/GiaPha/Rest/UsersController.php:131
+#: app/src/GiaPha/Rest/UsersController.php:204
+msgid "Vai trò người dùng không hợp lệ."
+msgstr "Invalid user role."
+
+#: app/src/GiaPha/Rest/UsersController.php:135
+msgid "Email này đã được đăng ký."
+msgstr "This email address is already registered."
+
+#: app/src/GiaPha/Rest/UsersController.php:180
+#: app/src/GiaPha/Rest/UsersController.php:270
+msgid "Không tìm thấy người dùng."
+msgstr "User not found."
+
+#: app/src/GiaPha/Rest/UsersController.php:189
+msgid "Không thể tự thay đổi vai trò của chính mình."
+msgstr "You cannot change your own role."
+
+#: app/src/GiaPha/Rest/UsersController.php:192
+msgid "Không thể tự thay đổi trạng thái kích hoạt của chính mình."
+msgstr "You cannot change your own account status."
+
+#: app/src/GiaPha/Rest/UsersController.php:207
+msgid "Không thể hạ quyền quản trị viên hệ thống WordPress."
+msgstr "Cannot demote a WordPress site administrator."
+
+#: app/src/GiaPha/Rest/UsersController.php:216
+msgid "Trạng thái tài khoản không hợp lệ."
+msgstr "Invalid account status."
+
+#: app/src/GiaPha/Rest/UsersController.php:225
+msgid "Không thể khoá quản trị viên hệ thống WordPress."
+msgstr "Cannot lock a WordPress site administrator."
+
+#: app/src/GiaPha/Rest/UsersController.php:234
+msgid "Không thể hạ quyền hoặc khoá quản trị viên cuối cùng."
+msgstr "Cannot demote or lock the last active administrator."
+
+#: app/src/GiaPha/Rest/UsersController.php:265
+msgid "Không thể tự xoá tài khoản của chính mình."
+msgstr "You cannot delete your own account."
+
+#: app/src/GiaPha/Rest/UsersController.php:274
+msgid "Không thể xoá quản trị viên hệ thống WordPress từ màn hình này."
+msgstr "Cannot delete a WordPress site administrator from this screen."
+
+#: app/src/GiaPha/Rest/UsersController.php:281
+msgid ""
+"Tài khoản này còn vai trò khác trên website, hãy xoá trong trang quản trị "
+"WordPress."
+msgstr ""
+"This account has other roles on the website; please delete it from the "
+"WordPress admin dashboard."
+
+#: app/src/GiaPha/Rest/UsersController.php:288
+msgid "Không thể xoá quản trị viên cuối cùng."
+msgstr "Cannot delete the last active administrator."
+
+#: app/src/GiaPha/Rest/UsersController.php:301
+msgid "Không thể xoá người dùng."
+msgstr "Could not delete user."
+
+#. translators: 1: tên website, 2: email tài khoản chờ duyệt
+#: app/src/GiaPha/Services/ApprovalService.php:99
+#, php-format
+msgid "[%1$s] Tài khoản mới chờ duyệt: %2$s"
+msgstr "[%1$s] New account awaiting approval: %2$s"
+
+#: app/src/GiaPha/Services/ApprovalService.php:105
+msgid ""
+"Có một tài khoản mới đăng ký và đang chờ quản trị viên phê duyệt để truy cập "
+"ứng dụng gia phả:"
+msgstr ""
+"A new account has registered and is awaiting administrator approval to "
+"access the family tree app:"
+
+#. translators: 1: tên hiển thị, 2: địa chỉ email
+#: app/src/GiaPha/Services/ApprovalService.php:108
+#, php-format
+msgid "Họ tên / Tên đăng nhập: %1$s (%2$s)"
+msgstr "Name / Username: %1$s (%2$s)"
+
+#. translators: %s: liên kết xác nhận duyệt tài khoản
+#: app/src/GiaPha/Services/ApprovalService.php:114
+#, php-format
+msgid ""
+"Mở liên kết sau để xác nhận duyệt tài khoản (hiệu lực 7 ngày, dùng một lần): "
+"%s"
+msgstr ""
+"Open the following link to confirm account approval (valid for 7 days, one-"
+"time use): %s"
+
+#. translators: %s: đường dẫn trang quản lý người dùng
+#: app/src/GiaPha/Services/ApprovalService.php:119
+#, php-format
+msgid "Hoặc quản lý trực tiếp tại: %s"
+msgstr "Or manage directly at: %s"
+
+#: app/src/GiaPha/Services/ApprovalService.php:143
+msgid "Bạn không có quyền phê duyệt tài khoản."
+msgstr "You do not have permission to approve accounts."
+
+#. translators: %s: email tài khoản vừa được duyệt
+#: app/src/GiaPha/Services/ApprovalService.php:167
+#, php-format
+msgid ""
+"Đã phê duyệt tài khoản %s. Người dùng có thể đăng nhập và sử dụng gia phả "
+"ngay bây giờ."
+msgstr "Approved account %s. The user can now sign in and use the family tree."
+
+#: app/src/GiaPha/Services/ApprovalService.php:202
+msgid "Không có quyền truy cập"
+msgstr "Access denied"
+
+#: app/src/GiaPha/Services/ApprovalService.php:203
+msgid "Chỉ quản trị viên đang hoạt động mới có thể phê duyệt tài khoản."
+msgstr "Only active administrators can approve accounts."
+
+#: app/src/GiaPha/Services/ApprovalService.php:213
+msgid "Phiên xác nhận đã hết hạn"
+msgstr "Confirmation session expired"
+
+#: app/src/GiaPha/Services/ApprovalService.php:214
+msgid ""
+"Mã bảo mật không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang và thử lại."
+msgstr ""
+"Security token is invalid or has expired. Please reload the page and try "
+"again."
+
+#: app/src/GiaPha/Services/ApprovalService.php:222
+msgid "Đã phê duyệt tài khoản"
+msgstr "Account approved"
+
+#: app/src/GiaPha/Services/ApprovalService.php:222
+msgid "Không thể phê duyệt"
+msgstr "Unable to approve"
+
+#: app/src/GiaPha/Services/ApprovalService.php:232
+msgid "Liên kết không còn hiệu lực"
+msgstr "Link is no longer valid"
+
+#. translators: 1: tên hiển thị, 2: địa chỉ email
+#: app/src/GiaPha/Services/ApprovalService.php:242
+#, php-format
+msgid "Xác nhận kích hoạt tài khoản %1$s (%2$s) truy cập ứng dụng gia phả?"
+msgstr "Confirm activating account %1$s (%2$s) to access the family tree app?"
+
+#: app/src/GiaPha/Services/ApprovalService.php:250
+msgid "Xác nhận duyệt tài khoản"
+msgstr "Confirm account approval"
+
+#: app/src/GiaPha/Services/ApprovalService.php:253
+msgid "Phê duyệt tài khoản mới"
+msgstr "Approve new account"
+
+#: app/src/GiaPha/Services/ApprovalService.php:266
+msgid "Liên kết phê duyệt không hợp lệ hoặc đã được sử dụng."
+msgstr "The approval link is invalid or has already been used."
+
+#: app/src/GiaPha/Services/ApprovalService.php:281
+msgid "Liên kết phê duyệt không hợp lệ, đã hết hạn hoặc đã bị thu hồi."
+msgstr "The approval link is invalid, expired, or has been revoked."
+
+#: app/src/GiaPha/Services/ApprovalService.php:293
+msgid "Liên kết phê duyệt này đã được sử dụng trước đó."
+msgstr "This approval link has already been used."
+
+#: app/src/GiaPha/Services/ApprovalService.php:302
+msgid ""
+"Liên kết phê duyệt đã hết hạn. Vui lòng duyệt trực tiếp trong trang Quản lý "
+"người dùng."
+msgstr ""
+"The approval link has expired. Please approve directly on the User "
+"Management page."
+
+#: app/src/GiaPha/Services/ApprovalService.php:312
+msgid "Tài khoản này đang bị khoá nên không thể phê duyệt qua liên kết email."
+msgstr "This account is locked and cannot be approved via email link."
+
+#: app/src/GiaPha/Services/ApprovalService.php:320
+msgid "Tài khoản này đã được kích hoạt trước đó."
+msgstr "This account is already active."
+
+#: app/src/GiaPha/Services/ApprovalService.php:371
+msgid "Mở trang Quản lý người dùng →"
+msgstr "Open User Management →"
+
+#: app/src/GiaPha/Services/DataTransferService.php:201
+msgid "Không thể xoá dữ liệu cũ khi phục hồi."
+msgstr "Could not clear existing data during restore."
+
+#: app/src/GiaPha/Services/DataTransferService.php:365
+#: app/src/GiaPha/Services/DataTransferService.php:422
+#: app/src/GiaPha/Services/DataTransferService.php:695
+#: app/src/GiaPha/Services/GenerationService.php:55
+#: app/src/GiaPha/Services/MemberService.php:37
+#: app/src/GiaPha/Services/MemberService.php:101
+#: app/src/GiaPha/Services/MemberService.php:157
+#: app/src/GiaPha/Services/MemberService.php:211
+#: app/src/GiaPha/Services/MemberService.php:259
+msgid "Mã thành viên không hợp lệ."
+msgstr "Invalid member ID."
+
+#: app/src/GiaPha/Services/DataTransferService.php:368
+#: app/src/GiaPha/Services/DataTransferService.php:425
+msgid "Không thể gộp cùng một thành viên."
+msgstr "Cannot merge a member with themselves."
+
+#: app/src/GiaPha/Services/DataTransferService.php:374
+msgid "Không tìm thấy thành viên cần gộp."
+msgstr "Member to merge not found."
+
+#: app/src/GiaPha/Services/DataTransferService.php:451
+msgid "Thành viên được giữ lại không còn tồn tại."
+msgstr "The kept member no longer exists."
+
+#: app/src/GiaPha/Services/DataTransferService.php:454
+msgid "Thành viên cần gộp không còn tồn tại."
+msgstr "The merged member no longer exists."
+
+#: app/src/GiaPha/Services/DataTransferService.php:691
+msgid "Dữ liệu cập nhật ngày giỗ âm lịch không hợp lệ."
+msgstr "Invalid lunar death date update entry."
+
+#: app/src/GiaPha/Services/DataTransferService.php:702
+msgid "Ngày mất âm lịch không hợp lệ."
+msgstr "Invalid lunar death date."
+
+#: app/src/GiaPha/Services/DataTransferService.php:797
+msgid "Cấu trúc tệp sao lưu không hợp lệ."
+msgstr "Invalid backup file structure."
+
+#: app/src/GiaPha/Services/DataTransferService.php:801
+msgid "Tệp sao lưu không có thành viên nào."
+msgstr "Backup file contains no members."
+
+#: app/src/GiaPha/Services/DataTransferService.php:811
+msgid "Số lượng bản ghi vượt quá giới hạn cho phép."
+msgstr "Record count exceeds the allowed limit."
+
+#: app/src/GiaPha/Services/DataTransferService.php:819
+msgid "Số lượng dòng không khớp với thông tin kiểm đếm."
+msgstr "Row counts do not match the backup summary."
+
+#: app/src/GiaPha/Services/DataTransferService.php:828
+msgid "Mã thành viên trong tệp sao lưu không hợp lệ."
+msgstr "Invalid member ID in backup file."
+
+#: app/src/GiaPha/Services/DataTransferService.php:832
+msgid "Có mã thành viên trùng lặp trong tệp sao lưu."
+msgstr "Duplicate member ID found in backup file."
+
+#: app/src/GiaPha/Services/DataTransferService.php:847
+msgid "Dữ liệu quan hệ trong tệp sao lưu không hợp lệ."
+msgstr "Invalid relationship data in backup file."
+
+#: app/src/GiaPha/Services/DataTransferService.php:854
+msgid "Quan hệ tham chiếu tới thành viên không có trong tệp."
+msgstr "Relationship references a member missing from the backup file."
+
+#: app/src/GiaPha/Services/DataTransferService.php:869
+msgid "Mã thành viên thông tin riêng tư không hợp lệ."
+msgstr "Invalid private details member ID."
+
+#: app/src/GiaPha/Services/DataTransferService.php:899
+msgid "Dữ liệu sự kiện trong tệp sao lưu không hợp lệ."
+msgstr "Invalid event data in backup file."
+
+#: app/src/GiaPha/Services/DataTransferService.php:981
+msgid "Mối quan hệ bị trùng lặp trong tệp sao lưu."
+msgstr "Duplicate relationship in backup file."
+
+#: app/src/GiaPha/Services/DataTransferService.php:983
+msgid "Không thể nhập mối quan hệ."
+msgstr "Could not import relationship."
+
+#: app/src/GiaPha/Services/GenerationService.php:42
+msgid "Số lượng cập nhật thế hệ vượt quá giới hạn cho phép."
+msgstr "Too many generation updates in one request."
+
+#: app/src/GiaPha/Services/GenerationService.php:50
+msgid "Dữ liệu cập nhật thế hệ không hợp lệ."
+msgstr "Invalid generation update data."
+
+#: app/src/GiaPha/Services/GenerationService.php:131
+msgid "Không thể cập nhật thế hệ thành viên."
+msgstr "Could not update member generations."
+
+#: app/src/GiaPha/Services/MediaStorage.php:79
+msgid "Thư mục lưu ảnh không hợp lệ."
+msgstr "Invalid media storage folder."
+
+#: app/src/GiaPha/Services/MediaStorage.php:84
+msgid "Tải ảnh lên thất bại."
+msgstr "Image upload failed."
+
+#: app/src/GiaPha/Services/MediaStorage.php:89
+msgid "Không đọc được tệp ảnh tải lên."
+msgstr "Could not read the uploaded image file."
+
+#: app/src/GiaPha/Services/MediaStorage.php:96
+msgid "Dung lượng ảnh vượt quá giới hạn cho phép."
+msgstr "Image file size exceeds the allowed limit."
+
+#: app/src/GiaPha/Services/MediaStorage.php:116
+msgid "Chỉ hỗ trợ ảnh định dạng JPEG, PNG, GIF hoặc WebP."
+msgstr "Only JPEG, PNG, GIF, or WebP images are supported."
+
+#: app/src/GiaPha/Services/MediaStorage.php:128
+msgid "Ảnh có kích thước quá lớn."
+msgstr "Image dimensions are too large."
+
+#: app/src/GiaPha/Services/MediaStorage.php:136
+msgid "Không thể tạo thư mục lưu ảnh."
+msgstr "Could not create the media storage directory."
+
+#: app/src/GiaPha/Services/MediaStorage.php:143
+msgid "Tệp ảnh không hợp lệ hoặc bị hỏng."
+msgstr "Invalid or corrupted image file."
+
+#: app/src/GiaPha/Services/MediaStorage.php:169
+msgid "Không thể xử lý và lưu tệp ảnh."
+msgstr "Could not process and save the image file."
+
+#: app/src/GiaPha/Services/MemberService.php:78
+#: app/src/GiaPha/Services/MemberService.php:452
+msgid "Không thể lưu thông tin riêng tư."
+msgstr "Could not save private details."
+
+#: app/src/GiaPha/Services/MemberService.php:132
+msgid "Không thể cập nhật thông tin riêng tư."
+msgstr "Could not update private details."
+
+#: app/src/GiaPha/Services/MemberService.php:173
+msgid "Không thể xoá thành viên đang có mối quan hệ."
+msgstr "Cannot delete a member who still has relationships."
+
+#: app/src/GiaPha/Services/MemberService.php:306
+#: app/src/GiaPha/Services/MemberService.php:432
+msgid "Không tìm thấy thành viên liên quan."
+msgstr "Related member not found."
+
+#: app/src/GiaPha/Services/MemberService.php:337
+msgid "Danh sách tạo hàng loạt không được rỗng."
+msgstr "Batch creation payload cannot be empty."
+
+#: app/src/GiaPha/Services/MemberService.php:343
+msgid "Số lượng thành viên trong một lượt vượt quá giới hạn cho phép."
+msgstr "Too many members in a single batch."
+
+#: app/src/GiaPha/Services/MemberService.php:351
+msgid "Số lượng quan hệ trong một lượt vượt quá giới hạn cho phép."
+msgstr "Too many relationships in a single batch."
+
+#: app/src/GiaPha/Services/MemberService.php:361
+msgid "Dữ liệu thành viên không hợp lệ."
+msgstr "Invalid member payload."
+
+#: app/src/GiaPha/Services/MemberService.php:368
+msgid "Mã tạm bị trùng lặp."
+msgstr "Duplicate temporary ID."
+
+#: app/src/GiaPha/Services/MemberService.php:390
+msgid "Dữ liệu quan hệ không hợp lệ."
+msgstr "Invalid relationship payload."
+
+#: app/src/GiaPha/Services/MemberService.php:402
+#: app/src/GiaPha/Services/Validator.php:343
+msgid "Mã thành viên thứ nhất không hợp lệ."
+msgstr "Invalid first member ID."
+
+#: app/src/GiaPha/Services/MemberService.php:405
+#: app/src/GiaPha/Services/Validator.php:348
+msgid "Mã thành viên thứ hai không hợp lệ."
+msgstr "Invalid second member ID."
+
+#: app/src/GiaPha/Services/MemberService.php:408
+#: app/src/GiaPha/Services/Validator.php:352
+msgid "Không thể tạo quan hệ với chính mình."
+msgstr "Cannot create a relationship with oneself."
+
+#: app/src/GiaPha/Services/MemberService.php:503
+#: app/src/GiaPha/Services/MemberService.php:554
+msgid "Mã mối quan hệ không hợp lệ."
+msgstr "Invalid relationship ID."
+
+#: app/src/GiaPha/Services/MemberService.php:523
+#: app/src/GiaPha/Services/MemberService.php:527
+msgid "Mốc thời gian không hợp lệ."
+msgstr "Invalid timestamp."
+
+#: app/src/GiaPha/Services/Validator.php:76
+#: app/src/GiaPha/Services/Validator.php:88
+#: app/src/GiaPha/Services/Validator.php:108
+#: app/src/GiaPha/Services/Validator.php:120
+msgid "Trường bắt buộc không được để trống."
+msgstr "This required field cannot be empty."
+
+#: app/src/GiaPha/Services/Validator.php:82
+msgid "Giá trị chuỗi không hợp lệ."
+msgstr "Invalid string value."
+
+#: app/src/GiaPha/Services/Validator.php:114
+msgid "Giá trị văn bản không hợp lệ."
+msgstr "Invalid text value."
+
+#: app/src/GiaPha/Services/Validator.php:140
+msgid "Giá trị không nằm trong danh sách cho phép."
+msgstr "Value is not allowed."
+
+#: app/src/GiaPha/Services/Validator.php:156
+#: app/src/GiaPha/Services/Validator.php:166
+msgid "Giá trị phải là số nguyên."
+msgstr "Value must be an integer."
+
+#: app/src/GiaPha/Services/Validator.php:170
+msgid "Giá trị số nằm ngoài phạm vi hợp lệ."
+msgstr "Numeric value is out of range."
+
+#: app/src/GiaPha/Services/Validator.php:313
+msgid "Ngày sinh dương lịch không hợp lệ."
+msgstr "Invalid solar birth date."
+
+#: app/src/GiaPha/Services/Validator.php:322
+msgid "Ngày mất dương lịch không hợp lệ."
+msgstr "Invalid solar death date."
+
+#: app/src/GiaPha/Services/Validator.php:389
+msgid "Ngày sự kiện không hợp lệ (định dạng YYYY-MM-DD)."
+msgstr "Invalid event date (expected YYYY-MM-DD)."
+
+#: app/src/GiaPha/Services/Validator.php:395
+msgid "Ngày sự kiện không tồn tại."
+msgstr "Event date does not exist."
+
+#: app/src/GiaPha/Services/Validator.php:425
+msgid "Kiểu lặp sự kiện không hợp lệ."
+msgstr "Invalid event recurrence."
+
+#. translators: %d: số ký tự tối đa
+#: app/src/GiaPha/Services/Validator.php:477
+#, php-format
+msgid "Nội dung vượt quá giới hạn %d ký tự."
+msgstr "Content exceeds the maximum of %d characters."
+
+#: theme/archive.php:38
+msgid "Lọc theo chuyên mục"
+msgstr ""
+
+#: theme/archive.php:40
+msgid "Tất cả"
+msgstr "All"
+
+#: theme/archive.php:71
+msgid "Chưa có bài viết nào trong chuyên mục này."
+msgstr ""
+
+#: theme/footer.php:76 theme/header.php:124
+msgid "Hà Gia"
+msgstr ""
+
+#: theme/footer.php:77 theme/header.php:125
+msgid "DÒNG HỌ HÀ"
+msgstr ""
+
+#. translators: %s: ngày giỗ tổ âm lịch
+#: theme/footer.php:90
+#, php-format
+msgid "Ngày giỗ tổ: %s"
+msgstr ""
+
+#: theme/footer.php:102
+msgid "Nhà thờ họ & Liên hệ"
+msgstr ""
+
+#: theme/footer.php:112
+msgid "Điện thoại:"
+msgstr ""
+
+#: theme/footer.php:118
+msgid "Email:"
+msgstr ""
+
+#: theme/footer.php:141
+msgid "Liên kết nhanh"
+msgstr ""
+
+#: theme/footer.php:143
+msgid "Menu chân trang"
+msgstr ""
+
+#. translators: %s: liên kết đơn vị xây dựng trang web
+#: theme/footer.php:185
+#, php-format
+msgid "Xây dựng bởi %s"
+msgstr ""
+
+#: theme/footer.php:203
+msgid "Lên đầu trang"
+msgstr ""
+
+#: theme/footer.php:214
+msgid "Gọi điện liên hệ"
+msgstr ""
+
+#: theme/footer.php:228
+msgid "Liên hệ qua Zalo"
+msgstr ""
+
+#: theme/footer.php:239
+msgid "Liên hệ nhanh"
+msgstr ""
+
+#: theme/footer.php:240
+msgid "Mở danh sách liên hệ nhanh"
+msgstr ""
+
+#. translators: %s: tên trang web
+#: theme/giapha/app-shell.php:26
+#, php-format
+msgid "Gia phả — %s"
+msgstr "Family Tree — %s"
+
+#: theme/giapha/app-shell.php:45
+msgid "Vui lòng bật JavaScript để sử dụng ứng dụng Gia phả."
+msgstr "Please enable JavaScript to use the Family Tree app."
+
+#: theme/header.php:61
+msgid "Chuyển đến nội dung chính"
+msgstr ""
+
+#: theme/header.php:132
+msgid "Menu chính"
+msgstr ""
+
+#: theme/header.php:153
+msgid "Mở tìm kiếm"
+msgstr ""
+
+#: theme/header.php:167 theme/header.php:175 theme/header.php:232
+#: theme/header.php:239
+msgid "Vào gia phả"
+msgstr ""
+
+#: theme/header.php:170 theme/header.php:235
+msgid "Đăng xuất"
+msgstr "Log out"
+
+#: theme/header.php:190
+msgid "Mở menu điều hướng"
+msgstr ""
+
+#: theme/header.php:203
+msgid "Menu điều hướng"
+msgstr ""
+
+#: theme/header.php:210
+msgid "Đóng menu"
+msgstr ""
+
+#: theme/header.php:215
+msgid "Menu di động"
+msgstr ""
+
+#: theme/header.php:259 theme/header.php:273 theme/search.php:130
+msgid "Tìm kiếm"
+msgstr ""
+
+#: theme/header.php:261
+msgid "Đóng"
+msgstr "Close"
+
+#: theme/header.php:265
+msgid "Từ khóa tìm kiếm"
+msgstr ""
+
+#: theme/header.php:270
+msgid "Nhập từ khóa tìm kiếm…"
+msgstr ""
+
+#: theme/header.php:284
+msgid "Đang tìm kiếm…"
+msgstr ""
+
+#: theme/header.php:285
+msgid "Không thể tải kết quả tìm kiếm. Vui lòng thử lại."
+msgstr ""
+
+#. Template Name of the theme
+msgid "Trang Liên hệ"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:73
+msgid "Thông tin ban liên lạc"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:78
+msgid "Nhà thờ họ"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:85
+msgid "Địa chỉ"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:92
+msgid "Điện thoại"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:101
+msgid "Ban liên lạc"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:110 theme/setup/assets.php:84
+msgid "Email"
+msgstr "Email"
+
+#: theme/page_templates/template-contact.php:119
+msgid "Giờ tiếp khách"
+msgstr ""
+
+#: theme/page_templates/template-contact.php:150
+msgid "Gửi lời nhắn cho dòng họ"
+msgstr ""
+
+#. translators: %s: địa chỉ email liên hệ
+#: theme/page_templates/template-contact.php:162
+#, php-format
+msgid ""
+"Quý con cháu có thể gửi thông tin đóng góp qua email %s hoặc liên hệ trực "
+"tiếp với ban liên lạc."
+msgstr ""
+
+#: theme/page_templates/template-contact.php:166
+msgid ""
+"Quý con cháu vui lòng liên hệ trực tiếp với ban liên lạc dòng họ để được hỗ "
+"trợ."
+msgstr ""
+
+#: theme/search.php:51
+msgid "Bài viết"
+msgstr ""
+
+#: theme/search.php:71
+msgid "Trang"
+msgstr "Page"
+
+#. translators: %s: từ khóa tìm kiếm
+#: theme/search.php:126
+#, php-format
+msgid "Tìm kiếm: %s"
+msgstr ""
+
+#. translators: 1: số kết quả, 2: từ khóa tìm kiếm
+#: theme/search.php:138
+#, php-format
+msgid "%1$d kết quả cho \"%2$s\""
+msgstr ""
+
+#: theme/search.php:150
+msgid "Lọc theo loại kết quả"
+msgstr ""
+
+#. translators: %s: tên nhóm loại nội dung
+#: theme/search.php:170
+#, php-format
+msgid "%s liên quan"
+msgstr ""
+
+#. translators: 1: số hiển thị, 2: tổng số
+#: theme/search.php:183
+#, php-format
+msgid "hiển thị %1$d/%2$d"
+msgstr ""
+
+#: theme/search.php:213
+msgid "Xem thêm"
+msgstr "Show more"
+
+#. translators: %s: từ khóa tìm kiếm
+#: theme/search.php:226
+#, php-format
+msgid "Không tìm thấy kết quả nào cho \"%s\""
+msgstr ""
+
+#: theme/search.php:231
+msgid "Vui lòng thử lại với từ khóa khác."
+msgstr ""
+
+#: theme/setup/assets.php:82
+msgid "Tên đăng nhập"
+msgstr ""
+
+#: theme/setup/assets.php:83
+msgid "Ví dụ: nguyenvana"
+msgstr ""
+
+#: theme/setup/assets.php:85
+msgid "email@vidu.com"
+msgstr ""
+
+#: theme/setup/page_meta.php:17
+msgid "Breadcrumb"
+msgstr ""
+
+#: theme/setup/page_meta.php:22
+msgid "Ẩn breadcrumb trên trang này"
+msgstr ""
+
+#: theme/setup/page_meta.php:24
+msgid ""
+"Mặc định breadcrumb vẫn hiển thị — đánh dấu vào đây nếu muốn ẩn riêng cho "
+"trang này."
+msgstr ""
+
+#: theme/setup/theme-options.php:18
+msgid "Laca Theme"
+msgstr ""
+
+#: theme/setup/theme-options.php:21
+msgid "Thương hiệu"
+msgstr ""
+
+#: theme/setup/theme-options.php:22
+msgid "Giới thiệu mục Thương hiệu"
+msgstr ""
+
+#: theme/setup/theme-options.php:23
+msgid "Thương hiệu dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:23
+msgid ""
+"Thiết lập logo và ảnh đại diện mặc định dùng chung cho toàn bộ trang tin và "
+"trang giới thiệu dòng họ."
+msgstr ""
+
+#: theme/setup/theme-options.php:25
+msgid "Logo chính (nền sáng)"
+msgstr ""
+
+#: theme/setup/theme-options.php:27
+msgid ""
+"Hiển thị trên thanh tiêu đề nền sáng. Để trống sẽ hiển thị tên dòng họ dạng "
+"chữ."
+msgstr ""
+
+#: theme/setup/theme-options.php:28
+msgid "Logo trắng (nền tối)"
+msgstr ""
+
+#: theme/setup/theme-options.php:30
+msgid "Hiển thị ở chân trang nền đỏ thẫm."
+msgstr ""
+
+#: theme/setup/theme-options.php:31
+msgid "Ảnh mặc định cho bài viết"
+msgstr ""
+
+#: theme/setup/theme-options.php:33
+msgid "Dùng khi bài viết tin tức chưa có ảnh đại diện riêng."
+msgstr ""
+
+#: theme/setup/theme-options.php:36
+msgid "Giao diện"
+msgstr ""
+
+#: theme/setup/theme-options.php:37
+msgid "Giới thiệu mục Giao diện"
+msgstr ""
+
+#: theme/setup/theme-options.php:38
+msgid "Khung giao diện trang web"
+msgstr ""
+
+#: theme/setup/theme-options.php:38
+msgid ""
+"Chọn kiểu khung tràn rộng (Fluid) hoặc cố định chiều rộng căn giữa (Boxed) "
+"áp dụng mặc định cho toàn trang."
+msgstr ""
+
+#: theme/setup/theme-options.php:40
+msgid "Chế độ khung giao diện"
+msgstr ""
+
+#: theme/setup/theme-options.php:42
+msgid "Fluid (Toàn chiều rộng + lề chuẩn)"
+msgstr ""
+
+#: theme/setup/theme-options.php:43
+msgid "Boxed (Cố định chiều rộng tối đa, căn giữa)"
+msgstr ""
+
+#: theme/setup/theme-options.php:46
+msgid ""
+"Mặc định dùng Fluid. Từng trang riêng lẻ vẫn có thể ghi đè trong cột bên "
+"phải trình soạn thảo."
+msgstr ""
+
+#: theme/setup/theme-options.php:49
+msgid "Dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:50
+msgid "Giới thiệu mục Dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:51
+msgid "Thông tin dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:51
+msgid ""
+"Tên dòng họ, khẩu hiệu, nhà thờ họ và ngày giỗ tổ sẽ hiển thị đồng bộ ở đầu "
+"trang, chân trang và trang liên hệ."
+msgstr ""
+
+#: theme/setup/theme-options.php:53
+msgid "Tên dòng họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:55
+msgid "VD: Họ Hà"
+msgstr ""
+
+#: theme/setup/theme-options.php:56
+msgid "Nếu để trống sẽ lấy theo tên website trong Cài đặt → Tổng quan."
+msgstr ""
+
+#: theme/setup/theme-options.php:57
+msgid "Câu khẩu hiệu"
+msgstr ""
+
+#: theme/setup/theme-options.php:59
+msgid "VD: Uống nước nhớ nguồn"
+msgstr ""
+
+#: theme/setup/theme-options.php:60
+msgid "Tên nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:62
+msgid "VD: Nhà thờ họ Hà"
+msgstr ""
+
+#: theme/setup/theme-options.php:63
+msgid "Ngày giỗ tổ (âm lịch)"
+msgstr ""
+
+#: theme/setup/theme-options.php:65
+msgid "VD: Mùng 10 tháng 3 âm lịch"
+msgstr ""
+
+#: theme/setup/theme-options.php:66
+msgid "Ghi chú cuối trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:68
+msgid "Đoạn ghi chú ngắn hiển thị dưới chân trang (tuỳ chọn)."
+msgstr ""
+
+#: theme/setup/theme-options.php:69
+msgid "Cho phép khách xem gia phả không cần đăng nhập"
+msgstr ""
+
+#: theme/setup/theme-options.php:72
+msgid "Tắt để chỉ thành viên đã đăng nhập mới xem được."
+msgstr ""
+
+#: theme/setup/theme-options.php:75
+msgid "Liên hệ"
+msgstr ""
+
+#: theme/setup/theme-options.php:76
+msgid "Giới thiệu mục Liên hệ"
+msgstr ""
+
+#: theme/setup/theme-options.php:77
+msgid "Thông tin liên hệ ban liên lạc & nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:77
+msgid ""
+"Địa chỉ, điện thoại, email, bản đồ và liên kết mạng xã hội hiển thị tại chân "
+"trang, nút nổi và trang Liên hệ. Kênh nào bỏ trống sẽ tự động ẩn."
+msgstr ""
+
+#: theme/setup/theme-options.php:79
+msgid "Địa chỉ nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:81
+msgid "Nhập địa chỉ nhà thờ họ"
+msgstr ""
+
+#: theme/setup/theme-options.php:82
+msgid "Giờ tiếp khách / mở cửa nhà thờ"
+msgstr ""
+
+#: theme/setup/theme-options.php:84
+msgid "VD: Chủ nhật, 8:00–11:00"
+msgstr ""
+
+#: theme/setup/theme-options.php:86
+msgid "Số điện thoại chính"
+msgstr ""
+
+#: theme/setup/theme-options.php:88
+msgid "VD: 0900 000 000"
+msgstr ""
+
+#: theme/setup/theme-options.php:89
+msgid "Địa chỉ email liên hệ"
+msgstr ""
+
+#: theme/setup/theme-options.php:91
+msgid "VD: lienhe@example.test"
+msgstr ""
+
+#: theme/setup/theme-options.php:93
+msgid "Danh sách số điện thoại ban liên lạc"
+msgstr ""
+
+#: theme/setup/theme-options.php:96
+msgid "Tên liên hệ / chức vụ"
+msgstr ""
+
+#: theme/setup/theme-options.php:97
+msgid "Số điện thoại"
+msgstr "Phone number"
+
+#: theme/setup/theme-options.php:101
+msgid "Mã nhúng bản đồ Google Maps (iframe)"
+msgstr ""
+
+#: theme/setup/theme-options.php:103
+msgid "Dán thẻ iframe từ Google Maps → Chia sẻ → Nhúng bản đồ (tuỳ chọn)."
+msgstr ""
+
+#: theme/setup/theme-options.php:105
+msgid "Mạng xã hội & kênh kết nối"
+msgstr ""
+
+#: theme/setup/theme-options.php:106
+msgid "Liên kết Facebook"
+msgstr ""
+
+#: theme/setup/theme-options.php:109
+msgid "Liên kết YouTube"
+msgstr ""
+
+#: theme/setup/theme-options.php:112
+msgid "Liên kết TikTok"
+msgstr ""
+
+#: theme/setup/theme-options.php:115
+msgid "Liên kết Zalo"
+msgstr ""
+
+#: theme/setup/theme-options.php:120
+msgid "Chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:121
+msgid "Giới thiệu mục Chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:122
+msgid "Liên kết nhanh ở chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:122
+msgid ""
+"Các cột liên kết bổ sung bên cạnh menu chân trang (Giao diện → Menu → Footer "
+"Menu). Tên dòng họ, địa chỉ, điện thoại, email được tự động lấy từ tab Dòng "
+"họ và Liên hệ."
+msgstr ""
+
+#: theme/setup/theme-options.php:124
+msgid "Cột liên kết 1"
+msgstr ""
+
+#: theme/setup/theme-options.php:128 theme/setup/theme-options.php:139
+msgid "Tên hiển thị"
+msgstr ""
+
+#: theme/setup/theme-options.php:129 theme/setup/theme-options.php:140
+msgid "Đường dẫn"
+msgstr ""
+
+#: theme/setup/theme-options.php:135
+msgid "Cột liên kết 2"
+msgstr ""
+
+#: theme/setup/theme-options.php:147
+msgid "Block Marketplace"
+msgstr ""
+
+#: theme/setup/theme-options.php:148
+msgid "Kho Block Gutenberg"
+msgstr ""
+
+#: theme/setup/theme-options.php:152
+msgid "Không tìm thấy class BlockMarketplace."
+msgstr ""
+
+#: theme/setup/theme-options.php:156
+msgid "Scripts"
+msgstr ""
+
+#: theme/setup/theme-options.php:157
+msgid "Giới thiệu mục Scripts"
+msgstr ""
+
+#: theme/setup/theme-options.php:158
+msgid "Mã nhúng Header / Footer"
+msgstr ""
+
+#: theme/setup/theme-options.php:158
+msgid ""
+"Chèn mã theo dõi vào phần đầu hoặc cuối trang công khai (ví dụ Google "
+"Analytics). Chỉ dán mã từ nguồn tin cậy."
+msgstr ""
+
+#: theme/setup/theme-options.php:160
+msgid "Mã chèn vào Header"
+msgstr ""
+
+#: theme/setup/theme-options.php:161
+msgid "Mã chèn vào Footer"
+msgstr ""
+
+#: theme/single.php:61
+msgid "Bài viết liên quan"
+msgstr ""
+
+#. translators: %s: khoảng thời gian trước
+#: theme/template-parts/comment-single.php:42
+#, php-format
+msgid "%s trước"
+msgstr ""
+
+#: theme/template-parts/comment-single.php:52
+msgid "Bình luận của bạn đang chờ duyệt."
+msgstr ""
+
+#: theme/template-parts/page-hero.php:38
+msgid "Tin tức"
+msgstr ""
+
+#. translators: %d: số phút đọc
+#: theme/template-parts/page-hero.php:104
+#, php-format
+msgid "%d phút đọc"
+msgstr ""
+
+#: theme/template-parts/share_box.php:18
+msgid "Chia sẻ bài viết:"
+msgstr ""
+
+#: theme/template-parts/share_box.php:26
+msgid "Chia sẻ lên Facebook"
+msgstr ""
+
+#: theme/template-parts/share_box.php:39
+msgid "Chia sẻ lên X"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:21
+msgid "top"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:22
+msgid "left"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:23
+msgid "bottom"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:24
+msgid "right"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:28
+msgid "Desktop"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:29
+#: block-gutenberg/utils/inspector-panels.js:43
+msgid "Tablet"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:30
+#: block-gutenberg/utils/inspector-panels.js:44
+msgid "Mobile"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:42
+msgid "PC"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:242
+msgid "Responsive"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:261
+msgid "Margin"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:308
+msgid "Padding"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:415
+msgid "Background color"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:425
+msgid "Opacity (0 = transparent)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:465
+msgid "Tiêu đề"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:497
+msgid "Phụ đề"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:532
+#: block-gutenberg/utils/inspector-panels.js:591
+msgid "Cấu hình block"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:660
+#: block-gutenberg/utils/inspector-panels.js:672
+#: block-gutenberg/utils/inspector-panels.js:685
+msgid "Spacing"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:687
+msgid "Margin top (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:695
+msgid "Margin bottom (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:705
+msgid "Padding top (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:713
+msgid "Padding bottom (px)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:739
+msgid "Khung"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:740
+msgid ""
+"Chế độ khung của block: Kế thừa (mặc định), Fluid (toàn rộng) hoặc Boxed "
+"(căn giữa 1440px)."
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:752
+msgid "Kế thừa"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:756
+msgid "Fluid (Toàn rộng)"
+msgstr ""
+
+#: block-gutenberg/utils/inspector-panels.js:760
+msgid "Boxed (Cố định chiều rộng, căn giữa)"
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:37
+msgid ""
+"Cỡ chữ (px). Để 0 = cỡ mặc định. Tablet/Mobile để 0 sẽ dùng cỡ của màn hình "
+"lớn hơn."
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:72
+msgid "Đoạn văn (p)"
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:73
+msgid "Khối thường (div)"
+msgstr ""
+
+#: block-gutenberg/utils/typography.js:87
+msgid ""
+"Chọn đúng thứ bậc tiêu đề của trang (chuẩn SEO): mỗi trang chỉ 1 H1, rồi H2 "
+"→ H3… Không đổi giao diện."
+msgstr ""
+
+msgctxt "home"
+msgid "Trang chủ"
+msgstr ""
+
+msgid "Đã xảy ra lỗi"
+msgstr "Something went wrong"
+
+msgid "Ứng dụng gặp sự cố không mong muốn. Hãy thử lại hoặc quay về trang chủ."
+msgstr ""
+"The app hit an unexpected problem. Try again or go back to the home page."
+
+msgid "Thử lại"
+msgstr "Try again"
+
+msgid "Ngôn ngữ"
+msgstr "Language"
+
+msgid "Tiếng Việt"
+msgstr "Tiếng Việt"
+
+msgid "English"
+msgstr "English"
+
+msgid "Tài khoản"
+msgstr "Account"
+
+msgid "Bảng điều khiển"
+msgstr "Dashboard"
+
+msgid "Âm lịch:"
+msgstr "Lunar:"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Năm {year}"
+msgstr "Year {year}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Sự kiện 30 ngày tới ({count})"
+msgstr "Events in the next 30 days ({count})"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "moreEvents"
+msgid "+ {count} sự kiện khác đang chờ..."
+msgstr "+ {count} more events waiting..."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "moreEvents_one"
+msgid "+ {count} sự kiện khác đang chờ..."
+msgstr "+ {count} more event waiting..."
+
+msgid "Không có sự kiện nào trong 30 ngày tới."
+msgstr "No events in the next 30 days."
+
+msgid "Xem sự kiện trong năm"
+msgstr "View events for the year"
+
+msgid "Chức năng chung"
+msgstr "Common features"
+
+msgid "Truy cập bị từ chối"
+msgstr "Access denied"
+
+msgid "Bạn không có quyền thêm thành viên."
+msgstr "You do not have permission to add members."
+
+msgid "Bạn không có quyền chỉnh sửa thành viên."
+msgstr "You do not have permission to edit members."
+
+msgid "Quay lại danh sách"
+msgstr "Back to members"
+
+msgid "In hồ sơ"
+msgstr "Print profile"
+
+msgid "Xem trên cây"
+msgstr "View on tree"
+
+msgid "Chi tiết thành viên"
+msgstr "Member details"
+
+msgid "Quản trị viên"
+msgstr "Administrator"
+
+msgid "Thêm người dùng"
+msgstr "Add user"
+
+msgid "Vai trò"
+msgstr "Role"
+
+msgid "Trạng thái"
+msgstr "Status"
+
+msgid "Ngày tạo"
+msgstr "Created"
+
+msgid "Thao tác"
+msgstr "Actions"
+
+msgid ""
+"Đây là tài khoản demo cho mọi người sử dụng, vui lòng không thay đổi thông "
+"tin này."
+msgstr ""
+"This is a demo account for everyone to use. Please do not change its "
+"information."
+
+msgid "Đã cập nhật vai trò người dùng thành công."
+msgstr "User role updated successfully."
+
+msgid "Đã cập nhật trạng thái người dùng thành công."
+msgstr "User approved successfully."
+
+msgid "Đã khoá người dùng thành công."
+msgstr "User locked successfully."
+
+msgid "Lỗi không xác định khi đổi quyền"
+msgstr "Unknown error while changing role"
+
+msgid "Lỗi không xác định khi đổi trạng thái"
+msgstr "Unknown error while changing status"
+
+msgid "Bạn có chắc chắn muốn xóa user này khỏi hệ thống vĩnh viễn không?"
+msgstr "Are you sure you want to permanently delete this user from the system?"
+
+msgid "Đã xóa người dùng thành công."
+msgstr "User deleted successfully."
+
+msgid "Lỗi không xác định khi xoá user"
+msgstr "Unknown error while deleting user"
+
+msgid "Đây là trang demo, chức năng tạo người dùng bị hạn chế."
+msgstr "This is a demo site; creating users is restricted."
+
+msgid "Tạo người dùng thành công! Họ có thể đăng nhập ngay bây giờ."
+msgstr "User created successfully! They can log in now."
+
+msgid "Lỗi không xác định khi tạo user"
+msgstr "Unknown error while creating user"
+
+msgid "Từ chối truy cập. Chỉ admin đang hoạt động mới quản lý được người dùng."
+msgstr "Access denied. Only active admins can manage users."
+
+msgid "Bạn không thể tự đổi vai trò của chính mình."
+msgstr "You cannot change your own role."
+
+msgid "Không thể bỏ quyền admin của admin cuối cùng đang hoạt động."
+msgstr "You cannot remove the admin role from the last active admin."
+
+msgid "Bạn không thể tự xoá tài khoản của chính mình."
+msgstr "You cannot delete your own account."
+
+msgid "Không thể xoá admin cuối cùng đang hoạt động."
+msgstr "You cannot delete the last active admin."
+
+msgid "Email không hợp lệ."
+msgstr "Invalid email address."
+
+msgid "Email này đã có tài khoản."
+msgstr "An account with this email already exists."
+
+msgid "Bạn không thể tự khoá hoặc mở khoá chính mình."
+msgstr "You cannot lock or unlock your own account."
+
+msgid "Không thể khoá admin cuối cùng đang hoạt động."
+msgstr "You cannot lock the last active admin."
+
+msgid "Không tìm thấy người dùng nào."
+msgstr "No users found."
+
+msgid "Tạo người dùng mới"
+msgstr "Create new user"
+
+msgid "Ít nhất 8 ký tự"
+msgstr "At least 8 characters"
+
+msgid "Thành viên (Member)"
+msgstr "Member"
+
+msgid "Biên tập (Editor)"
+msgstr "Editor"
+
+msgid "Quản trị viên (Admin)"
+msgstr "Administrator"
+
+msgid "Đã duyệt"
+msgstr "Approved"
+
+msgid "Chờ duyệt"
+msgstr "Pending"
+
+msgid "Nhấn để khoá"
+msgstr "Click to lock"
+
+msgid "Nhấn để duyệt"
+msgstr "Click to approve"
+
+msgid "Không thể thay đổi trạng thái của chính bạn"
+msgstr "You cannot change your own status"
+
+msgid "Xoá người dùng"
+msgstr "Delete user"
+
+msgid "Bạn"
+msgstr "You"
+
+msgid "Hủy"
+msgstr "Cancel"
+
+msgid "Đang tạo..."
+msgstr "Creating..."
+
+msgid "Tạo người dùng"
+msgstr "Create user"
+
+msgid "Vai trò không hợp lệ."
+msgstr "Invalid user role."
+
+msgid "Email và mật khẩu là bắt buộc."
+msgstr "Email and password are required."
+
+msgid "Từ chối truy cập. Chỉ admin mới có quyền này."
+msgstr "Access denied. Only admins can perform this action."
+
+msgid "Dữ liệu không hợp lệ."
+msgstr "Invalid data."
+
+msgid "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại file JSON."
+msgstr "Invalid data. Please check the JSON file again."
+
+msgid "File backup có số phiên bản không hợp lệ."
+msgstr "The backup file has an invalid version number."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"File backup được tạo từ phiên bản ứng dụng mới hơn (định dạng v{version}, "
+"bản này đọc tối đa v{supported}). Hãy nâng cấp ứng dụng rồi phục hồi lại."
+msgstr ""
+"This backup was made by a newer version of the app (format v{version}, this "
+"version reads up to v{supported}). Upgrade the app, then restore again."
+
+msgid "File backup trống — không có thành viên nào để phục hồi."
+msgstr "The backup file is empty — there are no members to restore."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "File vượt quá giới hạn {count} thành viên."
+msgstr "The file exceeds the limit of {count} members."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "File vượt quá giới hạn {count} quan hệ."
+msgstr "The file exceeds the limit of {count} relationships."
+
+msgid "Có hồ sơ thành viên không hợp lệ."
+msgstr "An invalid member record was found."
+
+msgid "ID thành viên không hợp lệ."
+msgstr "Invalid member ID."
+
+msgid "File chứa ID thành viên bị trùng."
+msgstr "The file contains a duplicate member ID."
+
+msgid "Tên thành viên không hợp lệ."
+msgstr "Invalid member name."
+
+msgid "Giới tính không hợp lệ."
+msgstr "Invalid gender."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Trường {field} quá dài."
+msgstr "The {field} field is too long."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Thành viên \"{name}\" ({id}) có giá trị không hợp lệ ở trường {field} (ngày/"
+"tháng/năm, đời hoặc thứ tự sinh)."
+msgstr ""
+"Member \"{name}\" ({id}) has an invalid value in the {field} field (date, "
+"generation or birth order)."
+
+msgid "Có quan hệ không hợp lệ."
+msgstr "An invalid relationship was found."
+
+msgid "Quan hệ chứa dữ liệu không hợp lệ."
+msgstr "The relationship contains invalid data."
+
+msgid "Ghi chú quan hệ quá dài."
+msgstr "The relationship note is too long."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Quan hệ cha/mẹ – con giữa \"{a}\" và \"{b}\" xuất hiện nhiều lần."
+msgstr ""
+"The parent–child relationship between \"{a}\" and \"{b}\" appears more than "
+"once."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"File sao lưu có quan hệ không hợp lệ (liệt kê tối đa {max} lỗi đầu), chưa "
+"phục hồi gì:"
+msgstr ""
+"The backup has invalid relationships (showing at most the first {max}); "
+"nothing was restored:"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Vòng cha mẹ – con: {path}"
+msgstr "Parent–child loop: {path}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Cặp vợ chồng bị lưu hai lần: {a} – {b}"
+msgstr "Couple stored twice: {a} – {b}"
+
+msgid "Thông tin riêng tư vượt quá giới hạn cho phép."
+msgstr "Private information exceeds the allowed limit."
+
+msgid "Thông tin riêng tư không hợp lệ."
+msgstr "Invalid private information."
+
+msgid "Thông tin riêng tư trỏ tới hồ sơ không hợp lệ."
+msgstr "Private information points to an invalid member profile."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Thông tin riêng tư của thành viên {id} xuất hiện nhiều lần."
+msgstr "The private details of member {id} appear more than once."
+
+msgid "Số lượng sự kiện vượt quá giới hạn cho phép."
+msgstr "The number of events exceeds the allowed limit."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Số lượng thẻ thành viên trong ảnh vượt quá giới hạn cho phép ({count})."
+msgstr ""
+"The number of member tags in photos exceeds the allowed limit ({count})."
+
+msgid "Thẻ thành viên trong ảnh không hợp lệ."
+msgstr "Invalid member tag in a photo."
+
+msgid "Sự kiện không hợp lệ."
+msgstr "Invalid event."
+
+msgid "ID sự kiện không hợp lệ."
+msgstr "Invalid event ID."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "File chứa ID sự kiện bị trùng: {id}."
+msgstr "Duplicate event ID in the file: {id}."
+
+msgid "Tên sự kiện không hợp lệ."
+msgstr "Invalid event name."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Sự kiện \"{name}\" ({id}) có ngày không hợp lệ (cần YYYY-MM-DD)."
+msgstr "Event \"{name}\" ({id}) has an invalid date (expected YYYY-MM-DD)."
+
+msgid ""
+"Kiểu lặp của sự kiện không hợp lệ (none, yearly_solar hoặc yearly_lunar)."
+msgstr "Invalid event recurrence (none, yearly_solar or yearly_lunar)."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi tải dữ liệu: {error}"
+msgstr "Could not load data: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi xoá custom_events cũ: {error}"
+msgstr "Could not delete old custom events: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi xoá relationships cũ: {error}"
+msgstr "Could not delete old relationships: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi xoá person_details_private cũ: {error}"
+msgstr "Could not delete old private member details: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi xoá persons cũ: {error}"
+msgstr "Could not delete old members: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi import persons (chunk {chunk}): {error}"
+msgstr "Could not import members (chunk {chunk}): {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi import relationships (chunk {chunk}): {error}"
+msgstr "Could not import relationships (chunk {chunk}): {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi import person_details_private (chunk {chunk}): {error}"
+msgstr "Could not import private member details (chunk {chunk}): {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Lỗi khi import custom_events (chunk {chunk}): {error}"
+msgstr "Could not import custom events (chunk {chunk}): {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Phục hồi thất bại, dữ liệu hiện tại vẫn được giữ nguyên: {error}"
+msgstr "Restore failed, the current data is unchanged: {error}"
+
+msgid ""
+"Database chưa được nâng cấp nên phục hồi chưa chạy trong một giao dịch (lỗi "
+"giữa chừng có thể làm mất dữ liệu). Hãy chạy migration ở trang Nâng cấp hệ "
+"thống (/dashboard/upgrade)."
+msgstr ""
+"The database is not upgraded, so the restore did not run in a single "
+"transaction (a failure halfway can lose data). Run the migrations on the "
+"System upgrade page (/dashboard/upgrade)."
+
+msgid "Xem và tương tác với sơ đồ dòng họ"
+msgstr "View and interact with the family tree"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Có tài khoản mới đang chờ duyệt: {email}"
+msgstr "A new account is waiting for approval: {email}"
+
+msgid "Tài khoản mới chờ duyệt"
+msgstr "New account waiting for approval"
+
+msgid ""
+"Có người dùng vừa xác nhận email và đang chờ được duyệt để truy cập dữ liệu "
+"gia phả:"
+msgstr ""
+"Someone just confirmed their email and is waiting to be approved before they "
+"can see the family data:"
+
+msgid "Xem và duyệt tài khoản"
+msgstr "Review and approve the account"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Liên kết có hiệu lực trong {days} ngày. Bạn cũng có thể đăng nhập ứng dụng "
+"và duyệt trong mục Quản lý người dùng."
+msgstr ""
+"The link is valid for {days} days. You can also sign in to the app and "
+"approve the account under User management."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Tài khoản {email} đang chờ duyệt. Duyệt tại: {url}\n"
+"\n"
+"Bạn cũng có thể đăng nhập ứng dụng và duyệt trong mục Quản lý người dùng."
+msgstr ""
+"The account {email} is waiting for approval. Approve it here: {url}\n"
+"\n"
+"You can also sign in to the app and approve the account under User "
+"management."
+
+msgid "Duyệt tài khoản"
+msgstr "Approve account"
+
+msgid "Liên kết không hợp lệ"
+msgstr "Invalid link"
+
+msgid "Liên kết duyệt tài khoản không tồn tại hoặc đã hết hạn."
+msgstr "This account approval link does not exist or has expired."
+
+msgid "Đã xử lý"
+msgstr "Already processed"
+
+msgid "Yêu cầu duyệt tài khoản này đã được sử dụng."
+msgstr "This account approval request has already been used."
+
+msgid "Yêu cầu đã bị thu hồi"
+msgstr "Request revoked"
+
+msgid ""
+"Tài khoản này đã bị khoá trong mục Quản lý người dùng nên liên kết duyệt "
+"không còn dùng được. Muốn mở lại, hãy đăng nhập ứng dụng và mở khoá tài "
+"khoản ở đó."
+msgstr ""
+"This account was locked in Manage users, so the approval link no longer "
+"works. To restore access, sign in to the app and unlock the account there."
+
+msgid "Tài khoản sau đang chờ được cấp quyền truy cập dữ liệu gia phả:"
+msgstr "The following account is waiting for access to family tree data:"
+
+msgid "Xác nhận duyệt"
+msgstr "Confirm approval"
+
+msgid "Nếu không nhận ra tài khoản này, bạn có thể đóng trang."
+msgstr "If you do not recognize this account, you can close this page."
+
+msgid "Không thể xử lý"
+msgstr "Unable to process"
+
+msgid ""
+"Hệ thống chưa được cấu hình để duyệt tài khoản qua email. Vui lòng đăng nhập "
+"ứng dụng để duyệt."
+msgstr ""
+"The system is not configured to approve accounts by email. Please sign in to "
+"the app to approve it."
+
+msgid "Yêu cầu không hợp lệ"
+msgstr "Invalid request"
+
+msgid "Không tìm thấy tài khoản"
+msgstr "Account not found"
+
+msgid "Tài khoản có thể đã bị xóa."
+msgstr "The account may have been deleted."
+
+msgid "Duyệt thành công"
+msgstr "Approval successful"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Tài khoản {email} đã được cấp quyền truy cập. Người dùng có thể đăng nhập "
+"ứng dụng ngay bây giờ."
+msgstr ""
+"Account {email} has been granted access. The user can now sign in to the app."
+
+msgid "Duyệt thất bại"
+msgstr "Approval failed"
+
+msgid ""
+"Đã xảy ra lỗi khi cập nhật trạng thái. Vui lòng thử lại hoặc duyệt trong ứng "
+"dụng."
+msgstr ""
+"An error occurred while updating the status. Please try again or approve it "
+"in the app."
+
+msgid "Cần nâng cấp database"
+msgstr "Database upgrade needed"
+
+msgid ""
+"Database chưa có hàm duyệt mới nên liên kết này chưa duyệt được tài khoản. "
+"Hãy chạy migration ở trang Nâng cấp hệ thống (/dashboard/upgrade) rồi bấm "
+"lại liên kết, hoặc đăng nhập ứng dụng và duyệt ở Quản lý người dùng."
+msgstr ""
+"The database does not have the new approval function yet, so this link "
+"cannot approve the account. Run the migrations on the System upgrade page (/"
+"dashboard/upgrade) and open the link again, or sign in and approve the "
+"account in Manage users."
+
+msgid "Hệ thống gọi tên họ hàng chuẩn xác"
+msgstr "Accurate family relationship terminology"
+
+msgid "Tra cứu danh xưng"
+msgstr "Kinship finder"
+
+msgid "Chọn hai thành viên để tự động tính cách gọi theo quan hệ gia phả"
+msgstr ""
+"Choose two members to automatically calculate how they address each other "
+"based on family relationships"
+
+msgid "Thứ tự gia phả"
+msgstr "Lineage order"
+
+msgid ""
+"Tự động tính toán và cập nhật thế hệ, thứ tự sinh và trạng thái Dâu/Rể cho "
+"tất cả thành viên. Xem preview trước khi áp dụng."
+msgstr ""
+"Automatically calculate and update generations, birth order, and in-law "
+"status for all members. Preview the changes before applying them."
+
+msgid "Giới thiệu dòng họ"
+msgstr "About our family"
+
+msgid "Nguồn gốc, lịch sử và truyền thống của dòng họ."
+msgstr "The origins, history and traditions of the family."
+
+msgid "Nguồn gốc, lịch sử và truyền thống dòng họ"
+msgstr "Origins, history and traditions of the family"
+
+msgid "Nội dung giới thiệu"
+msgstr "Introduction"
+
+msgid ""
+"Ví dụ: thuỷ tổ, quê gốc, nhà thờ họ, các chi, truyền thống của dòng họ..."
+msgstr ""
+"For example: the founding ancestor, the home village, the ancestral hall, "
+"the branches, family traditions..."
+
+msgid ""
+"Mọi thành viên đã được duyệt đều đọc được. Nội dung cũng nằm ở đầu Phả ký "
+"khi xem và in."
+msgstr ""
+"Every approved member can read it. It also opens the family book, on screen "
+"and in print."
+
+msgid "Viết giới thiệu"
+msgstr "Write an introduction"
+
+msgid "Chưa có lời giới thiệu về dòng họ."
+msgstr "There is no introduction to the family yet."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Nội dung giới thiệu dài quá {max} ký tự."
+msgstr "The introduction is longer than {max} characters."
+
+msgid ""
+"Tính năng này cần cập nhật database. Mở Dashboard → Nâng cấp hệ thống để "
+"chạy migration."
+msgstr ""
+"This feature needs a database update. Open Dashboard → System upgrade to run "
+"the migration."
+
+msgid "Không tải được cài đặt của dòng họ. Vui lòng tải lại trang."
+msgstr "The family settings could not be loaded. Please reload the page."
+
+msgid "Không lưu được. Vui lòng thử lại."
+msgstr "Could not save. Please try again."
+
+msgid "Tuỳ chỉnh cách gọi của dòng họ"
+msgstr "Customize the terms your family uses"
+
+msgid ""
+"Đổi cách gọi mặc định sang cách gọi ở địa phương bạn, ví dụ \"Bố\" thành "
+"\"Ba\". Nhập cách gọi mặc định đúng như trong kết quả tra cứu; áp dụng cho "
+"mọi thành viên."
+msgstr ""
+"Replace a default term with the one used in your region, for example \"Bố\" "
+"with \"Ba\". Type the default term exactly as the finder shows it; the "
+"change applies to every member."
+
+msgid "Cách gọi mặc định"
+msgstr "Default term"
+
+msgid "Cách gọi của dòng họ"
+msgstr "Your family’s term"
+
+msgid "Thêm cách gọi"
+msgstr "Add a term"
+
+msgid "Đã lưu cách gọi."
+msgstr "Terms saved."
+
+msgid "Mỗi dòng cần đủ cả hai cách gọi."
+msgstr "Each row needs both terms."
+
+msgid "Có cách gọi mặc định bị lặp lại."
+msgstr "A default term appears more than once."
+
+msgid "Giêng"
+msgstr "1"
+
+msgid "Chạp"
+msgstr "12"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lunarDate"
+msgid "{day} tháng {month}"
+msgstr "{day}/{month}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Mùng {day} tháng {month}"
+msgstr "{day}/{month}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Tháng {month}"
+msgstr "Month {month}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{date} năm {name} ({year})"
+msgstr "{date}/{year} ({name})"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Năm {name} ({year})"
+msgstr "{year} ({name})"
+
+msgid "Phả ký"
+msgstr "Family book"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Phả ký họ {surname}"
+msgstr "Family book of the {surname} family"
+
+msgid ""
+"Bản in gia phả theo đời để đọc và biếu họ hàng: mỗi người kèm cha mẹ, vợ/"
+"chồng, con và ngày giỗ âm lịch."
+msgstr ""
+"The whole tree as a printable book, generation by generation: each member "
+"with parents, spouses, children and the lunar death date."
+
+msgid "Đọc và in gia phả thành sách theo từng đời"
+msgstr "Read and print the tree as a book, by generation"
+
+msgid "In phả ký"
+msgstr "Print the book"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lineageBookGenerationCount"
+msgid "{count} đời"
+msgstr "{count} generations"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lineageBookGenerationCount_one"
+msgid "{count} đời"
+msgstr "{count} generation"
+
+msgid "Dâu/rể"
+msgstr "In-law"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ngày in: {date}"
+msgstr "Printed on {date}"
+
+msgid "Mục lục"
+msgstr "Contents"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đời {n}"
+msgstr "Generation {n}"
+
+msgid "Chưa rõ đời"
+msgstr "Unknown generation"
+
+msgid "Mở phả ký"
+msgstr "Open the family book"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lineageBookMembers"
+msgid "{count} người"
+msgstr "{count} people"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lineageBookMembers_one"
+msgid "{count} người"
+msgstr "{count} person"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Sinh {date}"
+msgstr "Born {date}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Mất {date}"
+msgstr "Died {date}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ngày mất (âm lịch): {date}"
+msgstr "Lunar death date: {date}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "An táng tại {place}"
+msgstr "Buried at {place}"
+
+msgctxt "lineageBookParents"
+msgid "Cha/mẹ"
+msgstr "Parents"
+
+msgid "Vợ/chồng"
+msgstr "Spouses"
+
+msgctxt "lineageBookChildren"
+msgid "Con"
+msgstr ""
+
+msgctxt "lineageBookFather"
+msgid "Cha"
+msgstr ""
+
+msgctxt "lineageBookMother"
+msgid "Mẹ"
+msgstr ""
+
+msgctxt "lineageBookParent"
+msgid "Cha/mẹ"
+msgstr "Parent"
+
+msgid "vợ"
+msgstr "wife"
+
+msgid "chồng"
+msgstr "husband"
+
+msgid "vợ/chồng"
+msgstr "spouse"
+
+msgid "(dâu/rể)"
+msgstr "(in-law)"
+
+msgid "(con nuôi)"
+msgstr "(adopted)"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Tên khác: {names}"
+msgstr "Other names: {names}"
+
+msgid "Chưa có thành viên nào."
+msgstr "No members yet."
+
+msgid "Thế hệ (Generation)"
+msgstr "Generation"
+
+msgid ""
+"Dùng thuật toán BFS từ các tổ tiên gốc (người chưa có thông tin bố/mẹ trong "
+"hệ thống). Tổ tiên = Đời 1, con = Đời 2, cháu = Đời 3... Con dâu/rể kế thừa "
+"đời của người bạn đời."
+msgstr ""
+"Uses BFS from root ancestors (people without parent information in the "
+"system). Ancestors are Generation 1, children Generation 2, grandchildren "
+"Generation 3, and so on. Children-in-law inherit their spouse’s generation."
+
+msgid "Thứ tự sinh (Birth Order)"
+msgstr "Birth order"
+
+msgid ""
+"Trong danh sách anh/chị/em cùng cha, sắp xếp theo năm sinh tăng dần và gán "
+"số thứ tự 1, 2, 3... Con dâu/rể không được tính thứ tự."
+msgstr ""
+"Among siblings with the same parents, sort by birth year and assign order 1, "
+"2, 3, and so on. Children-in-law are not assigned a birth order."
+
+msgid "Dâu / Rể (In-Law Status)"
+msgstr "In-law status"
+
+msgid ""
+"Tự động xác định là dâu/rể nếu thành viên có vợ/chồng trong hệ thống nhưng "
+"không có thông tin bố/mẹ. Giúp hiển thị đúng thẻ phân loại ngoài danh sách."
+msgstr ""
+"Automatically identifies in-laws when a member has a spouse in the system "
+"but no parent information. This keeps in-law badges separate from the main "
+"family list."
+
+msgid "Chưa xác định đời"
+msgstr "Generation unknown"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đời thứ {generation}"
+msgstr "Generation {generation}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con của: {parents}"
+msgstr "Child of: {parents}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Gia đình {number}"
+msgstr "Family {number}"
+
+msgid "Chọn thành viên..."
+msgstr "Choose a member..."
+
+msgid "Tìm tên..."
+msgstr "Search by name..."
+
+msgid "Thành viên A"
+msgstr "Member A"
+
+msgid "Thành viên B"
+msgstr "Member B"
+
+msgid "Đổi chỗ"
+msgstr "Swap members"
+
+msgid "Chọn hai thành viên để tính quan hệ"
+msgstr "Choose two members to calculate their relationship"
+
+msgid "Hãy chọn hai người khác nhau."
+msgstr "Please choose two different people."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} gọi {other} là"
+msgstr "{name} calls {other}"
+
+msgid "Phân tích con đường quan hệ"
+msgstr "Relationship path analysis"
+
+msgid ""
+"* Danh xưng chính xác dựa trên giới tính, thứ tự sinh của các nhánh và vế "
+"Nội/Ngoại."
+msgstr ""
+"* The exact term depends on gender, birth order, and the paternal/maternal "
+"side."
+
+msgid ""
+"Chưa rõ ai lớn hơn nên hiện cả hai cách gọi. Thêm năm sinh hoặc thứ tự sinh "
+"cho"
+msgstr ""
+"It is not known who is older, so both terms are shown. Add a birth year or "
+"birth order for"
+
+msgid "hoặc"
+msgstr "or"
+
+msgid "Có người ghi giới tính Khác nên cách gọi ghi cả dạng nam và nữ."
+msgstr ""
+"Someone’s gender is Other, so the term lists both the male and female forms."
+
+msgid "Quan hệ Trực hệ"
+msgstr "Direct line"
+
+msgid "Anh chị em ruột"
+msgstr "Siblings"
+
+msgid "Bên Nội (Vế trên)"
+msgstr "Father’s side (older generation)"
+
+msgid "Bên Ngoại (Vế trên)"
+msgstr "Mother’s side (older generation)"
+
+msgid "Vế trên, chưa rõ bên Nội hay Ngoại (cha/mẹ ghi giới tính Khác)"
+msgstr ""
+"Older generation, father’s or mother’s side not known (a parent’s gender is "
+"Other)"
+
+msgid "Anh em họ Nội"
+msgstr "Cousins on the father’s side"
+
+msgid "Anh em họ Ngoại"
+msgstr "Cousins on the mother’s side"
+
+msgid "Anh em họ, chưa rõ bên Nội hay Ngoại (cha/mẹ ghi giới tính Khác)"
+msgstr ""
+"Cousins, father’s or mother’s side not known (a parent’s gender is Other)"
+
+msgid "Họ hàng Nội"
+msgstr "Relatives on the father’s side"
+
+msgid "Họ hàng Ngoại"
+msgstr "Relatives on the mother’s side"
+
+msgid "Họ hàng, chưa rõ bên Nội hay Ngoại (cha/mẹ ghi giới tính Khác)"
+msgstr ""
+"Relatives, father’s or mother’s side not known (a parent’s gender is Other)"
+
+msgid "Quan hệ họ hàng"
+msgstr "Extended family"
+
+msgid "Quan hệ Hôn nhân"
+msgstr "Marriage"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Thông qua hôn nhân của {name}"
+msgstr "Through the marriage of {name}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Bố dượng, mẹ kế (thông qua hôn nhân của {name})"
+msgstr "Step-parent (through the marriage of {name})"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con riêng (thông qua hôn nhân của {name})"
+msgstr "Stepchild (through the marriage of {name})"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{spouse} là vợ của {ancestor} nhưng chưa được ghi là mẹ của {child}"
+msgstr ""
+"{spouse} is the wife of {ancestor} but not recorded as the mother of {child}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{spouse} là chồng của {ancestor} nhưng chưa được ghi là cha của {child}"
+msgstr ""
+"{spouse} is the husband of {ancestor} but not recorded as the father of "
+"{child}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{spouse} là vợ/chồng của {ancestor} nhưng chưa được ghi là cha/mẹ của {child}"
+msgstr ""
+"{spouse} is the spouse of {ancestor} but not recorded as a parent of {child}"
+
+msgid ""
+"Có thể đây là vợ/chồng sau chứ không phải cha/mẹ ruột, nên cách gọi chỉ là "
+"phỏng đoán. Nếu đúng là cha/mẹ, thêm quan hệ ở hồ sơ của"
+msgstr ""
+"This may be a later spouse rather than the parent, so the term is a guess. "
+"If they are the parent, add the link on the profile of"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Thông qua hôn nhân của cả {nameA} và {nameB}"
+msgstr "Through the marriages of both {nameA} and {nameB}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Thông gia (còn gọi sui gia, ông sui/bà sui): con hai bên {childA} và "
+"{childB} là vợ chồng"
+msgstr "Co-parents-in-law: their children {childA} and {childB} are married"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Anh chị em kế: con riêng của {stepParent} và con riêng của {parent}, hai "
+"người là vợ chồng"
+msgstr ""
+"Step-siblings: children of {stepParent} and of {parent}, who are married"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Cùng chồng: hai người vợ của {name}"
+msgstr "Both are wives of {name}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Cùng vợ: hai người chồng của {name}"
+msgstr "Both are husbands of {name}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Cùng vợ/chồng: hai người cùng kết hôn với {name}"
+msgstr "Both are married to {name}"
+
+msgid "Không có cách gọi riêng"
+msgstr "No specific term"
+
+msgid "Không tìm thấy quan hệ trong phạm vi dữ liệu"
+msgstr "No relationship found within the data"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "(Tổ tiên chung: {name})"
+msgstr "(Common ancestor: {name})"
+
+msgid "Tổ tiên chung"
+msgstr "the common ancestor"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} cách {ancestor} {depth} đời."
+msgstr "{name} is {depth} generation(s) from {ancestor}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{nameA} và {nameB} là vợ chồng."
+msgstr "{nameA} and {nameB} are married."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} là chồng của {spouse}."
+msgstr "{name} is the husband of {spouse}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} là vợ của {spouse}."
+msgstr "{name} is the wife of {spouse}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} là vợ/chồng của {spouse}."
+msgstr "{name} is the spouse of {spouse}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} là con của {parent}."
+msgstr "{name} is the child of {parent}."
+
+msgid "Chưa xác định"
+msgstr "Undetermined"
+
+msgid "người này không còn tồn tại hoặc bạn không còn quyền sửa"
+msgstr "this person no longer exists or you may no longer edit them"
+
+msgid "File ZIP không hợp lệ: thiếu persons.csv hoặc relationships.csv."
+msgstr "Invalid ZIP file: persons.csv or relationships.csv is missing."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{file} dòng {line}: {problem} Chưa phục hồi gì; hãy sửa file rồi chọn lại."
+msgstr ""
+"{file} line {line}: {problem} Nothing was restored; fix the file and choose "
+"it again."
+
+msgid "dòng này có ít ô hơn dòng tiêu đề."
+msgstr "this row has fewer cells than the header row."
+
+msgid "dòng này có nhiều ô hơn dòng tiêu đề."
+msgstr "this row has more cells than the header row."
+
+msgid "dấu nháy kép (\") không được đóng hoặc đặt sai chỗ."
+msgstr "a double quote (\") is not closed or is misplaced."
+
+msgid "Không đăng xuất được, hãy thử lại."
+msgstr "Could not log out, please try again."
+
+msgid "Hướng dẫn sử dụng"
+msgstr "How to use"
+
+msgid "Bảng danh xưng"
+msgstr "Kinship reference"
+
+msgid "Quy đổi danh xưng"
+msgstr "Regional terms"
+
+msgid "Cách hoạt động"
+msgstr "How it works"
+
+msgid ""
+"Hệ thống xây dựng đồ thị gia phả từ toàn bộ quan hệ huyết thống và hôn nhân."
+msgstr ""
+"The system builds a family graph from all blood and marriage relationships."
+
+msgid "Tìm Tổ tiên chung gần nhất (LCA) để xác định khoảng cách thế hệ."
+msgstr ""
+"It finds the lowest common ancestor (LCA) to determine the generation "
+"distance."
+
+msgid "Xác định vế Nội/Ngoại dựa trên giới tính của tổ tiên tại điểm rẽ nhánh."
+msgstr ""
+"It identifies the paternal or maternal side based on the ancestor’s gender "
+"at the branch point."
+
+msgid ""
+"So sánh thứ bậc (seniority) giữa các nhánh từ tổ tiên chung để quyết định "
+"quan hệ \"Anh/Em\" hoặc \"Bác/Chú\"."
+msgstr ""
+"It compares seniority between branches from the common ancestor to determine "
+"sibling or uncle/aunt relationships."
+
+msgid ""
+"Tra bảng danh xưng tiếng Việt chuyên sâu bao gồm cả các mối quan hệ thông "
+"qua hôn nhân."
+msgstr ""
+"It looks up specialized Vietnamese kinship terms, including relationships "
+"through marriage."
+
+msgid "Yêu cầu dữ liệu để kết quả chính xác"
+msgstr "Data required for accurate results"
+
+msgid "Nhập đầy đủ quan hệ Bố/Mẹ - Con và Kết hôn."
+msgstr "Enter complete parent-child and marriage relationships."
+
+msgid "Giới tính chính xác để phân biệt Cô/Dì, Chú/Cậu."
+msgstr ""
+"Accurate gender is needed to distinguish paternal and maternal kinship terms."
+
+msgid ""
+"Thứ tự sinh (Birth Order) là yếu tố then chốt để phân định thứ bậc Anh/Em "
+"trong dòng họ."
+msgstr ""
+"Birth order is essential for determining seniority among family branches."
+
+msgid "Bảng danh xưng tham khảo"
+msgstr "Kinship reference table"
+
+msgid ""
+"Danh xưng các khu vực ở Việt Nam vô cùng phong phú và đa dạng, dưới đây là "
+"một số ví dụ:"
+msgstr ""
+"Vietnamese regional kinship terms are wonderfully diverse. Here are some "
+"examples:"
+
+msgid "Tham Chiếu"
+msgstr "Reference"
+
+msgid "Cách gọi khác"
+msgstr "Other terms"
+
+msgid "Một số lưu ý thú vị"
+msgstr "Interesting notes"
+
+msgid "Hệ thống xưng hô Việt rất \"vai vế\""
+msgstr "Vietnamese kinship terms reflect family seniority"
+
+msgid ""
+"Tiếng Việt không chỉ phân biệt tuổi, giới tính, bên nội/ngoại mà còn phân "
+"biệt thứ bậc trong gia đình, lớn/nhỏ hơn cha mẹ, quan hệ qua hôn nhân. Nên "
+"đây là một trong những hệ thống danh xưng phức tạp nhất châu Á."
+msgstr ""
+"Vietnamese distinguishes not only age, gender, and paternal or maternal "
+"side, but also family seniority, whether someone is older or younger than a "
+"parent, and relationships through marriage. This makes it one of the most "
+"complex kinship systems in Asia."
+
+msgid "Bố / Mẹ"
+msgstr "Parents"
+
+msgid "1 bậc trên (dòng trực hệ)"
+msgstr "One degree above (direct line)"
+
+msgid "Bố, ba, má..."
+msgstr "Bố, ba, má..."
+
+msgid "Ông / Bà"
+msgstr "Grandparents"
+
+msgid "2 bậc trên (dòng trực hệ)"
+msgstr "Two degrees above (direct line)"
+
+msgid "Ông nội, bà ngoại..."
+msgstr "Ông nội, bà ngoại..."
+
+msgid "Cụ / Kỵ / Sơ..."
+msgstr "Great-grandparents and above"
+
+msgid "3 bậc trên trở lên"
+msgstr "Three or more degrees above"
+
+msgid "Cụ cố, cụ kỵ..."
+msgstr "Cụ cố, cụ kỵ..."
+
+msgid "Con / Cháu / Chắt..."
+msgstr "Children and descendants"
+
+msgid "Các bậc dưới trực hệ"
+msgstr "Degrees below in the direct line"
+
+msgid "Con, cháu, chắt, chít..."
+msgstr "Con, cháu, chắt, chít..."
+
+msgid "Anh / Chị / Em họ"
+msgstr "Cousins"
+
+msgid "Cùng thế hệ, khác nhánh"
+msgstr "Same generation, different branch"
+
+msgid "Dựa vào thứ bậc của nhánh bố/mẹ"
+msgstr "Based on the seniority of the parent branch"
+
+msgid "Bác / Chú / Cô"
+msgstr "Uncles and aunts (paternal)"
+
+msgid "Anh/chị/em của bố (Bên Nội)"
+msgstr "Father’s siblings (paternal side)"
+
+msgid "Bác (anh), Chú (em trai), Cô (chị em gái)"
+msgstr "Older/younger paternal siblings"
+
+msgid "Cậu / Dì"
+msgstr "Uncles and aunts (maternal)"
+
+msgid "Anh/chị/em của mẹ (Bên Ngoại)"
+msgstr "Mother’s siblings (maternal side)"
+
+msgid "Cậu (anh em trai), Dì (chị em gái)"
+msgstr "Maternal uncles and aunts"
+
+msgid "Thím / Mợ / Dượng"
+msgstr "Aunts and uncles by marriage"
+
+msgid "Vợ/chồng của chú, cậu, cô, dì"
+msgstr "Spouses of uncles and aunts"
+
+msgid "Thím (vợ chú), Mợ (vợ cậu), Dượng (chồng cô/dì)"
+msgstr "Spouses of paternal or maternal relatives"
+
+msgid "Bố"
+msgstr "Father"
+
+msgid "ba, tía, thầy, bọ"
+msgstr "ba, tía, thầy, bọ"
+
+msgctxt "regionalTerm2Reference"
+msgid "Mẹ"
+msgstr ""
+
+msgid "má, mạ, u, bu, bầm"
+msgstr "má, mạ, u, bu, bầm"
+
+msgid "Ông (nội / ngoại)"
+msgstr "Grandfather"
+
+msgid "ôn"
+msgstr "ôn"
+
+msgid "Bà (nội / ngoại)"
+msgstr "Grandmother"
+
+msgid "mệ"
+msgstr "mệ"
+
+msgid "Anh trai"
+msgstr "Older brother"
+
+msgid "eng, anh hai"
+msgstr "eng, anh hai"
+
+msgid "Chị gái"
+msgstr "Older sister"
+
+msgid "chị hai"
+msgstr "chị hai"
+
+msgid "Em"
+msgstr "Younger sibling"
+
+msgid "mi, út"
+msgstr "mi, út"
+
+msgid "Bác gái (vợ bác)"
+msgstr "Paternal aunt by marriage"
+
+msgid "bác"
+msgstr "bác"
+
+msgid "Cô (em gái bố)"
+msgstr "Paternal aunt"
+
+msgid "o"
+msgstr "o"
+
+msgid "Thím (vợ chú)"
+msgstr "Paternal uncle’s wife"
+
+msgid "mự"
+msgstr "mự"
+
+msgid "Con rể"
+msgstr "Son-in-law"
+
+msgid "rể"
+msgstr "rể"
+
+msgid "Con dâu"
+msgstr "Daughter-in-law"
+
+msgid "dâu"
+msgstr "dâu"
+
+msgid "Thông gia"
+msgstr "In-laws"
+
+msgid "sui gia"
+msgstr "sui gia"
+
+msgid "Tổng quan dữ liệu và biểu đồ phân tích"
+msgstr "Overview data and analytical charts"
+
+msgid "Lưu giữ và chia sẻ hình ảnh, kỷ niệm dòng họ"
+msgstr "Preserve and share family photos and memories"
+
+msgid "Thông tin về ứng dụng và đội ngũ phát triển"
+msgstr "Information about the app and development team"
+
+msgid "Phê duyệt tài khoản và phân quyền"
+msgstr "Approve accounts and manage permissions"
+
+msgid ""
+"Không tải được danh sách người dùng. Nếu vừa cập nhật mã nguồn, hãy chạy "
+"migration ở trang Nâng cấp hệ thống (/dashboard/upgrade) rồi thử lại."
+msgstr ""
+"Couldn't load the user list. If you just updated the code, run the "
+"migrations on the System upgrade page (/dashboard/upgrade), then try again."
+
+msgid "Sắp xếp và xem cấu trúc hệ thống"
+msgstr "Arrange and view the system structure"
+
+msgid "Xuất/Nhập dữ liệu toàn hệ thống"
+msgstr "Export/import all system data"
+
+msgid "Kiểm tra và đồng bộ source code, database"
+msgstr "Check and synchronize source code and database"
+
+msgid "Thống kê gia phả"
+msgstr "Family statistics"
+
+msgid "Tổng quan số liệu về các thành viên trong dòng họ"
+msgstr "An overview of family member data"
+
+msgid "Tổng thành viên"
+msgstr "Total members"
+
+msgid "Đã kết hôn"
+msgstr "Married"
+
+msgid "Chưa kết hôn"
+msgstr "Unmarried"
+
+msgid "Tuổi thọ"
+msgstr "Lifespan"
+
+msgid "Tuổi thọ trung bình"
+msgstr "Average lifespan"
+
+msgid "Người thọ nhất"
+msgstr "Longest-lived"
+
+msgid "Người còn sống cao tuổi nhất"
+msgstr "Oldest living member"
+
+msgid "Tuổi thọ trung bình theo thập niên sinh"
+msgstr "Average lifespan by birth decade"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{decade}s"
+msgstr "{decade}s"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{age} tuổi"
+msgstr "{age} years"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lifespanCountedHint"
+msgid ""
+"Tính trên {count} người đã mất có đủ năm sinh và năm mất; người thiếu năm "
+"không được tính."
+msgstr ""
+"Based on {count} deceased people with both a birth and a death year; people "
+"missing either are left out."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lifespanCountedHint_one"
+msgid ""
+"Tính trên {count} người đã mất có đủ năm sinh và năm mất; người thiếu năm "
+"không được tính."
+msgstr ""
+"Based on {count} deceased person with both a birth and a death year; people "
+"missing either are left out."
+
+msgid "Phân bố theo thế hệ"
+msgstr "Distribution by generation"
+
+msgid "* Chỉ tính các thành viên đã được gán số thế hệ"
+msgstr "* Only members with an assigned generation are included"
+
+msgid "Tỉ lệ giới tính"
+msgstr "Gender ratio"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "peopleCount"
+msgid "{count} người"
+msgstr "{count} people"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "peopleCount_one"
+msgid "{count} người"
+msgstr "{count} person"
+
+msgid "Cung hoàng đạo"
+msgstr "Zodiac signs"
+
+msgid "* Dự toán dựa trên ngày/tháng sinh dương lịch"
+msgstr "* Estimated from solar birth day/month"
+
+msgid "Con giáp"
+msgstr "Chinese zodiac"
+
+msgid "* Dự toán dựa trên năm sinh âm lịch"
+msgstr "* Estimated from lunar birth year"
+
+msgid "Lỗi tính toán."
+msgstr "Calculation failed."
+
+msgid "Lỗi khi cập nhật dữ liệu."
+msgstr "Could not update the data."
+
+msgid "Hồ sơ không hợp lệ."
+msgstr "Invalid profile."
+
+msgid "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền xoá hồ sơ."
+msgstr "Access denied. Only Admins or Editors can delete profiles."
+
+msgid "Lỗi kiểm tra mối quan hệ gia đình."
+msgstr "Could not check family relationships."
+
+msgid ""
+"Không thể xoá. Vui lòng xoá hết các mối quan hệ gia đình của người này trước."
+msgstr "Cannot delete this profile. Remove all family relationships first."
+
+msgid "Đã xảy ra lỗi khi xoá hồ sơ."
+msgstr "An error occurred while deleting the profile."
+
+msgid "Giá trị thay đổi thế hệ không hợp lệ."
+msgstr "The generation change value is invalid."
+
+msgid "Từ chối truy cập. Chỉ Admin hoặc Editor mới có quyền chỉnh sửa."
+msgstr "Access denied. Only Admins or Editors can edit profiles."
+
+msgid "Lỗi lấy danh sách quan hệ"
+msgstr "Could not load relationships."
+
+msgid "Lỗi lấy thông tin thế hệ"
+msgstr "Could not load generations."
+
+msgid "Có lỗi xảy ra khi cập nhật một số thế hệ sau."
+msgstr "Some descendant generations could not be updated."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "không có thay đổi nào được lưu ({error})"
+msgstr "nothing was saved ({error})"
+
+msgid ""
+"Database chưa được nâng cấp nên thế hệ được cập nhật từng người một, không "
+"trong một giao dịch (lỗi giữa chừng có thể để lại thế hệ cập nhật dở). Hãy "
+"chạy migration ở trang Nâng cấp hệ thống (/dashboard/upgrade)."
+msgstr ""
+"The database is not upgraded, so generations are updated one member at a "
+"time, not in a single transaction (a failure halfway can leave generations "
+"partly updated). Run the migrations on the System upgrade page (/dashboard/"
+"upgrade)."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chưa áp dụng thay đổi nào: {error}"
+msgstr "No changes were applied: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Không cập nhật được {failed}/{total} thành viên ({error}); các thành viên "
+"còn lại đã được lưu."
+msgstr ""
+"Could not update {failed} of {total} members ({error}); the other members "
+"were saved."
+
+msgid "Đang tính..."
+msgstr "Calculating..."
+
+msgid "Tính toán"
+msgstr "Calculate"
+
+msgid "Đang cập nhật..."
+msgstr "Updating..."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Áp dụng ({count} thay đổi)"
+msgstr "Apply ({count} changes)"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã áp dụng thành công {count} thay đổi! Tải lại trang để xem kết quả."
+msgstr ""
+"Successfully applied {count} changes! Reload the page to view the results."
+
+msgid "thành viên sẽ được cập nhật"
+msgstr "members will be updated"
+
+msgid "tổng"
+msgstr "total"
+
+msgid "Tên"
+msgstr "Name"
+
+msgid "Thế hệ"
+msgstr "Generation"
+
+msgid "Thứ tự"
+msgstr "Order"
+
+msgid "Dâu/Rể"
+msgstr "In-law"
+
+msgid "Máu thịt"
+msgstr "Bloodline"
+
+msgid "Cập nhật"
+msgstr "Updated"
+
+msgid "Không đổi"
+msgstr "Unchanged"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Xem tất cả {count} thành viên"
+msgstr "Show all {count} members"
+
+msgid "Danh sách"
+msgstr "List"
+
+msgid "Mindmap"
+msgstr "Mindmap"
+
+msgid "Sơ đồ cây"
+msgstr "Tree"
+
+msgid "Thu nhỏ"
+msgstr "Zoom out"
+
+msgid "Đặt lại"
+msgstr "Reset"
+
+msgid "Phóng to"
+msgstr "Zoom in"
+
+msgid "Căn giữa"
+msgstr "Center"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Tính năng này không được hỗ trợ trên trình duyệt của bạn ({error}). Vui lòng "
+"cập nhật hoặc sử dụng trình duyệt khác."
+msgstr ""
+"This feature is not supported by your browser ({error}). Please update or "
+"use another browser."
+
+msgid ""
+"Tính năng này không được hỗ trợ trên trình duyệt của bạn. Vui lòng cập nhật "
+"hoặc sử dụng trình duyệt khác."
+msgstr ""
+"This feature is not supported by your browser. Please update or use another "
+"browser."
+
+msgid "Mức phóng to sơ đồ"
+msgstr "Tree zoom level"
+
+msgid "Xem toàn bộ"
+msgstr "Fit to screen"
+
+msgid "Toàn màn hình"
+msgstr "Fullscreen"
+
+msgid "Thoát toàn màn hình"
+msgstr "Exit fullscreen"
+
+msgid "Bấm nút"
+msgstr "Click"
+
+msgid "Mở"
+msgstr "Open"
+
+msgid "Đang tải dữ liệu gia phả..."
+msgstr "Loading family tree data..."
+
+msgid "Cây gia phả"
+msgstr "Family tree"
+
+msgid "Thống kê"
+msgstr "Statistics"
+
+msgid "Quản lý người dùng"
+msgstr "Manage users"
+
+msgid "Sao lưu & Phục hồi"
+msgstr "Backup & restore"
+
+msgid "Nâng cấp hệ thống"
+msgstr "System upgrade"
+
+msgid "Giới thiệu"
+msgstr "About"
+
+msgid "Đang xử lý..."
+msgstr "Processing..."
+
+msgid "Quay lại"
+msgstr "Back"
+
+msgid "bởi"
+msgstr "by"
+
+msgid "Giao diện dùng"
+msgstr "UI built with"
+
+msgid "Chuyển sang giao diện tối"
+msgstr "Switch to dark theme"
+
+msgid "Chuyển sang giao diện sáng"
+msgstr "Switch to light theme"
+
+msgid "Nội dung có thể thiếu sót. Vui lòng đóng góp để gia phả chính xác hơn."
+msgstr ""
+"Content may contain omissions. Please contribute to make the family tree "
+"more accurate."
+
+msgid "Tài khoản chờ duyệt"
+msgstr "Account pending approval"
+
+msgid ""
+"Tài khoản của bạn đã được đăng ký thành công. Tuy nhiên, hệ thống yêu cầu "
+"Quản trị viên kích hoạt tài khoản của bạn trước khi bạn có thể xem các thông "
+"tin gia đình."
+msgstr ""
+"Your account was registered successfully. However, an administrator must "
+"activate it before you can view family information."
+
+msgid ""
+"Vui lòng liên hệ lại với người quản trị dòng họ để được cấp quyền sớm nhất."
+msgstr ""
+"Please contact your family administrator to receive access as soon as "
+"possible."
+
+msgid "Nền tảng gia phả hiện đại & bảo mật"
+msgstr "A modern and secure family tree platform"
+
+msgid ""
+"Gìn giữ và lưu truyền những giá trị, cội nguồn và truyền thống tốt đẹp của "
+"dòng họ cho các thế hệ mai sau."
+msgstr ""
+"Preserve and pass down your family values, roots, and traditions to future "
+"generations."
+
+msgid "Đăng nhập để xem thông tin"
+msgstr "Log in to view information"
+
+msgid "Quản lý thành viên"
+msgstr "Manage members"
+
+msgid ""
+"Cập nhật thông tin chi tiết, tiểu sử và hình ảnh của từng thành viên trong "
+"dòng họ một cách nhanh chóng và bảo mật."
+msgstr ""
+"Quickly and securely update detailed information, biographies, and photos "
+"for every family member."
+
+msgid "Sơ đồ sáng tạo"
+msgstr "Creative visual maps"
+
+msgid ""
+"Xem trực quan sơ đồ phả hệ, thế hệ và mối quan hệ gia đình với giao diện cây "
+"hiện đại, dễ thao tác."
+msgstr ""
+"Explore family lines, generations, and relationships through a modern, easy-"
+"to-use tree interface."
+
+msgid "Bảo mật tối đa"
+msgstr "Maximum security"
+
+msgid ""
+"Dữ liệu riêng tư như số điện thoại, quê quán được phân quyền chặt chẽ, bảo "
+"vệ an toàn trên hệ thống đám mây."
+msgstr ""
+"Private data such as phone numbers and hometowns is strictly permissioned "
+"and safely protected in the cloud."
+
+msgctxt "login"
+msgid "Đăng nhập"
+msgstr ""
+
+msgctxt "signUp"
+msgid "Đăng ký"
+msgstr ""
+
+msgid "Đăng nhập để truy cập gia phả."
+msgstr "Log in to access the family tree."
+
+msgid "Tạo tài khoản thành viên mới."
+msgstr "Create a new member account."
+
+msgid "Website Demo. Dữ liệu đều không có thật."
+msgstr "Demo website. All data is fictional."
+
+msgid "Mật khẩu"
+msgstr "Password"
+
+msgid "Nhập mật khẩu"
+msgstr "Enter your password"
+
+msgid "Xác nhận mật khẩu"
+msgstr "Confirm password"
+
+msgid "Nhập lại mật khẩu"
+msgstr "Enter your password again"
+
+msgid "Tạo tài khoản"
+msgstr "Create account"
+
+msgid "Hoặc"
+msgstr "Or"
+
+msgid "Đăng nhập bằng Google/Facebook hiện chưa được bật."
+msgstr "Google/Facebook sign-in is not currently enabled."
+
+msgid ""
+"SSO chưa được cấu hình đầy đủ. Vui lòng liên hệ quản trị viên hoặc xem hướng "
+"dẫn."
+msgstr ""
+"SSO is not fully configured. Please contact an administrator or view the "
+"setup guide."
+
+msgid "Xem hướng dẫn cấu hình SSO"
+msgstr "View the SSO setup guide"
+
+msgid ""
+"https://github.com/homielab/giapha-os/blob/main/docs/vi/tai-khoan.md#đăng-"
+"nhập-bằng-google-và-facebook"
+msgstr ""
+"https://github.com/homielab/giapha-os/blob/main/docs/en/accounts.md#sign-in-"
+"with-google-and-facebook"
+
+msgid "Mã nguồn"
+msgstr "Source code"
+
+msgid "Chưa có tài khoản? Đăng ký ngay"
+msgstr "Don't have an account? Sign up now"
+
+msgid "Đã có tài khoản? Đăng nhập"
+msgstr "Already have an account? Log in"
+
+msgid ""
+"Đây là trang demo, bạn không cần phải tạo tài khoản. Hãy sử dụng tài khoản "
+"demo để truy cập với toàn bộ quyền."
+msgstr ""
+"This is a demo website. You do not need to create an account; use the demo "
+"account for full access."
+
+msgid "Đây là trang demo, vui lòng sử dụng tài khoản demo để truy cập."
+msgstr "This is a demo website. Please use the demo account to continue."
+
+msgid ""
+"Đăng ký thành công! Vui lòng chờ admin kích hoạt tài khoản để xem nội dung."
+msgstr ""
+"Registration successful! Please wait for an administrator to activate your "
+"account."
+
+msgid "Mật khẩu xác nhận không khớp."
+msgstr "The confirmation password does not match."
+
+msgid "Email hoặc mật khẩu không đúng."
+msgstr "The email or password is incorrect."
+
+msgid ""
+"Email chưa được xác nhận. Vui lòng mở thư xác nhận trong hộp thư của bạn."
+msgstr ""
+"Your email is not confirmed yet. Please open the confirmation email in your "
+"inbox."
+
+msgid "Email này đã được đăng ký. Vui lòng đăng nhập."
+msgstr "This email is already registered. Please sign in."
+
+msgid "Mật khẩu quá yếu. Vui lòng chọn mật khẩu dài và khó đoán hơn."
+msgstr "The password is too weak. Please choose a longer, harder to guess one."
+
+msgid "Bạn thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại."
+msgstr "Too many attempts. Please wait a moment and try again."
+
+msgid "Đã xảy ra lỗi không mong muốn"
+msgstr "An unexpected error occurred"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đăng nhập với {provider} chưa được cấu hình trên hệ thống."
+msgstr "{provider} sign-in is not configured on this system."
+
+msgid "Giới thiệu dự án"
+msgstr "About the project"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{siteName} là một giải pháp mã nguồn mở được thiết kế giúp các dòng họ, gia "
+"đình tự xây dựng và quản lý cây phả hệ của riêng mình. Dự án giúp bảo tồn và "
+"truyền đạt lại thông tin cội nguồn một cách trực quan, hiện đại, và đặc biệt "
+"là an toàn."
+msgstr ""
+"{siteName} is an open-source solution that helps families build and manage "
+"their own family tree. It preserves and presents family history in a visual, "
+"modern, and secure way."
+
+msgid "Tuyên bố từ chối trách nhiệm & Quyền riêng tư"
+msgstr "Disclaimer & privacy"
+
+msgid ""
+"Dự án này chỉ cung cấp mã nguồn (source code). Không có bất kỳ dữ liệu cá "
+"nhân nào được thu thập hay lưu trữ bởi tác giả."
+msgstr ""
+"This project provides source code only. The author does not collect or store "
+"any personal data."
+
+msgid "Tự lưu trữ hoàn toàn (Self-hosted):"
+msgstr "Fully self-hosted:"
+
+msgid ""
+"Khi bạn triển khai ứng dụng, toàn bộ dữ liệu gia phả được lưu trữ trong tài "
+"khoản Supabase của chính bạn. Tác giả dự án không có quyền truy cập vào "
+"database đó."
+msgstr ""
+"When you deploy the application, all family tree data is stored in your own "
+"Supabase account. The project author has no access to that database."
+
+msgid "Không thu thập dữ liệu:"
+msgstr "No data collection:"
+
+msgid ""
+"Không có analytics, tracking, telemetry hay bất kỳ hình thức thu thập thông "
+"tin người dùng nào được tích hợp trong mã nguồn."
+msgstr ""
+"The source code includes no analytics, tracking, telemetry, or other form of "
+"user data collection."
+
+msgid "Bạn kiểm soát dữ liệu của bạn:"
+msgstr "You control your data:"
+
+msgid ""
+"Mọi dữ liệu gia đình và thông tin thành viên nằm hoàn toàn trong cơ sở dữ "
+"liệu Supabase mà bạn tạo và quản lý. Bạn có thể xóa, xuất hoặc di chuyển dữ "
+"liệu bất cứ lúc nào."
+msgstr ""
+"All family data and member information stays in the Supabase database you "
+"create and manage. You can delete, export, or move it at any time."
+
+msgid "Demo công khai:"
+msgstr "Public demo:"
+
+msgid ""
+"Trang demo sử dụng dữ liệu mẫu hư cấu, không chứa thông tin của người thật. "
+"Không nên nhập thông tin cá nhân thật vào trang demo."
+msgstr ""
+"The demo uses fictional sample data and contains no real-person information. "
+"Do not enter real personal information on the demo site."
+
+msgid "Liên hệ & Góp ý"
+msgstr "Contact & feedback"
+
+msgid ""
+"Nếu bạn có thắc mắc, đề xuất tính năng hoặc muốn báo lỗi khi sử dụng phần "
+"mềm, vui lòng gửi email về địa chỉ:"
+msgstr "For questions, feature suggestions, or bug reports, please email:"
+
+msgid "Hiển thị"
+msgstr "Show"
+
+msgid "HIỂN THỊ"
+msgstr "DISPLAY"
+
+msgid "Tối giản"
+msgstr "Minimal"
+
+msgid "Ẩn nút đóng/mở"
+msgstr "Hide expand/collapse buttons"
+
+msgid "Số thế hệ"
+msgstr "Generations"
+
+msgid "LỌC DỮ LIỆU"
+msgstr "FILTERS"
+
+msgid "Ẩn dâu"
+msgstr "Hide daughters-in-law"
+
+msgid "Ẩn rể"
+msgstr "Hide sons-in-law"
+
+msgid "Ẩn con gái"
+msgstr "Hide daughters"
+
+msgid "Ẩn con trai"
+msgstr "Hide sons"
+
+msgid "Ẩn nam"
+msgstr "Hide men"
+
+msgid "Ẩn nữ"
+msgstr "Hide women"
+
+msgid "Xuất file"
+msgstr "Export file"
+
+msgid "Đang xuất..."
+msgstr "Exporting..."
+
+msgid "Lưu thành ảnh (PNG)"
+msgstr "Save as image (PNG)"
+
+msgid "PDF một trang"
+msgstr "PDF, single page"
+
+msgid "PDF nhiều trang A4"
+msgstr "PDF, multi-page A4"
+
+msgid "PDF nhiều trang A3"
+msgstr "PDF, multi-page A3"
+
+msgid "Đã xảy ra lỗi khi xuất file. Vui lòng thử lại."
+msgstr "An error occurred while exporting. Please try again."
+
+msgid ""
+"Cây quá lớn để xuất trên thiết bị này. Hãy chọn gốc nhỏ hơn (xuất từng "
+"nhánh) hoặc xuất trên máy tính."
+msgstr ""
+"The tree is too large to export on this device. Pick a smaller root (export "
+"one branch at a time) or export on a computer."
+
+msgid "Ẩn ảnh"
+msgstr "Hide photo"
+
+msgid "Hiện ảnh"
+msgstr "Show photo"
+
+msgid "Tìm kiếm thành viên..."
+msgstr "Search members..."
+
+msgid "Nam"
+msgstr "Male"
+
+msgid "Nữ"
+msgstr "Female"
+
+msgid "Dâu"
+msgstr "Daughter-in-law"
+
+msgid "Rể"
+msgstr "Son-in-law"
+
+msgctxt "deceased"
+msgid "Đã mất"
+msgstr ""
+
+msgctxt "firstChild"
+msgid "Con trưởng"
+msgstr "First child"
+
+msgctxt "filterAlive"
+msgid "Còn sống"
+msgstr ""
+
+msgid "Thiếu năm sinh"
+msgstr "Missing birth year"
+
+msgid "Theo đời"
+msgstr "By generation"
+
+msgid "Năm sinh (Tăng dần)"
+msgstr "Birth year (ascending)"
+
+msgid "Năm sinh (Giảm dần)"
+msgstr "Birth year (descending)"
+
+msgid "Tên gọi (A-Z)"
+msgstr "Given name (A-Z)"
+
+msgid "Tên gọi (Z-A)"
+msgstr "Given name (Z-A)"
+
+msgid "Cập nhật (Mới nhất)"
+msgstr "Updated (newest)"
+
+msgid "Cập nhật (Cũ nhất)"
+msgstr "Updated (oldest)"
+
+msgid "Theo thế hệ (Tăng dần)"
+msgstr "Generation (ascending)"
+
+msgid "Theo thế hệ (Giảm dần)"
+msgstr "Generation (descending)"
+
+msgctxt "addMember"
+msgid "Thêm thành viên"
+msgstr "Add member"
+
+msgid "Không tìm thấy thành viên phù hợp."
+msgstr "No matching members found."
+
+msgid "Xoá tìm kiếm"
+msgstr "Clear search"
+
+msgid "Xoá bộ lọc"
+msgstr "Clear filters"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Hiển thị {shown}/{total} thành viên"
+msgstr "Showing {shown} of {total} members"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Hiện thêm {count}"
+msgstr "Show {count} more"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đang hiện {shown}/{total} thành viên"
+msgstr "Showing {shown} of {total} members"
+
+msgid "Chưa có thành viên nào. Hãy thêm thành viên đầu tiên."
+msgstr "No members yet. Add the first member."
+
+msgid "Ngày sinh không hợp lệ. Vui lòng kiểm tra lại."
+msgstr "The birth date is invalid. Please check it again."
+
+msgid "Cần có tháng khi nhập ngày."
+msgstr "Enter the month when you enter a day."
+
+msgid "Ngày âm lịch không hợp lệ. Vui lòng kiểm tra lại."
+msgstr "The lunar date is invalid. Please check it again."
+
+msgid "Ngày mất không hợp lệ. Vui lòng kiểm tra lại."
+msgstr "The death date is invalid. Please check it again."
+
+msgid "Ngày mất không được trước ngày sinh."
+msgstr "The death date cannot be before the birth date."
+
+msgid "Ngày sinh không được sau hôm nay. Kiểm tra lại năm."
+msgstr "The birth date cannot be after today. Check the year."
+
+msgid "Ngày mất không được sau hôm nay. Kiểm tra lại năm."
+msgstr "The death date cannot be after today. Check the year."
+
+msgid "Năm phải có 4 chữ số (ví dụ 1985, không phải 85)."
+msgstr "Years must have four digits (for example 1985, not 85)."
+
+msgid "Thứ tự sinh và đời phải là số nguyên."
+msgstr "Birth order and generation must be whole numbers."
+
+msgid "Không lấy được ID thành viên sau khi lưu."
+msgstr "Could not get the member ID after saving."
+
+msgid "Không thể lưu thành viên."
+msgstr "Could not save the member."
+
+msgid "Thông tin chung"
+msgstr "General information"
+
+msgid "Họ và tên"
+msgstr "Full name"
+
+msgid "Nhập họ và tên..."
+msgstr "Enter full name..."
+
+msgid "Tên gọi khác"
+msgstr "Other names"
+
+msgid "Nickname, tên thánh, bí danh..."
+msgstr "Nickname, religious name, alias..."
+
+msgid "Giới tính"
+msgstr "Gender"
+
+msgid "Khác"
+msgstr "Other"
+
+msgid "Là con dâu hoặc con rể"
+msgstr "Daughter-in-law or son-in-law"
+
+msgid "Thứ tự sinh trong gia đình"
+msgstr "Birth order in the family"
+
+msgid "Ví dụ: 1 (con trưởng), 2 (con thứ hai)..."
+msgstr "Example: 1 (first child), 2 (second child)..."
+
+msgid "Để trống nếu không rõ"
+msgstr "Leave blank if unknown"
+
+msgid "Thuộc đời thứ"
+msgstr "Generation"
+
+msgid "Ví dụ: 1, 2, 3..."
+msgstr "Example: 1, 2, 3..."
+
+msgid "Cập nhật đời cho các thế hệ sau"
+msgstr "Update generations for descendants"
+
+msgid "Tự động điều chỉnh đời của con, cháu... tương ứng với thay đổi này."
+msgstr ""
+"Automatically adjust the generations of children and grandchildren to match "
+"this change."
+
+msgctxt "avatar"
+msgid "Ảnh đại diện"
+msgstr "Profile photo"
+
+msgid "Ảnh phải có định dạng JPG, PNG, GIF hoặc WebP."
+msgstr "The photo must be JPG, PNG, GIF, or WebP."
+
+msgid "Ảnh không được vượt quá 20MB."
+msgstr "The photo must not exceed 20MB."
+
+msgid "Chọn ảnh mới"
+msgstr "Choose new photo"
+
+msgid "Xóa ảnh"
+msgstr "Remove photo"
+
+msgid ""
+"Hỗ trợ PNG, JPG, GIF, WebP tối đa 20MB. Ảnh lớn sẽ được tự động thu nhỏ."
+msgstr ""
+"PNG, JPG, GIF, and WebP up to 20MB. Large photos are resized automatically."
+
+msgid "Ngày sinh dương lịch"
+msgstr "Solar birth date"
+
+msgid "Ngày"
+msgstr "Day"
+
+msgid "Tháng"
+msgstr "Month"
+
+msgid "Năm"
+msgstr "Year"
+
+msgctxt "deceasedStatus"
+msgid "Đã mất"
+msgstr ""
+
+msgid ""
+"* Nhập ngày dương lịch hoặc ngày âm lịch. Hệ thống sẽ tự tính toán và điền "
+"phần còn lại."
+msgstr ""
+"* Enter a solar or lunar date. The system will calculate and fill in the "
+"other date automatically."
+
+msgid "Ngày mất (Âm lịch)"
+msgstr "Lunar death date"
+
+msgid "Tháng nhuận (chỉ để quy đổi sang dương lịch)"
+msgstr "Leap month (only used to convert to the solar date)"
+
+msgid "Ngày mất (Dương lịch)"
+msgstr "Solar death date"
+
+msgid "Nơi an táng"
+msgstr "Burial place"
+
+msgid "Ví dụ: Nghĩa trang X, xã Y"
+msgstr "e.g. X Cemetery, Y commune"
+
+msgid "Ghi chú"
+msgstr "Notes"
+
+msgid "Thêm thông tin bổ sung, tiểu sử..."
+msgstr "Add additional information or biography..."
+
+msgid "Thông tin riêng tư"
+msgstr "Private information"
+
+msgid "Chỉ Admin"
+msgstr "Admin only"
+
+msgid "Ví dụ: 0912345678"
+msgstr "Example: 0912345678"
+
+msgid "Không thể nhập SĐT cho người đã mất"
+msgstr "A phone number cannot be entered for a deceased person"
+
+msgid "Nghề nghiệp"
+msgstr "Occupation"
+
+msgid "Ví dụ: Kỹ sư, Bác sĩ..."
+msgstr "Example: Engineer, doctor..."
+
+msgid "Nơi ở hiện tại"
+msgstr "Current residence"
+
+msgid "Địa chỉ cư trú..."
+msgstr "Residential address..."
+
+msgid "Hủy bỏ"
+msgstr "Cancel"
+
+msgid "Bỏ thay đổi?"
+msgstr "Discard changes?"
+
+msgid "Những gì bạn vừa nhập sẽ không được lưu."
+msgstr "What you just entered will not be saved."
+
+msgid "Bỏ"
+msgstr "Discard"
+
+msgid "Tiếp tục sửa"
+msgstr "Keep editing"
+
+msgid "Đang lưu..."
+msgstr "Saving..."
+
+msgid "Lưu thay đổi"
+msgstr "Save changes"
+
+msgid "Chưa kết nối cơ sở dữ liệu"
+msgstr "Database is not connected"
+
+msgid "Ứng dụng hiện chưa được cấu hình biến môi trường kết nối đến Supabase."
+msgstr ""
+"The application has not been configured with the environment variables "
+"required to connect to Supabase."
+
+msgid "Hướng dẫn khắc phục:"
+msgstr "How to fix it:"
+
+msgid "Đăng nhập vào"
+msgstr "Sign in to"
+
+msgid ""
+"Lấy thông tin Project URL và Publishable key (project cũ có thể dùng key "
+"anon trong tab Legacy API Keys)."
+msgstr ""
+"Get the Project URL and Publishable key (older projects may use the anon key "
+"in the Legacy API Keys tab)."
+
+msgid "Tạo file .env.local ở thư mục gốc của dự án."
+msgstr "Create a .env.local file in the project root."
+
+msgid "Thêm cấu hình sau vào file:"
+msgstr "Add the following configuration to the file:"
+
+msgid "Khởi động lại server:"
+msgstr "Restart the server:"
+
+msgid "hoặc bun dev"
+msgstr "or bun dev"
+
+msgid "Tải lại trang sau khi cấu hình"
+msgstr "Reload after configuration"
+
+msgid "Khởi tạo cơ sở dữ liệu"
+msgstr "Set up the database"
+
+msgid ""
+"Hệ thống phát hiện database của bạn chưa được thiết lập cấu trúc bảng "
+"(schema)."
+msgstr ""
+"The system detected that your database tables have not been set up yet "
+"(schema)."
+
+msgid "Hướng dẫn thực hiện:"
+msgstr "Instructions:"
+
+msgid "Copy toàn bộ SQL"
+msgstr "Copy all SQL"
+
+msgid "ở bên dưới; bundle đã gồm schema và tất cả migration."
+msgstr "below; the bundle includes the schema and all migrations."
+
+msgid "Mở Supabase SQL Editor trong dự án của bạn."
+msgstr "Open the Supabase SQL Editor in your project."
+
+msgid "Dán mã vừa copy vào khung soạn thảo của Supabase."
+msgstr "Paste the copied code into the Supabase editor."
+
+msgid "Dán toàn bộ mã vừa copy và bấm nút RUN một lần."
+msgstr "Paste the full code and click RUN once."
+
+msgid "Quay lại đây và tải lại trang (hoặc bấm đăng nhập lại)."
+msgstr "Return here and reload the page (or log in again)."
+
+msgid "SQL bundle (schema + migrations)"
+msgstr "SQL bundle (schema + migrations)"
+
+msgid "Quay lại đăng nhập"
+msgstr "Back to log in"
+
+msgid ""
+"Bấm nút bên dưới để tạo các bảng dữ liệu. Chỉ mất vài giây và chỉ cần làm "
+"một lần."
+msgstr ""
+"Press the button below to create the data tables. It takes a few seconds and "
+"is needed only once."
+
+msgid "Cài database"
+msgstr "Install the database"
+
+msgid "Đang cài database…"
+msgstr "Installing the database…"
+
+msgid ""
+"Không cài được database. Kiểm tra kết nối database (SUPABASE_DB_URL) và log "
+"server, hoặc cài bằng tay theo cách bên dưới."
+msgstr ""
+"Could not install the database. Check the database connection "
+"(SUPABASE_DB_URL) and the server log, or install it by hand as shown below."
+
+msgid "Hoặc cài bằng tay trong Supabase"
+msgstr "Or install it by hand in Supabase"
+
+msgid "Đã copy thành công!"
+msgstr "Copied successfully!"
+
+msgid "Không thể copy. Trình duyệt của bạn có thể không hỗ trợ tính năng này."
+msgstr "Could not copy. Your browser may not support this feature."
+
+msgid "Sự kiện gia phả"
+msgstr "Family events"
+
+msgid "Sinh nhật, ngày giỗ (âm lịch) và các sự kiện tuỳ chỉnh"
+msgstr "Birthdays, lunar death anniversaries, and custom events"
+
+msgid "Thêm sự kiện"
+msgstr "Add event"
+
+msgid "Thêm vào lịch (.ics)"
+msgstr "Add to calendar (.ics)"
+
+msgid ""
+"Tải file lịch có sinh nhật (lặp hằng năm), ngày giỗ của năm nay và 4 năm "
+"tới, và các sự kiện tuỳ chỉnh để nhập vào Google/Apple Calendar"
+msgstr ""
+"Download a calendar file with birthdays (repeating every year), death "
+"anniversaries for this year and the next four, and custom events, to import "
+"into Google/Apple Calendar"
+
+msgid "Gia phả: sinh nhật và ngày giỗ"
+msgstr "Family tree: birthdays and death anniversaries"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Sinh nhật {name}"
+msgstr "{name}'s birthday"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Giỗ {name}"
+msgstr "Death anniversary of {name}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Sinh năm {year}"
+msgstr "Born in {year}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ngày giỗ theo âm lịch: {date}"
+msgstr "Lunar date of the anniversary: {date}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ngày âm lịch: {date}"
+msgstr "Lunar date: {date}"
+
+msgid "Ngày ước tính, chưa có năm mất hoặc ngày mất âm lịch."
+msgstr "Estimated date: the death year or lunar death date is not recorded."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Tạo bởi Giapha OS, nhắc đến hết {year}. Sau đó hãy xuất lại file lịch."
+msgstr ""
+"Created by Giapha OS, reminds until the end of {year}. Export the calendar "
+"again after that."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Nhắc đến hết {year}"
+msgstr "Reminds until the end of {year}"
+
+msgid "Nhắc trước"
+msgstr "Remind me"
+
+msgid "Không nhắc"
+msgstr "No reminder"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{days} ngày, lúc 8 giờ sáng"
+msgstr "{days} day(s) before, 8 AM"
+
+msgctxt "lunarCalendar"
+msgid "Âm lịch"
+msgstr "Lunar calendar"
+
+msgid "Chủ nhật"
+msgstr "Sunday"
+
+msgid "Thứ hai"
+msgstr "Monday"
+
+msgid "Thứ ba"
+msgstr "Tuesday"
+
+msgid "Thứ tư"
+msgstr "Wednesday"
+
+msgid "Thứ năm"
+msgstr "Thursday"
+
+msgid "Thứ sáu"
+msgstr "Friday"
+
+msgid "Thứ bảy"
+msgstr "Saturday"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{weekday}, ngày {day}/{month}"
+msgstr "{weekday}, {day}/{month}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{weekday}, ngày {day}/{month}/{year}"
+msgstr "{weekday}, {day}/{month}/{year}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid " (Âm lịch: {date})"
+msgstr " (Lunar: {date})"
+
+msgid " (ước tính)"
+msgstr " (estimated)"
+
+msgid " nhuận"
+msgstr " leap"
+
+msgid " ÂL"
+msgstr " L"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{weekday}, ngày {day} tháng {month} năm {year}"
+msgstr "{weekday}, {month}/{day}/{year}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventsToday"
+msgid "{count} sự kiện hôm nay"
+msgstr "{count} events today"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventsToday_one"
+msgid "{count} sự kiện hôm nay"
+msgstr "{count} event today"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventsNext7Days"
+msgid "{count} sự kiện trong 7 ngày tới"
+msgstr "{count} events in the next 7 days"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventsNext7Days_one"
+msgid "{count} sự kiện trong 7 ngày tới"
+msgstr "{count} event in the next 7 days"
+
+msgid "Sinh nhật"
+msgstr "Birthdays"
+
+msgid "Ngày giỗ"
+msgstr "Death anniversaries"
+
+msgid "Tuỳ chỉnh"
+msgstr "Custom"
+
+msgid "Đã qua"
+msgstr "Past"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventCount"
+msgid "{count} sự kiện"
+msgstr "{count} events"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventCount_one"
+msgid "{count} sự kiện"
+msgstr "{count} event"
+
+msgid " trong năm qua"
+msgstr " in the past year"
+
+msgid "Hiển thị sinh nhật của người đã mất"
+msgstr "Show birthdays of deceased members"
+
+msgid "Không có sự kiện nào"
+msgstr "No events"
+
+msgid "Hãy bổ sung ngày sinh hoặc ngày mất cho thành viên"
+msgstr "Add birth or death dates for family members"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "loadMoreEvents"
+msgid "Xem thêm {count} sự kiện…"
+msgstr "Show {count} more events…"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "loadMoreEvents_one"
+msgid "Xem thêm {count} sự kiện…"
+msgstr "Show {count} more event…"
+
+msgid "Hôm qua"
+msgstr "Yesterday"
+
+msgid "Hôm nay"
+msgstr "Today"
+
+msgid "Ngày mai"
+msgstr "Tomorrow"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} ngày trước"
+msgstr "{count} days ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "weeksAgo"
+msgid "{count} tuần trước"
+msgstr "{count} weeks ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "weeksAgo_one"
+msgid "{count} tuần trước"
+msgstr "{count} week ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "monthsAgo"
+msgid "{count} tháng trước"
+msgstr "{count} months ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "monthsAgo_one"
+msgid "{count} tháng trước"
+msgstr "{count} month ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} ngày nữa"
+msgstr "in {count} days"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "weeksFromNow"
+msgid "{count} tuần nữa"
+msgstr "in {count} weeks"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "weeksFromNow_one"
+msgid "{count} tuần nữa"
+msgstr "in {count} week"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "monthsFromNow"
+msgid "{count} tháng nữa"
+msgstr "in {count} months"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "monthsFromNow_one"
+msgid "{count} tháng nữa"
+msgstr "in {count} month"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "yearsOld"
+msgid "{count} tuổi"
+msgstr "{count} years old"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "yearsOld_one"
+msgid "{count} tuổi"
+msgstr "{count} year old"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "yearsSince"
+msgid "{count} năm"
+msgstr "{count} years"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "yearsSince_one"
+msgid "{count} năm"
+msgstr "{count} year"
+
+msgid ""
+"Quản lý dữ liệu an toàn. Bạn có thể tải xuống bản sao lưu để lưu trữ hoặc "
+"phục hồi lại dữ liệu từ file đã lưu. Tính năng này chỉ dành cho Quản trị "
+"viên."
+msgstr ""
+"Manage your data safely. Download a backup for storage or restore data from "
+"a saved file. This feature is for administrators only."
+
+msgid "Sao lưu dữ liệu"
+msgstr "Back up data"
+
+msgid ""
+"Tải xuống định dạng file JSON, GEDCOM hoặc CSV (Zip). Chọn một điểm gốc bên "
+"dưới để chỉ sao lưu nhánh gia đình đó, hoặc chọn \"Toàn bộ\" để xuất toàn bộ "
+"cây."
+msgstr ""
+"Download JSON, GEDCOM, or CSV (Zip) files. Choose a root below to back up "
+"only that family branch, or choose \"All data\" to export the entire tree."
+
+msgid ""
+"Bản sao lưu JSON/CSV/GEDCOM không chứa ảnh đại diện và thư viện ảnh (cả tiêu "
+"đề, mô tả ảnh); tải riêng các bucket avatars và gallery từ Supabase Storage. "
+"Lời giới thiệu dòng họ và cách gọi tuỳ chỉnh cũng không nằm trong bản sao "
+"lưu."
+msgstr ""
+"JSON/CSV/GEDCOM backups do not include profile photos or the photo gallery "
+"(nor photo titles and descriptions); download the avatars and gallery "
+"buckets from Supabase Storage separately. The family introduction and custom "
+"kinship terms are not included either."
+
+msgid "Điểm gốc (Root) để xuất dữ liệu"
+msgstr "Root for data export"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Không tải được danh sách thành viên để chọn điểm gốc: {error}. Tải lại trang "
+"để thử lại; có thể vẫn xuất toàn bộ dữ liệu."
+msgstr ""
+"Could not load the member list for choosing a root: {error}. Reload the page "
+"to retry; you can still export all data."
+
+msgid "Toàn bộ dữ liệu"
+msgstr "All data"
+
+msgid "Xuất JSON"
+msgstr "Export JSON"
+
+msgid "Xuất GEDCOM"
+msgstr "Export GEDCOM"
+
+msgid "Xuất CSV (Zip)"
+msgstr "Export CSV (Zip)"
+
+msgid "Phục hồi dữ liệu"
+msgstr "Restore data"
+
+msgid ""
+"Khôi phục cây gia phả từ file đã sao lưu (.json, .ged, hoặc .zip), hoặc thêm "
+"nhánh trong file vào cây hiện tại."
+msgstr ""
+"Restore the family tree from a backup file (.json, .ged, or .zip), or add "
+"the branch in the file to the current tree."
+
+msgid "Cảnh báo: chế độ \"Thay toàn bộ cây\" sẽ xoá toàn bộ dữ liệu hiện tại!"
+msgstr "Warning: \"Replace the whole tree\" deletes all current data!"
+
+msgid "Chọn file phục hồi"
+msgstr "Choose restore file"
+
+msgid "Xác nhận phục hồi"
+msgstr "Confirm restore"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Hệ thống sẽ xoá toàn bộ dữ liệu thành viên, mối quan hệ, thông tin riêng tư "
+"và sự kiện hiện tại để thay thế bằng dữ liệu từ file {file}."
+msgstr ""
+"The system will delete all current members, relationships, private "
+"information, and events and replace them with data from {file}."
+
+msgid "Hành động này không thể hoàn tác. Bạn đã chắc chắn?"
+msgstr "This action cannot be undone. Are you sure?"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"File này chứa {persons} thành viên, {relationships} quan hệ, {events} sự "
+"kiện."
+msgstr ""
+"This file contains {persons} members, {relationships} relationships, "
+"{events} events."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Xuất ngày {date}."
+msgstr "Exported on {date}."
+
+msgid "Tải bản sao lưu hiện tại trước"
+msgstr "Download the current backup first"
+
+msgid ""
+"File GEDCOM dùng bảng mã ANSEL, chưa được hỗ trợ đầy đủ: hãy kiểm tra tên có "
+"dấu trước khi tiếp tục."
+msgstr ""
+"This GEDCOM uses the ANSEL character set, which is not fully supported: "
+"check names with accents before continuing."
+
+msgid ""
+"Một số ký tự trong file không đọc được (hiện thành �): tên có dấu có thể bị "
+"sai. Nên lưu lại file GEDCOM ở dạng UTF-8 rồi nhập lại."
+msgstr ""
+"Some characters in the file could not be read (shown as �): accented names "
+"may be wrong. Re-save the GEDCOM as UTF-8 and import it again."
+
+msgid "Không đọc được file: nội dung không phải JSON hợp lệ."
+msgstr "Could not read the file: it is not valid JSON."
+
+msgid "Không tìm thấy trang"
+msgstr "Page not found"
+
+msgid "Trang bạn tìm không tồn tại hoặc thành viên này đã bị xoá."
+msgstr ""
+"The page you are looking for does not exist or this member was deleted."
+
+msgid "Huỷ bỏ"
+msgstr "Cancel"
+
+msgid "Vẫn tiếp tục"
+msgstr "Continue"
+
+msgid "Đang phục hồi..."
+msgstr "Restoring..."
+
+msgid "Tải xuống thất bại."
+msgstr "Download failed."
+
+msgid ""
+"File không chứa cấu trúc dữ liệu hợp lệ (thiếu persons hoặc relationships)."
+msgstr ""
+"The file does not contain a valid data structure (missing persons or "
+"relationships)."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Phục hồi thành công! Đã nhập {persons} thành viên, {relationships} quan hệ."
+msgstr ""
+"Restore successful! Imported {persons} members and {relationships} "
+"relationships."
+
+msgid "Quá trình phục hồi đã xảy ra lỗi."
+msgstr "The restore process failed."
+
+msgid "File phục hồi không được vượt quá 25MB."
+msgstr "The restore file must not exceed 25MB."
+
+msgid ""
+"Dữ liệu phục hồi lớn hơn 4,5 MB, mức tối đa máy chủ Vercel nhận (như bản "
+"demo). Bản tự host (Docker, máy chủ riêng) không giới hạn này."
+msgstr ""
+"The restore data is larger than 4.5 MB, the most a Vercel server accepts "
+"(like the demo). A self-hosted copy (Docker, your own server) has no such "
+"limit."
+
+msgid "Vui lòng phục hồi bằng file .zip được tạo ra từ chức năng Xuất CSV."
+msgstr "Please restore using the .zip file created by the CSV export function."
+
+msgid "Vui lòng chọn file .json, .ged, hoặc .zip hợp lệ."
+msgstr "Please choose a valid .json, .ged, or .zip file."
+
+msgid "Tính lại ngày giỗ âm lịch"
+msgstr "Recompute lunar death dates"
+
+msgid ""
+"Ngày âm lịch lưu trước khi ứng dụng chuyển sang âm lịch Việt Nam được tính "
+"theo lịch Trung Quốc, có năm lệch một ngày hoặc một tháng. Công cụ này so "
+"ngày âm lịch đang lưu với ngày tính lại từ ngày mất dương lịch và chỉ sửa "
+"những dòng bạn chọn."
+msgstr ""
+"Lunar dates saved before the app switched to the Vietnamese lunar calendar "
+"were computed with the Chinese calendar, which is a day or a month off in "
+"some years. This tool compares each saved lunar date with the one computed "
+"from the solar death date and only changes the rows you select."
+
+msgid ""
+"Nếu ngày âm lịch là ngày bạn nhập tay (ngày mất dương lịch chỉ được suy ra "
+"từ đó và có thể sai) thì không nên áp dụng cho dòng đó. Ứng dụng không biết "
+"ngày nào được nhập tay, nên hãy xem từng dòng."
+msgstr ""
+"If a lunar date was typed in by hand (the solar death date was derived from "
+"it and may be wrong), do not apply it to that row. The app cannot tell which "
+"dates were typed in, so review each row."
+
+msgid ""
+"Nên tải bản sao lưu JSON ở mục \"Sao lưu dữ liệu\" phía trên trước khi áp "
+"dụng."
+msgstr "Download a JSON backup under \"Back up data\" above before applying."
+
+msgid "Kiểm tra ngày giỗ"
+msgstr "Check death anniversaries"
+
+msgid "Đang kiểm tra..."
+msgstr "Checking..."
+
+msgid "Không có ngày âm lịch nào khác với ngày tính lại theo âm lịch Việt Nam."
+msgstr "Every saved lunar date matches the Vietnamese lunar calendar."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{count} thành viên có ngày âm lịch khác với ngày tính lại. Đã chọn "
+"{selected}."
+msgstr ""
+"{count} members have a lunar date that differs from the recomputed one. "
+"{selected} selected."
+
+msgid "Chọn tất cả"
+msgstr "Select all"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chọn {name}"
+msgstr "Select {name}"
+
+msgid "Ngày mất (dương lịch)"
+msgstr "Death date (solar)"
+
+msgid "Âm lịch đang lưu"
+msgstr "Saved lunar date"
+
+msgid "Âm lịch tính lại"
+msgstr "Recomputed lunar date"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Áp dụng cho {count} dòng đã chọn"
+msgstr "Apply to {count} selected rows"
+
+msgid "Đang áp dụng..."
+msgstr "Applying..."
+
+msgid "Xác nhận tính lại ngày giỗ"
+msgstr "Confirm recompute"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Ngày âm lịch của {count} thành viên đã chọn sẽ được thay bằng ngày tính lại "
+"theo âm lịch Việt Nam. Ngày giỗ trong danh sách sự kiện sẽ đổi theo."
+msgstr ""
+"The lunar death date of the {count} selected members will be replaced with "
+"the date computed with the Vietnamese lunar calendar. Their death "
+"anniversaries in the events list change accordingly."
+
+msgid "Áp dụng"
+msgstr "Apply"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Đã cập nhật {updated} thành viên. Bỏ qua {skipped} (đã đúng, đã xoá hoặc vừa "
+"được sửa), lỗi {failed}."
+msgstr ""
+"Updated {updated} members. Skipped {skipped} (already correct, deleted or "
+"edited meanwhile), {failed} failed."
+
+msgid "Danh sách thành viên đã chọn không hợp lệ."
+msgstr "The selected member list is not valid."
+
+msgid "Không thể tính lại ngày giỗ. Vui lòng thử lại."
+msgstr "Could not recompute the dates. Please try again."
+
+msgctxt "dataCheckTitle"
+msgid "Kiểm tra dữ liệu"
+msgstr "Data check"
+
+msgid ""
+"Rà cả cây tìm mốc ngày vô lý, thường gặp ở dữ liệu nhập từ GEDCOM hoặc CSV: "
+"mất trước khi sinh, con sinh sau khi mẹ mất, cha mất hơn 10 tháng trước khi "
+"con sinh, cha/mẹ hơn con dưới 12 hoặc trên 70 tuổi (chỉ xét khi có đủ năm "
+"sinh; bỏ qua con nuôi), ngày sinh/mất trong tương lai, quan hệ bị lặp, con "
+"có quá nhiều cha mẹ ruột, vợ chồng là cha mẹ – con hoặc anh chị em (chung "
+"cha hoặc mẹ ruột), vợ chồng mà một người mất trước khi người kia sinh, vòng "
+"cha–con (một người vừa là tổ tiên vừa là con cháu của chính mình), người nối "
+"quan hệ với chính mình, các con cùng cặp cha mẹ trùng \"con thứ\" hoặc thứ "
+"tự ngược năm sinh (số thứ tự chỉ so trong cùng cặp cha mẹ, con các bà vợ "
+"khác nhau không so); và nhóm thiếu thông tin: chưa có năm sinh, đã mất nhưng "
+"thiếu năm mất, chưa rõ giới tính. Chỉ để xem; không có gì bị sửa. Mở từng hồ "
+"sơ để sửa."
+msgstr ""
+"Looks through the whole tree for impossible dates, common in data imported "
+"from GEDCOM or CSV: death before birth, a child born after the mother died, "
+"a father who died more than 10 months before the child was born, a parent "
+"less than 12 or more than 70 years older than the child (only when both "
+"birth years are known; adopted children are skipped), birth or death dates "
+"in the future, repeated relationships, a child with too many biological "
+"parents, spouses who are parent and child or siblings (sharing a biological "
+"parent), spouses one of whom died before the other was born, parent–child "
+"loops (someone who is both an ancestor and a descendant of themselves), "
+"people linked to themselves, children of the same parents sharing a birth "
+"order or numbered against their birth dates (birth orders are compared only "
+"within the same pair of parents, not between children of different wives); "
+"and a group of missing information: no birth year, deceased but no death "
+"year, gender unknown. View only; nothing is changed. Open each profile to "
+"fix it."
+
+msgctxt "dataCheckRun"
+msgid "Kiểm tra dữ liệu"
+msgstr "Check the data"
+
+msgid "Không phát hiện gì."
+msgstr "Nothing found."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Phát hiện {count} điểm cần xem."
+msgstr "{count} things to look at."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Hiện {shown} điểm đầu mỗi nhóm."
+msgstr "Showing the first {shown} of each group."
+
+msgid "Không thể kiểm tra. Vui lòng thử lại."
+msgstr "Could not check. Please try again."
+
+msgid "Mở hồ sơ"
+msgstr "Open profile"
+
+msgid "Mất trước khi sinh"
+msgstr "Death before birth"
+
+msgid "Con sinh sau khi mẹ mất"
+msgstr "Child born after the mother died"
+
+msgid "Cha mất lâu trước khi con sinh"
+msgstr "Father died long before the child was born"
+
+msgid "Cha/mẹ nhỏ hơn con dưới 12 tuổi"
+msgstr "Parent less than 12 years older than child"
+
+msgid "Cha/mẹ hơn con trên 70 tuổi"
+msgstr "Parent more than 70 years older than child"
+
+msgid "Ngày trong tương lai"
+msgstr "Date in the future"
+
+msgid "Tuổi trên 120"
+msgstr "Older than 120"
+
+msgid "Quan hệ bị lặp"
+msgstr "Repeated relationship"
+
+msgid "Con có quá nhiều cha mẹ ruột"
+msgstr "Child with too many biological parents"
+
+msgid "Thiếu thông tin: chưa có năm sinh"
+msgstr "Missing info: no birth year"
+
+msgid "Thiếu thông tin: đã mất nhưng thiếu năm mất"
+msgstr "Missing info: deceased but no death year"
+
+msgid "Có ngày mất nhưng chưa đánh dấu đã mất"
+msgstr "Has a date of death but not marked deceased"
+
+msgid "Thiếu thông tin: chưa rõ giới tính"
+msgstr "Missing info: gender unknown"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name}"
+msgstr "{name}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name}: sinh {birth}, mất {death}."
+msgstr "{name}: born {birth}, died {death}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{child} sinh {birth}, sau khi mẹ {mother} mất ({death})."
+msgstr "{child} was born {birth}, after the mother {mother} died ({death})."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{child} sinh {birth}, quá lâu sau khi cha {father} mất ({death})."
+msgstr ""
+"{child} was born {birth}, long after the father {father} died ({death})."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{parent} ({parentBirth}) và con {child} ({childBirth}) cách nhau {age} năm."
+msgstr ""
+"{parent} ({parentBirth}) and child {child} ({childBirth}) are {age} years "
+"apart."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name}: ngày sinh {date} chưa tới."
+msgstr "{name}: birth date {date} has not come yet."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name}: ngày mất {date} chưa tới."
+msgstr "{name}: death date {date} has not come yet."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{name}: sinh {birth}, chưa đánh dấu đã mất, nay {age} tuổi. Có thể thiếu "
+"ngày mất."
+msgstr ""
+"{name}: born {birth}, not marked deceased, now {age} years old. The date of "
+"death may be missing."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name}: sinh {birth}, mất {death}, thọ {age} tuổi."
+msgstr "{name}: born {birth}, died {death}, aged {age}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{a} và {b} có hai quan hệ hôn nhân."
+msgstr "{a} and {b} have two marriage links."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{a} và {b} có hai quan hệ cha/mẹ – con."
+msgstr "{a} and {b} have two parent–child links."
+
+msgid "Kết hôn với cha mẹ, con hoặc anh chị em"
+msgstr "Married to a parent, child or sibling"
+
+msgid "Vợ chồng mất trước khi người kia sinh"
+msgstr "Spouse died before the other was born"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{a} và {b} vừa là vợ chồng vừa là cha/mẹ – con."
+msgstr "{a} and {b} are both spouses and parent and child."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{a} và {b} vừa là vợ chồng vừa là anh chị em."
+msgstr "{a} and {b} are both spouses and siblings."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{dead} mất {death}, trước khi vợ/chồng {other} sinh ({birth})."
+msgstr "{dead} died {death}, before their spouse {other} was born ({birth})."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{child} có {count} cha mẹ ruột (tối đa một cha và một mẹ): {parents}."
+msgstr "{child} has {count} biological parents: {parents}."
+
+msgid "Con chỉ ghi một cha/mẹ nhưng người đó có vợ/chồng"
+msgstr "Child with one parent recorded whose parent has a spouse"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{child} chỉ ghi {parent} là cha/mẹ, nhưng {parent} có vợ/chồng: {spouses}. "
+"Nếu đúng là cha/mẹ của {child}, thêm quan hệ ở hồ sơ {child}."
+msgstr ""
+"{child} has only {parent} as a parent, but {parent} has a spouse: {spouses}. "
+"If one is the other parent of {child}, add the link on the profile of "
+"{child}."
+
+msgid "Vòng cha–con"
+msgstr "Parent–child loop"
+
+msgid "Quan hệ với chính mình"
+msgstr "Linked to themselves"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Vòng {count} người, mỗi người là cha/mẹ của người sau: {path}."
+msgstr "Loop of {count} people, each a parent of the next: {path}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} kết hôn với chính mình."
+msgstr "{name} is married to themselves."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} là cha/mẹ của chính mình."
+msgstr "{name} is their own parent."
+
+msgid "Đời của con khác đời cha mẹ cộng một"
+msgstr "Child's generation is not the parent's plus one"
+
+msgid "Con thứ bị trùng hoặc ngược năm sinh"
+msgstr "Birth order repeated or against birth dates"
+
+msgid "Người không có quan hệ nào"
+msgstr "Person with no relationships"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{child} ghi đời {childGeneration}, cha/mẹ {parent} đời {parentGeneration} "
+"(con phải là đời {expected})."
+msgstr ""
+"{child} is in generation {childGeneration}, parent {parent} in generation "
+"{parentGeneration} (the child should be in {expected})."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{names} (con của {parent}) cùng là con thứ {order}."
+msgstr "{names} (children of {parent}) are all child no. {order}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{a} là con thứ {orderA} (sinh {birthA}) nhưng sinh sau {b}, con thứ {orderB} "
+"(sinh {birthB}); cùng là con của {parent}."
+msgstr ""
+"{a} is child no. {orderA} (born {birthA}) but was born after {b}, child no. "
+"{orderB} (born {birthB}); both children of {parent}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} không có cha mẹ, vợ chồng hay con nào trong cây."
+msgstr "{name} has no parent, spouse or child in the tree."
+
+msgid "Người có thể trùng"
+msgstr "Possible duplicates"
+
+msgid ""
+"Quét cả cây tìm thành viên có thể là một người nhập hai lần: cùng tên (không "
+"phân biệt dấu) và cùng năm sinh, hoặc cùng tên và cùng cha/mẹ. Chỉ để xem; "
+"không có gì bị sửa hay xoá. Hãy mở từng hồ sơ và tự sửa hoặc xoá bằng công "
+"cụ sẵn có."
+msgstr ""
+"Scans the whole tree for members who may have been entered twice: the same "
+"name (ignoring accents) and birth year, or the same name and a shared "
+"parent. View only; nothing is changed or deleted. Open each profile and fix "
+"or delete it with the usual tools."
+
+msgid "Quét người có thể trùng"
+msgstr "Scan for possible duplicates"
+
+msgid "Đang quét..."
+msgstr "Scanning..."
+
+msgid "Không tìm thấy nhóm nào có thể trùng (0 nhóm)."
+msgstr "No possible duplicates found (0 groups)."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Tìm thấy {count} nhóm có thể trùng."
+msgstr "{count} groups of possible duplicates found."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chỉ hiện {shown} nhóm đầu, còn {remaining} nhóm nữa."
+msgstr "Showing the first {shown}; {remaining} more groups."
+
+msgctxt "duplicateScanYears"
+msgid "Năm sinh – mất"
+msgstr ""
+
+msgid "Số quan hệ"
+msgstr "Relationships"
+
+msgid "Không thể quét. Vui lòng thử lại."
+msgstr "Could not scan. Please try again."
+
+msgid "Nhóm trùng"
+msgstr "Duplicate group"
+
+msgid "Gộp…"
+msgstr "Merge…"
+
+msgid "Gộp hai hồ sơ trùng"
+msgstr "Merge two duplicate profiles"
+
+msgid ""
+"Mọi dữ liệu của hồ sơ bị gộp sẽ chuyển sang hồ sơ giữ, rồi hồ sơ bị gộp bị "
+"xoá. Thao tác không thể hoàn tác — hãy tải bản sao lưu trước."
+msgstr ""
+"Everything the merged-away profile holds moves to the kept profile, and the "
+"merged-away profile is deleted. This cannot be undone — download a backup "
+"first."
+
+msgid "Khuyến nghị: tải bản sao lưu trước khi gộp."
+msgstr "Recommended: download a backup before merging."
+
+msgid "Tải bản sao lưu"
+msgstr "Download backup"
+
+msgid "Hồ sơ giữ"
+msgstr "Keep"
+
+msgid "Hồ sơ bị gộp"
+msgstr "Merge away"
+
+msgid ""
+"Hồ sơ giữ giữ nguyên tên và ngày đã có; trường trống sẽ lấy giá trị của hồ "
+"sơ bị gộp."
+msgstr ""
+"The kept profile keeps its name and dates; its empty fields take the merged-"
+"away profile’s values."
+
+msgid "Xem trước nội dung sẽ gộp"
+msgstr "Preview what will be merged"
+
+msgid "Đang tải..."
+msgstr "Loading..."
+
+msgid "Hai hồ sơ không có dữ liệu riêng nào cần chuyển."
+msgstr "The two profiles share no unique data to move."
+
+msgid ""
+"Không có quan hệ nào cần chuyển hoặc bỏ; chỉ các trường trống được điền và "
+"hồ sơ bị gộp bị xoá."
+msgstr ""
+"No relationships to move or remove; only empty fields are filled and the "
+"merged-away profile is deleted."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} quan hệ sẽ chuyển sang hồ sơ giữ:"
+msgstr "{count} relationships will be re-pointed to the kept profile:"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{count} quan hệ giữa hai hồ sơ sẽ bị bỏ (sau khi gộp sẽ thành quan hệ với "
+"chính mình)."
+msgstr ""
+"{count} relationships between the two profiles will be removed (they would "
+"point at the same person twice)."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} quan hệ trùng với quan hệ hồ sơ giữ đã có sẽ bị bỏ:"
+msgstr "{count} relationships the kept profile already has will be removed:"
+
+msgid "Kết hôn với"
+msgstr "Married to"
+
+msgid "Là cha/mẹ của"
+msgstr "Parent of"
+
+msgid "Là cha/mẹ nuôi của"
+msgstr "Adoptive parent of"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} trường trống của hồ sơ giữ sẽ lấy giá trị của hồ sơ bị gộp:"
+msgstr ""
+"{count} empty fields of the kept profile take the merged-away profile’s "
+"values:"
+
+msgid "Năm sinh"
+msgstr "Birth year"
+
+msgid "Tháng sinh"
+msgstr "Birth month"
+
+msgid "Ngày sinh"
+msgstr "Birth day"
+
+msgid "Năm mất"
+msgstr "Death year"
+
+msgid "Tháng mất"
+msgstr "Death month"
+
+msgid "Ngày mất"
+msgstr "Death day"
+
+msgid "Năm mất (âm lịch)"
+msgstr "Death year (lunar)"
+
+msgid "Tháng mất (âm lịch)"
+msgstr "Death month (lunar)"
+
+msgid "Ngày mất (âm lịch)"
+msgstr "Death day (lunar)"
+
+msgctxt "mergeField_isDeceased"
+msgid "Đã mất"
+msgstr ""
+
+msgid "Thứ tự con"
+msgstr "Birth order"
+
+msgid "Đời"
+msgstr "Generation"
+
+msgctxt "mergeField_avatar"
+msgid "Ảnh đại diện"
+msgstr "Avatar"
+
+msgid ""
+"Thông tin riêng tư (số điện thoại, nghề nghiệp, nơi ở) của hồ sơ bị gộp "
+"chuyển sang hồ sơ giữ."
+msgstr ""
+"The merged-away profile’s private details (phone, occupation, residence) "
+"move to the kept profile."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{count} trường riêng tư trống của hồ sơ giữ sẽ lấy giá trị của hồ sơ bị gộp:"
+msgstr ""
+"{count} empty private fields of the kept profile take the merged-away "
+"profile’s values:"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Tên khác sẽ được nhớ vào hồ sơ giữ: {names}."
+msgstr ""
+"These names are remembered as other names of the kept profile: {names}."
+
+msgid "Ghi chú của hồ sơ bị gộp sẽ nối vào ghi chú của hồ sơ giữ."
+msgstr "The merged-away profile’s note is appended to the kept profile’s note."
+
+msgid "Có"
+msgstr "Yes"
+
+msgid "Không"
+msgstr "No"
+
+msgid "Cảnh báo: gộp hai hồ sơ này sẽ làm sai cây gia phả"
+msgstr "Warning: merging these profiles will break the family tree"
+
+msgid "Hồ sơ giữ sẽ có hơn 2 cha mẹ ruột (cha mẹ của cả hai hồ sơ cộng lại)."
+msgstr ""
+"The kept profile will have more than 2 birth parents (both profiles’ parents "
+"together)."
+
+msgid "Hồ sơ giữ sẽ có 2 cha mẹ ruột cùng giới tính (ví dụ hai người cha)."
+msgstr ""
+"The kept profile will have 2 birth parents of the same gender (for example "
+"two fathers)."
+
+msgid ""
+"Một hồ sơ là tổ tiên của hồ sơ kia: sau khi gộp, người này sẽ thành tổ tiên "
+"của chính mình và cây sẽ bị vòng lặp."
+msgstr ""
+"One profile is an ancestor of the other: after merging, this person becomes "
+"their own ancestor and the tree has a loop."
+
+msgid ""
+"Tôi hiểu, vẫn gộp (sau đó sửa lại quan hệ trong hồ sơ). Gộp không hoàn tác "
+"được."
+msgstr ""
+"I understand, merge anyway (then fix the relationships in the profile). A "
+"merge cannot be undone."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Gõ đúng tên hồ sơ bị gộp để xác nhận: \"{name}\""
+msgstr "Type the merged-away profile’s name to confirm: \"{name}\""
+
+msgid "Gộp và xoá hồ sơ"
+msgstr "Merge and delete profile"
+
+msgid "Đang gộp..."
+msgstr "Merging..."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Đã gộp xong: {moved} quan hệ chuyển, {dropped} quan hệ bỏ, {filled} trường "
+"điền thêm."
+msgstr ""
+"Merged: {moved} relationships moved, {dropped} removed, {filled} fields "
+"filled."
+
+msgid "Không thể tải xem trước. Vui lòng thử lại."
+msgstr "Could not load the preview. Please try again."
+
+msgid ""
+"Cơ sở dữ liệu chưa có hàm gộp hồ sơ. Hãy chạy nâng cấp cơ sở dữ liệu "
+"(Dashboard → Nâng cấp) rồi thử lại."
+msgstr ""
+"The database does not have the merge function yet. Run the database upgrade "
+"(Dashboard → Upgrade) and try again."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thể gộp hồ sơ. {error}"
+msgstr "Could not merge the profiles. {error}"
+
+msgid "Không thể gộp hồ sơ. Hãy kiểm tra kết nối rồi thử lại."
+msgstr "Could not merge the profiles. Check your connection and try again."
+
+msgid "Hai hồ sơ cần gộp phải khác nhau."
+msgstr "The two profiles to merge must be different."
+
+msgid "Mã hồ sơ cần gộp không hợp lệ."
+msgstr "The profile IDs to merge are not valid."
+
+msgid "Một trong hai hồ sơ không còn tồn tại. Hãy quét lại."
+msgstr "One of the two profiles no longer exists. Please scan again."
+
+msgid "Phòng trưng bày"
+msgstr "Gallery"
+
+msgid "Lưu giữ những kỷ niệm và khoảnh khắc đáng nhớ"
+msgstr "Preserve memorable moments and family memories"
+
+msgid "Lưới"
+msgstr "Grid"
+
+msgid "Dòng thời gian"
+msgstr "Timeline"
+
+msgid "Thêm hình ảnh"
+msgstr "Add image"
+
+msgid "Kỷ niệm khác"
+msgstr "Other memories"
+
+msgid "Chưa có hình ảnh nào"
+msgstr "No images yet"
+
+msgid ""
+"Hãy là người đầu tiên thêm hình ảnh để lưu giữ những kỷ niệm đẹp của dòng họ."
+msgstr "Be the first to add an image and preserve your family memories."
+
+msgid "Không có nội dung mô tả."
+msgstr "No description available."
+
+msgid "Đã thêm vào"
+msgstr "Added on"
+
+msgid "Sửa"
+msgstr "Edit"
+
+msgid "Xóa"
+msgstr "Delete"
+
+msgid "Đang xóa..."
+msgstr "Deleting..."
+
+msgid "Bạn có chắc chắn muốn xóa hình ảnh này?"
+msgstr "Are you sure you want to delete this image?"
+
+msgid "Đã xảy ra lỗi khi xóa hình ảnh."
+msgstr "An error occurred while deleting the image."
+
+msgid ""
+"Không lưu được: bạn không còn quyền sửa hồ sơ này hoặc phiên đã hết hạn. Hãy "
+"tải lại trang; dữ liệu bạn nhập vẫn còn trong form."
+msgstr ""
+"Not saved: you can no longer edit this profile, or your session expired. "
+"Reload the page; what you typed is still in the form."
+
+msgid ""
+"Người này vừa được người khác sửa nên thay đổi của bạn chưa được lưu (không "
+"ghi đè). Hãy tải lại để xem bản mới nhất rồi nhập lại."
+msgstr ""
+"Someone else just edited this person, so your changes were not saved "
+"(nothing was overwritten). Reload to see the latest version, then re-enter "
+"your changes."
+
+msgid "Tải lại"
+msgstr "Reload"
+
+msgid ""
+"Không xoá được quan hệ: bạn không còn quyền hoặc quan hệ đã bị xoá. Hãy tải "
+"lại trang."
+msgstr ""
+"The relationship was not deleted: you no longer have permission, or it was "
+"already removed. Reload the page."
+
+msgid "Không lưu được: bạn không còn quyền sửa ảnh này. Hãy tải lại trang."
+msgstr "Not saved: you can no longer edit this photo. Reload the page."
+
+msgid "Bạn không có quyền xoá ảnh này nên ảnh vẫn còn nguyên."
+msgstr "You are not allowed to delete this image, so it was kept."
+
+msgid "Thành viên trong ảnh"
+msgstr "Members in this photo"
+
+msgctxt "galleryTagAdd"
+msgid "Thêm thành viên"
+msgstr "Add a member"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Bỏ {name} khỏi ảnh"
+msgstr "Remove {name} from this photo"
+
+msgid ""
+"Ảnh đã được lưu nhưng chưa gắn được thành viên. Hãy mở ảnh, bấm Sửa và gắn "
+"lại."
+msgstr ""
+"The photo was saved but its members were not. Open the photo, choose Edit "
+"and tag them again."
+
+msgid "Lọc theo thành viên"
+msgstr "Filter by member"
+
+msgid "Tất cả ảnh"
+msgstr "All photos"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chưa có ảnh nào gắn {name}."
+msgstr "No photos are tagged with {name} yet."
+
+msgid "Trong ảnh"
+msgstr "In this photo"
+
+msgid "Ảnh"
+msgstr "Photos"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Xem tất cả ({total})"
+msgstr "See all ({total})"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Mở ảnh {title}"
+msgstr "Open photo {title}"
+
+msgid "Lọc"
+msgstr "Filter"
+
+msgid "Sắp xếp"
+msgstr "Sort"
+
+msgid "Tên người con"
+msgstr "Child name"
+
+msgid "Xóa thông báo lỗi"
+msgstr "Dismiss error message"
+
+msgid "Tên sự kiện"
+msgstr "Event name"
+
+msgid "VD: Lễ Tảo Mộ Kỷ Tỵ"
+msgstr "Example: Ancestor grave-sweeping ceremony"
+
+msgid "Ngày diễn ra"
+msgstr "Event date"
+
+msgid "Nhập Âm lịch"
+msgstr "Enter lunar date"
+
+msgid "Nhập Dương lịch"
+msgstr "Enter solar date"
+
+msgid "Ngày âm lịch không hợp lệ."
+msgstr "The lunar date is invalid."
+
+msgid "Dương lịch"
+msgstr "Solar date"
+
+msgid "Địa điểm"
+msgstr "Location"
+
+msgid "VD: Nhà từ đường"
+msgstr "Example: Family ancestral house"
+
+msgid "Nội dung chi tiết"
+msgstr "Details"
+
+msgid "Ghi chú thêm về sự kiện..."
+msgstr "Add notes about the event..."
+
+msgid "Lặp lại"
+msgstr "Repeats"
+
+msgid "Không lặp (chỉ một lần)"
+msgstr "Does not repeat (once)"
+
+msgid "Hằng năm theo dương lịch"
+msgstr "Every year (solar calendar)"
+
+msgid "Hằng năm theo âm lịch"
+msgstr "Every year (lunar calendar)"
+
+msgid "Lặp vào ngày âm lịch của ngày diễn ra (như ngày giỗ, giữ tháng nhuận)."
+msgstr ""
+"Repeats on the lunar date of the event date (like a death anniversary, leap "
+"month kept)."
+
+msgid " · lặp hằng năm"
+msgstr " · every year"
+
+msgid "Sửa sự kiện"
+msgstr "Edit event"
+
+msgid "Thêm sự kiện tuỳ chỉnh"
+msgstr "Add custom event"
+
+msgid "Xoá sự kiện"
+msgstr "Delete event"
+
+msgid "Lưu sự kiện"
+msgstr "Save event"
+
+msgid "Bạn có chắc chắn muốn xoá sự kiện này?"
+msgstr "Are you sure you want to delete this event?"
+
+msgid "Đã xảy ra lỗi khi lưu sự kiện."
+msgstr "An error occurred while saving the event."
+
+msgid "Đã xảy ra lỗi khi xoá sự kiện."
+msgstr "An error occurred while deleting the event."
+
+msgid ""
+"Bạn chỉ có thể sửa hoặc xoá sự kiện do chính mình tạo (quản trị viên sửa "
+"được mọi sự kiện)."
+msgstr ""
+"You can only edit or delete events you created (admins can change any event)."
+
+msgid "Kích thước file phải nhỏ hơn 10MB."
+msgstr "The file must be smaller than 10MB."
+
+msgid "Ảnh phải nhỏ hơn 20MB (ảnh GIF nhỏ hơn 10MB)."
+msgstr "The photo must be smaller than 20MB (GIFs smaller than 10MB)."
+
+msgid "Chỉ hỗ trợ ảnh JPG, PNG, GIF hoặc WEBP."
+msgstr "Only JPG, PNG, GIF or WEBP images are supported."
+
+msgid "Phân trang phòng trưng bày"
+msgstr "Gallery pages"
+
+msgid "Không tải được ảnh"
+msgstr "Image could not be loaded"
+
+msgid "Ảnh trước"
+msgstr "Previous image"
+
+msgid "Ảnh sau"
+msgstr "Next image"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ảnh {position}/{total}"
+msgstr "Image {position} of {total}"
+
+msgid "Không tải được ảnh của phòng trưng bày"
+msgstr "The gallery images could not be loaded"
+
+msgid ""
+"Không tạo được đường dẫn xem ảnh. Hãy kiểm tra bucket Supabase Storage "
+"\"gallery\" đã được tạo và chính sách của nó khớp với docs/schema.sql (xem "
+"README, mục cài đặt), rồi thử lại."
+msgstr ""
+"Image links could not be created. Check that the Supabase Storage bucket "
+"\"gallery\" exists and its policies match docs/schema.sql (see the README "
+"setup section), then try again."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Trang {page}/{pageCount} · {total} ảnh"
+msgstr "Page {page} of {pageCount} · {total} images"
+
+msgid "Trang trước"
+msgstr "Previous page"
+
+msgid "Trang sau"
+msgstr "Next page"
+
+msgid "Kéo thả ảnh vào đây, hoặc click để chọn"
+msgstr "Drag an image here, or click to choose"
+
+msgid "Hỗ trợ JPG, PNG, GIF, WEBP (tối đa 20MB, GIF 10MB)"
+msgstr "JPG, PNG, GIF and WEBP supported (up to 20MB, GIF 10MB)"
+
+msgid "Vui lòng chọn ảnh."
+msgstr "Please choose an image."
+
+msgid "Vui lòng nhập tiêu đề."
+msgstr "Please enter a title."
+
+msgid "Xem trước ảnh"
+msgstr "Image preview"
+
+msgid "Tiêu đề ảnh / Sự kiện"
+msgstr "Image / event title"
+
+msgid "Ví dụ: Lễ mừng thọ ông nội"
+msgstr "Example: Grandfather’s longevity celebration"
+
+msgid "Nội dung kỷ niệm"
+msgstr "Memory description"
+
+msgid "Kể lại câu chuyện đằng sau bức ảnh..."
+msgstr "Tell the story behind the image..."
+
+msgid "Lỗi khi tải ảnh lên. Vui lòng thử lại."
+msgstr "Could not upload the image. Please try again."
+
+msgid "Chỉnh sửa hình ảnh"
+msgstr "Edit image"
+
+msgid "Thêm vào phòng trưng bày"
+msgstr "Add to gallery"
+
+msgid "Lưu hình ảnh"
+msgstr "Save image"
+
+msgid "Đang tải lên..."
+msgstr "Uploading..."
+
+msgid "Xóa ảnh xem trước"
+msgstr "Remove preview"
+
+msgid "Chỉnh sửa thành viên"
+msgstr "Edit member"
+
+msgid "Thêm thành viên mới"
+msgstr "Add new member"
+
+msgid "Xem"
+msgstr "View"
+
+msgid "Không thể tải thông tin thành viên."
+msgstr "Could not load member information."
+
+msgid ""
+"Không đọc được thông tin riêng tư (điện thoại, nghề nghiệp, nơi ở). Các ô "
+"này bị khoá và sẽ được giữ nguyên khi lưu; đóng rồi mở lại để thử tải lại."
+msgstr ""
+"The private details (phone, occupation, residence) could not be read. These "
+"fields are locked and stay as they are when you save; close and reopen to "
+"try again."
+
+msgid "Đã xảy ra lỗi hệ thống."
+msgstr "A system error occurred."
+
+msgid "Không thể tải trang"
+msgstr "This page could not load"
+
+msgid "Đã có lỗi khi tải dữ liệu. Vui lòng thử lại."
+msgstr "Something went wrong while loading the data. Please try again."
+
+msgid "Chọn người..."
+msgstr "Choose a person..."
+
+msgid "Gốc hiển thị"
+msgstr "Display root"
+
+msgid "Không tìm thấy kết quả"
+msgstr "No results found"
+
+msgid "Thử tìm với tên khác"
+msgstr "Try another name"
+
+msgid ""
+"Bạn có chắc chắn muốn xoá hồ sơ này không? Hành động này không thể hoàn tác."
+msgstr ""
+"Are you sure you want to delete this profile? This action cannot be undone."
+
+msgid "Đang xoá..."
+msgstr "Deleting..."
+
+msgid "Xoá hồ sơ"
+msgstr "Delete profile"
+
+msgid "Kiểm tra và nâng cấp"
+msgstr "Check and upgrade"
+
+msgid "Không thể kiểm tra trạng thái nâng cấp lúc này."
+msgstr "Could not check the upgrade status right now."
+
+msgid "Database đã được cập nhật."
+msgstr "Database was updated."
+
+msgid "Không thể cập nhật database."
+msgstr "Could not update the database."
+
+msgid "Không thể cập nhật database. Vui lòng kiểm tra log server."
+msgstr "Could not update the database. Check the server log."
+
+msgid ""
+"Kiểm tra source code và database trước khi áp dụng các thay đổi cần thiết."
+msgstr "Check the source code and database before applying required changes."
+
+msgid "Kiểm tra lại"
+msgstr "Check again"
+
+msgid "Source code đã được cập nhật"
+msgstr "Source code is up to date"
+
+msgid "Cần cập nhật source code trước khi tiếp tục"
+msgstr "Update the source code before continuing"
+
+msgid "Chưa thể kiểm tra version source code"
+msgstr "Could not check the source code version"
+
+msgid "Đang chạy:"
+msgstr "Running:"
+
+msgid "GitHub:"
+msgstr "GitHub:"
+
+msgid "không xác định"
+msgstr "unknown"
+
+msgid "Xem hướng dẫn cập nhật source code"
+msgstr "View source code update guide"
+
+msgid "Database"
+msgstr "Database"
+
+msgid "Đã kết nối thành công"
+msgstr "Connected successfully"
+
+msgid "Chưa thể kết nối"
+msgstr "Could not connect"
+
+msgid "Có thể kiểm tra và áp dụng thay đổi database."
+msgstr "Database changes can be checked and applied."
+
+msgid "Kiểm tra lại kết nối database trên server."
+msgstr "Check the database connection on the server."
+
+msgid "Cần cấu hình SUPABASE_DB_URL trên server."
+msgstr "Configure SUPABASE_DB_URL on the server."
+
+msgid "Chưa thể kiểm tra migration"
+msgstr "Could not check migrations"
+
+msgid "Không xác định được version trong package.json hiện tại."
+msgstr "Could not determine the version in the current package.json."
+
+msgid "Không thể kiểm tra version source code trên GitHub."
+msgstr "Could not check the source code version on GitHub."
+
+msgid "Từ chối truy cập."
+msgstr "Access denied."
+
+msgid "Chưa cấu hình SUPABASE_DB_URL trên server."
+msgstr "SUPABASE_DB_URL is not configured on the server."
+
+msgid "Không thể kết nối hoặc đọc trạng thái migration."
+msgstr "Could not connect to or read migration status."
+
+msgid "Hãy cấu hình kết nối database rồi bấm “Kiểm tra lại”."
+msgstr "Configure the database connection, then click “Check again”."
+
+msgid ""
+"Source code chưa ở version mới nhất. Hãy cập nhật source code rồi thử lại."
+msgstr "The source code is not up to date. Update it and try again."
+
+msgid "Không thể xác minh version source code. Migration đã bị tạm khóa."
+msgstr "Could not verify the source code version. Migrations are locked."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã chạy {count} migration."
+msgstr "Applied {count} migration(s)."
+
+msgid "Database đã ở phiên bản mới nhất."
+msgstr "The database is already up to date."
+
+msgid "Không thể chạy migration. Kiểm tra SUPABASE_DB_URL và log server."
+msgstr "Could not run migrations. Check SUPABASE_DB_URL and the server log."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thể chạy migration {file}."
+msgstr "Could not run migration {file}."
+
+msgid "Xem hướng dẫn cấu hình database"
+msgstr "View database setup guide"
+
+msgid "Có thay đổi cần áp dụng"
+msgstr "Changes need to be applied"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{count} migration đang chờ được áp dụng. Các migration đã chạy được ẩn khỏi "
+"danh sách."
+msgstr ""
+"{count} migration(s) are waiting to be applied. Completed migrations are "
+"hidden."
+
+msgid "Chưa chạy"
+msgstr "Not run"
+
+msgid ""
+"Hãy cập nhật source code lên version mới nhất trước khi áp dụng các thay đổi "
+"database."
+msgstr ""
+"Update the source code to the latest version before applying database "
+"changes."
+
+msgid "Đang nâng cấp..."
+msgstr "Upgrading..."
+
+msgid "Áp dụng thay đổi"
+msgstr "Apply changes"
+
+msgid "Hệ thống đã được cập nhật"
+msgstr "System is up to date"
+
+msgid ""
+"Source code và database đang đồng bộ. Hiện không có thay đổi nào cần áp dụng."
+msgstr ""
+"Source code and database are synchronized. No changes need to be applied."
+
+msgid "Khách"
+msgstr "In-law"
+
+msgctxt "eldestChild"
+msgid "Con trưởng"
+msgstr "Eldest child"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con thứ {count}"
+msgstr "Child {count}"
+
+msgid "Sinh"
+msgstr "Birth"
+
+msgid "Mất"
+msgstr "Death"
+
+msgctxt "lunar"
+msgid "Âm lịch"
+msgstr "Lunar"
+
+msgid "Chưa rõ"
+msgstr "Unknown"
+
+msgid "Tuổi"
+msgstr "Age"
+
+msgid "Bạch Dương"
+msgstr "Aries"
+
+msgid "Kim Ngưu"
+msgstr "Taurus"
+
+msgid "Song Tử"
+msgstr "Gemini"
+
+msgid "Cự Giải"
+msgstr "Cancer"
+
+msgid "Sư Tử"
+msgstr "Leo"
+
+msgid "Xử Nữ"
+msgstr "Virgo"
+
+msgid "Thiên Bình"
+msgstr "Libra"
+
+msgid "Thiên Yết"
+msgstr "Scorpio"
+
+msgid "Nhân Mã"
+msgstr "Sagittarius"
+
+msgid "Ma Kết"
+msgstr "Capricorn"
+
+msgid "Bảo Bình"
+msgstr "Aquarius"
+
+msgid "Song Ngư"
+msgstr "Pisces"
+
+msgid "Thân"
+msgstr "Monkey"
+
+msgid "Dậu"
+msgstr "Rooster"
+
+msgid "Tuất"
+msgstr "Dog"
+
+msgid "Hợi"
+msgstr "Pig"
+
+msgid "Tý"
+msgstr "Rat"
+
+msgid "Sửu"
+msgstr "Ox"
+
+msgid "Dần"
+msgstr "Tiger"
+
+msgid "Mão"
+msgstr "Rabbit"
+
+msgid "Thìn"
+msgstr "Dragon"
+
+msgid "Tỵ"
+msgstr "Snake"
+
+msgid "Ngọ"
+msgstr "Horse"
+
+msgid "Mùi"
+msgstr "Goat"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lunarDayMonth"
+msgid "{day} tháng {month}"
+msgstr "Month {month}, day {day}"
+
+msgid "Tìm thành viên (Ctrl/⌘ + K)"
+msgstr "Find a member (Ctrl/⌘ + K)"
+
+msgid "Tìm thành viên"
+msgstr "Find a member"
+
+msgid "Gõ tên thành viên, không cần dấu..."
+msgstr "Type a member name, accents optional..."
+
+msgid "Đã xem gần đây"
+msgstr "Recently viewed"
+
+msgid "Thành viên"
+msgstr "Members"
+
+msgid "Đi tới trang"
+msgstr "Go to page"
+
+msgid "Thử gõ ít chữ hơn, tên khác hoặc năm sinh."
+msgstr "Try fewer letters, another name or a birth year."
+
+msgid "di chuyển"
+msgstr "move"
+
+msgid "mở"
+msgstr "open"
+
+msgid "Đang tải danh sách thành viên..."
+msgstr "Loading the member list..."
+
+msgid "Không có thành viên nào khớp."
+msgstr "No matching member."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} thành viên khớp."
+msgstr "Matching members: {count}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Hiện {count} thành viên khớp đầu tiên. Gõ tên cụ thể hơn để thu hẹp."
+msgstr ""
+"Showing the first {count} matching members. Type a more precise name to "
+"narrow it down."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không tải được danh sách thành viên: {error}."
+msgstr "Could not load the member list: {error}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} kết quả. Dùng mũi tên lên/xuống và Enter để chọn, Esc để đóng."
+msgstr ""
+"{count} results. Use the up/down arrows and Enter to choose, Esc to close."
+
+msgid "Khung cây gia phả"
+msgstr "Family tree canvas"
+
+msgid ""
+"Phím + và - phóng to, thu nhỏ; phím 0 về mặc định; phím mũi tên cuộn cây."
+msgstr ""
+"Press + and - to zoom in and out, 0 to reset the zoom, and the arrow keys to "
+"scroll the tree."
+
+msgid "Hưởng thọ"
+msgstr "Longevity"
+
+msgid "Hưởng dương"
+msgstr "Years lived"
+
+msgid "tuổi"
+msgstr "years old"
+
+msgid "Hậu duệ"
+msgstr "Descendants"
+
+msgctxt "biologicalChildren"
+msgid "Con ruột"
+msgstr "Biological children"
+
+msgid "Dâu / Rể"
+msgstr "In-laws"
+
+msgid "Cháu"
+msgstr "Grandchildren"
+
+msgid "Cháu nội"
+msgstr "Paternal grandchildren"
+
+msgid "Cháu ngoại"
+msgstr "Maternal grandchildren"
+
+msgctxt "collapse"
+msgid "Thu gọn"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Nhánh {name}"
+msgstr "{name}'s branch"
+
+msgid "Mở rộng"
+msgstr "Expand"
+
+msgid "Không tìm thấy dữ liệu."
+msgstr "No data found."
+
+msgid "Gia phả trống"
+msgstr "Family tree is empty"
+
+msgid "Chưa có ghi chú."
+msgstr "No notes."
+
+msgid "Gia đình"
+msgstr "Family"
+
+msgid "Thông tin liên hệ"
+msgstr "Contact information"
+
+msgid "Chưa cập nhật"
+msgstr "Not updated"
+
+msgid "Thông tin liên hệ chỉ hiển thị với Quản trị viên."
+msgstr "Contact information is visible to administrators only."
+
+msgid "Đang tải thông tin gia đình..."
+msgstr "Loading family information..."
+
+msgctxt "relationSpouse"
+msgid "Vợ / Chồng"
+msgstr ""
+
+msgid "Con cái"
+msgstr "Children"
+
+msgid "Con dâu / Con rể"
+msgstr "Children-in-law"
+
+msgid "Chưa có thông tin."
+msgstr "No information yet."
+
+msgid "Con nuôi"
+msgstr "Adopted child"
+
+msgid "Xóa mối quan hệ"
+msgstr "Delete relationship"
+
+msgctxt "addRelationship"
+msgid "Thêm quan hệ"
+msgstr ""
+
+msgid "Thêm con"
+msgstr "Add children"
+
+msgid "Thêm vợ/chồng"
+msgstr "Add spouse"
+
+msgid "Thêm quan hệ mới"
+msgstr "Add new relationship"
+
+msgid "Ghi chú mối quan hệ (tuỳ chọn)"
+msgstr "Relationship note (optional)"
+
+msgid "VD: Vợ cả, Vợ hai, Chồng trước..."
+msgstr "Example: First wife, second wife, former husband..."
+
+msgid "Loại quan hệ"
+msgstr "Relationship type"
+
+msgid "Người này là Con của..."
+msgstr "This person is a child of..."
+
+msgid "Người này là Vợ/Chồng của..."
+msgstr "This person is the spouse of..."
+
+msgid "Người này là Bố/Mẹ của..."
+msgstr "This person is a parent of..."
+
+msgctxt "relationshipDetails"
+msgid "Chi tiết"
+msgstr ""
+
+msgctxt "biologicalChild"
+msgid "Con ruột"
+msgstr "Biological child"
+
+msgid "Tìm người thân"
+msgstr "Find a relative"
+
+msgid "Nhập tên để tìm..."
+msgstr "Enter a name to search..."
+
+msgid "Kết quả tìm kiếm"
+msgstr "Search results"
+
+msgid "Thành viên vừa thêm gần đây"
+msgstr "Recently added members"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã chọn: {name}"
+msgstr "Selected: {name}"
+
+msgid "Lưu"
+msgstr "Save"
+
+msgid "Thêm nhanh nhiều con"
+msgstr "Quick add multiple children"
+
+msgid "Chọn người mẹ/cha còn lại"
+msgstr "Choose the other parent"
+
+msgid "Chưa rõ cha/mẹ"
+msgstr ""
+
+msgid "Danh sách các con"
+msgstr "Children list"
+
+msgid "Xoá"
+msgstr "Remove"
+
+msgid "STT"
+msgstr "No."
+
+msgid "Họ và tên *"
+msgstr "Full name *"
+
+msgid "Thêm dòng"
+msgstr "Add row"
+
+msgid "Lưu tất cả"
+msgstr "Save all"
+
+msgid "Thêm nhanh vợ/chồng"
+msgstr "Quick add spouse"
+
+msgid "Năm sinh (Tuỳ chọn)"
+msgstr "Birth year (optional)"
+
+msgid "VD: 1980"
+msgstr "Example: 1980"
+
+msgid "Ghi chú mối quan hệ (Ví dụ: Vợ cả, Chồng thứ...)"
+msgstr "Relationship note (Example: First wife, second husband...)"
+
+msgid "Tuỳ chọn..."
+msgstr "Optional..."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"* Giới tính sẽ tự động gán là {gender} (dựa theo giới tính người hiện tại)."
+msgstr ""
+"* Gender will be automatically set to {gender} (based on the current "
+"person’s gender)."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thể thêm mối quan hệ: {error}"
+msgstr "Could not add relationship: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Không tải được danh sách thành viên để tìm: {error}. Bấm đóng (×) để thử lại."
+msgstr ""
+"Could not load the member list for search: {error}. Dismiss (×) to retry."
+
+msgid "Không thể tạo quan hệ của một người với chính mình."
+msgstr "A person cannot be related to themselves."
+
+msgid "Hai người này đã là vợ chồng."
+msgstr "These two people are already married."
+
+msgid "Không thể thêm: hai người này đã có quan hệ cha/mẹ – con."
+msgstr "Cannot add: these two people already have a parent–child link."
+
+msgid "Không thể thêm: người con đã có đủ cha mẹ ruột (một cha và một mẹ)."
+msgstr ""
+"Cannot add: the child already has both biological parents (one father and "
+"one mother)."
+
+msgid ""
+"Không thể thêm: người cha/mẹ này đang là con cháu của người con, quan hệ sẽ "
+"tạo vòng."
+msgstr ""
+"Cannot add: this parent is already a descendant of the child, which would "
+"create a loop."
+
+msgid "Không thể thêm: người con sinh trước cha/mẹ."
+msgstr "Cannot add: the child was born before the parent."
+
+msgid "Năm sinh không hợp lệ: chỉ nhập số nguyên từ 1 trở lên (ví dụ 1990)."
+msgstr "Invalid birth year: enter a whole number from 1 up (for example 1990)."
+
+msgid "Năm sinh không được sau năm nay. Kiểm tra lại năm."
+msgstr "The birth year cannot be after this year. Check the year."
+
+msgid "Thứ tự con không hợp lệ: chỉ nhập số nguyên từ 1 trở lên."
+msgstr "Invalid birth order: enter a whole number from 1 up."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ngày sinh không hợp lệ: sớm hơn ngày sinh của cha/mẹ {name}."
+msgstr "Invalid birth date: earlier than the birth date of parent {name}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Ngày sinh không hợp lệ: muộn hơn ngày sinh của con {name}."
+msgstr "Invalid birth date: later than the birth date of child {name}."
+
+msgid "Vui lòng nhập họ và tên."
+msgstr "Please enter the full name."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{field} quá dài: tối đa {max} ký tự."
+msgstr "{field} is too long: at most {max} characters."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{count} giá trị trong file dài quá giới hạn sẽ bị cắt bớt khi khôi phục (tên "
+"200, ghi chú 2.000, thông tin riêng 500 ký tự)."
+msgstr ""
+"{count} values in the file are over the length limits and will be cut when "
+"restored (names 200, notes 2,000, private details 500 characters)."
+
+msgid "Thứ tự họ tên trong file GEDCOM"
+msgstr "Name order in the GEDCOM file"
+
+msgid "Họ đứng đầu (Nguyễn Văn An)"
+msgstr "Surname first (Nguyễn Văn An)"
+
+msgid "Giữ như trong file (Văn An Nguyễn)"
+msgstr "As written in the file (Văn An Nguyễn)"
+
+msgid "Chưa rõ tên"
+msgstr "Unknown"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{count} người trong file không có tên; họ sẽ được lưu với tên \"{name}\", "
+"sửa lại sau khi nhập."
+msgstr ""
+"{count} people in the file have no name; they are saved as \"{name}\", "
+"rename them after the import."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"File GEDCOM có {sources} bản ghi nguồn/kho lưu trữ (SOUR/REPO), "
+"{missingNotes} ghi chú trỏ tới bản ghi không có trong file và "
+"{droppedFamilyNotes} gia đình thiếu vợ hoặc chồng có ghi chú/nguồn. Ứng dụng "
+"không lưu nguồn: chỉ tên nguồn được chép vào ghi chú (\"Nguồn: …\"); ghi chú "
+"không tìm thấy và ghi chú/nguồn của gia đình thiếu vợ hoặc chồng sẽ bị bỏ "
+"qua."
+msgstr ""
+"The GEDCOM file has {sources} source/repository records (SOUR/REPO), "
+"{missingNotes} notes pointing to records missing from the file and "
+"{droppedFamilyNotes} families without both spouses that have notes or "
+"sources. The app does not store sources: only source titles are copied into "
+"notes (\"Nguồn: …\"); missing notes and the notes/sources of families "
+"without both spouses are skipped."
+
+msgid "Cách nhập"
+msgstr "How to import"
+
+msgid "Thay toàn bộ cây (xoá dữ liệu hiện tại)"
+msgstr "Replace the whole tree (deletes the current data)"
+
+msgid "Thêm vào cây hiện tại (giữ dữ liệu cũ)"
+msgstr "Add to the current tree (keeps the current data)"
+
+msgid "Thêm vào cây hiện tại"
+msgstr "Add to the current tree"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Thành viên, quan hệ, thông tin riêng tư và sự kiện trong file {file} sẽ được "
+"thêm vào cây; dữ liệu hiện có giữ nguyên."
+msgstr ""
+"The members, relationships, private details and events in {file} will be "
+"added to the tree; the current data stays as it is."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Sẽ thêm {persons} thành viên, {relationships} quan hệ, {events} sự kiện."
+msgstr ""
+"Adds {persons} members, {relationships} relationships, {events} events."
+
+msgid ""
+"Ảnh đại diện và thư viện ảnh không được nhập. Người có cả trong file lẫn "
+"trong cây sẽ thành hai hồ sơ: sau khi thêm, dùng \"Người có thể trùng\" để "
+"gộp họ, cũng là cách nối nhánh mới vào cây."
+msgstr ""
+"Profile photos and the gallery are not imported. People who are both in the "
+"file and in the tree end up as two profiles: after adding, use \"Possible "
+"duplicates\" to merge them, which also links the new branch to the tree."
+
+msgid "Thêm vào cây"
+msgstr "Add to tree"
+
+msgid "Đang thêm..."
+msgstr "Adding..."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã thêm {persons} người, {relationships} quan hệ."
+msgstr "Added {persons} people and {relationships} relationships."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thêm được, dữ liệu hiện tại giữ nguyên: {error}"
+msgstr "Nothing was added, the current data is unchanged: {error}"
+
+msgid ""
+"Database chưa được nâng cấp nên chưa thêm được vào cây hiện tại. Chạy "
+"migration ở trang Nâng cấp hệ thống (/dashboard/upgrade) rồi thử lại."
+msgstr ""
+"The database is not upgraded, so the file cannot be added to the current "
+"tree yet. Run the migrations on the System upgrade page (/dashboard/"
+"upgrade), then try again."
+
+msgid "Rà trùng ngay"
+msgstr "Scan for duplicates now"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Có {count} người trùng tên và năm sinh: {names}. Vẫn tạo thêm người mới?"
+msgstr ""
+"{count} existing people have the same name and birth year: {names}. Create "
+"another one anyway?"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Ngày mất/ngày sinh không hợp lệ: mẹ {parent} mất trước ngày sinh của {child}."
+msgstr "Invalid dates: mother {parent} died before the birth of {child}."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Cha {parent} mất hơn 10 tháng trước ngày sinh của {child}. Vẫn lưu?"
+msgstr ""
+"Father {parent} died more than 10 months before the birth of {child}. Save "
+"anyway?"
+
+msgid "Không thể thêm: người mẹ mất trước ngày sinh của người con."
+msgstr "Cannot add: the mother died before the child was born."
+
+msgid ""
+"Hai người này là cha/mẹ – con hoặc anh chị em. Vẫn thêm quan hệ vợ chồng?"
+msgstr "These two are parent and child or siblings. Add the marriage anyway?"
+
+msgid "Một người đã mất trước khi người kia sinh. Vẫn thêm quan hệ vợ chồng?"
+msgstr "One of them died before the other was born. Add the marriage anyway?"
+
+msgid ""
+"Người cha mất hơn 10 tháng trước ngày sinh của người con. Vẫn thêm quan hệ "
+"này?"
+msgstr ""
+"The father died more than 10 months before the child was born. Add this "
+"relationship anyway?"
+
+msgid "Vui lòng nhập ít nhất tên của 1 người con."
+msgstr "Please enter at least one child’s name."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã xảy ra lỗi. Chỉ lưu thành công {success}/{total} người."
+msgstr "An error occurred. Only {success}/{total} people were saved."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thể thêm danh sách con: {error}"
+msgstr "Could not add the children list: {error}"
+
+msgid "đã tạo nhưng chưa gắn được cha mẹ, hãy thêm quan hệ cho người này"
+msgstr ""
+"created but not linked to the parents, add the relationship for this person"
+
+msgid "Các dòng lỗi được giữ lại để thử lại."
+msgstr "The failed rows are kept so you can try again."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã lưu quan hệ nhưng chưa cập nhật đời / dâu rể cho người kia: {error}"
+msgstr ""
+"The relationship was saved, but the other person’s generation / in-law flag "
+"was not updated: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không tải được thông tin gia đình: {error}"
+msgstr "Could not load family information: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Đã lưu thành viên, nhưng ảnh hoặc thông tin riêng chưa lưu được: {error}. "
+"Bấm lưu lần nữa để thử lại (sẽ cập nhật người này, không tạo thêm), hoặc "
+"Tiếp tục để bỏ qua."
+msgstr ""
+"The member was saved, but the photo or private details could not be saved: "
+"{error}. Save again to retry (this updates the same person, it does not "
+"create another), or Continue to skip."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Đã lưu thành viên nhưng chưa cập nhật thế hệ cho con cháu: {error}. Bấm lưu "
+"lần nữa để thử lại, hoặc Tiếp tục để bỏ qua."
+msgstr ""
+"The member was saved, but the descendants’ generations were not updated: "
+"{error}. Save again to retry, or Continue to skip."
+
+msgid "Tiếp tục"
+msgstr "Continue"
+
+msgid "Vui lòng nhập tên Vợ/Chồng."
+msgstr "Please enter the spouse’s name."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thể thêm vợ/chồng: {error}"
+msgstr "Could not add spouse: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"Đã tạo hồ sơ {name} nhưng chưa gắn được quan hệ vợ/chồng ({error}). Đừng "
+"thêm lại: hãy thêm quan hệ cho người này trong danh sách thành viên."
+msgstr ""
+"The profile {name} was created but the marriage was not saved ({error}). Do "
+"not add it again: add the relationship for this person from the members list."
+
+msgid ""
+"Không tạo được hồ sơ: bạn không còn quyền thêm thành viên hoặc phiên đã hết "
+"hạn. Hãy tải lại trang."
+msgstr ""
+"The profile was not created: you can no longer add members, or your session "
+"expired. Reload the page."
+
+msgid "Bạn có chắc chắn muốn xóa mối quan hệ này?"
+msgstr "Are you sure you want to delete this relationship?"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Không thể xóa: {error}"
+msgstr "Could not delete: {error}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Vợ/chồng của {name}"
+msgstr "Spouse of {name}"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con dâu (vợ của {name})"
+msgstr "Daughter-in-law (wife of {name})"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con rể (chồng của {name})"
+msgstr "Son-in-law (husband of {name})"
+
+msgctxt "siteHome"
+msgid "Trang chủ"
+msgstr ""
+
+msgid "Về trang chủ"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Vợ {n}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chồng {n}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Bạn đời {n}"
+msgstr ""
+
+msgid "Chưa rõ mẹ"
+msgstr ""
+
+msgid "Chưa rõ cha"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Với {name}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Với {name} ({label})"
+msgstr ""
+
+msgid "Xem cách xưng hô"
+msgstr ""
+
+msgid "Xưng hô"
+msgstr ""
+
+msgctxt "quickCardDetails"
+msgid "Chi tiết"
+msgstr ""
+
+msgid "Cha / Mẹ"
+msgstr ""
+
+msgctxt "quickCardSpouses"
+msgid "Vợ / Chồng"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{count} con"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đời thứ {n}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con thứ {n}"
+msgstr ""
+
+msgctxt "quickCardFirstChild"
+msgid "Con trưởng"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Giỗ âm: {date}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{birth} – {death}"
+msgstr ""
+
+msgid "Gốc"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đang xem cách xưng hô với {name}. Bấm vào một người trên cây."
+msgstr ""
+
+msgid "Tắt xưng hô"
+msgstr ""
+
+msgid "Xem giải thích"
+msgstr ""
+
+msgid "Chưa xác định được quan hệ giữa hai người trong dữ liệu hiện có."
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{shortName} gọi: {term}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Bấm để xem xưng hô với {name}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} — xem xưng hô với {anchor}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{name} gọi {other} là: {term}"
+msgstr ""
+
+msgid "Xây dựng bởi"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid ""
+"{siteName} là ứng dụng gia phả trực tuyến giúp con cháu lưu giữ, tra cứu cây "
+"phả hệ, danh xưng dòng họ, lịch giỗ sự kiện và tư liệu ảnh của gia đình."
+msgstr ""
+
+msgid ""
+"Dữ liệu gia phả được lưu trữ trực tiếp trên máy chủ của dòng họ. Các thông "
+"tin liên hệ riêng tư (số điện thoại, nghề nghiệp, nơi ở hiện tại) chỉ hiển "
+"thị cho quản trị viên dòng họ."
+msgstr ""
+
+msgid ""
+"Mọi góp ý, bổ sung thông tin thành viên hoặc liên hệ ban liên lạc dòng họ, "
+"vui lòng trao đổi qua:"
+msgstr ""
+
+msgctxt "guestLogin"
+msgid "Đăng nhập"
+msgstr ""
+
+msgctxt "guestRegister"
+msgid "Đăng ký"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Là con cháu {siteName}?"
+msgstr ""
+
+msgid "Đăng ký để đóng góp thông tin."
+msgstr ""
+
+msgid "Tài khoản của bạn đang chờ duyệt — bạn đang xem với quyền khách."
+msgstr ""
+
+msgid "Tài khoản đã bị khoá — bạn đang xem với quyền khách."
+msgstr ""
+
+msgid "Đang chuyển đến trang đăng nhập…"
+msgstr ""
+
+msgid "Quan hệ trong gia phả"
+msgstr ""
+
+msgid ""
+"Chọn mối quan hệ với thành viên đã có để tự động nối vào cây và tính đời."
+msgstr ""
+
+msgid "Người này là"
+msgstr ""
+
+msgid "của"
+msgstr ""
+
+msgctxt "memberFormRoleFather"
+msgid "Cha"
+msgstr ""
+
+msgctxt "memberFormRoleMother"
+msgid "Mẹ"
+msgstr ""
+
+msgid "Cha/Mẹ"
+msgstr ""
+
+msgctxt "memberFormRoleChild"
+msgid "Con"
+msgstr ""
+
+msgid "Chồng"
+msgstr ""
+
+msgid "Vợ"
+msgstr ""
+
+msgid "Vợ/Chồng"
+msgstr ""
+
+msgctxt "memberFormAddRelationship"
+msgid "Thêm quan hệ"
+msgstr ""
+
+msgid "Xoá dòng quan hệ"
+msgstr ""
+
+msgid "Chọn thành viên…"
+msgstr ""
+
+msgid "Cũng là con của:"
+msgstr ""
+
+msgid "Thành viên này chưa nối với ai trong gia phả."
+msgstr ""
+
+msgid "Không thể chọn trùng cùng một thành viên cho nhiều dòng quan hệ."
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Quan hệ với {name}: {error}"
+msgstr ""
+
+msgid "Các mối quan hệ gia đình được quản lý tại trang chi tiết thành viên."
+msgstr ""
+
+msgid "Quản lý quan hệ"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đời thứ {n} · tự tính từ quan hệ"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đã lưu thay đổi nhưng chưa cập nhật được đời tự động: {error}"
+msgstr ""
+
+msgid "Họ tên"
+msgstr ""
+
+msgctxt "tableColLifeYears"
+msgid "Năm sinh – mất"
+msgstr ""
+
+msgid "Cha mẹ / vợ chồng"
+msgstr ""
+
+msgid "Vai trong họ"
+msgstr ""
+
+msgid "Tình trạng"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Đời thứ {generation} · {count} người"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chưa rõ đời · {count} người"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{members} thành viên · {generations} đời"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Con {parents}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Vợ {name}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Chồng {name}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Vợ/chồng {name}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{rank} {name}"
+msgstr ""
+
+msgid "Chưa nối"
+msgstr ""
+
+msgctxt "tableStatusAlive"
+msgid "Còn sống"
+msgstr ""
+
+msgctxt "tableStatusDeceased"
+msgid "Đã mất"
+msgstr ""
+
+msgid "Chưa rõ năm sinh"
+msgstr ""
+
+msgid "Gia phả chưa có thành viên nào"
+msgstr ""
+
+msgid "Bắt đầu từ cụ tổ xa nhất mà dòng họ còn ghi nhớ, rồi thêm dần con cháu."
+msgstr ""
+
+msgid "Thêm thành viên đầu tiên"
+msgstr ""
+
+msgid "Không tải được gia phả"
+msgstr ""
+
+msgid "Mạng chập chờn hoặc máy chủ đang bận. Dữ liệu của bạn không bị mất."
+msgstr ""
+
+msgid "Tiểu sử"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Giỗ {date} âm lịch"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{span} ({age} tuổi)"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "+{count} người"
+msgstr ""
+
+msgctxt "detailShowLessChildren"
+msgid "Thu gọn"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Giỗ năm nay: {date}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "còn {days} ngày"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Giỗ lần thứ {n}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Âm lịch {lunar} · {kind} · {left}"
+msgstr ""
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventCount__plural"
+msgid "{count} sự kiện"
+msgid_plural "{count} sự kiện"
+msgstr[0] "{count} event"
+msgstr[1] "{count} events"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventsNext7Days__plural"
+msgid "{count} sự kiện trong 7 ngày tới"
+msgid_plural "{count} sự kiện trong 7 ngày tới"
+msgstr[0] "{count} event in the next 7 days"
+msgstr[1] "{count} events in the next 7 days"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "eventsToday__plural"
+msgid "{count} sự kiện hôm nay"
+msgid_plural "{count} sự kiện hôm nay"
+msgstr[0] "{count} event today"
+msgstr[1] "{count} events today"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lifespanCountedHint__plural"
+msgid ""
+"Tính trên {count} người đã mất có đủ năm sinh và năm mất; người thiếu năm "
+"không được tính."
+msgid_plural ""
+"Tính trên {count} người đã mất có đủ năm sinh và năm mất; người thiếu năm "
+"không được tính."
+msgstr[0] ""
+"Based on {count} deceased person with both a birth and a death year; people "
+"missing either are left out."
+msgstr[1] ""
+"Based on {count} deceased people with both a birth and a death year; people "
+"missing either are left out."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lineageBookGenerationCount__plural"
+msgid "{count} đời"
+msgid_plural "{count} đời"
+msgstr[0] "{count} generation"
+msgstr[1] "{count} generations"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "lineageBookMembers__plural"
+msgid "{count} người"
+msgid_plural "{count} người"
+msgstr[0] "{count} person"
+msgstr[1] "{count} people"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "loadMoreEvents__plural"
+msgid "Xem thêm {count} sự kiện…"
+msgid_plural "Xem thêm {count} sự kiện…"
+msgstr[0] "Show {count} more event…"
+msgstr[1] "Show {count} more events…"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "monthsAgo__plural"
+msgid "{count} tháng trước"
+msgid_plural "{count} tháng trước"
+msgstr[0] "{count} month ago"
+msgstr[1] "{count} months ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "monthsFromNow__plural"
+msgid "{count} tháng nữa"
+msgid_plural "{count} tháng nữa"
+msgstr[0] "in {count} month"
+msgstr[1] "in {count} months"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "moreEvents__plural"
+msgid "+ {count} sự kiện khác đang chờ..."
+msgid_plural "+ {count} sự kiện khác đang chờ..."
+msgstr[0] "+ {count} more event waiting..."
+msgstr[1] "+ {count} more events waiting..."
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "peopleCount__plural"
+msgid "{count} người"
+msgid_plural "{count} người"
+msgstr[0] "{count} person"
+msgstr[1] "{count} people"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "weeksAgo__plural"
+msgid "{count} tuần trước"
+msgid_plural "{count} tuần trước"
+msgstr[0] "{count} week ago"
+msgstr[1] "{count} weeks ago"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "weeksFromNow__plural"
+msgid "{count} tuần nữa"
+msgid_plural "{count} tuần nữa"
+msgstr[0] "in {count} week"
+msgstr[1] "in {count} weeks"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "yearsOld__plural"
+msgid "{count} tuổi"
+msgid_plural "{count} tuổi"
+msgstr[0] "{count} year old"
+msgstr[1] "{count} years old"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgctxt "yearsSince__plural"
+msgid "{count} năm"
+msgid_plural "{count} năm"
+msgstr[0] "{count} year"
+msgstr[1] "{count} years"
+
+msgid "Tài khoản đã bị khoá"
+msgstr "Account Locked"
+
+msgid "Tài khoản của bạn hiện đang bị khoá bởi quản trị viên."
+msgstr "Your account has been locked by an administrator."
+
+msgid "Nếu cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên dòng họ."
+msgstr ""
+"If you believe this is a mistake, please contact the family administrator."
+
+msgid "Đường dẫn bạn truy cập không tồn tại trong ứng dụng gia phả."
+msgstr "The route you visited does not exist in the family tree app."

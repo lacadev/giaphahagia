@@ -1,0 +1,25 @@
+// Forward toàn bộ mixins từ parent theme
+@forward "@parent/styles/theme/abstracts/mixin";
+
+@use "@parent/styles/theme/abstracts/variables" as *;
+@use "@parent/styles/theme/abstracts/mixin" as *;
+
+@mixin container-gutter($property: padding) {
+  #{$property}-right: rem(64) !important;
+  #{$property}-left: rem(64) !important;
+
+  @include maxWidth($lg) {
+    #{$property}-right: rem(32) !important;
+    #{$property}-left: rem(32) !important;
+  }
+
+  @include maxWidth($md) {
+    #{$property}-right: rem(20) !important;
+    #{$property}-left: rem(20) !important;
+  }
+
+  @include maxWidth($sm) {
+    #{$property}-right: rem(16) !important;
+    #{$property}-left: rem(16) !important;
+  }
+}

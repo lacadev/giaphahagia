@@ -1,0 +1,116 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.floating-contact-group.is-hidden {
+  display: none;
+}
+
+.floating-contact-btn {
+  position: fixed;
+  right: rem(24);
+  width: rem(48);
+  height: rem(48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $cardBg;
+  border: 1px solid $borderColor;
+  border-radius: 50%;
+  box-shadow: $floatingShadow;
+  color: $darkColor;
+  z-index: 999;
+  transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, visibility 0.25s ease;
+
+  &:hover {
+    background: $primaryColor;
+    border-color: $primaryColor;
+    color: $white;
+  }
+
+  @include maxWidth($sm) {
+    right: $sp4;
+  }
+}
+
+#floating-back-to-top {
+  bottom: rem(200);
+  opacity: 0;
+  visibility: hidden;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @include maxWidth($sm) {
+    bottom: calc(#{$sp4} + 168px);
+  }
+}
+
+#floating-phone {
+  bottom: rem(142);
+
+  @include maxWidth($sm) {
+    bottom: calc(#{$sp4} + 112px);
+  }
+}
+
+#floating-zalo {
+  bottom: rem(84);
+  background: $primaryColor;
+  border-color: $primaryColor;
+  color: $white;
+
+  &:hover {
+    background: $primaryDark;
+    border-color: $primaryDark;
+    color: $white;
+  }
+
+  @include maxWidth($sm) {
+    bottom: calc(#{$sp4} + 56px);
+  }
+}
+
+.floating-contact-toggle {
+  position: fixed;
+  bottom: rem(24);
+  right: rem(24);
+  width: rem(48);
+  height: rem(48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $primaryColor;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: $floatingShadow;
+  color: $white;
+  z-index: 1000;
+  transition: background-color 0.25s ease;
+
+  &:hover,
+  &.is-active {
+    background: $primaryDark;
+    color: $white;
+  }
+
+  &__icon-close {
+    display: none;
+  }
+
+  &.is-active &__icon-open {
+    display: none;
+  }
+
+  &.is-active &__icon-close {
+    display: block;
+  }
+
+  @include maxWidth($sm) {
+    bottom: $sp4;
+    right: $sp4;
+  }
+}

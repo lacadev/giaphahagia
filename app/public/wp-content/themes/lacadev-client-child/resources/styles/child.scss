@@ -1,0 +1,29 @@
+/**
+ * Child Theme CSS — Laca Theme (Gia phả họ Hà).
+ * Load SAU CSS của parent theme (handle child-dist-css).
+ */
+
+// === Fonts tự host ===
+@use "./theme/base/fonts";
+
+// === Layout ===
+@use "./theme/layout/common-blocks";
+@use "./theme/layout/general";
+@use "./theme/layout/header";
+@use "./theme/layout/footer";
+@use "./theme/layout/archive";
+@use "./theme/layout/single-post";
+@use "./theme/layout/floating-contact";
+
+// === Components ===
+@use "./theme/components/buttons";
+@use "./theme/components/breadcumb";
+@use "./theme/components/pagination";
+@use "./theme/components/share-post";
+@use "./theme/components/contact-form";
+@use "./theme/components/anniversary-calendar";
+
+// === Pages ===
+@use "./theme/pages/contact";
+@use "./theme/pages/search-results";
+@use "./theme/pages/home";

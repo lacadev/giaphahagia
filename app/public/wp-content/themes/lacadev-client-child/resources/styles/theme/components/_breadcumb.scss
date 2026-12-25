@@ -1,0 +1,35 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.breadcumb {
+  padding-top: rem(24);
+  padding-bottom: 0;
+  margin-bottom: rem(16);
+
+  a {
+    text-decoration: none !important;
+    color: $mutedColor;
+    font-size: $fsSm;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $primaryColor;
+    }
+  }
+
+  span,
+  a,
+  .last {
+    font-size: $fsSm;
+  }
+
+  .last {
+    color: $darkColor;
+    font-weight: $semiBold;
+  }
+
+  .separator {
+    padding: 0 $sp2;
+    color: $mutedColor;
+  }
+}

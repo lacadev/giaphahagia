@@ -1,0 +1,17 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+.entry-content > section {
+  padding-top: rem(56);
+  padding-bottom: rem(56);
+
+  @include maxWidth($lg) {
+    padding-top: rem(40);
+    padding-bottom: rem(40);
+  }
+
+  @include maxWidth($sm) {
+    padding-top: rem(32);
+    padding-bottom: rem(32);
+  }
+}

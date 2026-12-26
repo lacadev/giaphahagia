@@ -1,0 +1,89 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-origin",
+	"version": "1.0.0",
+	"title": "Cội nguồn & câu đối",
+	"category": "giaphahagia-blocks-site",
+	"icon": "book-alt",
+	"description": "Khối giới thiệu cội nguồn dòng họ kèm khung câu đối viền vàng đồng.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"eyebrow": {
+			"type": "string",
+			"default": "Cội nguồn",
+			"translatable": true
+		},
+		"title": {
+			"type": "string",
+			"default": "Cội nguồn và truyền thống dòng họ",
+			"translatable": true
+		},
+		"content": {
+			"type": "string",
+			"default": "<p>Từ cụ thủy tổ Hà Duy An, dòng họ Hà lập nghiệp tại thôn Đông, xã Mẫu Sơn, qua bảy thế hệ xây dựng gia phong, chia hai chi chính cùng nhiều nhánh cháu ngoại gắn bó.</p><p>Trang gia phả trực tuyến giúp con cháu ở mọi miền tìm hiểu cội nguồn, lịch giỗ chạp và kết nối thân tộc.</p>",
+			"translatable": true
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "Đọc lịch sử dòng họ",
+			"translatable": true
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": "/gioi-thieu/"
+		},
+		"coupletLine1": {
+			"type": "string",
+			"default": "Cây có cội mới trổ cành xanh ngọn",
+			"translatable": true
+		},
+		"coupletLine2": {
+			"type": "string",
+			"default": "Nước có nguồn mới bể rộng sông sâu",
+			"translatable": true
+		},
+		"coupletCaption": {
+			"type": "string",
+			"default": "Hoành phi nhà thờ họ Hà: “Ẩm Thủy Tư Nguyên”",
+			"translatable": true
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

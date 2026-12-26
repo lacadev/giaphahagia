@@ -1,0 +1,61 @@
+@use "../../../resources/styles/theme/abstracts/variables" as *;
+@use "../../../resources/styles/theme/abstracts/mixin" as *;
+
+.gp-home-stats {
+  padding-top: rem(28);
+  padding-bottom: 0;
+}
+
+.gp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: $surfaceBg;
+  border: 1px solid $borderColor;
+  border-radius: $radiusCard;
+  overflow: hidden;
+
+  &--cols-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &__item {
+    padding: rem(22) rem(16);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: rem(4);
+
+    & + & {
+      border-left: 1px solid $borderColor;
+    }
+  }
+
+  &__value {
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $primaryColor;
+    line-height: 1.1;
+
+    @include resFont(rem(28), rem(36));
+  }
+
+  &__label {
+    font-size: rem(14);
+    font-weight: $regular;
+    color: $mutedColor;
+  }
+
+  @include maxWidth($xs) {
+    &__item {
+      padding: rem(16) rem(8);
+    }
+
+    &__label {
+      font-size: rem(12.5);
+    }
+  }
+}

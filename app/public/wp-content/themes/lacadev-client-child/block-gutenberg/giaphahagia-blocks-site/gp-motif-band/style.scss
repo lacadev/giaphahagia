@@ -1,0 +1,10 @@
+@use "../../../resources/styles/theme/abstracts/variables" as *;
+
+.gp-motif-band {
+  width: 100%;
+  line-height: 0;
+  color: $motifColor;
+  opacity: 0.55;
+  pointer-events: none;
+  overflow: hidden;
+}

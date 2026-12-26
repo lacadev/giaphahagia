@@ -38,6 +38,8 @@ const childEntries = {
   ],
   // Vá CSS cho form đăng ký / quên mật khẩu / đặt lại mật khẩu trên wp-login.php
   'login-child': utils.srcStylesPath('login-child.scss'),
+  // CSS dùng chung trong Gutenberg editor iframe (font, token, nút pill, gp-common)
+  'editor-child': utils.srcStylesPath('editor-child.scss'),
   // Laca SEO Admin Bundle (Phase 0 & 1)
   'laca-seo': [
     path.join(parentSrc, 'admin/laca-seo/index.js'),

@@ -1,0 +1,124 @@
+@use "../../../resources/styles/theme/abstracts/variables" as *;
+@use "../../../resources/styles/theme/abstracts/mixin" as *;
+
+.gp-reminder-section {
+  padding-top: rem(40);
+  padding-bottom: 0;
+
+  @include maxWidth($sm) {
+    padding-top: rem(28);
+  }
+}
+
+.gp-reminder-box {
+  background: $surfaceBg;
+  border: 1px solid $borderColor;
+  border-radius: $radiusCard;
+  padding: rem(24) rem(28);
+  display: flex;
+  flex-direction: column;
+  gap: rem(16);
+
+  &__title {
+    margin: 0;
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(22);
+    color: $primaryColor;
+  }
+
+  &__desc {
+    margin: rem(6) 0 0;
+    font-size: rem(15);
+    color: $mutedColor;
+    line-height: 1.6;
+  }
+
+  &__cal {
+    padding-top: rem(14);
+    border-top: 1px solid $borderColor;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(10);
+  }
+
+  &__cal-label {
+    font-size: rem(14);
+    color: $mutedColor;
+    font-weight: $semiBold;
+  }
+
+  &__cal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: rem(8);
+
+    .btn-pill {
+      font-size: rem(13.5);
+      min-height: rem(36);
+      padding: rem(6) rem(14);
+    }
+  }
+
+  @include maxWidth($sm) {
+    padding: rem(18) rem(16);
+  }
+}
+
+.gp-reminder-form {
+  .gp-hp-field {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    gap: rem(10);
+    align-items: stretch;
+
+    input,
+    select {
+      min-height: rem(44);
+      padding: rem(8) rem(14);
+      border: 1px solid $borderColor;
+      border-radius: $radiusPill;
+      background: $pageBg;
+      color: $darkColor;
+      font-family: $mainFont;
+      font-size: rem(15);
+    }
+
+    @include maxWidth($md) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__msg {
+    margin-top: rem(10);
+    font-size: rem(14);
+    line-height: 1.5;
+
+    &:empty {
+      display: none;
+    }
+
+    &.is-ok {
+      color: $successColor;
+      background: $successBg;
+      padding: rem(10) rem(14);
+      border-radius: rem(8);
+    }
+
+    &.is-err {
+      color: $primaryColor;
+      background: $primarySoft;
+      padding: rem(10) rem(14);
+      border-radius: rem(8);
+    }
+  }
+}

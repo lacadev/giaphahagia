@@ -50,32 +50,60 @@ final class PublicShortcodes
 	}
 
 	/**
-	 * [giapha_thong_ke] — hiển thị 3 số tổng hợp: tổng thành viên, số đời, số gia đình.
+	 * [giapha_thong_ke] — hiển thị các ô số tổng hợp: tổng thành viên, số đời, số gia đình.
+	 * Block `lacadev/gp-stats` gọi trực tiếp với `items` (tuỳ chỉnh nhãn, bật/tắt từng ô; số luôn tự tính).
 	 * Bảng rỗng thì không in gì.
+	 *
+	 * @param array<string, mixed>|string $atts
 	 */
-	public static function renderStats(): string
+	public static function renderStats($atts = []): string
 	{
 		$stats = self::getStats();
 		if ($stats['members'] <= 0) {
 			return '';
 		}
 
-		$items = [
-			[
-				'value' => number_format_i18n($stats['members']),
-				'label' => __('Thành viên được ghi chép', 'laca'),
-			],
-			[
-				'value' => number_format_i18n($stats['generations']),
-				'label' => __('Thế hệ truyền nối', 'laca'),
-			],
-			[
-				'value' => number_format_i18n($stats['families']),
-				'label' => __('Gia đình trong phả hệ', 'laca'),
-			],
+		$defaultLabels = [
+			'members'     => __('Thành viên được ghi chép', 'laca'),
+			'generations' => __('Thế hệ truyền nối', 'laca'),
+			'families'    => __('Gia đình trong phả hệ', 'laca'),
 		];
 
-		$html = '<div class="gp-stats" aria-label="' . esc_attr__('Thống kê tổng quan dòng họ', 'laca') . '">';
+		$rawItems = (is_array($atts) && !empty($atts['items']) && is_array($atts['items']))
+			? $atts['items']
+			: [
+				['key' => 'members', 'label' => '', 'show' => true],
+				['key' => 'generations', 'label' => '', 'show' => true],
+				['key' => 'families', 'label' => '', 'show' => true],
+			];
+
+		$items = [];
+		foreach ($rawItems as $spec) {
+			if (!is_array($spec)) {
+				continue;
+			}
+			$key  = sanitize_key((string) ($spec['key'] ?? ''));
+			$show = array_key_exists('show', $spec) ? (bool) $spec['show'] : true;
+			if (!$show || !isset($defaultLabels[$key])) {
+				continue;
+			}
+			$label   = trim((string) ($spec['label'] ?? ''));
+			$items[] = [
+				'value' => number_format_i18n((int) ($stats[$key] ?? 0)),
+				'label' => $label !== '' ? $label : $defaultLabels[$key],
+			];
+		}
+
+		if ($items === []) {
+			return '';
+		}
+
+		if (function_exists('wp_enqueue_style')) {
+			wp_enqueue_style('block-gp-stats');
+		}
+
+		$cols = count($items);
+		$html = '<div class="gp-stats gp-stats--cols-' . $cols . '" aria-label="' . esc_attr__('Thống kê tổng quan dòng họ', 'laca') . '">';
 		foreach ($items as $item) {
 			$html .= '<div class="gp-stats__item">';
 			$html .= '<span class="gp-stats__value">' . esc_html($item['value']) . '</span>';
@@ -158,23 +186,42 @@ final class PublicShortcodes
 	}
 
 	/**
-	 * [giapha_gio_sap_toi so="3"] — thẻ "Giỗ chạp sắp tới" cho trang chủ (phương án B).
+	 * [giapha_gio_sap_toi so="3"] — thẻ "Giỗ chạp sắp tới" cho trang chủ (phương án B) và block `lacadev/gp-upcoming`.
 	 *
 	 * @param array<string, mixed>|string $atts
 	 */
 	public static function renderUpcomingAnniversaries($atts = []): string
 	{
+		$raw = is_array($atts) ? $atts : [];
+		if (isset($raw['count']) && !isset($raw['so'])) {
+			$raw['so'] = (string) $raw['count'];
+		}
 		$parsed = shortcode_atts(
 			[
-				'so'      => '3',
-				'tieu_de' => 'co',
+				'so'       => '3',
+				'tieu_de'  => 'co',
+				'heading'  => '',
+				'moreText' => '',
+				'moreUrl'  => '',
 			],
-			is_array($atts) ? $atts : [],
+			$raw,
 			'giapha_gio_sap_toi'
 		);
 
 		$limit     = max(1, min(10, absint($parsed['so'] ?: 3)));
 		$showFrame = strtolower(trim((string) $parsed['tieu_de'])) !== 'khong';
+		$heading   = trim((string) $parsed['heading']);
+		if ($heading === '') {
+			$heading = __('Giỗ chạp sắp tới', 'laca');
+		}
+		$moreText = trim((string) $parsed['moreText']);
+		if ($moreText === '') {
+			$moreText = __('Cả năm', 'laca');
+		}
+		$moreUrl = trim((string) $parsed['moreUrl']);
+		if ($moreUrl === '') {
+			$moreUrl = home_url('/lich-gio-chap/');
+		}
 
 		$drumSvg  = function_exists('laca_gp_drum_svg') ? laca_gp_drum_svg(['size' => 420, 'rings' => 3]) : '';
 		$lotusSvg = function_exists('laca_gp_lotus_svg') ? laca_gp_lotus_svg(['size' => 26]) : '';
@@ -300,21 +347,27 @@ final class PublicShortcodes
 		}
 
 		if (!$showFrame) {
+			if (function_exists('wp_enqueue_style')) {
+				wp_enqueue_style('block-gp-upcoming');
+			}
 			return $inner;
 		}
 
-		$calendarUrl = home_url('/lich-gio-chap/');
-		$html        = '<div class="gp-altar">';
+		if (function_exists('wp_enqueue_style')) {
+			wp_enqueue_style('block-gp-upcoming');
+		}
+
+		$html = '<div class="gp-altar">';
 		if ($drumSvg !== '') {
 			$html .= '<span class="gp-altar__drum" aria-hidden="true">' . $drumSvg . '</span>';
 		}
 		$html .= '<div class="gp-altar__head">';
 		$html .= '<h2 class="gp-altar__title">'
 			. ($lotusSvg !== '' ? '<span class="gp-altar__lotus" aria-hidden="true">' . $lotusSvg . '</span>' : '')
-			. '<span>' . esc_html__('Giỗ chạp sắp tới', 'laca') . '</span>'
+			. '<span>' . esc_html($heading) . '</span>'
 			. '</h2>';
-		$html .= '<a class="gp-altar__more" href="' . esc_url($calendarUrl) . '">'
-			. esc_html__('Cả năm', 'laca')
+		$html .= '<a class="gp-altar__more" href="' . esc_url($moreUrl) . '">'
+			. esc_html($moreText)
 			. ' <span aria-hidden="true">&rarr;</span>'
 			. '</a>';
 		$html .= '</div>';
@@ -331,12 +384,19 @@ final class PublicShortcodes
 	 */
 	public static function renderMotif($atts = []): string
 	{
+		$raw = is_array($atts) ? $atts : [];
+		if (isset($raw['variant']) && !isset($raw['loai'])) {
+			$raw['loai'] = (string) $raw['variant'];
+		}
+		if (isset($raw['size']) && !isset($raw['co'])) {
+			$raw['co'] = (string) $raw['size'];
+		}
 		$parsed = shortcode_atts(
 			[
 				'loai' => 'dai',
 				'co'   => '30',
 			],
-			is_array($atts) ? $atts : [],
+			$raw,
 			'giapha_hoa_van'
 		);
 
@@ -350,6 +410,9 @@ final class PublicShortcodes
 			return '<span class="gp-motif-drum" aria-hidden="true">' . laca_gp_drum_svg(['size' => $size, 'rings' => 3]) . '</span>';
 		}
 		if (function_exists('laca_gp_band_svg')) {
+			if (function_exists('wp_enqueue_style')) {
+				wp_enqueue_style('block-gp-motif-band');
+			}
 			return '<div class="gp-motif-band" aria-hidden="true">' . laca_gp_band_svg(['width' => 1400, 'height' => 14]) . '</div>';
 		}
 
@@ -357,17 +420,22 @@ final class PublicShortcodes
 	}
 
 	/**
-	 * [giapha_tin_moi so="3"] — lưới 3 bài viết mới nhất kiểu thẻ ảnh 16:10 (không ảnh → nền vàng nhạt + hoa sen).
+	 * [giapha_tin_moi so="3"] — lưới bài viết mới nhất kiểu thẻ ảnh 16:10 (không ảnh → nền vàng nhạt + hoa sen).
+	 * Block `lacadev/gp-news` gọi trực tiếp với `count`.
 	 *
 	 * @param array<string, mixed>|string $atts
 	 */
 	public static function renderLatestNews($atts = []): string
 	{
+		$raw = is_array($atts) ? $atts : [];
+		if (isset($raw['count']) && !isset($raw['so'])) {
+			$raw['so'] = (string) $raw['count'];
+		}
 		$parsed = shortcode_atts(
 			[
 				'so' => '3',
 			],
-			is_array($atts) ? $atts : [],
+			$raw,
 			'giapha_tin_moi'
 		);
 		$limit = max(1, min(6, absint($parsed['so'] ?: 3)));
@@ -382,6 +450,10 @@ final class PublicShortcodes
 
 		if ($posts === []) {
 			return '<p class="gp-home-news__empty">' . esc_html__('Chưa có tin tức nào được đăng.', 'laca') . '</p>';
+		}
+
+		if (function_exists('wp_enqueue_style')) {
+			wp_enqueue_style('block-gp-news');
 		}
 
 		$lotusSvg = function_exists('laca_gp_lotus_svg') ? laca_gp_lotus_svg(['size' => 56]) : '';
@@ -458,6 +530,10 @@ final class PublicShortcodes
 	 */
 	public static function renderAnniversaryCalendar($atts = []): string
 	{
+		if (function_exists('wp_enqueue_style')) {
+			wp_enqueue_style('block-gp-anniversary-calendar');
+		}
+
 		if (!PublicAccess::canView()) {
 			$currentUrl = get_permalink();
 			$loginUrl   = wp_login_url(is_string($currentUrl) && $currentUrl !== '' ? $currentUrl : home_url('/'));
@@ -473,15 +549,20 @@ final class PublicShortcodes
 		}
 
 		$defaultYear = DeathAnniversaryService::currentVnYear();
+		$raw         = is_array($atts) ? $atts : [];
 		$parsed      = shortcode_atts(
 			[
-				'nam'     => (string) $defaultYear,
-				'su_kien' => 'co',
-				'qua_khu' => 'hien',
+				'nam'         => (string) $defaultYear,
+				'su_kien'     => 'co',
+				'qua_khu'     => 'hien',
+				'showUndated' => '1',
 			],
-			is_array($atts) ? $atts : [],
+			$raw,
 			'giapha_lich_gio'
 		);
+		$showUndated = array_key_exists('showUndated', $raw)
+			? (bool) $raw['showUndated']
+			: true;
 
 		$attrYear = absint($parsed['nam']);
 		$year     = ($attrYear >= DeathAnniversaryService::MIN_YEAR && $attrYear <= DeathAnniversaryService::MAX_YEAR)
@@ -711,7 +792,7 @@ final class PublicShortcodes
 			$html .= '</div>';
 		}
 
-		if ($data['unknown'] !== []) {
+		if ($showUndated && $data['unknown'] !== []) {
 			$unknownId = 'gp-gio-unknown-' . $year;
 			$html     .= '<div class="gp-gio__unknown" aria-labelledby="' . esc_attr($unknownId) . '">';
 			$html     .= '<h3 id="' . esc_attr($unknownId) . '" class="gp-gio__unknown-title">'

@@ -31,6 +31,9 @@ require_once CHILD_APP_DIR . 'helpers/block-image-render.php';
 // Helper sinh SVG hoa văn trống đồng, hoa sen, dải răng lược & logo ấn triện (dùng chung).
 require_once CHILD_APP_DIR . 'helpers/motifs.php';
 
+// Helper PHP dùng chung cho các block giaphahagia-blocks-site (maxWidth, căn lề, liên hệ).
+require_once CHILD_APP_DIR . 'helpers/gp-blocks.php';
+
 // Danh sách Google Fonts hỗ trợ tiếng Việt + helper build URL (khớp block-gutenberg/utils/google-fonts-vi.js).
 require_once CHILD_APP_DIR . 'helpers/google-fonts-vi.php';
 

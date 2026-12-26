@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-motif-band",
+	"version": "1.0.0",
+	"title": "Dải hoa văn chia khu",
+	"category": "giaphahagia-blocks-site",
+	"icon": "minus",
+	"description": "Dải răng lược trống đồng tràn viền chia khu nội dung (luôn tràn hết bề rộng nên không dùng panel Bố cục/Căn lề).",
+	"textdomain": "laca",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"variant": {
+			"type": "string",
+			"default": "dai"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	}
+}

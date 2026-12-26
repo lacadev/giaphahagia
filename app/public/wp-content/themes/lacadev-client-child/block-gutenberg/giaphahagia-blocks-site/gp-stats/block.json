@@ -1,0 +1,71 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-stats",
+	"version": "1.0.0",
+	"title": "Số liệu dòng họ",
+	"category": "giaphahagia-blocks-site",
+	"icon": "chart-bar",
+	"description": "3 ô số liệu thành viên, thế hệ và gia đình tự tính từ dữ liệu gia phả.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"items": {
+			"type": "array",
+			"translatable": true,
+			"default": [
+				{
+					"key": "members",
+					"label": "Thành viên được ghi chép",
+					"show": true
+				},
+				{
+					"key": "generations",
+					"label": "Thế hệ truyền nối",
+					"show": true
+				},
+				{
+					"key": "families",
+					"label": "Gia đình trong phả hệ",
+					"show": true
+				}
+			]
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

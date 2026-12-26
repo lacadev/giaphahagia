@@ -1,0 +1,81 @@
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixin" as *;
+
+// Token và class dùng chung giữa frontend (child.scss) và trình soạn thảo (editor-child.scss)
+.gp-eyebrow {
+  margin: 0;
+  font-family: $mainFont;
+  font-size: rem(13);
+  font-weight: $semiBold;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $accentText;
+}
+
+.gp-motif-lotus {
+  display: inline-flex;
+  align-items: center;
+  color: $accentColor;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.gp-sec-title {
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  flex-wrap: wrap;
+  margin-bottom: rem(20);
+
+  h2,
+  &__heading {
+    margin: 0;
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(28);
+    line-height: 1.25;
+    color: $darkColor;
+
+    @include maxWidth($sm) {
+      font-size: rem(23);
+    }
+  }
+
+  &__more {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(6);
+    padding: rem(6) rem(8);
+    border-radius: $radiusPill;
+    font-size: rem(14);
+    font-weight: $semiBold;
+    color: $primaryColor;
+    text-decoration: none;
+
+    &:hover {
+      background: $bgDeep;
+      color: $primaryHover;
+    }
+  }
+}
+
+// Khung maxWidth & căn lề 3 tầng (PC / Tablet / Mobile) dùng chung cho các block giaphahagia-blocks-site
+.gp-block {
+  &__maxwidth {
+    width: 100%;
+    max-width: var(--mw-pc, 100%);
+    margin-inline: var(--align-margin-pc, auto);
+
+    @include maxWidth($lg) {
+      max-width: var(--mw-tablet, 100%);
+      margin-inline: var(--align-margin-tablet, auto);
+    }
+
+    @include maxWidth($sm) {
+      max-width: var(--mw-mobile, 100%);
+      margin-inline: var(--align-margin-mobile, auto);
+    }
+  }
+}

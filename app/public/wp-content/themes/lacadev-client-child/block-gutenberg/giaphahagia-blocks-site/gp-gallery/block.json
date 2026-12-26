@@ -1,0 +1,67 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-gallery",
+	"version": "1.0.0",
+	"title": "Thư viện hình ảnh dòng họ",
+	"category": "giaphahagia-blocks-site",
+	"icon": "format-gallery",
+	"description": "Hiển thị lưới ảnh công khai có lọc theo phân loại, thời gian, xem ảnh lớn (lightbox) và nút tải ảnh lên chờ duyệt.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Thư viện hình ảnh dòng họ",
+			"translatable": true
+		},
+		"perPage": {
+			"type": "number",
+			"default": 24
+		},
+		"showFilters": {
+			"type": "boolean",
+			"default": true
+		},
+		"showUpload": {
+			"type": "boolean",
+			"default": true
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

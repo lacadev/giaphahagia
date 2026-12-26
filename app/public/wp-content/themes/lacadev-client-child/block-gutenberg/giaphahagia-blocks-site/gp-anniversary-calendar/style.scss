@@ -1,0 +1,351 @@
+@use "../../../resources/styles/theme/abstracts/variables" as *;
+@use "../../../resources/styles/theme/abstracts/mixin" as *;
+
+.gp-anniversary-calendar {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.gp-gio {
+  margin: rem(28) 0;
+  color: $darkColor;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(14);
+    margin-bottom: rem(24);
+    padding-bottom: rem(14);
+    border-bottom: 1px solid $borderColor;
+  }
+
+  &__title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(10);
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $darkColor;
+
+    @include resFont(rem(22), rem(28));
+  }
+
+  &__lotus {
+    display: inline-flex;
+    color: $accentColor;
+    line-height: 0;
+  }
+
+  &__years {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(4);
+    background: $bgDeep;
+    border: 1px solid $borderColor;
+    border-radius: $radiusPill;
+    padding: rem(3);
+  }
+
+  &__year-link,
+  &__year-current {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(4);
+    min-height: rem(34);
+    padding: 0 rem(14);
+    border-radius: $radiusPill;
+    font-size: rem(14);
+    font-weight: $semiBold;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  &__year-link {
+    color: $mutedColor;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: $surfaceBg;
+      color: $darkColor;
+    }
+  }
+
+  &__year-current {
+    background: $primaryColor;
+    color: $onPrimary;
+  }
+
+  &__months {
+    display: flex;
+    flex-direction: column;
+    gap: rem(20);
+  }
+
+  &__month {
+    background: $surfaceBg;
+    border: 1px solid $borderColor;
+    border-radius: $radiusCard;
+    overflow: hidden;
+  }
+
+  &__month-title {
+    margin: 0 !important;
+    padding: rem(12) rem(20);
+    background: $bgDeep;
+    border-bottom: 1px solid $borderColor;
+    font-family: $subFont;
+    font-size: rem(18);
+    font-weight: $bold;
+    color: $primaryColor;
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: rem(70) minmax(rem(170), rem(220)) minmax(0, 1fr);
+    gap: rem(16);
+    align-items: center;
+    padding: rem(14) rem(18);
+    border-bottom: 1px solid $borderColor;
+    transition: background-color 0.15s ease;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover {
+      background: $pageBg;
+    }
+
+    &--upcoming {
+      background: $accentSoft;
+
+      &:hover {
+        background: $accentSoft;
+      }
+    }
+
+    &--past {
+      opacity: 0.72;
+    }
+
+    @include maxWidth($md) {
+      grid-template-columns: rem(64) minmax(0, 1fr);
+      gap: rem(8) rem(14);
+      padding: rem(14) rem(16);
+    }
+  }
+
+  &__date-box {
+    text-align: center;
+    border: 1px solid $borderStrong;
+    border-radius: rem(10);
+    padding: rem(6) 0;
+    background: $pageBg;
+    line-height: 1.1;
+  }
+
+  &__day {
+    display: block;
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(22);
+    color: $primaryColor;
+  }
+
+  &__month-short {
+    display: block;
+    margin-top: rem(2);
+    font-size: rem(12);
+    color: $mutedColor;
+  }
+
+  &__dates {
+    display: flex;
+    flex-direction: column;
+    gap: rem(3);
+
+    @include maxWidth($md) {
+      grid-column: 2;
+    }
+  }
+
+  &__solar {
+    font-size: rem(15);
+    font-weight: $semiBold;
+    color: $darkColor;
+  }
+
+  &__lunar {
+    font-size: rem(13.5);
+    color: $mutedColor;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: rem(6);
+    min-width: 0;
+
+    @include maxWidth($md) {
+      grid-column: 2;
+    }
+  }
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: rem(8);
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: rem(22);
+    padding: 0 rem(8);
+    border-radius: rem(6);
+    font-size: rem(12);
+    font-weight: $semiBold;
+    line-height: 1.2;
+    background: $accentSoft;
+    color: $accentText;
+
+    &--day49,
+    &--day100 {
+      background: $warningBg;
+      color: $warningColor;
+    }
+
+    &--gio-dau {
+      background: $primaryColor;
+      color: $onPrimary;
+    }
+
+    &--gio-het {
+      background: $primarySoft;
+      color: $primaryColor;
+    }
+
+    &--gio-thuong {
+      background: $accentSoft;
+      color: $accentText;
+    }
+
+    &--custom-event {
+      background: $successBg;
+      color: $successColor;
+    }
+  }
+
+  &__upcoming-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: rem(22);
+    padding: 0 rem(8);
+    border-radius: rem(6);
+    background: $warningBg;
+    color: $warningColor;
+    font-size: rem(12);
+    font-weight: $semiBold;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: rem(16);
+    font-weight: $semiBold;
+    color: $darkColor;
+    word-break: break-word;
+  }
+
+  &__name-link {
+    color: $darkColor;
+    text-decoration: none;
+
+    &:hover {
+      color: $primaryColor;
+      text-decoration: underline;
+    }
+  }
+
+  &__meta {
+    margin: 0;
+    font-size: rem(14);
+    color: $mutedColor;
+    word-break: break-word;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: rem(36) rem(20);
+    text-align: center;
+    background: $surfaceBg;
+    border: 1px solid $borderColor;
+    border-radius: $radiusCard;
+    color: $mutedColor;
+    font-size: rem(15);
+  }
+
+  &__unknown {
+    margin-top: rem(24);
+    padding: rem(18) rem(20);
+    background: $surfaceBg;
+    border: 1px solid $borderColor;
+    border-radius: $radiusCard;
+  }
+
+  &__unknown-title {
+    margin: 0 0 rem(10);
+    font-family: $subFont;
+    font-size: rem(17);
+    font-weight: $bold;
+    color: $primaryColor;
+  }
+
+  &__unknown-list {
+    margin: 0;
+    padding-left: rem(20);
+    display: flex;
+    flex-direction: column;
+    gap: rem(6);
+  }
+
+  &__unknown-item {
+    font-size: rem(15);
+    color: $darkColor;
+  }
+
+  &__unknown-meta {
+    font-size: rem(14);
+    color: $mutedColor;
+  }
+
+  &__note {
+    margin: rem(18) 0 0;
+    font-size: rem(13.5);
+    line-height: 1.6;
+    color: $mutedColor;
+  }
+
+  &__gate {
+    padding: rem(32) rem(24);
+    text-align: center;
+    background: $surfaceBg;
+    border: 1px solid $borderColor;
+    border-radius: $radiusCard;
+  }
+
+  &__gate-text {
+    margin: 0 0 rem(16);
+    font-size: rem(16);
+    color: $darkColor;
+  }
+}

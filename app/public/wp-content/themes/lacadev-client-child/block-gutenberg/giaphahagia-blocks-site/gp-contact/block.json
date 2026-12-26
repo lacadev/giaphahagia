@@ -1,0 +1,63 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-contact",
+	"version": "1.0.0",
+	"title": "Thông tin liên hệ & biểu mẫu",
+	"category": "giaphahagia-blocks-site",
+	"icon": "email-alt",
+	"description": "Hiển thị thẻ thông tin ban liên lạc từ Laca Theme Options, bản đồ và biểu mẫu liên hệ.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"infoTitle": {
+			"type": "string",
+			"default": "Thông tin ban liên lạc",
+			"translatable": true
+		},
+		"showMap": {
+			"type": "boolean",
+			"default": true
+		},
+		"showForm": {
+			"type": "boolean",
+			"default": true
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

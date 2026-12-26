@@ -1,0 +1,73 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-cta",
+	"version": "1.0.0",
+	"title": "Kêu gọi mở cây gia phả",
+	"category": "giaphahagia-blocks-site",
+	"icon": "megaphone",
+	"description": "Khối kêu gọi cuối trang nền đỏ son với hoa văn trống đồng mờ và nút mở cây gia phả.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Tra cứu cây gia phả trực tuyến",
+			"translatable": true
+		},
+		"desc": {
+			"type": "string",
+			"default": "Tìm cha ông, xem cách xưng hô giữa hai người trong họ.",
+			"translatable": true
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "Mở cây gia phả",
+			"translatable": true
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": "/gia-pha/"
+		},
+		"showDrum": {
+			"type": "boolean",
+			"default": true
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

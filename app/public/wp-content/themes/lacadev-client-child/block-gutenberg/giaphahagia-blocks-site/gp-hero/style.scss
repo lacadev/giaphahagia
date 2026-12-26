@@ -1,0 +1,66 @@
+@use "../../../resources/styles/theme/abstracts/variables" as *;
+@use "../../../resources/styles/theme/abstracts/mixin" as *;
+
+.gp-home-hero--split {
+  padding-top: rem(56);
+  padding-bottom: rem(44);
+
+  .gp-home-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: rem(36);
+    align-items: center;
+
+    @include maxWidth($md) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: rem(28);
+    }
+  }
+
+  .gp-home-hero__title,
+  h1 {
+    margin: rem(12) 0 0;
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $primaryColor;
+    line-height: 1.15;
+
+    @include resFont(rem(36), rem(54));
+  }
+
+  .gp-home-hero__lead {
+    margin: rem(14) 0 0;
+    max-width: rem(540);
+    font-size: rem(18);
+    line-height: 1.65;
+    color: $mutedColor;
+
+    @include maxWidth($sm) {
+      font-size: rem(16);
+    }
+  }
+
+  .gp-home-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: rem(12);
+    margin-top: rem(24);
+
+    @include maxWidth($sm) {
+      .btn-pill {
+        flex: 1 1 100%;
+      }
+    }
+  }
+
+  // Khi gp-upcoming nằm trong cột phải hero (cả frontend lẫn editor): bỏ padding & container thừa
+  .gp-home-hero__altar .gp-upcoming-section {
+    padding: 0;
+    max-width: none;
+  }
+
+  @include maxWidth($sm) {
+    padding-top: rem(36);
+    padding-bottom: rem(32);
+  }
+}

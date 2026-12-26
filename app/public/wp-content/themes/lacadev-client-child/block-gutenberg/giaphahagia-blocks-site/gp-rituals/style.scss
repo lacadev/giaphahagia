@@ -1,0 +1,114 @@
+@use "../../../resources/styles/theme/abstracts/variables" as *;
+@use "../../../resources/styles/theme/abstracts/mixin" as *;
+
+.gp-home-rituals {
+  padding-top: rem(56);
+  padding-bottom: 0;
+
+  &__eyebrow {
+    margin-bottom: rem(8);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: rem(16);
+    margin: 0;
+
+    @include maxWidth($md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .gp-ritual-card {
+    background: $surfaceBg;
+    border: 1px solid $borderColor;
+    border-radius: $radiusCard;
+    padding: rem(20);
+    height: 100%;
+    display: grid;
+    gap: rem(8);
+    align-content: start;
+
+    &__title,
+    h3 {
+      margin: 0;
+      font-family: $subFont;
+      font-weight: $bold;
+      font-size: rem(19);
+      line-height: 1.25;
+      color: $darkColor;
+    }
+
+    &__when {
+      margin: 0;
+      font-size: rem(13.5);
+      font-weight: $semiBold;
+      color: $primaryColor;
+    }
+
+    &__desc,
+    p:last-child {
+      margin: 0;
+      font-size: rem(15);
+      color: $mutedColor;
+      line-height: 1.6;
+    }
+  }
+
+  @include maxWidth($sm) {
+    padding-top: rem(40);
+  }
+}
+
+// Danh sách thu gọn trong Inspector của block gp-rituals
+.gp-rituals-inspector {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: rem(8);
+    margin: rem(12) 0;
+  }
+
+  &__item {
+    border: 1px solid #dcdcde;
+    border-radius: rem(6);
+    background: #fff;
+    overflow: hidden;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(4);
+    padding: rem(4) rem(6);
+    background: #f6f7f7;
+  }
+
+  &__toggle {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    text-align: left;
+    min-width: 0;
+    padding: rem(4) rem(6);
+    height: auto;
+
+    span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__actions {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  &__fields {
+    padding: rem(10) rem(10) rem(4);
+    border-top: 1px solid #e2e4e7;
+  }
+}

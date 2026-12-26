@@ -1,0 +1,81 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-rituals",
+	"version": "1.0.0",
+	"title": "Các ngày lễ trọng",
+	"category": "giaphahagia-blocks-site",
+	"icon": "calendar-alt",
+	"description": "Lưới thẻ giới thiệu các ngày lễ trọng thường niên của dòng họ kèm biểu tượng hoa sen.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"eyebrow": {
+			"type": "string",
+			"default": "",
+			"translatable": true
+		},
+		"title": {
+			"type": "string",
+			"default": "Các ngày lễ trọng",
+			"translatable": true
+		},
+		"items": {
+			"type": "array",
+			"translatable": true,
+			"default": [
+				{
+					"title": "Lễ giỗ tổ họ Hà",
+					"when": "Mùng 10 tháng Giêng âm lịch",
+					"desc": "Con cháu các chi về nhà thờ họ dâng hương, báo cáo việc họ trong năm."
+				},
+				{
+					"title": "Tảo mộ tiết Thanh minh",
+					"when": "Tháng Ba âm lịch",
+					"desc": "Sửa sang phần mộ tổ tiên tại nghĩa trang dòng họ, thôn Đông."
+				},
+				{
+					"title": "Họp họ đầu xuân & Khuyến học",
+					"when": "Mùng 6 tháng Giêng âm lịch",
+					"desc": "Tổng kết năm, khen thưởng con cháu học giỏi, bàn việc chung."
+				}
+			]
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

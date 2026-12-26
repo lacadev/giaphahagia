@@ -1,6 +1,9 @@
 @use "../abstracts/variables" as *;
 @use "../abstracts/mixin" as *;
 
+// CSS thân liên hệ (.contact-grid, .contact-card, .contact-info, .contact-map)
+// đã chuyển về block-gutenberg/giaphahagia-blocks-site/gp-contact/style.scss.
+// Giữ lại wrapper cho template-contact.php cũ để tương thích ngược.
 .contact-page-template {
   &__intro {
     max-width: rem(760);
@@ -16,104 +19,4 @@
   @include maxWidth($sm) {
     padding: rem(32) 0 rem(48);
   }
-}
-
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: rem(32);
-  align-items: start;
-
-  @include maxWidth($md) {
-    grid-template-columns: 1fr;
-    gap: rem(24);
-  }
-}
-
-.contact-card {
-  background: $cardBg;
-  border: 1px solid $borderColor;
-  border-radius: $rLg;
-  box-shadow: $cardShadow;
-  padding: rem(28);
-
-  &__title {
-    margin: 0 0 rem(20);
-    font-family: $subFont;
-    font-weight: $bold;
-    color: $primaryDark;
-
-    @include resFont(rem(20), rem(24));
-  }
-
-  @include maxWidth($sm) {
-    padding: rem(20);
-  }
-}
-
-.contact-info {
-  display: flex;
-  flex-direction: column;
-  gap: rem(24);
-
-  &__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: rem(14);
-  }
-
-  &__item {
-    display: flex;
-    flex-direction: column;
-    gap: rem(2);
-    padding-bottom: rem(12);
-    border-bottom: 1px solid $borderColor;
-
-    &:last-child {
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-  }
-
-  &__label {
-    font-size: rem(13);
-    font-weight: $semiBold;
-    color: $mutedColor;
-  }
-
-  &__value {
-    font-size: rem(15);
-    color: $darkColor;
-    text-decoration: none;
-  }
-
-  &__socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: rem(10);
-    margin-top: rem(20);
-  }
-}
-
-.contact-map {
-  border-radius: $rLg;
-  overflow: hidden;
-  border: 1px solid $borderColor;
-  background: $cardBg;
-
-  iframe {
-    display: block;
-    width: 100%;
-    min-height: rem(300);
-    border: 0;
-  }
-}
-
-.contact-form-wrapper__fallback {
-  margin: 0;
-  color: $mutedColor;
-  line-height: 1.7;
 }

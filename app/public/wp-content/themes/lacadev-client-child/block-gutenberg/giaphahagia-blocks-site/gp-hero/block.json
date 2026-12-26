@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-hero",
+	"version": "1.0.0",
+	"title": "Hero Gia phả (chia đôi)",
+	"category": "giaphahagia-blocks-site",
+	"icon": "align-pull-right",
+	"description": "Khu mở đầu trang chủ chia 2 cột: giới thiệu + nút bên trái, danh sách giỗ chạp sắp tới bên phải.",
+	"textdomain": "laca",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"eyebrow": {
+			"type": "string",
+			"default": "Uống nước nhớ nguồn",
+			"translatable": true
+		},
+		"title": {
+			"type": "string",
+			"default": "Gia phả họ Hà",
+			"translatable": true
+		},
+		"lead": {
+			"type": "string",
+			"default": "Lưu giữ phả hệ bảy thế hệ, kết nối con cháu nội ngoại và gìn giữ truyền thống hiếu học, nghĩa tình dòng họ.",
+			"translatable": true
+		},
+		"primaryText": {
+			"type": "string",
+			"default": "Xem cây gia phả",
+			"translatable": true
+		},
+		"primaryUrl": {
+			"type": "string",
+			"default": "/gia-pha/"
+		},
+		"secondaryText": {
+			"type": "string",
+			"default": "Lịch sử dòng họ",
+			"translatable": true
+		},
+		"secondaryUrl": {
+			"type": "string",
+			"default": "/gioi-thieu/"
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	}
+}

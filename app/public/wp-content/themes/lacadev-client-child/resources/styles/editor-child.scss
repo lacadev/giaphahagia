@@ -1,0 +1,36 @@
+/**
+ * Stylesheet riêng cho Gutenberg iframe editor (chỉ nạp khi is_admin() qua enqueue_block_assets).
+ * Tái dùng đúng font tự host, token màu và class dùng chung của child theme — không chép lại.
+ */
+
+@use "./theme/abstracts/variables" as *;
+@use "./theme/base/fonts";
+@use "./theme/components/buttons";
+@use "./theme/components/gp-common";
+
+.editor-styles-wrapper {
+  background-color: $pageBg;
+  color: $textColor;
+  font-family: $mainFont;
+  line-height: 1.65;
+
+  h1,
+  h2,
+  h3 {
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $darkColor;
+    line-height: 1.25;
+  }
+
+  .container-fluid {
+    max-width: 1160px;
+    margin-inline: auto;
+    padding-inline: 24px;
+    box-sizing: border-box;
+  }
+
+  .wp-block[data-type^="lacadev/gp-"] {
+    max-width: none;
+  }
+}

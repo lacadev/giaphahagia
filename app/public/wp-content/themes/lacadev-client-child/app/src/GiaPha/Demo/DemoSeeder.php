@@ -15,6 +15,7 @@ use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Database\Schema;
 use App\GiaPha\Database\Transaction;
 use App\GiaPha\Frontend\PublicShortcodes;
+use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\GalleryRepository;
 use App\GiaPha\Models\SettingsRepository;
 use App\GiaPha\Services\DataTransferService;
@@ -299,19 +300,25 @@ final class DemoSeeder
                 ];
             }
 
-            // Bước 8: 4 ảnh mẫu thư viện ảnh bằng GD (nếu máy hỗ trợ).
+            // Bước 8: Tạo các album ảnh mẫu bằng GD (R21: gồm album nhiều ảnh >= 11 ảnh + album 1 ảnh).
             if (function_exists('imagecreatetruecolor') && function_exists('imagepng')) {
+                if (!isset($manifest['gallery_albums']) || !is_array($manifest['gallery_albums'])) {
+                    $manifest['gallery_albums'] = [];
+                }
                 foreach ($siteConfig['gallery'] as $gSpec) {
-                    $uploaded = self::createAndUploadDemoPhoto($gSpec, $adminId);
-                    if ($uploaded instanceof WP_Error) {
-                        $warnings[] = sprintf('Không thể tạo ảnh mẫu "%s": %s', $gSpec['title'], $uploaded->get_error_message());
+                    $seededAlbum = self::createDemoAlbumWithPhotos($gSpec, $adminId);
+                    if ($seededAlbum instanceof WP_Error) {
+                        $warnings[] = sprintf('Không thể tạo album ảnh mẫu "%s": %s', $gSpec['title'], $seededAlbum->get_error_message());
                         continue;
                     }
-                    $manifest['gallery'][] = $uploaded;
+                    $manifest['gallery_albums'][] = $seededAlbum['album_id'];
+                    foreach ($seededAlbum['photos'] as $ph) {
+                        $manifest['gallery'][] = $ph;
+                    }
                     self::saveManifest($manifest);
                 }
             } else {
-                $warnings[] = 'PHP GD không khả dụng — bỏ qua bước tạo 4 ảnh mẫu thư viện.';
+                $warnings[] = 'PHP GD không khả dụng — bỏ qua bước tạo ảnh mẫu thư viện.';
             }
 
             PublicShortcodes::flushCache();
@@ -385,39 +392,51 @@ final class DemoSeeder
         wp_set_current_user($adminId);
 
         $removed = [
-            'persons'       => 0,
-            'relationships' => 0,
-            'private'       => 0,
-            'events'        => 0,
-            'gallery'       => 0,
-            'pages'         => 0,
-            'posts'         => 0,
-            'menus'         => 0,
-            'categories'    => 0,
-            'users'         => 0,
+            'persons'        => 0,
+            'relationships'  => 0,
+            'private'        => 0,
+            'events'         => 0,
+            'gallery_albums' => 0,
+            'gallery'        => 0,
+            'attachments'    => 0,
+            'pages'          => 0,
+            'posts'          => 0,
+            'menus'          => 0,
+            'categories'     => 0,
+            'users'          => 0,
         ];
 
         $galleryPathsToDelete = [];
 
         try {
             // 1. Xoá dữ liệu bảng wp_gp_* theo manifest trong 1 Transaction.
-            $personIds  = is_array($manifest['persons'] ?? null) ? array_values($manifest['persons']) : [];
-            $eventIds   = is_array($manifest['events'] ?? null) ? array_values($manifest['events']) : [];
-            $galleryArr = is_array($manifest['gallery'] ?? null) ? array_values($manifest['gallery']) : [];
-            $galleryIds = [];
+            $personIds      = is_array($manifest['persons'] ?? null) ? array_values($manifest['persons']) : [];
+            $eventIds       = is_array($manifest['events'] ?? null) ? array_values($manifest['events']) : [];
+            $albumIds       = is_array($manifest['gallery_albums'] ?? null) ? array_values($manifest['gallery_albums']) : [];
+            $galleryArr     = is_array($manifest['gallery'] ?? null) ? array_values($manifest['gallery']) : [];
+            $galleryIds     = [];
             foreach ($galleryArr as $g) {
                 if (is_array($g) && !empty($g['id'])) {
                     $galleryIds[] = (string) $g['id'];
                     if (!empty($g['storage_path'])) {
                         $galleryPathsToDelete[] = (string) $g['storage_path'];
                     }
+                    if (!empty($g['thumb_path']) && $g['thumb_path'] !== ($g['storage_path'] ?? '')) {
+                        $galleryPathsToDelete[] = (string) $g['thumb_path'];
+                    }
                 }
             }
 
-            $txResult = Transaction::run(static function () use ($personIds, $eventIds, $galleryIds, &$removed) {
+            $txResult = Transaction::run(static function () use ($personIds, $eventIds, $albumIds, $galleryIds, &$removed) {
                 global $wpdb;
 
                 $personsTable = Schema::personsTable();
+                $albumsTable  = Schema::galleryAlbumsTable();
+                if ($albumIds !== []) {
+                    $inAl = implode(',', array_fill(0, count($albumIds), '%s'));
+                    $delA = $wpdb->query($wpdb->prepare("DELETE FROM {$albumsTable} WHERE id IN ({$inAl})", ...$albumIds));
+                    $removed['gallery_albums'] = max(0, (int) $delA);
+                }
                 $relsTable    = Schema::relationshipsTable();
                 $privTable    = Schema::privateTable();
                 $eventsTable  = Schema::eventsTable();
@@ -489,6 +508,7 @@ final class DemoSeeder
             if ($scope === self::SCOPE_GIAPHA) {
                 $manifest['persons']           = [];
                 $manifest['events']            = [];
+                $manifest['gallery_albums']    = [];
                 $manifest['gallery']           = [];
                 $manifest['users']             = [];
                 $manifest['giapha_removed_at'] = gmdate('c');
@@ -496,7 +516,8 @@ final class DemoSeeder
                 $hasSiteItems = !empty($manifest['pages'])
                     || !empty($manifest['posts'])
                     || !empty($manifest['menus'])
-                    || !empty($manifest['categories']);
+                    || !empty($manifest['categories'])
+                    || !empty($manifest['attachments']);
 
                 if ($hasSiteItems) {
                     self::saveManifest($manifest);
@@ -507,7 +528,13 @@ final class DemoSeeder
                 return $removed;
             }
 
-            // 4. Xoá bài viết và trang mẫu (chỉ khi scope = toan-bo).
+            // 4. Xoá bài viết, trang mẫu và tệp đính kèm trong Media Library (R11, chỉ khi scope = toan-bo).
+            foreach ((array) ($manifest['attachments'] ?? []) as $attId) {
+                $aid = (int) $attId;
+                if ($aid > 0 && get_post_type($aid) === 'attachment' && wp_delete_attachment($aid, true)) {
+                    $removed['attachments']++;
+                }
+            }
             foreach ((array) ($manifest['posts'] ?? []) as $postId) {
                 $pid = (int) $postId;
                 if ($pid > 0 && get_post($pid) && wp_delete_post($pid, true)) {
@@ -630,24 +657,27 @@ final class DemoSeeder
         }
 
         $willRemove = [
-            'persons'       => (int) ($live['persons'] ?? 0),
-            'relationships' => (int) ($live['relationships'] ?? 0),
-            'private'       => $privateCount,
-            'events'        => (int) ($live['events'] ?? 0),
-            'gallery'       => (int) ($live['gallery'] ?? 0),
-            'users'         => $usersWillRemove,
-            'pages'         => $scope === self::SCOPE_ALL ? (int) ($live['pages'] ?? 0) : 0,
-            'posts'         => $scope === self::SCOPE_ALL ? (int) ($live['posts'] ?? 0) : 0,
-            'menus'         => $scope === self::SCOPE_ALL ? (int) ($live['menus'] ?? 0) : 0,
-            'categories'    => $scope === self::SCOPE_ALL ? (int) ($live['categories'] ?? 0) : 0,
+            'persons'        => (int) ($live['persons'] ?? 0),
+            'relationships'  => (int) ($live['relationships'] ?? 0),
+            'private'        => $privateCount,
+            'events'         => (int) ($live['events'] ?? 0),
+            'gallery_albums' => (int) ($live['gallery_albums'] ?? 0),
+            'gallery'        => (int) ($live['gallery'] ?? 0),
+            'users'          => $usersWillRemove,
+            'attachments'    => $scope === self::SCOPE_ALL ? (int) ($live['attachments'] ?? 0) : 0,
+            'pages'          => $scope === self::SCOPE_ALL ? (int) ($live['pages'] ?? 0) : 0,
+            'posts'          => $scope === self::SCOPE_ALL ? (int) ($live['posts'] ?? 0) : 0,
+            'menus'          => $scope === self::SCOPE_ALL ? (int) ($live['menus'] ?? 0) : 0,
+            'categories'     => $scope === self::SCOPE_ALL ? (int) ($live['categories'] ?? 0) : 0,
         ];
 
         $kept = $scope === self::SCOPE_GIAPHA
             ? [
-                'pages'      => (int) ($live['pages'] ?? 0),
-                'posts'      => (int) ($live['posts'] ?? 0),
-                'menus'      => (int) ($live['menus'] ?? 0),
-                'categories' => (int) ($live['categories'] ?? 0),
+                'attachments' => (int) ($live['attachments'] ?? 0),
+                'pages'       => (int) ($live['pages'] ?? 0),
+                'posts'       => (int) ($live['posts'] ?? 0),
+                'menus'       => (int) ($live['menus'] ?? 0),
+                'categories'  => (int) ($live['categories'] ?? 0),
             ]
             : [];
 
@@ -784,6 +814,7 @@ final class DemoSeeder
         }
         $addPage('tin-tuc', 'Tin tức');
         $addPage('lich-gio-chap', 'Lịch giỗ chạp');
+        $addPage('thu-vien-anh', 'Thư viện ảnh');
 
         wp_update_nav_menu_item($menuId, 0, [
             'menu-item-title'  => 'Gia phả',
@@ -910,22 +941,40 @@ final class DemoSeeder
             'size'     => (int) filesize($tmpPath),
         ];
 
-        $storagePath = MediaStorage::uploadImage($uploadFile, 'gallery', 1600);
+        $opt = MediaStorage::uploadOptimized($uploadFile, 'gallery', [
+            'max_edge'   => 1600,
+            'thumb_edge' => 480,
+            'make_thumb' => true,
+        ]);
         wp_delete_file($tmpPath);
 
-        if ($storagePath instanceof WP_Error) {
-            return $storagePath;
+        if ($opt instanceof WP_Error) {
+            return $opt;
         }
 
+        $storagePath = $opt['path'];
+        $thumbPath   = $opt['thumb_path'];
+
         $row = GalleryRepository::insert([
+            'album_id'     => isset($spec['album_id']) ? (string) $spec['album_id'] : null,
+            'sort_order'   => isset($spec['sort_order']) ? (int) $spec['sort_order'] : 0,
             'title'        => (string) $spec['title'],
             'description'  => (string) ($spec['description'] ?? ''),
+            'category'     => isset($spec['category']) ? (string) $spec['category'] : null,
             'storage_path' => $storagePath,
+            'thumb_path'   => $thumbPath,
             'event_date'   => (string) ($spec['event_date'] ?? ''),
+            'taken_at'     => (string) ($spec['event_date'] ?? ''),
+            'width'        => $opt['width'],
+            'height'       => $opt['height'],
+            'bytes'        => $opt['bytes'],
         ], $adminId);
 
         if ($row instanceof WP_Error) {
             MediaStorage::deleteFile($storagePath);
+            if ($thumbPath !== null && $thumbPath !== $storagePath) {
+                MediaStorage::deleteFile($thumbPath);
+            }
             return $row;
         }
 
@@ -941,6 +990,64 @@ final class DemoSeeder
         return [
             'id'           => $itemId,
             'storage_path' => $storagePath,
+            'thumb_path'   => $thumbPath,
+        ];
+    }
+
+    /**
+     * Tạo 1 album ảnh mẫu kèm `photo_count` ảnh GD khác sắc độ (R21).
+     *
+     * @param array<string, mixed> $spec
+     * @return array{album_id: string, photos: array<int, array<string, mixed>>}|WP_Error
+     */
+    public static function createDemoAlbumWithPhotos(array $spec, int $adminId)
+    {
+        $count = max(1, (int) ($spec['photo_count'] ?? 1));
+        $album = GalleryAlbumRepository::insert([
+            'title'       => (string) $spec['title'],
+            'description' => (string) ($spec['description'] ?? ''),
+            'category'    => isset($spec['category']) ? (string) $spec['category'] : null,
+            'event_date'  => (string) ($spec['event_date'] ?? ''),
+            'status'      => GalleryAlbumRepository::STATUS_APPROVED,
+        ], $adminId);
+        if ($album instanceof WP_Error) {
+            return $album;
+        }
+
+        $albumId = (string) $album['id'];
+        $photos  = [];
+        $baseRgb = is_array($spec['bg_rgb'] ?? null) ? $spec['bg_rgb'] : [60, 50, 45];
+
+        for ($i = 0; $i < $count; $i++) {
+            $shift = ($i * 11) % 45;
+            $subSpec = $spec;
+            $subSpec['album_id']   = $albumId;
+            $subSpec['sort_order'] = $i;
+            $subSpec['title']      = $count > 1
+                ? sprintf('%s — Ảnh %d', (string) $spec['title'], $i + 1)
+                : (string) $spec['title'];
+            $subSpec['label']      = $count > 1
+                ? sprintf('%s #%d/%d', (string) ($spec['label'] ?? 'Anh mau'), $i + 1, $count)
+                : (string) ($spec['label'] ?? 'Anh mau');
+            $subSpec['bg_rgb']     = [
+                min(220, max(20, (int) $baseRgb[0] + (($i % 2 === 0) ? $shift : -$shift / 2))),
+                min(220, max(20, (int) $baseRgb[1] + (($i % 3) * 8))),
+                min(220, max(20, (int) $baseRgb[2] + (($i % 4) * 7))),
+            ];
+            $ph = self::createAndUploadDemoPhoto($subSpec, $adminId);
+            if ($ph instanceof WP_Error) {
+                continue;
+            }
+            $photos[] = $ph;
+        }
+
+        if ($photos !== []) {
+            GalleryAlbumRepository::update($albumId, ['cover_id' => (string) $photos[0]['id']]);
+        }
+
+        return [
+            'album_id' => $albumId,
+            'photos'   => $photos,
         ];
     }
 
@@ -983,10 +1090,12 @@ final class DemoSeeder
         $relsTable    = Schema::relationshipsTable();
         $privTable    = Schema::privateTable();
         $eventsTable  = Schema::eventsTable();
+        $albumsTable  = Schema::galleryAlbumsTable();
         $galleryTable = Schema::galleryTable();
 
         $personIds  = is_array($manifest['persons'] ?? null) ? array_values($manifest['persons']) : [];
         $eventIds   = is_array($manifest['events'] ?? null) ? array_values($manifest['events']) : [];
+        $albumIds   = is_array($manifest['gallery_albums'] ?? null) ? array_values($manifest['gallery_albums']) : [];
         $galleryIds = array_values(array_filter(array_map(
             static fn($g): string => is_array($g) && !empty($g['id']) ? (string) $g['id'] : '',
             (array) ($manifest['gallery'] ?? [])
@@ -1008,10 +1117,23 @@ final class DemoSeeder
             $eventsCount = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$eventsTable} WHERE id IN ({$in})", ...$eventIds));
         }
 
+        $albumsCount = 0;
+        if ($albumIds !== []) {
+            $in          = implode(',', array_fill(0, count($albumIds), '%s'));
+            $albumsCount = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$albumsTable} WHERE id IN ({$in})", ...$albumIds));
+        }
+
         $galleryCount = 0;
         if ($galleryIds !== []) {
             $in           = implode(',', array_fill(0, count($galleryIds), '%s'));
             $galleryCount = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$galleryTable} WHERE id IN ({$in})", ...$galleryIds));
+        }
+
+        $attachmentsCount = 0;
+        foreach ((array) ($manifest['attachments'] ?? []) as $aid) {
+            if (get_post_type((int) $aid) === 'attachment') {
+                $attachmentsCount++;
+            }
         }
 
         $pagesCount = 0;
@@ -1050,16 +1172,18 @@ final class DemoSeeder
         }
 
         return [
-            'persons'       => $personsCount,
-            'relationships' => $relsCount,
-            'private'       => $privCount,
-            'events'        => $eventsCount,
-            'gallery'       => $galleryCount,
-            'pages'         => $pagesCount,
-            'posts'         => $postsCount,
-            'categories'    => $catsCount,
-            'menus'         => $menusCount,
-            'users'         => $usersCount,
+            'persons'        => $personsCount,
+            'relationships'  => $relsCount,
+            'private'        => $privCount,
+            'events'         => $eventsCount,
+            'gallery_albums' => $albumsCount,
+            'gallery'        => $galleryCount,
+            'attachments'    => $attachmentsCount,
+            'pages'          => $pagesCount,
+            'posts'          => $postsCount,
+            'categories'     => $catsCount,
+            'menus'          => $menusCount,
+            'users'          => $usersCount,
         ];
     }
 
@@ -1071,12 +1195,13 @@ final class DemoSeeder
         global $wpdb;
 
         return [
-            'persons'       => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::personsTable()),
-            'relationships' => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::relationshipsTable()),
-            'private'       => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::privateTable()),
-            'events'        => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::eventsTable()),
-            'gallery'       => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::galleryTable()),
-            'gallery_tags'  => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::galleryPersonsTable()),
+            'persons'        => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::personsTable()),
+            'relationships'  => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::relationshipsTable()),
+            'private'        => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::privateTable()),
+            'events'         => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::eventsTable()),
+            'gallery_albums' => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::galleryAlbumsTable()),
+            'gallery'        => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::galleryTable()),
+            'gallery_tags'   => (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . Schema::galleryPersonsTable()),
         ];
     }
 }

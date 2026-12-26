@@ -39,6 +39,12 @@ final class SettingsController extends BaseController
             'callback'            => [self::class, 'updateKinshipTerms'],
             'permission_callback' => [self::class, 'requireManage'],
         ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/settings/options', [
+            'methods'             => WP_REST_Server::EDITABLE,
+            'callback'            => [self::class, 'updateOptions'],
+            'permission_callback' => [self::class, 'requireManage'],
+        ]);
     }
 
     /**
@@ -109,5 +115,23 @@ final class SettingsController extends BaseController
         return new WP_REST_Response([
             'kinship_terms' => empty($clean) ? new stdClass() : $clean,
         ], 200);
+    }
+
+    /**
+     * Cập nhật các tuỳ chọn GP-08 (quyền riêng tư người còn sống, danh mục ảnh, TTL, rate limit).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function updateOptions(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $saved = SettingsRepository::saveOptions($body);
+        \App\GiaPha\Services\DataVersion::bump();
+
+        return new WP_REST_Response($saved, 200);
     }
 }

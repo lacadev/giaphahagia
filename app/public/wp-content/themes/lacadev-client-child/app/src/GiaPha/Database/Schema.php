@@ -1,8 +1,10 @@
 <?php
 /**
- * Khởi tạo và nâng cấp 6 bảng dữ liệu gia phả (wp_gp_*) bằng dbDelta.
+ * Khởi tạo và nâng cấp bảng dữ liệu gia phả (wp_gp_*) bằng dbDelta.
  *
- * Ported from giapha-os docs/schema.sql (Copyright (c) 2026 HomieLab, MIT License).
+ * v1.1.0 (GP-08): thêm giờ sinh/mất, mộ phần, search_text; mở rộng gallery (trạng thái,
+ * phân loại, ngày chụp, thumbnail, kích thước); thêm 3 bảng wp_gp_submissions,
+ * wp_gp_audit_log, wp_gp_subscribers.
  *
  * @package LacaDevClientChild
  */
@@ -17,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 final class Schema
 {
-    public const DB_VERSION = '1.0.0';
+    public const DB_VERSION = '1.2.0';
     public const OPTION_KEY = 'giapha_db_version';
 
     public static function personsTable(): string
@@ -50,10 +52,34 @@ final class Schema
         return $wpdb->prefix . 'gp_gallery';
     }
 
+    public static function galleryAlbumsTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_gallery_albums';
+    }
+
     public static function galleryPersonsTable(): string
     {
         global $wpdb;
         return $wpdb->prefix . 'gp_gallery_persons';
+    }
+
+    public static function submissionsTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_submissions';
+    }
+
+    public static function auditLogTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_audit_log';
+    }
+
+    public static function subscribersTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_subscribers';
     }
 
     public static function maybeUpgrade(): void
@@ -77,7 +103,11 @@ final class Schema
         $relationships  = self::relationshipsTable();
         $events         = self::eventsTable();
         $gallery        = self::galleryTable();
+        $galleryAlbums  = self::galleryAlbumsTable();
         $galleryPersons = self::galleryPersonsTable();
+        $submissions    = self::submissionsTable();
+        $auditLog       = self::auditLogTable();
+        $subscribers    = self::subscribersTable();
 
         $sql = [];
 
@@ -88,9 +118,11 @@ final class Schema
             birth_year SMALLINT NULL,
             birth_month TINYINT NULL,
             birth_day TINYINT NULL,
+            birth_time TIME NULL,
             death_year SMALLINT NULL,
             death_month TINYINT NULL,
             death_day TINYINT NULL,
+            death_time TIME NULL,
             death_lunar_year SMALLINT NULL,
             death_lunar_month TINYINT NULL,
             death_lunar_day TINYINT NULL,
@@ -102,6 +134,13 @@ final class Schema
             avatar_path VARCHAR(255) NULL,
             note TEXT NULL,
             burial_place TEXT NULL,
+            grave_area VARCHAR(200) NULL,
+            grave_row VARCHAR(50) NULL,
+            grave_number VARCHAR(50) NULL,
+            grave_lat DECIMAL(10,7) NULL,
+            grave_lng DECIMAL(10,7) NULL,
+            grave_photo_path VARCHAR(255) NULL,
+            search_text TEXT NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
@@ -109,7 +148,8 @@ final class Schema
             KEY generation (generation),
             KEY gender (gender),
             KEY is_deceased (is_deceased),
-            KEY birth_year (birth_year)
+            KEY birth_year (birth_year),
+            KEY search_text (search_text(191))
         ) ENGINE=InnoDB {$charsetCollate};";
 
         $sql[] = "CREATE TABLE {$private} (
@@ -151,16 +191,58 @@ final class Schema
             KEY created_by (created_by)
         ) ENGINE=InnoDB {$charsetCollate};";
 
+        $sql[] = "CREATE TABLE {$galleryAlbums} (
+            id CHAR(36) NOT NULL,
+            title VARCHAR(200) NOT NULL,
+            description TEXT NULL,
+            category VARCHAR(50) NULL,
+            event_date DATE NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'approved',
+            cover_id CHAR(36) NULL,
+            submitter_name VARCHAR(100) NULL,
+            submitter_contact VARCHAR(150) NULL,
+            submitter_ip_hash CHAR(64) NULL,
+            submission_id CHAR(36) NULL,
+            created_by BIGINT UNSIGNED NULL,
+            reviewed_by BIGINT UNSIGNED NULL,
+            reviewed_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY status (status),
+            KEY category (category),
+            KEY event_date (event_date),
+            KEY created_at (created_at)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
         $sql[] = "CREATE TABLE {$gallery} (
             id CHAR(36) NOT NULL,
+            album_id CHAR(36) NULL,
+            sort_order INT NOT NULL DEFAULT 0,
             title VARCHAR(200) NOT NULL,
             description TEXT NULL,
             storage_path VARCHAR(255) NOT NULL,
             event_date DATE NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'approved',
+            category VARCHAR(50) NULL,
+            taken_at DATE NULL,
+            thumb_path VARCHAR(255) NULL,
+            width INT NULL,
+            height INT NULL,
+            bytes INT NULL,
+            submitter_name VARCHAR(100) NULL,
+            submitter_contact VARCHAR(150) NULL,
+            submission_id CHAR(36) NULL,
+            approved_by BIGINT UNSIGNED NULL,
+            approved_at DATETIME NULL,
             created_by BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
-            KEY created_at (created_at)
+            KEY album_lookup (album_id, sort_order),
+            KEY created_at (created_at),
+            KEY status (status),
+            KEY category (category),
+            KEY taken_at (taken_at)
         ) ENGINE=InnoDB {$charsetCollate};";
 
         $sql[] = "CREATE TABLE {$galleryPersons} (
@@ -170,10 +252,129 @@ final class Schema
             KEY person_id (person_id)
         ) ENGINE=InnoDB {$charsetCollate};";
 
+        $sql[] = "CREATE TABLE {$submissions} (
+            id CHAR(36) NOT NULL,
+            type VARCHAR(20) NOT NULL,
+            target_id CHAR(36) NULL,
+            payload LONGTEXT NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'pending',
+            submitter_user_id BIGINT UNSIGNED NULL,
+            submitter_name VARCHAR(100) NOT NULL,
+            submitter_contact VARCHAR(150) NULL,
+            submitter_note TEXT NULL,
+            ip_hash CHAR(64) NOT NULL,
+            captcha_score DECIMAL(3,2) NULL,
+            review_note TEXT NULL,
+            reviewed_by BIGINT UNSIGNED NULL,
+            reviewed_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY status (status),
+            KEY type (type),
+            KEY created_at (created_at)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$auditLog} (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            entity_type VARCHAR(20) NOT NULL,
+            entity_id CHAR(36) NOT NULL,
+            action VARCHAR(20) NOT NULL,
+            before_json LONGTEXT NULL,
+            after_json LONGTEXT NULL,
+            user_id BIGINT UNSIGNED NULL,
+            source VARCHAR(20) NOT NULL DEFAULT 'app',
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY entity_lookup (entity_type, entity_id),
+            KEY created_at (created_at)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$subscribers} (
+            id CHAR(36) NOT NULL,
+            email VARCHAR(190) NOT NULL,
+            token CHAR(64) NOT NULL,
+            confirmed_at DATETIME NULL,
+            days_before VARCHAR(20) NOT NULL DEFAULT '7,1',
+            created_at DATETIME NOT NULL,
+            unsubscribed_at DATETIME NULL,
+            PRIMARY KEY  (id),
+            UNIQUE KEY email (email),
+            KEY token (token)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
         foreach ($sql as $statement) {
             dbDelta($statement);
         }
 
+        // Ảnh cũ (trước 1.1.0) chắc chắn ở trạng thái approved
+        $wpdb->query("UPDATE {$gallery} SET status = 'approved' WHERE status = '' OR status IS NULL");
+
+        // R21 (DB 1.2.0): Chuyển ảnh lẻ chưa thuộc album sang album 1 ảnh (idempotent)
+        self::migrateUngroupedPhotosToAlbums();
+
         update_option(self::OPTION_KEY, self::DB_VERSION, true);
+    }
+
+    /**
+     * Mỗi ảnh hiện có chưa có `album_id` -> tạo 1 album 1 ảnh giữ nguyên tiêu đề, phân loại, ngày, trạng thái.
+     * Idempotent: chạy nhiều lần chỉ xử lý ảnh chưa có album_id.
+     */
+    public static function migrateUngroupedPhotosToAlbums(): int
+    {
+        global $wpdb;
+        $gallery = self::galleryTable();
+        $albums  = self::galleryAlbumsTable();
+
+        $rows = $wpdb->get_results(
+            "SELECT * FROM {$gallery} WHERE album_id IS NULL OR album_id = '' ORDER BY created_at ASC",
+            ARRAY_A
+        );
+        if (!is_array($rows) || $rows === []) {
+            return 0;
+        }
+
+        $migrated = 0;
+        foreach ($rows as $row) {
+            $albumId   = wp_generate_uuid4();
+            $createdAt = !empty($row['created_at']) ? (string) $row['created_at'] : gmdate('Y-m-d H:i:s');
+            $evDate    = !empty($row['taken_at'])
+                ? (string) $row['taken_at']
+                : (!empty($row['event_date']) ? (string) $row['event_date'] : null);
+            $status    = !empty($row['status']) ? (string) $row['status'] : 'approved';
+
+            $ok = $wpdb->insert(
+                $albums,
+                [
+                    'id'                => $albumId,
+                    'title'             => (string) ($row['title'] ?? __('Ảnh tư liệu dòng họ', 'laca')),
+                    'description'       => $row['description'] ?? null,
+                    'category'          => $row['category'] ?? null,
+                    'event_date'        => $evDate,
+                    'status'            => $status,
+                    'cover_id'          => (string) $row['id'],
+                    'submitter_name'    => $row['submitter_name'] ?? null,
+                    'submitter_contact' => $row['submitter_contact'] ?? null,
+                    'submitter_ip_hash' => null,
+                    'submission_id'     => $row['submission_id'] ?? null,
+                    'created_by'        => isset($row['created_by']) && $row['created_by'] !== null ? (int) $row['created_by'] : null,
+                    'reviewed_by'       => isset($row['approved_by']) && $row['approved_by'] !== null ? (int) $row['approved_by'] : null,
+                    'reviewed_at'       => $row['approved_at'] ?? null,
+                    'created_at'        => $createdAt,
+                    'updated_at'        => $createdAt,
+                ]
+            );
+            if ($ok !== false) {
+                $wpdb->update(
+                    $gallery,
+                    ['album_id' => $albumId, 'sort_order' => 0],
+                    ['id' => (string) $row['id']],
+                    ['%s', '%d'],
+                    ['%s']
+                );
+                $migrated++;
+            }
+        }
+
+        return $migrated;
     }
 }

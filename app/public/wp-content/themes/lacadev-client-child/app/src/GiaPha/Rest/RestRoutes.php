@@ -27,5 +27,10 @@ final class RestRoutes
         UsersController::register();
         GalleryController::register();
         DataController::register();
+        AuditController::register();
+        SubmissionsController::register();
+        RemindersController::register();
+        BackupController::register();
+        HealthController::register();
     }
 }

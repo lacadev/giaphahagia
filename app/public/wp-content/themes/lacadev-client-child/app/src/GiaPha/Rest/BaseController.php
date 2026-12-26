@@ -134,6 +134,29 @@ abstract class BaseController
     }
 
     /**
+     * Alias tiện dụng của respond() cho các controller GP-08.
+     *
+     * @param mixed $result
+     * @return WP_REST_Response|WP_Error
+     */
+    protected static function fromResult($result, int $status = 200)
+    {
+        return self::respond($result, $status);
+    }
+
+    /**
+     * Chỉ gắn header X-GP-Offline-Cacheable: 1 cho response REST đọc công khai của khách chưa đăng nhập
+     * khi PublicAccess đang bật (tránh Service Worker lưu nhầm dữ liệu riêng tư của admin/thành viên).
+     */
+    protected static function maybeMarkOfflineCacheable(WP_REST_Response $response): WP_REST_Response
+    {
+        if (!is_user_logged_in() && PublicAccess::isEnabled()) {
+            $response->header('X-GP-Offline-Cacheable', '1');
+        }
+        return $response;
+    }
+
+    /**
      * Định nghĩa arg chuẩn cho tham số đường dẫn UUID.
      *
      * @return array<string, mixed>

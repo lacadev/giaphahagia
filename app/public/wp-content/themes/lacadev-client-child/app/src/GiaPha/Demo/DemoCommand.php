@@ -165,4 +165,59 @@ final class DemoCommand
             WP_CLI::success('Đã khôi phục cấu hình cũ và xoá manifest dữ liệu mẫu.');
         }
     }
+
+    /**
+     * Sinh dữ liệu thử tải lớn (mặc định 2.000 người, 10–12 đời) lưu vào manifest riêng `giapha_scale_manifest`.
+     *
+     * ## OPTIONS
+     *
+     * [--so=<count>]
+     * : Số thành viên cần sinh (mặc định 2000).
+     *
+     * @subcommand seed-scale
+     * @param array<int, string>   $args
+     * @param array<string, mixed> $assocArgs
+     */
+    public function seed_scale(array $args, array $assocArgs): void
+    {
+        $so  = isset($assocArgs['so']) ? (int) $assocArgs['so'] : 2000;
+        $res = ScaleSeeder::seed($so);
+        if ($res instanceof WP_Error) {
+            WP_CLI::error($res->get_error_message());
+            return;
+        }
+        WP_CLI::success(sprintf(
+            'Đã sinh %d thành viên, %d quan hệ (%d đời) trong %d ms.',
+            $res['persons'],
+            $res['relationships'],
+            $res['generations'],
+            $res['elapsed_ms']
+        ));
+    }
+
+    /**
+     * Gỡ đúng dữ liệu thử tải trong `giapha_scale_manifest`.
+     *
+     * ## OPTIONS
+     *
+     * [--yes]
+     * : Xác nhận gỡ dữ liệu thử tải.
+     *
+     * @subcommand remove-scale
+     * @param array<int, string>   $args
+     * @param array<string, mixed> $assocArgs
+     */
+    public function remove_scale(array $args, array $assocArgs): void
+    {
+        if (empty($assocArgs['yes'])) {
+            WP_CLI::error('Vui lòng truyền cờ --yes để xác nhận gỡ dữ liệu thử tải.');
+            return;
+        }
+        $res = ScaleSeeder::remove();
+        if ($res instanceof WP_Error) {
+            WP_CLI::error($res->get_error_message());
+            return;
+        }
+        WP_CLI::success(sprintf('Đã gỡ %d thành viên và %d quan hệ thử tải.', $res['persons'], $res['relationships']));
+    }
 }

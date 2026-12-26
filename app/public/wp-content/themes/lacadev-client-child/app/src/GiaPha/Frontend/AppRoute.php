@@ -72,6 +72,15 @@ final class AppRoute
             return;
         }
 
+        $requestPath = (string) wp_parse_url(
+            isset($_SERVER['REQUEST_URI']) ? (string) wp_unslash($_SERVER['REQUEST_URI']) : '',
+            PHP_URL_PATH
+        );
+        if (preg_match('#^/gia-pha/sw\.js$#', $requestPath)) {
+            self::serveServiceWorker();
+            exit;
+        }
+
         if (!is_user_logged_in() && !PublicAccess::isEnabled()) {
             $requestUri = isset($_SERVER['REQUEST_URI'])
                 ? (string) wp_unslash($_SERVER['REQUEST_URI'])
@@ -107,5 +116,24 @@ final class AppRoute
 
         $shell = CHILD_THEME_DIR . 'giapha' . DIRECTORY_SEPARATOR . 'app-shell.php';
         return is_readable($shell) ? $shell : $template;
+    }
+
+    private static function serveServiceWorker(): void
+    {
+        $swFile = CHILD_DIST_DIR . 'sw.js';
+        if (!is_readable($swFile)) {
+            $swFile = CHILD_RESOURCES_DIR . 'scripts' . DIRECTORY_SEPARATOR . 'sw.js';
+        }
+        if (!is_readable($swFile)) {
+            status_header(404);
+            exit;
+        }
+
+        status_header(200);
+        header('Content-Type: application/javascript; charset=utf-8');
+        header('Cache-Control: no-cache, no-store, must-revalidate');
+        header('Service-Worker-Allowed: /gia-pha/');
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        echo (string) file_get_contents($swFile);
     }
 }

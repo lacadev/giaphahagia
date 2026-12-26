@@ -1,9 +1,17 @@
 <?php
 /**
- * REST endpoints cho thư viện ảnh (/giapha/v1/gallery).
- *
- * Dùng chung MediaStorage::uploadImage(..., 'gallery') (có bảo vệ H1 40 MP / 12000 px)
- * và xoá file sau khi transaction commit (N2).
+ * REST endpoints cho thư viện ảnh theo album (/giapha/v1/gallery) — GP-08 P4 + R2, R4, R17, R20, R21:
+ * - GET  /giapha/v1/gallery?category=&year=&month=&member=&page= (trả ALBUM approved + ảnh approved bên trong, R2-safe)
+ * - GET  /giapha/v1/gallery/albums/{id} (lấy đầy đủ ảnh của 1 album)
+ * - POST /giapha/v1/gallery/albums (admin — tạo album)
+ * - PATCH/DELETE /giapha/v1/gallery/albums/{id} (admin — sửa/sắp xếp/thêm-bớt/đổi bìa/xoá album)
+ * - POST /giapha/v1/gallery/albums/{id}/split (admin — tách ảnh sang album mới)
+ * - POST /giapha/v1/gallery/albums/{id}/merge (admin — gộp album nguồn vào album đích)
+ * - POST /giapha/v1/gallery (admin/editor — tải 1 ảnh trực tiếp, tạo album hoặc gắn vào album_id)
+ * - POST /giapha/v1/gallery/submit (công khai — ≤ 10 ảnh/lần = 1 album pending + submission trong 1 Transaction)
+ * - GET  /giapha/v1/gallery/pending (admin — danh sách ALBUM chờ duyệt kèm ảnh + days_left + private_dir_exposed)
+ * - POST /giapha/v1/gallery/moderate (admin — duyệt/từ chối album hoặc danh sách ảnh)
+ * - PATCH/DELETE /giapha/v1/gallery/{id} (admin — sửa/xoá từng ảnh)
  *
  * @package LacaDevClientChild
  */
@@ -13,9 +21,18 @@ declare(strict_types=1);
 namespace App\GiaPha\Rest;
 
 use App\GiaPha\Auth\Capabilities;
+use App\GiaPha\Auth\PublicAccess;
+use App\GiaPha\Database\Schema;
 use App\GiaPha\Database\Transaction;
+use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\GalleryRepository;
+use App\GiaPha\Models\SettingsRepository;
+use App\GiaPha\Security\GuestGuard;
+use App\GiaPha\Services\AuditLog;
+use App\GiaPha\Services\AutoBackupService;
+use App\GiaPha\Services\GalleryModerationService;
 use App\GiaPha\Services\MediaStorage;
+use App\GiaPha\Services\SubmissionService;
 use App\GiaPha\Services\Validator;
 use WP_Error;
 use WP_REST_Request;
@@ -28,6 +45,8 @@ if (!defined('ABSPATH')) {
 
 final class GalleryController extends BaseController
 {
+    public const MAX_SUBMIT_FILES = 10;
+
     public static function register(): void
     {
         register_rest_route(self::REST_NAMESPACE, '/gallery', [
@@ -37,15 +56,77 @@ final class GalleryController extends BaseController
                 'permission_callback' => [self::class, 'requireView'],
                 'args'                => [
                     'page'     => ['type' => 'integer', 'default' => 1, 'sanitize_callback' => 'absint'],
-                    'per_page' => ['type' => 'integer', 'default' => GalleryRepository::DEFAULT_PAGE_SIZE, 'sanitize_callback' => 'absint'],
+                    'per_page' => ['type' => 'integer', 'default' => GalleryAlbumRepository::DEFAULT_PAGE_SIZE, 'sanitize_callback' => 'absint'],
                     'member'   => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
+                    'category' => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
+                    'year'     => ['type' => 'integer', 'default' => 0, 'sanitize_callback' => 'absint'],
+                    'month'    => ['type' => 'integer', 'default' => 0, 'sanitize_callback' => 'absint'],
                 ],
             ],
             [
                 'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => [self::class, 'create'],
-                'permission_callback' => [self::class, 'requireManage'],
+                'permission_callback' => [self::class, 'requireEdit'],
             ],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/albums', [
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => [self::class, 'createAlbum'],
+            'permission_callback' => [self::class, 'requireManage'],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/albums/(?P<id>' . self::UUID_PATTERN . ')', [
+            [
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => [self::class, 'showAlbum'],
+                'permission_callback' => [self::class, 'requireView'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+            [
+                'methods'             => 'PATCH',
+                'callback'            => [self::class, 'updateAlbum'],
+                'permission_callback' => [self::class, 'requireManage'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+            [
+                'methods'             => WP_REST_Server::DELETABLE,
+                'callback'            => [self::class, 'deleteAlbum'],
+                'permission_callback' => [self::class, 'requireManage'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/albums/(?P<id>' . self::UUID_PATTERN . ')/split', [
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => [self::class, 'splitAlbum'],
+            'permission_callback' => [self::class, 'requireManage'],
+            'args'                => ['id' => self::uuidArg()],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/albums/(?P<id>' . self::UUID_PATTERN . ')/merge', [
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => [self::class, 'mergeAlbum'],
+            'permission_callback' => [self::class, 'requireManage'],
+            'args'                => ['id' => self::uuidArg()],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/submit', [
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => [self::class, 'submitPublic'],
+            'permission_callback' => [self::class, 'allowPublicUpload'],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/pending', [
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => [self::class, 'listPending'],
+            'permission_callback' => [self::class, 'requireManage'],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/gallery/moderate', [
+            'methods'             => WP_REST_Server::CREATABLE,
+            'callback'            => [self::class, 'moderate'],
+            'permission_callback' => [self::class, 'requireManage'],
         ]);
 
         register_rest_route(self::REST_NAMESPACE, '/gallery/(?P<id>' . self::UUID_PATTERN . ')', [
@@ -53,29 +134,31 @@ final class GalleryController extends BaseController
                 'methods'             => 'PATCH',
                 'callback'            => [self::class, 'update'],
                 'permission_callback' => [self::class, 'requireManage'],
-                'args'                => [
-                    'id' => [
-                        'required'          => true,
-                        'type'              => 'string',
-                        'validate_callback' => static fn($v): bool => Validator::isUuid($v),
-                    ],
-                ],
+                'args'                => ['id' => self::uuidArg()],
             ],
             [
                 'methods'             => WP_REST_Server::DELETABLE,
                 'callback'            => [self::class, 'delete'],
                 'permission_callback' => [self::class, 'requireManage'],
-                'args'                => [
-                    'id' => [
-                        'required'          => true,
-                        'type'              => 'string',
-                        'validate_callback' => static fn($v): bool => Validator::isUuid($v),
-                    ],
-                ],
+                'args'                => ['id' => self::uuidArg()],
             ],
         ]);
     }
 
+    /**
+     * @return bool|WP_Error
+     */
+    public static function allowPublicUpload()
+    {
+        if (PublicAccess::isEnabled() || is_user_logged_in()) {
+            return true;
+        }
+        return new WP_Error('giapha_unauthorized', __('Vui lòng đăng nhập để tải ảnh lên.', 'laca'), ['status' => 401]);
+    }
+
+    /**
+     * GET /giapha/v1/gallery -> trả danh sách ALBUM đã duyệt (R2 + R21).
+     */
     public static function index(WP_REST_Request $request): WP_REST_Response
     {
         $page     = max(1, (int) $request->get_param('page'));
@@ -83,13 +166,659 @@ final class GalleryController extends BaseController
         $member   = trim((string) $request->get_param('member'));
         $memberId = ($member !== '' && Validator::isUuid($member)) ? $member : null;
 
-        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
-        $result        = GalleryRepository::paginate($page, $perPage, $memberId, $signingUserId);
+        $filters = [
+            'status'   => GalleryAlbumRepository::STATUS_APPROVED,
+            'category' => trim((string) $request->get_param('category')),
+            'year'     => (int) $request->get_param('year'),
+            'month'    => (int) $request->get_param('month'),
+        ];
 
+        $signingUserId        = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
+        $includeAdmin         = Capabilities::can(Capabilities::CAP_MANAGE);
+        $result               = GalleryAlbumRepository::paginateAlbums($page, $perPage, $memberId, $signingUserId, $filters, $includeAdmin);
+        $result['categories'] = SettingsRepository::get()['gallery_categories'];
+
+        $res = new WP_REST_Response($result, 200);
+        return self::maybeMarkOfflineCacheable($res);
+    }
+
+    /**
+     * GET /giapha/v1/gallery/albums/{id} -> chi tiết 1 album kèm toàn bộ ảnh.
+     */
+    public static function showAlbum(WP_REST_Request $request)
+    {
+        $id            = (string) $request->get_param('id');
+        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
+        $isAdmin       = Capabilities::can(Capabilities::CAP_MANAGE);
+        $album         = GalleryAlbumRepository::findAlbumForApi($id, $signingUserId, !$isAdmin, $isAdmin);
+        if ($album === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy album ảnh.', 'laca'), ['status' => 404]);
+        }
+
+        $res = new WP_REST_Response($album, 200);
+        return self::maybeMarkOfflineCacheable($res);
+    }
+
+    /**
+     * POST /giapha/v1/gallery/albums (admin).
+     */
+    public static function createAlbum(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+        $title = Validator::sanitizeSingleLine($body['title'] ?? null, 'title', Validator::MAX_NAME, true);
+        if ($title instanceof WP_Error) {
+            return $title;
+        }
+        $description = Validator::sanitizeMultiLine($body['description'] ?? null, 'description', Validator::MAX_NOTE, false);
+        if ($description instanceof WP_Error) {
+            return $description;
+        }
+        $category = Validator::sanitizeSingleLine($body['category'] ?? null, 'category', 50, false);
+        if ($category instanceof WP_Error) {
+            return $category;
+        }
+        $eventDate = self::validateOptionalDate($body['event_date'] ?? null);
+        if ($eventDate instanceof WP_Error) {
+            return $eventDate;
+        }
+
+        $uid   = get_current_user_id();
+        $album = GalleryAlbumRepository::insert([
+            'title'       => $title,
+            'description' => $description,
+            'category'    => $category,
+            'event_date'  => $eventDate,
+            'status'      => GalleryAlbumRepository::STATUS_APPROVED,
+        ], $uid);
+        if ($album instanceof WP_Error) {
+            return $album;
+        }
+
+        return new WP_REST_Response(
+            GalleryAlbumRepository::formatAlbumForApi($album, [], [], $uid, true),
+            201
+        );
+    }
+
+    /**
+     * PATCH /giapha/v1/gallery/albums/{id} (admin: sửa tiêu đề/danh mục/ngày, đổi bìa, sắp xếp, thêm/bớt ảnh).
+     */
+    public static function updateAlbum(WP_REST_Request $request)
+    {
+        $id       = (string) $request->get_param('id');
+        $existing = GalleryAlbumRepository::findById($id);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy album ảnh.', 'laca'), ['status' => 404]);
+        }
+
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $patch = [];
+        if (array_key_exists('title', $body)) {
+            $t = Validator::sanitizeSingleLine($body['title'], 'title', Validator::MAX_NAME, true);
+            if ($t instanceof WP_Error) {
+                return $t;
+            }
+            $patch['title'] = $t;
+        }
+        if (array_key_exists('description', $body)) {
+            $d = Validator::sanitizeMultiLine($body['description'], 'description', Validator::MAX_NOTE, false);
+            if ($d instanceof WP_Error) {
+                return $d;
+            }
+            $patch['description'] = $d;
+        }
+        if (array_key_exists('category', $body)) {
+            $c = Validator::sanitizeSingleLine($body['category'], 'category', 50, false);
+            if ($c instanceof WP_Error) {
+                return $c;
+            }
+            $patch['category'] = $c;
+        }
+        if (array_key_exists('event_date', $body)) {
+            $ev = self::validateOptionalDate($body['event_date']);
+            if ($ev instanceof WP_Error) {
+                return $ev;
+            }
+            $patch['event_date'] = $ev;
+        }
+        if (array_key_exists('cover_id', $body)) {
+            $cov = $body['cover_id'];
+            if ($cov === null || $cov === '') {
+                $patch['cover_id'] = null;
+            } elseif (is_string($cov) && Validator::isUuid($cov)) {
+                $patch['cover_id'] = $cov;
+            } else {
+                return Validator::invalid('cover_id', __('Mã ảnh bìa không hợp lệ.', 'laca'));
+            }
+        }
+
+        $filesToDelete = [];
+        $tx            = Transaction::run(static function () use ($id, $patch, $body, &$filesToDelete) {
+            if ($patch !== []) {
+                $upd = GalleryAlbumRepository::update($id, $patch);
+                if ($upd instanceof WP_Error) {
+                    return $upd;
+                }
+            }
+
+            if (isset($body['remove_image_ids']) && is_array($body['remove_image_ids'])) {
+                foreach ($body['remove_image_ids'] as $imgId) {
+                    if (!is_string($imgId) || !Validator::isUuid($imgId)) {
+                        continue;
+                    }
+                    $row = GalleryRepository::findById($imgId);
+                    if ($row !== null && (string) ($row['album_id'] ?? '') === $id) {
+                        if (!empty($row['storage_path'])) {
+                            $filesToDelete[] = (string) $row['storage_path'];
+                        }
+                        if (!empty($row['thumb_path']) && $row['thumb_path'] !== $row['storage_path']) {
+                            $filesToDelete[] = (string) $row['thumb_path'];
+                        }
+                        GalleryRepository::delete($imgId);
+                    }
+                }
+            }
+
+            if (isset($body['add_image_ids']) && is_array($body['add_image_ids'])) {
+                foreach ($body['add_image_ids'] as $imgId) {
+                    if (is_string($imgId) && Validator::isUuid($imgId)) {
+                        GalleryRepository::update($imgId, ['album_id' => $id]);
+                    }
+                }
+            }
+
+            if (isset($body['ordered_image_ids']) && is_array($body['ordered_image_ids'])) {
+                GalleryAlbumRepository::reorderImages($id, $body['ordered_image_ids']);
+            }
+
+            return true;
+        });
+
+        if ($tx instanceof WP_Error) {
+            return $tx;
+        }
+
+        foreach ($filesToDelete as $p) {
+            MediaStorage::deleteFile($p);
+        }
+
+        $uid   = get_current_user_id();
+        $fresh = GalleryAlbumRepository::findAlbumForApi($id, $uid, false, true);
+        return new WP_REST_Response($fresh, 200);
+    }
+
+    /**
+     * DELETE /giapha/v1/gallery/albums/{id} (admin: xoá album và toàn bộ ảnh bên trong).
+     */
+    public static function deleteAlbum(WP_REST_Request $request)
+    {
+        $id       = (string) $request->get_param('id');
+        $existing = GalleryAlbumRepository::findById($id);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy album ảnh.', 'laca'), ['status' => 404]);
+        }
+
+        $imgsMap       = GalleryAlbumRepository::findImagesByAlbumIds([$id], null);
+        $imgs          = $imgsMap[$id] ?? [];
+        $filesToDelete = [];
+        foreach ($imgs as $row) {
+            if (!empty($row['storage_path'])) {
+                $filesToDelete[] = (string) $row['storage_path'];
+            }
+            if (!empty($row['thumb_path']) && $row['thumb_path'] !== $row['storage_path']) {
+                $filesToDelete[] = (string) $row['thumb_path'];
+            }
+        }
+
+        $tx = Transaction::run(static function () use ($id, $imgs) {
+            foreach ($imgs as $row) {
+                GalleryRepository::delete((string) $row['id']);
+            }
+            GalleryAlbumRepository::delete($id);
+            return true;
+        });
+
+        if ($tx instanceof WP_Error) {
+            return $tx;
+        }
+
+        foreach ($filesToDelete as $p) {
+            MediaStorage::deleteFile($p);
+        }
+
+        return new WP_REST_Response(['deleted' => true, 'id' => $id, 'images_deleted' => count($imgs)], 200);
+    }
+
+    /**
+     * POST /giapha/v1/gallery/albums/{id}/split (admin: tách một số ảnh sang album mới).
+     */
+    public static function splitAlbum(WP_REST_Request $request)
+    {
+        $sourceId = (string) $request->get_param('id');
+        $source   = GalleryAlbumRepository::findById($sourceId);
+        if ($source === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy album nguồn.', 'laca'), ['status' => 404]);
+        }
+
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $imageIds = array_values(array_unique(array_filter(
+            is_array($body['image_ids'] ?? null) ? $body['image_ids'] : [],
+            static fn($v): bool => is_string($v) && Validator::isUuid($v)
+        )));
+        if ($imageIds === []) {
+            return Validator::invalid('image_ids', __('Vui lòng chọn ít nhất 1 ảnh để tách.', 'laca'));
+        }
+
+        $newTitle = Validator::sanitizeSingleLine($body['title'] ?? null, 'title', Validator::MAX_NAME, true);
+        if ($newTitle instanceof WP_Error) {
+            return $newTitle;
+        }
+
+        $uid = get_current_user_id();
+        $res = Transaction::run(static function () use ($source, $sourceId, $imageIds, $newTitle, $uid) {
+            $newAlbum = GalleryAlbumRepository::insert([
+                'title'       => $newTitle,
+                'description' => $source['description'] ?? null,
+                'category'    => $source['category'] ?? null,
+                'event_date'  => $source['event_date'] ?? null,
+                'status'      => (string) ($source['status'] ?? GalleryAlbumRepository::STATUS_APPROVED),
+                'cover_id'    => $imageIds[0],
+            ], $uid);
+            if ($newAlbum instanceof WP_Error) {
+                return $newAlbum;
+            }
+            $newAlbumId = (string) $newAlbum['id'];
+            foreach ($imageIds as $idx => $imgId) {
+                GalleryRepository::update($imgId, ['album_id' => $newAlbumId, 'sort_order' => $idx]);
+            }
+            AuditLog::record('gallery_album', $sourceId, 'update', ['split_count' => count($imageIds)], ['new_album_id' => $newAlbumId], 'app', $uid);
+            return $newAlbumId;
+        });
+
+        if ($res instanceof WP_Error) {
+            return $res;
+        }
+
+        return new WP_REST_Response(GalleryAlbumRepository::findAlbumForApi((string) $res, $uid, false, true), 201);
+    }
+
+    /**
+     * POST /giapha/v1/gallery/albums/{id}/merge (admin: gộp source_album_id vào album {id}).
+     */
+    public static function mergeAlbum(WP_REST_Request $request)
+    {
+        $targetId = (string) $request->get_param('id');
+        $target   = GalleryAlbumRepository::findById($targetId);
+        if ($target === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy album đích.', 'laca'), ['status' => 404]);
+        }
+
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+        $sourceId = (string) ($body['source_album_id'] ?? '');
+        if (!Validator::isUuid($sourceId) || $sourceId === $targetId) {
+            return Validator::invalid('source_album_id', __('Mã album nguồn không hợp lệ.', 'laca'));
+        }
+        $source = GalleryAlbumRepository::findById($sourceId);
+        if ($source === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy album nguồn.', 'laca'), ['status' => 404]);
+        }
+
+        $uid = get_current_user_id();
+        $res = Transaction::run(static function () use ($targetId, $sourceId, $uid) {
+            global $wpdb;
+            $galTable = Schema::galleryTable();
+            $maxOrder = (int) $wpdb->get_var(
+                $wpdb->prepare("SELECT COALESCE(MAX(sort_order), -1) FROM {$galTable} WHERE album_id = %s", $targetId)
+            );
+            $srcImgs  = GalleryAlbumRepository::findImagesByAlbumIds([$sourceId], null)[$sourceId] ?? [];
+            foreach ($srcImgs as $idx => $img) {
+                GalleryRepository::update((string) $img['id'], [
+                    'album_id'   => $targetId,
+                    'sort_order' => $maxOrder + 1 + $idx,
+                ]);
+            }
+            GalleryAlbumRepository::delete($sourceId);
+            AuditLog::record('gallery_album', $targetId, 'update', ['merged_from' => $sourceId], ['moved_images' => count($srcImgs)], 'app', $uid);
+            return true;
+        });
+
+        if ($res instanceof WP_Error) {
+            return $res;
+        }
+
+        return new WP_REST_Response(GalleryAlbumRepository::findAlbumForApi($targetId, $uid, false, true), 200);
+    }
+
+    /**
+     * Danh sách ALBUM chờ duyệt cho trang Chờ duyệt (admin `giapha_manage`).
+     */
+    public static function listPending(WP_REST_Request $request): WP_REST_Response
+    {
+        $page    = max(1, (int) $request->get_param('page'));
+        $perPage = max(1, min(50, (int) ($request->get_param('per_page') ?: 24)));
+        $uid     = get_current_user_id();
+        $ttlDays = (int) (SettingsRepository::get()['gallery_pending_ttl_days'] ?? 14);
+
+        $result = GalleryAlbumRepository::paginateAlbums($page, $perPage, null, $uid, ['status' => GalleryAlbumRepository::STATUS_PENDING], true);
+        $now    = time();
+
+        foreach ($result['items'] as &$album) {
+            $createdTs = !empty($album['created_at']) ? strtotime((string) $album['created_at']) : $now;
+            $elapsed   = max(0, (int) floor(($now - ($createdTs ?: $now)) / DAY_IN_SECONDS));
+            $album['days_left'] = max(0, $ttlDays - $elapsed);
+        }
+        unset($album);
+
+        $result['ttl_days']            = $ttlDays;
+        $result['categories']          = SettingsRepository::get()['gallery_categories'];
+        $result['private_dir_exposed'] = AutoBackupService::checkPrivateDirExposed();
         return new WP_REST_Response($result, 200);
     }
 
     /**
+     * Tải ảnh lên công khai (tối đa 10 ảnh/lần = 1 ALBUM, GuestGuard, nén WebP + thumbnail).
+     * R17: tạo album + ảnh + bản ghi submission trong cùng 1 Transaction với gallery_ids đầy đủ.
+     * R20: submitter_contact là tuỳ chọn.
+     */
+    public static function submitPublic(WP_REST_Request $request)
+    {
+        $isEditor = Capabilities::can(Capabilities::CAP_EDIT);
+        $files    = self::extractUploadedFiles($request->get_file_params());
+
+        if ($files === []) {
+            return Validator::invalid('files', __('Vui lòng chọn ít nhất một tệp ảnh để tải lên.', 'laca'));
+        }
+        if (count($files) > self::MAX_SUBMIT_FILES) {
+            return Validator::invalid(
+                'files',
+                sprintf(
+                    /* translators: %d: số ảnh tối đa mỗi lượt */
+                    __('Chỉ được tải tối đa %d ảnh mỗi lượt.', 'laca'),
+                    self::MAX_SUBMIT_FILES
+                )
+            );
+        }
+
+        $guardMeta = ['ip_hash' => GuestGuard::getIpHash(), 'captcha_score' => null];
+        if (!$isEditor) {
+            $guard = GuestGuard::verify('gallery_submit', $request, [
+                'rate_bucket' => 'photos',
+                'rate_weight' => count($files),
+            ]);
+            if ($guard instanceof WP_Error) {
+                return $guard;
+            }
+            $guardMeta = $guard;
+        }
+
+        $submitterName    = null;
+        $submitterContact = null;
+        $submitterNote    = null;
+        if (!$isEditor) {
+            $subCheck = SubmissionService::validateSubmitterMeta([
+                'submitter_name'    => $request->get_param('submitter_name'),
+                'submitter_contact' => $request->get_param('submitter_contact'),
+                'submitter_note'    => $request->get_param('submitter_note'),
+            ]);
+            if ($subCheck instanceof WP_Error) {
+                return $subCheck;
+            }
+            $submitterName    = $subCheck['submitter_name'];
+            $submitterContact = $subCheck['submitter_contact'];
+            $submitterNote    = $subCheck['submitter_note'];
+        }
+
+        $baseTitle = Validator::sanitizeSingleLine($request->get_param('title'), 'title', Validator::MAX_NAME, false);
+        if ($baseTitle instanceof WP_Error) {
+            return $baseTitle;
+        }
+        $description = Validator::sanitizeMultiLine($request->get_param('description'), 'description', Validator::MAX_NOTE, false);
+        if ($description instanceof WP_Error) {
+            return $description;
+        }
+        $category = Validator::sanitizeSingleLine($request->get_param('category'), 'category', 50, false);
+        if ($category instanceof WP_Error) {
+            return $category;
+        }
+        $manualDate = self::validateOptionalDate($request->get_param('taken_at') ?: $request->get_param('event_date'));
+        if ($manualDate instanceof WP_Error) {
+            return $manualDate;
+        }
+        $personIds = self::parsePersonIds($request->get_param('person_ids'));
+        if ($personIds instanceof WP_Error) {
+            return $personIds;
+        }
+
+        $bucket     = $isEditor ? 'gallery' : 'pending';
+        $status     = $isEditor ? GalleryRepository::STATUS_APPROVED : GalleryRepository::STATUS_PENDING;
+        $uid        = get_current_user_id();
+        $uploaded   = [];
+        $savedPaths = [];
+
+        foreach ($files as $idx => $f) {
+            $opt = MediaStorage::uploadOptimized($f, $bucket, [
+                'max_edge'   => 2048,
+                'thumb_edge' => 480,
+                'make_thumb' => true,
+            ]);
+            if ($opt instanceof WP_Error) {
+                foreach ($savedPaths as $p) {
+                    MediaStorage::deleteFile($p);
+                }
+                return $opt;
+            }
+            $savedPaths[] = $opt['path'];
+            if (!empty($opt['thumb_path']) && $opt['thumb_path'] !== $opt['path']) {
+                $savedPaths[] = $opt['thumb_path'];
+            }
+
+            $origBase  = pathinfo((string) ($f['name'] ?? ''), PATHINFO_FILENAME);
+            $itemTitle = ($baseTitle !== null && $baseTitle !== '')
+                ? (count($files) > 1 ? sprintf('%s (%d)', $baseTitle, $idx + 1) : $baseTitle)
+                : ($origBase !== '' ? mb_substr($origBase, 0, 120, 'UTF-8') : __('Ảnh tư liệu dòng họ', 'laca'));
+
+            $uploaded[] = [
+                'title' => $itemTitle,
+                'opt'   => $opt,
+            ];
+        }
+
+        $albumTitle = ($baseTitle !== null && $baseTitle !== '')
+            ? $baseTitle
+            : ($uploaded[0]['title'] ?? __('Album ảnh dòng họ', 'laca'));
+        $albumDate = $manualDate ?? ($uploaded[0]['opt']['taken_at'] ?? null);
+
+        $createdAlbum = null;
+        $createdItems = [];
+        $submissionId = null;
+
+        // R17: Đưa tạo album + ảnh + submission (kèm gallery_ids thật) vào cùng 1 Transaction
+        $tx = Transaction::run(static function () use (
+            $isEditor,
+            $uploaded,
+            $albumTitle,
+            $albumDate,
+            $description,
+            $category,
+            $manualDate,
+            $status,
+            $submitterName,
+            $submitterContact,
+            $submitterNote,
+            $guardMeta,
+            $personIds,
+            $uid,
+            &$createdAlbum,
+            &$createdItems,
+            &$submissionId
+        ) {
+            $albumId = wp_generate_uuid4();
+            $preIds  = array_map(static fn(): string => wp_generate_uuid4(), $uploaded);
+
+            if (!$isEditor) {
+                $subRow = SubmissionService::createPhotoSubmission($preIds, [
+                    'submitter_name'    => (string) $submitterName,
+                    'submitter_contact' => $submitterContact,
+                    'submitter_note'    => $submitterNote,
+                    'album_id'          => $albumId,
+                ], $guardMeta);
+                if ($subRow instanceof WP_Error) {
+                    return $subRow;
+                }
+                $submissionId = (string) ($subRow['id'] ?? '');
+            }
+
+            $albumRow = GalleryAlbumRepository::insert([
+                'id'                => $albumId,
+                'title'             => $albumTitle,
+                'description'       => $description,
+                'category'          => $category,
+                'event_date'        => $albumDate,
+                'status'            => $status,
+                'cover_id'          => $preIds[0] ?? null,
+                'submitter_name'    => $submitterName,
+                'submitter_contact' => $submitterContact,
+                'submitter_ip_hash' => !$isEditor ? ($guardMeta['ip_hash'] ?? null) : null,
+                'submission_id'     => $submissionId,
+            ], $uid);
+            if ($albumRow instanceof WP_Error) {
+                return $albumRow;
+            }
+            $createdAlbum = $albumRow;
+
+            foreach ($uploaded as $idx => $entry) {
+                $opt     = $entry['opt'];
+                $takenAt = $opt['taken_at'] ?? $manualDate;
+                $row     = GalleryRepository::insert([
+                    'id'                => $preIds[$idx],
+                    'album_id'          => $albumId,
+                    'sort_order'        => $idx,
+                    'title'             => $entry['title'],
+                    'description'       => $description,
+                    'storage_path'      => $opt['path'],
+                    'thumb_path'        => $opt['thumb_path'],
+                    'event_date'        => $takenAt,
+                    'taken_at'          => $takenAt,
+                    'status'            => $status,
+                    'category'          => $category,
+                    'width'             => $opt['width'],
+                    'height'            => $opt['height'],
+                    'bytes'             => $opt['bytes'],
+                    'submitter_name'    => $submitterName,
+                    'submitter_contact' => $submitterContact,
+                    'submission_id'     => $submissionId,
+                ], $uid);
+
+                if ($row instanceof WP_Error) {
+                    return $row;
+                }
+                if ($personIds !== []) {
+                    $tags = GalleryRepository::replaceTags((string) $row['id'], $personIds);
+                    if ($tags instanceof WP_Error) {
+                        return $tags;
+                    }
+                }
+                $createdItems[] = [
+                    'row'            => $row,
+                    'original_bytes' => $opt['original_bytes'],
+                    'bytes'          => $opt['bytes'],
+                ];
+            }
+            return true;
+        });
+
+        if ($tx instanceof WP_Error) {
+            foreach ($savedPaths as $p) {
+                MediaStorage::deleteFile($p);
+            }
+            return $tx;
+        }
+
+        $signingUid = $isEditor ? $uid : 0;
+        $isAdmin    = Capabilities::can(Capabilities::CAP_MANAGE);
+        $albumOut   = is_array($createdAlbum)
+            ? GalleryAlbumRepository::formatAlbumForApi(
+                $createdAlbum,
+                array_map(static fn(array $c): array => $c['row'], $createdItems),
+                [],
+                $signingUid,
+                $isAdmin
+            )
+            : null;
+
+        return new WP_REST_Response([
+            'status'        => $status,
+            'count'         => count($createdItems),
+            'album_id'      => is_array($createdAlbum) ? (string) $createdAlbum['id'] : null,
+            'album'         => $albumOut,
+            'submission_id' => $submissionId,
+            'items'         => array_map(
+                static fn(array $c): array => array_merge(
+                    GalleryRepository::formatForApi($c['row'], $personIds, $signingUid, $isAdmin),
+                    ['original_bytes' => $c['original_bytes']]
+                ),
+                $createdItems
+            ),
+        ], 201);
+    }
+
+    /**
+     * Duyệt hoặc từ chối album hoặc danh sách ảnh chờ duyệt (admin `giapha_manage`).
+     */
+    public static function moderate(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            $body = [];
+        }
+        $action = sanitize_key((string) ($body['action'] ?? ''));
+
+        if ($action === 'approve_album') {
+            $albumId = (string) ($body['album_id'] ?? '');
+            $dropIds = is_array($body['drop_image_ids'] ?? null) ? $body['drop_image_ids'] : [];
+            $edits   = is_array($body['edits'] ?? null) ? $body['edits'] : [];
+            return self::fromResult(GalleryModerationService::approveAlbum($albumId, $dropIds, $edits));
+        }
+
+        if ($action === 'reject_album') {
+            $albumId = (string) ($body['album_id'] ?? '');
+            return self::fromResult(GalleryModerationService::rejectAlbum($albumId));
+        }
+
+        $ids = is_array($body['ids'] ?? null) ? $body['ids'] : [];
+        if ($ids === [] && !empty($body['id']) && is_string($body['id'])) {
+            $ids = [$body['id']];
+        }
+
+        if ($action === 'approve') {
+            $edits = is_array($body['edits'] ?? null) ? $body['edits'] : [];
+            return self::fromResult(GalleryModerationService::approveMany($ids, $edits));
+        }
+
+        if ($action === 'reject') {
+            return self::fromResult(GalleryModerationService::rejectMany($ids));
+        }
+
+        return Validator::invalid('action', __('Hành động duyệt ảnh không hợp lệ.', 'laca'));
+    }
+
+    /**
+     * Tạo ảnh trực tiếp từ admin/editor (hỗ trợ gắn vào album_id có sẵn hoặc tạo album 1 ảnh).
+     *
      * @return WP_REST_Response|WP_Error
      */
     public static function create(WP_REST_Request $request)
@@ -110,7 +839,12 @@ final class GalleryController extends BaseController
             return $description;
         }
 
-        $eventDate = self::validateOptionalDate($request->get_param('event_date'));
+        $category = Validator::sanitizeSingleLine($request->get_param('category'), 'category', 50, false);
+        if ($category instanceof WP_Error) {
+            return $category;
+        }
+
+        $eventDate = self::validateOptionalDate($request->get_param('taken_at') ?: $request->get_param('event_date'));
         if ($eventDate instanceof WP_Error) {
             return $eventDate;
         }
@@ -120,18 +854,61 @@ final class GalleryController extends BaseController
             return $personIds;
         }
 
-        $relPath = MediaStorage::uploadImage($file, 'gallery', 2048, MediaStorage::MAX_BYTES);
-        if ($relPath instanceof WP_Error) {
-            return $relPath;
+        $targetAlbumId = trim((string) ($request->get_param('album_id') ?? ''));
+        if ($targetAlbumId !== '' && (!Validator::isUuid($targetAlbumId) || GalleryAlbumRepository::findById($targetAlbumId) === null)) {
+            return Validator::invalid('album_id', __('Album ảnh đích không tồn tại.', 'laca'));
         }
 
-        $uid = get_current_user_id();
-        $res = Transaction::run(static function () use ($title, $description, $eventDate, $relPath, $personIds, $uid) {
+        $opt = MediaStorage::uploadOptimized($file, 'gallery', [
+            'max_edge'   => 2048,
+            'thumb_edge' => 480,
+            'make_thumb' => true,
+        ]);
+        if ($opt instanceof WP_Error) {
+            return $opt;
+        }
+
+        $takenAt = $opt['taken_at'] ?? $eventDate;
+        $uid     = get_current_user_id();
+        $res     = Transaction::run(static function () use ($title, $description, $category, $takenAt, $opt, $personIds, $targetAlbumId, $uid) {
+            $photoId = wp_generate_uuid4();
+            $albumId = $targetAlbumId;
+            $order   = 0;
+
+            if ($albumId === '') {
+                $albumRow = GalleryAlbumRepository::insert([
+                    'title'       => $title,
+                    'description' => $description,
+                    'category'    => $category,
+                    'event_date'  => $takenAt,
+                    'status'      => GalleryAlbumRepository::STATUS_APPROVED,
+                    'cover_id'    => $photoId,
+                ], $uid);
+                if ($albumRow instanceof WP_Error) {
+                    return $albumRow;
+                }
+                $albumId = (string) $albumRow['id'];
+            } else {
+                global $wpdb;
+                $galTable = Schema::galleryTable();
+                $order    = ((int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(MAX(sort_order), -1) FROM {$galTable} WHERE album_id = %s", $albumId))) + 1;
+            }
+
             $inserted = GalleryRepository::insert([
+                'id'           => $photoId,
+                'album_id'     => $albumId,
+                'sort_order'   => $order,
                 'title'        => $title,
                 'description'  => $description,
-                'storage_path' => $relPath,
-                'event_date'   => $eventDate,
+                'storage_path' => $opt['path'],
+                'thumb_path'   => $opt['thumb_path'],
+                'event_date'   => $takenAt,
+                'taken_at'     => $takenAt,
+                'status'       => GalleryRepository::STATUS_APPROVED,
+                'category'     => $category,
+                'width'        => $opt['width'],
+                'height'       => $opt['height'],
+                'bytes'        => $opt['bytes'],
             ], $uid);
 
             if ($inserted instanceof WP_Error) {
@@ -147,12 +924,15 @@ final class GalleryController extends BaseController
         });
 
         if ($res instanceof WP_Error) {
-            MediaStorage::deleteFile($relPath);
+            MediaStorage::deleteFile($opt['path']);
+            if (!empty($opt['thumb_path']) && $opt['thumb_path'] !== $opt['path']) {
+                MediaStorage::deleteFile($opt['thumb_path']);
+            }
             return $res;
         }
 
         return new WP_REST_Response(
-            GalleryRepository::formatForApi($res['row'], $res['tags'], $uid),
+            GalleryRepository::formatForApi($res['row'], $res['tags'], $uid, Capabilities::can(Capabilities::CAP_MANAGE)),
             201
         );
     }
@@ -172,7 +952,10 @@ final class GalleryController extends BaseController
             return new WP_Error('giapha_not_found', __('Không tìm thấy ảnh trong thư viện.', 'laca'), ['status' => 404]);
         }
 
-        $body   = self::getJsonBody($request);
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
         $update = [];
 
         if (array_key_exists('title', $body)) {
@@ -191,11 +974,21 @@ final class GalleryController extends BaseController
             $update['description'] = $desc;
         }
 
-        if (array_key_exists('event_date', $body)) {
-            $eventDate = self::validateOptionalDate($body['event_date']);
+        if (array_key_exists('category', $body)) {
+            $cat = Validator::sanitizeSingleLine($body['category'], 'category', 50, false);
+            if ($cat instanceof WP_Error) {
+                return $cat;
+            }
+            $update['category'] = $cat;
+        }
+
+        if (array_key_exists('taken_at', $body) || array_key_exists('event_date', $body)) {
+            $rawDate   = array_key_exists('taken_at', $body) ? $body['taken_at'] : $body['event_date'];
+            $eventDate = self::validateOptionalDate($rawDate);
             if ($eventDate instanceof WP_Error) {
                 return $eventDate;
             }
+            $update['taken_at']   = $eventDate;
             $update['event_date'] = $eventDate;
         }
 
@@ -233,7 +1026,7 @@ final class GalleryController extends BaseController
         }
 
         return new WP_REST_Response(
-            GalleryRepository::formatForApi($res['row'], $res['tags'], get_current_user_id()),
+            GalleryRepository::formatForApi($res['row'], $res['tags'], get_current_user_id(), true),
             200
         );
     }
@@ -253,24 +1046,67 @@ final class GalleryController extends BaseController
             return new WP_Error('giapha_not_found', __('Không tìm thấy ảnh trong thư viện.', 'laca'), ['status' => 404]);
         }
 
-        $storagePath = isset($existing['storage_path']) && is_string($existing['storage_path'])
-            ? $existing['storage_path']
-            : null;
+        $storagePath = isset($existing['storage_path']) && is_string($existing['storage_path']) ? $existing['storage_path'] : null;
+        $thumbPath   = isset($existing['thumb_path']) && is_string($existing['thumb_path']) ? $existing['thumb_path'] : null;
+        $albumId     = isset($existing['album_id']) && is_string($existing['album_id']) ? $existing['album_id'] : '';
 
-        $res = Transaction::run(static function () use ($id) {
-            return GalleryRepository::delete($id);
+        $res = Transaction::run(static function () use ($id, $albumId) {
+            $ok = GalleryRepository::delete($id);
+            if ($ok && $albumId !== '') {
+                global $wpdb;
+                $galTable  = Schema::galleryTable();
+                $remaining = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$galTable} WHERE album_id = %s", $albumId));
+                if ($remaining === 0) {
+                    GalleryAlbumRepository::delete($albumId);
+                }
+            }
+            return $ok;
         });
 
         if ($res instanceof WP_Error) {
             return $res;
         }
 
-        // N2: Chỉ xoá file vật lý sau khi transaction đã commit thành công.
         if ($storagePath !== null && $storagePath !== '') {
             MediaStorage::deleteFile($storagePath);
         }
+        if ($thumbPath !== null && $thumbPath !== '' && $thumbPath !== $storagePath) {
+            MediaStorage::deleteFile($thumbPath);
+        }
 
         return new WP_REST_Response(['deleted' => true, 'id' => $id], 200);
+    }
+
+    /**
+     * Chuẩn hoá danh sách file tải lên từ cả `file` đơn lẫn `files[]` đa tệp.
+     *
+     * @param array<string, mixed> $fileParams
+     * @return array<int, array<string, mixed>>
+     */
+    private static function extractUploadedFiles(array $fileParams): array
+    {
+        $out = [];
+        if (isset($fileParams['files']) && is_array($fileParams['files'])) {
+            $raw = $fileParams['files'];
+            if (is_array($raw['name'] ?? null)) {
+                $count = count($raw['name']);
+                for ($i = 0; $i < $count; $i++) {
+                    $out[] = [
+                        'name'     => $raw['name'][$i] ?? '',
+                        'type'     => $raw['type'][$i] ?? '',
+                        'tmp_name' => $raw['tmp_name'][$i] ?? '',
+                        'error'    => $raw['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                        'size'     => $raw['size'][$i] ?? 0,
+                    ];
+                }
+            } elseif (!empty($raw['tmp_name'])) {
+                $out[] = $raw;
+            }
+        }
+        if ($out === [] && isset($fileParams['file']) && is_array($fileParams['file']) && !empty($fileParams['file']['tmp_name'])) {
+            $out[] = $fileParams['file'];
+        }
+        return $out;
     }
 
     /**

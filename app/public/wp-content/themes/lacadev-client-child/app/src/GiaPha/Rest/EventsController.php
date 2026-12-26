@@ -74,9 +74,10 @@ final class EventsController extends BaseController
 
     public static function index(): WP_REST_Response
     {
-        return new WP_REST_Response([
+        $response = new WP_REST_Response([
             'events' => EventRepository::findAll(),
         ], 200);
+        return self::maybeMarkOfflineCacheable($response);
     }
 
     /**

@@ -139,4 +139,110 @@ final class GenerationService
             return ['updated' => $updated];
         });
     }
+
+    /**
+     * Tự tính và đồng bộ lại số đời (`generation`) cho toàn bộ thành viên từ quan hệ cha-con & hôn nhân.
+     * Gọi nội bộ sau khi duyệt thành viên mới hoặc khôi phục từ lịch sử.
+     */
+    public static function syncAll(): int
+    {
+        global $wpdb;
+        $personsTable = Schema::personsTable();
+        $relsTable    = Schema::relationshipsTable();
+
+        $persons = $wpdb->get_results("SELECT id, generation, is_in_law FROM {$personsTable}", ARRAY_A);
+        $rels    = $wpdb->get_results("SELECT type, person_a, person_b FROM {$relsTable}", ARRAY_A);
+        if (!is_array($persons) || $persons === []) {
+            return 0;
+        }
+
+        $currentGen = [];
+        $isInLaw    = [];
+        foreach ($persons as $p) {
+            $pid              = (string) $p['id'];
+            $currentGen[$pid] = $p['generation'] !== null ? (int) $p['generation'] : null;
+            $isInLaw[$pid]    = (int) ($p['is_in_law'] ?? 0) === 1;
+        }
+
+        $childrenOf = [];
+        $parentsOf  = [];
+        $spousesOf  = [];
+        foreach (is_array($rels) ? $rels : [] as $r) {
+            $t  = (string) $r['type'];
+            $pa = (string) $r['person_a'];
+            $pb = (string) $r['person_b'];
+            if (!array_key_exists($pa, $currentGen) || !array_key_exists($pb, $currentGen)) {
+                continue;
+            }
+            if ($t === 'biological_child' || $t === 'adopted_child') {
+                $childrenOf[$pa][] = $pb;
+                $parentsOf[$pb][]  = $pa;
+            } elseif ($t === 'marriage') {
+                $spousesOf[$pa][] = $pb;
+                $spousesOf[$pb][] = $pa;
+            }
+        }
+
+        // Tìm gốc: người không có cha mẹ và không phải dâu/rể (nếu có vợ/chồng có cha mẹ thì chờ lan truyền).
+        $computed = [];
+        $queue    = [];
+        foreach (array_keys($currentGen) as $pid) {
+            if (!empty($parentsOf[$pid])) {
+                continue;
+            }
+            $spouseHasParent = false;
+            foreach ($spousesOf[$pid] ?? [] as $sp) {
+                if (!empty($parentsOf[$sp])) {
+                    $spouseHasParent = true;
+                    break;
+                }
+            }
+            if ($spouseHasParent && $isInLaw[$pid]) {
+                continue;
+            }
+            $base           = ($currentGen[$pid] !== null && $currentGen[$pid] >= 1) ? $currentGen[$pid] : 1;
+            $computed[$pid] = $base;
+            $queue[]        = $pid;
+        }
+
+        $head = 0;
+        $maxSteps = count($currentGen) * 10 + 100;
+        while ($head < count($queue) && $head < $maxSteps) {
+            $curr = $queue[$head++];
+            $g    = $computed[$curr];
+
+            foreach ($spousesOf[$curr] ?? [] as $sp) {
+                if (!isset($computed[$sp])) {
+                    $computed[$sp] = $g;
+                    $queue[]       = $sp;
+                }
+            }
+            foreach ($childrenOf[$curr] ?? [] as $child) {
+                $nextGen = $g + 1;
+                if (!isset($computed[$child]) || $nextGen > $computed[$child]) {
+                    $computed[$child] = $nextGen;
+                    $queue[]          = $child;
+                }
+            }
+        }
+
+        $updated = 0;
+        $now     = current_time('mysql', true);
+        foreach ($computed as $pid => $newGen) {
+            if ($currentGen[$pid] !== $newGen) {
+                $res = $wpdb->update(
+                    $personsTable,
+                    ['generation' => $newGen, 'updated_at' => $now],
+                    ['id' => $pid],
+                    ['%d', '%s'],
+                    ['%s']
+                );
+                if ($res !== false && $res > 0) {
+                    $updated++;
+                }
+            }
+        }
+
+        return $updated;
+    }
 }

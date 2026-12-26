@@ -16,7 +16,9 @@ use App\GiaPha\Auth\AccountStatus;
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
 use App\GiaPha\Models\SettingsRepository;
+use App\GiaPha\Security\GuestGuard;
 use App\GiaPha\Services\DataVersion;
+use App\GiaPha\Services\SubmissionService;
 use stdClass;
 use WP_Error;
 use WP_REST_Request;
@@ -54,20 +56,24 @@ final class BootstrapController extends BaseController
         $publicEnabled = PublicAccess::isEnabled();
 
         if (!is_user_logged_in()) {
-            $payload = [
-                'user'         => null,
-                'settings'     => $publicEnabled
+            $recaptcha = GuestGuard::getRecaptchaConfig();
+            $payload   = [
+                'user'                 => null,
+                'settings'             => $publicEnabled
                     ? SettingsRepository::getForApi()
                     : [
                         'introduction'  => '',
                         'kinship_terms' => new stdClass(),
                     ],
-                'data_version' => $publicEnabled ? DataVersion::get() : '',
+                'data_version'         => $publicEnabled ? DataVersion::get() : '',
+                'recaptcha_configured' => $recaptcha['configured'],
+                'recaptcha_site_key'   => $recaptcha['configured'] ? $recaptcha['site_key'] : '',
+                'pending_counts'       => null,
             ];
 
             $response = new WP_REST_Response($payload, 200);
             $response->header('Cache-Control', 'private, no-store');
-            return $response;
+            return self::maybeMarkOfflineCacheable($response);
         }
 
         $user     = wp_get_current_user();
@@ -76,7 +82,9 @@ final class BootstrapController extends BaseController
         $isActive = $status === AccountStatus::STATUS_ACTIVE;
         $canView  = $isActive || $publicEnabled;
 
-        $payload = [
+        $recaptcha = GuestGuard::getRecaptchaConfig();
+        $canManage = Capabilities::can(Capabilities::CAP_MANAGE, $userId);
+        $payload   = [
             'user' => [
                 'id'           => $userId,
                 'email'        => (string) $user->user_email,
@@ -92,7 +100,10 @@ final class BootstrapController extends BaseController
                     'introduction'  => '',
                     'kinship_terms' => new stdClass(),
                 ],
-            'data_version' => $canView ? DataVersion::get() : '',
+            'data_version'         => $canView ? DataVersion::get() : '',
+            'recaptcha_configured' => $recaptcha['configured'],
+            'recaptcha_site_key'   => $recaptcha['configured'] ? $recaptcha['site_key'] : '',
+            'pending_counts'       => $canManage ? SubmissionService::pendingCounts() : null,
         ];
 
         $response = new WP_REST_Response($payload, 200);

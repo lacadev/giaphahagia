@@ -19,6 +19,7 @@ namespace App\GiaPha\Services;
 use App\GiaPha\Database\Schema;
 use App\GiaPha\Database\Transaction;
 use App\GiaPha\Models\EventRepository;
+use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\GalleryRepository;
 use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
@@ -72,9 +73,11 @@ final class DataTransferService
                 'birth_year'        => $row['birth_year'] !== null ? (int) $row['birth_year'] : null,
                 'birth_month'       => $row['birth_month'] !== null ? (int) $row['birth_month'] : null,
                 'birth_day'         => $row['birth_day'] !== null ? (int) $row['birth_day'] : null,
+                'birth_time'        => Validator::formatTimeShort(isset($row['birth_time']) ? (string) $row['birth_time'] : null),
                 'death_year'        => $row['death_year'] !== null ? (int) $row['death_year'] : null,
                 'death_month'       => $row['death_month'] !== null ? (int) $row['death_month'] : null,
                 'death_day'         => $row['death_day'] !== null ? (int) $row['death_day'] : null,
+                'death_time'        => Validator::formatTimeShort(isset($row['death_time']) ? (string) $row['death_time'] : null),
                 'death_lunar_year'  => $row['death_lunar_year'] !== null ? (int) $row['death_lunar_year'] : null,
                 'death_lunar_month' => $row['death_lunar_month'] !== null ? (int) $row['death_lunar_month'] : null,
                 'death_lunar_day'   => $row['death_lunar_day'] !== null ? (int) $row['death_lunar_day'] : null,
@@ -86,6 +89,12 @@ final class DataTransferService
                 'avatar_url'        => null,
                 'note'              => $row['note'] !== null ? (string) $row['note'] : null,
                 'burial_place'      => $row['burial_place'] !== null ? (string) $row['burial_place'] : null,
+                'grave_area'        => isset($row['grave_area']) && $row['grave_area'] !== null ? (string) $row['grave_area'] : null,
+                'grave_row'         => isset($row['grave_row']) && $row['grave_row'] !== null ? (string) $row['grave_row'] : null,
+                'grave_number'      => isset($row['grave_number']) && $row['grave_number'] !== null ? (string) $row['grave_number'] : null,
+                'grave_lat'         => isset($row['grave_lat']) && $row['grave_lat'] !== null ? (float) $row['grave_lat'] : null,
+                'grave_lng'         => isset($row['grave_lng']) && $row['grave_lng'] !== null ? (float) $row['grave_lng'] : null,
+                'grave_photo_url'   => null,
                 'created_at'        => Validator::formatUtcIso(isset($row['created_at']) ? (string) $row['created_at'] : null),
                 'updated_at'        => Validator::formatUtcIso(isset($row['updated_at']) ? (string) $row['updated_at'] : null),
             ];
@@ -130,6 +139,22 @@ final class DataTransferService
             }
         }
 
+        $albumRows = GalleryAlbumRepository::findAllRaw();
+        $albums    = [];
+        foreach ($albumRows as $a) {
+            $albums[] = [
+                'id'          => (string) $a['id'],
+                'title'       => (string) $a['title'],
+                'description' => isset($a['description']) && $a['description'] !== null ? (string) $a['description'] : null,
+                'category'    => isset($a['category']) && $a['category'] !== null ? (string) $a['category'] : null,
+                'event_date'  => isset($a['event_date']) && $a['event_date'] !== null ? (string) $a['event_date'] : null,
+                'status'      => (string) ($a['status'] ?? 'approved'),
+                'cover_id'    => isset($a['cover_id']) && $a['cover_id'] !== null ? (string) $a['cover_id'] : null,
+                'created_at'  => Validator::formatUtcIso(isset($a['created_at']) ? (string) $a['created_at'] : null),
+                'updated_at'  => Validator::formatUtcIso(isset($a['updated_at']) ? (string) $a['updated_at'] : null),
+            ];
+        }
+
         return [
             'version'                => self::BACKUP_VERSION,
             'timestamp'              => gmdate('Y-m-d\TH:i:s\Z'),
@@ -137,6 +162,7 @@ final class DataTransferService
             'relationships'          => $relationships,
             'person_details_private' => $privates,
             'custom_events'          => $events,
+            'gallery_albums'         => $albums,
             'gallery_item_persons'   => array_map(
                 static fn(array $t): array => [
                     'gallery_item_id' => (string) $t['gallery_item_id'],
@@ -167,7 +193,7 @@ final class DataTransferService
 
         $orphanAvatars = [];
 
-        $counts = Transaction::run(static function () use ($parsed, &$orphanAvatars) {
+        $counts = Transaction::run(static function () use ($parsed, $payload, &$orphanAvatars) {
             global $wpdb;
 
             $personsTable = Schema::personsTable();
@@ -267,6 +293,30 @@ final class DataTransferService
                 }
             }
 
+            // Khôi phục metadata album ảnh (nếu có trong bản sao lưu v1.2.0+) mà không xoá ảnh thật đang có trên đĩa.
+            if (isset($payload['gallery_albums']) && is_array($payload['gallery_albums'])) {
+                $albumsTable = Schema::galleryAlbumsTable();
+                foreach ($payload['gallery_albums'] as $al) {
+                    if (!is_array($al) || empty($al['id']) || !Validator::isUuid((string) $al['id'])) {
+                        continue;
+                    }
+                    $aid = (string) $al['id'];
+                    if (GalleryAlbumRepository::findById($aid) === null) {
+                        $wpdb->insert($albumsTable, [
+                            'id'          => $aid,
+                            'title'       => mb_substr((string) ($al['title'] ?? __('Album ảnh dòng họ', 'laca')), 0, 200, 'UTF-8'),
+                            'description' => isset($al['description']) && is_string($al['description']) ? $al['description'] : null,
+                            'category'    => isset($al['category']) && is_string($al['category']) ? mb_substr($al['category'], 0, 50, 'UTF-8') : null,
+                            'event_date'  => isset($al['event_date']) && is_string($al['event_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $al['event_date']) ? $al['event_date'] : null,
+                            'status'      => in_array($al['status'] ?? '', ['approved', 'pending', 'rejected'], true) ? (string) $al['status'] : 'approved',
+                            'cover_id'    => isset($al['cover_id']) && is_string($al['cover_id']) && Validator::isUuid($al['cover_id']) ? $al['cover_id'] : null,
+                            'created_at'  => Validator::parseIsoToMysqlUtc(isset($al['created_at']) ? (string) $al['created_at'] : null) ?? gmdate('Y-m-d H:i:s'),
+                            'updated_at'  => Validator::parseIsoToMysqlUtc(isset($al['updated_at']) ? (string) $al['updated_at'] : null) ?? gmdate('Y-m-d H:i:s'),
+                        ]);
+                    }
+                }
+            }
+
             // Gom avatar mồ côi của người không còn tồn tại để xoá sau commit.
             foreach ($existingAvatars as $oldPid => $oldPath) {
                 if (!isset($restoredIdSet[$oldPid])) {
@@ -274,14 +324,16 @@ final class DataTransferService
                 }
             }
 
-            DataVersion::bump();
-
-            return [
+            $summaryCounts = [
                 'persons'                => count($parsed['persons']),
                 'relationships'          => count($parsed['relationships']),
                 'person_details_private' => count($parsed['person_details_private']),
                 'custom_events'          => count($parsed['custom_events']),
             ];
+            AuditLog::record('tree', 'restore-backup', 'restore', null, $summaryCounts, 'import');
+            DataVersion::bump();
+
+            return $summaryCounts;
         });
 
         if ($counts instanceof WP_Error) {
@@ -343,14 +395,16 @@ final class DataTransferService
                 }
             }
 
-            DataVersion::bump();
-
-            return [
+            $appendCounts = [
                 'persons'                => count($parsed['persons']),
                 'relationships'          => count($parsed['relationships']),
                 'person_details_private' => count($parsed['person_details_private']),
                 'custom_events'          => count($parsed['custom_events']),
             ];
+            AuditLog::record('tree', 'append-import', 'create', null, $appendCounts, 'import');
+            DataVersion::bump();
+
+            return $appendCounts;
         });
     }
 
@@ -591,10 +645,11 @@ final class DataTransferService
             }
 
             $coalesceCols = [
-                'birth_year', 'birth_month', 'birth_day',
-                'death_year', 'death_month', 'death_day',
+                'birth_year', 'birth_month', 'birth_day', 'birth_time',
+                'death_year', 'death_month', 'death_day', 'death_time',
                 'death_lunar_year', 'death_lunar_month', 'death_lunar_day',
                 'birth_order', 'generation', 'burial_place',
+                'grave_area', 'grave_row', 'grave_number', 'grave_lat', 'grave_lng',
             ];
             $updateData = [
                 'other_names' => $newOtherNames,
@@ -652,6 +707,15 @@ final class DataTransferService
             // 6. Xoá $drop.
             $wpdb->delete($personsTable, ['id' => $dropId], ['%s']);
 
+            $mergeSummary = [
+                'keep_id'               => $keepId,
+                'drop_id'               => $dropId,
+                'relationships_moved'   => $moved,
+                'relationships_dropped' => $droppedPair + $droppedDuplicate,
+                'details_fields_filled' => $detailsFields,
+                'person_fields_filled'  => $personFields,
+            ];
+            AuditLog::record('person', $keepId, 'merge', ['drop_person' => $dropRow], $mergeSummary, 'app');
             DataVersion::bump();
 
             return [

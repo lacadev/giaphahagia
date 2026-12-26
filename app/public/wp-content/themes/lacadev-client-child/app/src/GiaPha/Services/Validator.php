@@ -265,6 +265,48 @@ final class Validator
             }
         }
 
+        // Giờ sinh / giờ mất (GP-08)
+        foreach (['birth_time', 'death_time'] as $timeField) {
+            if (array_key_exists($timeField, $input)) {
+                $val = self::validateOptionalTime($input[$timeField], $timeField);
+                if ($val instanceof WP_Error) {
+                    return $val;
+                }
+                $person[$timeField] = $val;
+            }
+        }
+
+        // Mộ phần (GP-08)
+        $graveTextSpecs = [
+            'grave_area'   => 200,
+            'grave_row'    => 50,
+            'grave_number' => 50,
+        ];
+        foreach ($graveTextSpecs as $gField => $gMax) {
+            if (array_key_exists($gField, $input)) {
+                $val = self::sanitizeSingleLine($input[$gField], $gField, $gMax, false);
+                if ($val instanceof WP_Error) {
+                    return $val;
+                }
+                $person[$gField] = $val;
+            }
+        }
+
+        if (array_key_exists('grave_lat', $input)) {
+            $lat = self::validateOptionalCoord($input['grave_lat'], 'grave_lat', -90.0, 90.0);
+            if ($lat instanceof WP_Error) {
+                return $lat;
+            }
+            $person['grave_lat'] = $lat;
+        }
+        if (array_key_exists('grave_lng', $input)) {
+            $lng = self::validateOptionalCoord($input['grave_lng'], 'grave_lng', -180.0, 180.0);
+            if ($lng instanceof WP_Error) {
+                return $lng;
+            }
+            $person['grave_lng'] = $lng;
+        }
+
         $result = ['person' => $person];
 
         if ($includePrivate) {
@@ -431,6 +473,91 @@ final class Validator
         }
 
         return $out;
+    }
+
+    /**
+     * Validate giờ tuỳ chọn dạng HH:MM hoặc HH:MM:SS, trả về HH:MM:SS (cho MySQL TIME) hoặc null.
+     *
+     * @param mixed $value
+     * @return string|null|WP_Error
+     */
+    public static function validateOptionalTime($value, string $field)
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value)) {
+            return self::invalid($field, __('Giờ không đúng định dạng HH:MM.', 'laca'));
+        }
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (!preg_match('/^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/', $trimmed, $m)) {
+            return self::invalid($field, __('Giờ không hợp lệ (định dạng HH:MM từ 00:00 đến 23:59).', 'laca'));
+        }
+        $hh = sprintf('%02d', (int) $m[1]);
+        $mm = $m[2];
+        $ss = $m[3] ?? '00';
+        return "{$hh}:{$mm}:{$ss}";
+    }
+
+    /**
+     * Chuẩn hoá TIME từ MySQL (HH:MM:SS) thành HH:MM cho API/UI.
+     */
+    public static function formatTimeShort(?string $time): ?string
+    {
+        if ($time === null || trim($time) === '') {
+            return null;
+        }
+        if (preg_match('/^(\d{2}):(\d{2})/', trim($time), $m)) {
+            return $m[1] . ':' . $m[2];
+        }
+        return null;
+    }
+
+    /**
+     * Validate toạ độ vĩ độ / kinh độ (DECIMAL(10,7)).
+     *
+     * @param mixed $value
+     * @return string|null|WP_Error
+     */
+    public static function validateOptionalCoord($value, string $field, float $min, float $max)
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_bool($value) || (!is_numeric($value))) {
+            return self::invalid($field, __('Toạ độ không hợp lệ.', 'laca'));
+        }
+        $num = (float) $value;
+        if (!is_finite($num) || $num < $min || $num > $max) {
+            return self::invalid($field, __('Toạ độ nằm ngoài phạm vi cho phép.', 'laca'));
+        }
+        return number_format($num, 7, '.', '');
+    }
+
+    /**
+     * Chuẩn hoá chuỗi tìm kiếm không dấu (kể cả đ/Đ → d), viết thường, gọn khoảng trắng.
+     */
+    public static function normalizeSearchText(?string $fullName, ?string $otherNames = null): string
+    {
+        $combined = trim(implode(' ', array_filter([$fullName ?? '', $otherNames ?? ''], static fn($v): bool => trim($v) !== '')));
+        if ($combined === '') {
+            return '';
+        }
+        $ascii = str_replace(['đ', 'Đ'], ['d', 'd'], $combined);
+        if (function_exists('remove_accents')) {
+            $ascii = remove_accents($ascii);
+        } elseif (class_exists('Normalizer')) {
+            $ascii = \Normalizer::normalize($ascii, \Normalizer::FORM_D);
+            if (is_string($ascii)) {
+                $ascii = (string) preg_replace('/\p{Mn}+/u', '', $ascii);
+            }
+        }
+        $ascii = mb_strtolower((string) $ascii, 'UTF-8');
+        $ascii = (string) preg_replace('/\s+/u', ' ', $ascii);
+        return trim($ascii);
     }
 
     public static function formatUtcIso(?string $mysqlDatetime): ?string

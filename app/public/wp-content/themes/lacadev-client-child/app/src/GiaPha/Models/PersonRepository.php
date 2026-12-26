@@ -43,9 +43,11 @@ final class PersonRepository
         'birth_year',
         'birth_month',
         'birth_day',
+        'birth_time',
         'death_year',
         'death_month',
         'death_day',
+        'death_time',
         'death_lunar_year',
         'death_lunar_month',
         'death_lunar_day',
@@ -57,6 +59,13 @@ final class PersonRepository
         'avatar_path',
         'note',
         'burial_place',
+        'grave_area',
+        'grave_row',
+        'grave_number',
+        'grave_lat',
+        'grave_lng',
+        'grave_photo_path',
+        'search_text',
     ];
 
     /**
@@ -142,15 +151,24 @@ final class PersonRepository
      * @param array<string, mixed> $data
      * @return array<string, mixed>|WP_Error
      */
-    public static function insert(array $data)
+    public static function insert(array $data, ?string $forcedId = null)
     {
         global $wpdb;
 
         $table = Schema::personsTable();
         $now   = current_time('mysql', true);
-        $id    = isset($data['id']) && Validator::isUuid($data['id'])
-            ? (string) $data['id']
-            : wp_generate_uuid4();
+        $id    = ($forcedId !== null && Validator::isUuid($forcedId))
+            ? $forcedId
+            : (isset($data['id']) && Validator::isUuid($data['id'])
+                ? (string) $data['id']
+                : wp_generate_uuid4());
+
+        if (!array_key_exists('search_text', $data)) {
+            $data['search_text'] = Validator::normalizeSearchText(
+                isset($data['full_name']) ? (string) $data['full_name'] : null,
+                isset($data['other_names']) ? (string) $data['other_names'] : null
+            );
+        }
 
         $columns      = ['id', 'created_at', 'updated_at'];
         $placeholders = ['%s', '%s', '%s'];
@@ -203,6 +221,17 @@ final class PersonRepository
         $now    = current_time('mysql', true);
         $sets   = ['updated_at = %s'];
         $values = [$now];
+
+        if ((array_key_exists('full_name', $data) || array_key_exists('other_names', $data)) && !array_key_exists('search_text', $data)) {
+            $current = self::findById($id);
+            $fn      = array_key_exists('full_name', $data)
+                ? (string) ($data['full_name'] ?? '')
+                : (string) ($current['full_name'] ?? '');
+            $on      = array_key_exists('other_names', $data)
+                ? (isset($data['other_names']) ? (string) $data['other_names'] : null)
+                : (isset($current['other_names']) ? (string) $current['other_names'] : null);
+            $data['search_text'] = Validator::normalizeSearchText($fn, $on);
+        }
 
         foreach (self::ALLOWED_WRITE_COLUMNS as $col) {
             if (!array_key_exists($col, $data)) {
@@ -276,6 +305,31 @@ final class PersonRepository
     }
 
     /**
+     * Cập nhật lại cột search_text cho toàn bộ thành viên hiện có (phục vụ `wp giapha reindex`).
+     */
+    public static function reindexAllSearchText(): int
+    {
+        global $wpdb;
+        $table = Schema::personsTable();
+        $rows  = $wpdb->get_results("SELECT id, full_name, other_names FROM {$table}", ARRAY_A);
+        if (!is_array($rows)) {
+            return 0;
+        }
+        $count = 0;
+        foreach ($rows as $row) {
+            $st = Validator::normalizeSearchText(
+                isset($row['full_name']) ? (string) $row['full_name'] : null,
+                isset($row['other_names']) ? (string) $row['other_names'] : null
+            );
+            $ok = $wpdb->update($table, ['search_text' => $st], ['id' => (string) $row['id']], ['%s'], ['%s']);
+            if ($ok !== false) {
+                $count++;
+            }
+        }
+        return $count;
+    }
+
+    /**
      * Chuẩn hoá 1 dòng DB thành object Person khớp types/index.ts của upstream.
      * Private fields CHỈ được gộp vào khi $private !== null (tức đã kiểm cap giapha_manage).
      *
@@ -283,8 +337,12 @@ final class PersonRepository
      * @param array<string, mixed>|null $private
      * @return array<string, mixed>
      */
-    public static function formatForApi(array $row, ?array $private = null, ?string $avatarUrl = null): array
-    {
+    public static function formatForApi(
+        array $row,
+        ?array $private = null,
+        ?string $avatarUrl = null,
+        ?string $gravePhotoUrl = null
+    ): array {
         $person = [
             'id'                => (string) $row['id'],
             'full_name'         => (string) $row['full_name'],
@@ -292,9 +350,11 @@ final class PersonRepository
             'birth_year'        => self::toNullableInt($row['birth_year'] ?? null),
             'birth_month'       => self::toNullableInt($row['birth_month'] ?? null),
             'birth_day'         => self::toNullableInt($row['birth_day'] ?? null),
+            'birth_time'        => Validator::formatTimeShort(isset($row['birth_time']) ? (string) $row['birth_time'] : null),
             'death_year'        => self::toNullableInt($row['death_year'] ?? null),
             'death_month'       => self::toNullableInt($row['death_month'] ?? null),
             'death_day'         => self::toNullableInt($row['death_day'] ?? null),
+            'death_time'        => Validator::formatTimeShort(isset($row['death_time']) ? (string) $row['death_time'] : null),
             'death_lunar_year'  => self::toNullableInt($row['death_lunar_year'] ?? null),
             'death_lunar_month' => self::toNullableInt($row['death_lunar_month'] ?? null),
             'death_lunar_day'   => self::toNullableInt($row['death_lunar_day'] ?? null),
@@ -306,6 +366,12 @@ final class PersonRepository
             'avatar_url'        => $avatarUrl,
             'note'              => self::toNullableString($row['note'] ?? null),
             'burial_place'      => self::toNullableString($row['burial_place'] ?? null),
+            'grave_area'        => self::toNullableString($row['grave_area'] ?? null),
+            'grave_row'         => self::toNullableString($row['grave_row'] ?? null),
+            'grave_number'      => self::toNullableString($row['grave_number'] ?? null),
+            'grave_lat'         => self::toNullableFloat($row['grave_lat'] ?? null),
+            'grave_lng'         => self::toNullableFloat($row['grave_lng'] ?? null),
+            'grave_photo_url'   => $gravePhotoUrl,
             'created_at'        => Validator::formatUtcIso(isset($row['created_at']) ? (string) $row['created_at'] : null),
             'updated_at'        => Validator::formatUtcIso(isset($row['updated_at']) ? (string) $row['updated_at'] : null),
         ];
@@ -317,6 +383,17 @@ final class PersonRepository
         }
 
         return $person;
+    }
+
+    /**
+     * @param mixed $value
+     */
+    private static function toNullableFloat($value): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        return (float) $value;
     }
 
     /**

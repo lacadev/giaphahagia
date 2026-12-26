@@ -60,6 +60,26 @@ final class RelationshipRepository
     }
 
     /**
+     * Lấy mọi mối quan hệ liên quan đến 1 thành viên (phục vụ AuditLog khi xoá để khôi phục được).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function findByPersonId(string $personId): array
+    {
+        global $wpdb;
+        $table = Schema::relationshipsTable();
+        $rows  = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$table} WHERE person_a = %s OR person_b = %s ORDER BY created_at ASC, id ASC",
+                $personId,
+                $personId
+            ),
+            ARRAY_A
+        );
+        return is_array($rows) ? $rows : [];
+    }
+
+    /**
      * Kiểm tra quan hệ trùng. Với 'marriage', kiểm tra cả 2 chiều (A-B và B-A) như upstream.
      */
     public static function existsDuplicate(string $type, string $personA, string $personB): bool

@@ -95,7 +95,9 @@ final class EventRepository
             return new WP_Error('giapha_server', __('Không thể tạo sự kiện.', 'laca'), ['status' => 500]);
         }
 
-        return self::findById($id) ?? $row;
+        $created = self::findById($id) ?? $row;
+        \App\GiaPha\Services\AuditLog::record('event', $id, 'create', null, $created, 'app');
+        return $created;
     }
 
     /**
@@ -118,9 +120,9 @@ final class EventRepository
             }
         }
 
+        $before = self::findById($id);
         if ($update === []) {
-            $existing = self::findById($id);
-            return $existing ?? new WP_Error('giapha_not_found', __('Không tìm thấy sự kiện.', 'laca'), ['status' => 404]);
+            return $before ?? new WP_Error('giapha_not_found', __('Không tìm thấy sự kiện.', 'laca'), ['status' => 404]);
         }
 
         $update['updated_at'] = gmdate('Y-m-d H:i:s');
@@ -135,6 +137,9 @@ final class EventRepository
         }
 
         $row = self::findById($id);
+        if ($row !== null) {
+            \App\GiaPha\Services\AuditLog::record('event', $id, 'update', $before, $row, 'app');
+        }
         return $row ?? new WP_Error('giapha_not_found', __('Không tìm thấy sự kiện.', 'laca'), ['status' => 404]);
     }
 
@@ -146,12 +151,17 @@ final class EventRepository
         global $wpdb;
         $table = Schema::eventsTable();
 
+        $before  = self::findById($id);
         $deleted = $wpdb->delete($table, ['id' => $id], ['%s']);
         if ($deleted === false) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
                 error_log('[giapha] EventRepository::delete error: ' . $wpdb->last_error);
             }
             return new WP_Error('giapha_server', __('Không thể xoá sự kiện.', 'laca'), ['status' => 500]);
+        }
+
+        if ($deleted > 0) {
+            \App\GiaPha\Services\AuditLog::record('event', $id, 'delete', $before, null, 'app');
         }
 
         return $deleted > 0;

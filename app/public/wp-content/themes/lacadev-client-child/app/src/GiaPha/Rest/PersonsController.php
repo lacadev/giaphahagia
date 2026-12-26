@@ -57,6 +57,21 @@ final class PersonsController extends BaseController
             ],
         ]);
 
+        register_rest_route(self::REST_NAMESPACE, '/persons/(?P<id>' . self::UUID_PATTERN . ')/grave-photo', [
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'uploadGravePhoto'],
+                'permission_callback' => [self::class, 'requireEdit'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+            [
+                'methods'             => WP_REST_Server::DELETABLE,
+                'callback'            => [self::class, 'deleteGravePhoto'],
+                'permission_callback' => [self::class, 'requireEdit'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+        ]);
+
         register_rest_route(self::REST_NAMESPACE, '/persons/(?P<id>' . self::UUID_PATTERN . ')', [
             [
                 'methods'             => WP_REST_Server::READABLE,
@@ -93,7 +108,11 @@ final class PersonsController extends BaseController
     {
         $id             = (string) $request->get_param('id');
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
-        return self::respond(MemberService::getPerson($id, $includePrivate), 200);
+        $res            = self::respond(MemberService::getPerson($id, $includePrivate), 200);
+        if ($res instanceof WP_REST_Response) {
+            return self::maybeMarkOfflineCacheable($res);
+        }
+        return $res;
     }
 
     /**
@@ -159,6 +178,31 @@ final class PersonsController extends BaseController
         $id             = (string) $request->get_param('id');
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::deleteAvatar($id, $includePrivate), 200);
+    }
+
+    /**
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function uploadGravePhoto(WP_REST_Request $request)
+    {
+        $files = $request->get_file_params();
+        $file  = $files['file'] ?? $files['photo'] ?? null;
+        if (!is_array($file)) {
+            return Validator::invalid('file', __('Vui lòng chọn tệp ảnh mộ phần để tải lên.', 'laca'));
+        }
+        $id             = (string) $request->get_param('id');
+        $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
+        return self::respond(MemberService::uploadGravePhoto($id, $file, $includePrivate), 200);
+    }
+
+    /**
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function deleteGravePhoto(WP_REST_Request $request)
+    {
+        $id             = (string) $request->get_param('id');
+        $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
+        return self::respond(MemberService::deleteGravePhoto($id, $includePrivate), 200);
     }
 
     /**

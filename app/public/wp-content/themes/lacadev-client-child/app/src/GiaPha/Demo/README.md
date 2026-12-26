@@ -43,3 +43,5 @@ Phạm vi `--chi-gia-pha` sẽ gỡ:
 
 ## Lưu ý về thành viên tự thêm ngoài dữ liệu mẫu
 Những thành viên do quản trị viên tự thêm tay (không nằm trong `giapha_demo_manifest`, ví dụ cụ **Hà Duy An**) **sẽ được giữ lại** khi gỡ dữ liệu mẫu. Tuy nhiên, mọi mối quan hệ nối trực tiếp giữa thành viên đó với các thành viên mẫu (ví dụ quan hệ cha–con với **Hà Văn Tổ** mẫu) sẽ bị gỡ theo khi thành viên mẫu bị xoá — cần nối lại với dữ liệu thật sau khi nhập.
+
+> Xem thêm danh mục vận hành production đầy đủ (rule Nginx chặn `uploads/giapha-private`, 2FA, reCAPTCHA, system cron, giám sát uptime) tại `doc/GIAPHA-PRODUCTION.md`.

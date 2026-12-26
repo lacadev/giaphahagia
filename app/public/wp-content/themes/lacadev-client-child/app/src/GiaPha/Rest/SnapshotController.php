@@ -36,12 +36,14 @@ final class SnapshotController extends BaseController
 
     public static function handle(WP_REST_Request $request): WP_REST_Response
     {
-        $canManage = Capabilities::can(Capabilities::CAP_MANAGE);
-        $scope     = $canManage ? 'private' : 'basic';
-        $version   = DataVersion::get();
-        $userId    = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
-        $sigDay    = gmdate('Y-m-d', strtotime('+1 day'));
-        $etag      = DataVersion::buildEtag($version, $scope, $userId, $sigDay);
+        $canManage  = Capabilities::can(Capabilities::CAP_MANAGE);
+        $maskLiving = \App\GiaPha\Services\PrivacyFilter::shouldMaskLiving();
+        $scope      = $canManage ? 'private' : 'basic';
+        $version    = DataVersion::get();
+        $userId     = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
+        $sigDay     = gmdate('Y-m-d', strtotime('+1 day'));
+        $etagScope  = $maskLiving ? "{$scope}-masked" : $scope;
+        $etag       = DataVersion::buildEtag($version, $etagScope, $userId, $sigDay);
 
         $ifNoneMatch = $request->get_header('if_none_match');
         if (is_string($ifNoneMatch) && self::etagMatches($ifNoneMatch, $etag)) {
@@ -81,9 +83,12 @@ final class SnapshotController extends BaseController
                     'current_residence' => null,
                 ];
             }
-            $avatarPath = isset($row['avatar_path']) && is_string($row['avatar_path']) ? $row['avatar_path'] : null;
-            $avatarUrl  = MediaStorage::signUrl($avatarPath, $userId);
-            $persons[]  = PersonRepository::formatForApi($row, $private, $avatarUrl);
+            $avatarPath    = isset($row['avatar_path']) && is_string($row['avatar_path']) ? $row['avatar_path'] : null;
+            $avatarUrl     = MediaStorage::signUrl($avatarPath, $userId);
+            $gravePath     = isset($row['grave_photo_path']) && is_string($row['grave_photo_path']) ? $row['grave_photo_path'] : null;
+            $gravePhotoUrl = MediaStorage::signUrl($gravePath, $userId);
+            $formatted     = PersonRepository::formatForApi($row, $private, $avatarUrl, $gravePhotoUrl);
+            $persons[]     = $maskLiving ? \App\GiaPha\Services\PrivacyFilter::maskPerson($formatted) : $formatted;
         }
 
         $relationships = [];
@@ -99,7 +104,7 @@ final class SnapshotController extends BaseController
         $response->header('ETag', $etag);
         $response->header('Cache-Control', 'private, no-cache');
 
-        return $response;
+        return self::maybeMarkOfflineCacheable($response);
     }
 
     private static function etagMatches(string $header, string $expectedEtag): bool

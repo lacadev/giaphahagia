@@ -16,3 +16,6 @@ app/public/wp-content/themes/lacadev-client/tools/release/*.keypair
 app/public/wp-content/laca-block-library/
 laca-sync.yml
 
+
+# Gia pha auto backups (private data)
+/app/giapha-backups/

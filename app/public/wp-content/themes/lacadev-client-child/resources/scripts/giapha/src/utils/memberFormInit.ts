@@ -7,14 +7,21 @@ export interface MemberFormInitialValues {
   birthYear: number | ''
   birthMonth: number | ''
   birthDay: number | ''
+  birthTime: string
   deathYear: number | ''
   deathMonth: number | ''
   deathDay: number | ''
+  deathTime: string
   deathLunarYear: number | ''
   deathLunarMonth: number | ''
   deathLunarDay: number | ''
   isDeceased: boolean
   burialPlace: string
+  graveArea: string
+  graveRow: string
+  graveNumber: string
+  graveLat: string
+  graveLng: string
   isInLaw: boolean
   birthOrder: number | ''
   note: string
@@ -34,14 +41,31 @@ export function getMemberFormInitialValues(
     birthYear: initialData?.birth_year || '',
     birthMonth: initialData?.birth_month || '',
     birthDay: initialData?.birth_day || '',
+    birthTime: initialData?.birth_time
+      ? initialData.birth_time.slice(0, 5)
+      : '',
     deathYear: initialData?.death_year || '',
     deathMonth: initialData?.death_month || '',
     deathDay: initialData?.death_day || '',
+    deathTime: initialData?.death_time
+      ? initialData.death_time.slice(0, 5)
+      : '',
     deathLunarYear: initialData?.death_lunar_year || '',
     deathLunarMonth: initialData?.death_lunar_month || '',
     deathLunarDay: initialData?.death_lunar_day || '',
     isDeceased: initialData?.is_deceased || false,
     burialPlace: initialData?.burial_place ?? '',
+    graveArea: initialData?.grave_area ?? '',
+    graveRow: initialData?.grave_row ?? '',
+    graveNumber: initialData?.grave_number ?? '',
+    graveLat:
+      typeof initialData?.grave_lat === 'number'
+        ? String(initialData.grave_lat)
+        : '',
+    graveLng:
+      typeof initialData?.grave_lng === 'number'
+        ? String(initialData.grave_lng)
+        : '',
     isInLaw: initialData?.is_in_law || false,
     birthOrder: initialData?.birth_order || '',
     note: initialData?.note || '',

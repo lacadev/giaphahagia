@@ -1,9 +1,11 @@
 'use client'
 
+import { __, sprintf } from '@wordpress/i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import { Download, FileImage, FileText, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import config from '@/app/config'
 import { usePopupMenu } from '@/hooks/usePopupMenu'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { noticeAria } from '@/utils/a11y'
@@ -52,7 +54,28 @@ function forceLightTheme(element: HTMLElement) {
     element.style.color = previousColor
   }
 }
-const PDF_FORMATS: PdfPageFormat[] = ['single', 'a4', 'a3']
+const PDF_FORMATS: PdfPageFormat[] = ['single', 'a4', 'a3', 'a2', 'a1', 'a0']
+type PdfOrientationOption = 'auto' | 'landscape' | 'portrait'
+
+function pdfFormatLabel(
+  format: PdfPageFormat,
+  t: (k: 'saveAsPdf' | 'saveAsPdfA4' | 'saveAsPdfA3') => string
+): string {
+  switch (format) {
+    case 'single':
+      return t('saveAsPdf')
+    case 'a4':
+      return t('saveAsPdfA4')
+    case 'a3':
+      return t('saveAsPdfA3')
+    case 'a2':
+      return __('Lưu PDF khổ A2 (dán tường)', 'laca')
+    case 'a1':
+      return __('Lưu PDF khổ A1 (dán tường)', 'laca')
+    case 'a0':
+      return __('Lưu PDF khổ A0 (khổ lớn nhà thờ)', 'laca')
+  }
+}
 
 // The menu is closed while hydrating, so reading storage here cannot mismatch.
 function readSavedPdfFormat(): PdfPageFormat {
@@ -83,8 +106,10 @@ export default function ExportButton({
   prepare
 }: ExportButtonProps = {}) {
   const [isExporting, setIsExporting] = useState(false)
+  const [progressText, setProgressText] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pdfFormat, setPdfFormat] = useState<PdfPageFormat>(readSavedPdfFormat)
+  const [orientation, setOrientation] = useState<PdfOrientationOption>('auto')
   const { t } = useI18n()
   const {
     isOpen: showMenu,
@@ -226,12 +251,18 @@ export default function ExportButton({
       pdfHeight *= scale
     }
 
-    const filename = `giapha-sodo-${formatIsoDay()}.pdf`
+    const filename = `giapha-sodo-${format}-${formatIsoDay()}.pdf`
+    const headerStamp = `${config.siteName} — ${formatIsoDay()}`
 
     if (format !== 'single') {
-      // Portrait or landscape, whichever takes fewer sheets; the scale keeps
-      // the tree legible on paper.
-      const page = choosePdfLayout(cssWidth, cssHeight, format)
+      // Portrait or landscape (user-selected or automatic fewest sheets).
+      const page = choosePdfLayout(
+        cssWidth,
+        cssHeight,
+        format,
+        PDF_OVERLAP_PT,
+        orientation
+      )
       // Points per bitmap pixel.
       const ptPerPx = page.scale / pixelRatio
       const plan = planPdfTiles(
@@ -251,7 +282,16 @@ export default function ExportButton({
       const ctx = canvas.getContext('2d')
       if (!ctx) throw new Error('canvas')
       const total = plan.tiles.length
-      plan.tiles.forEach((tile, index) => {
+      for (let index = 0; index < total; index += 1) {
+        const tile = plan.tiles[index]
+        setProgressText(
+          sprintf(
+            /* translators: 1: trang hiện tại, 2: tổng số trang */
+            __('Đang ghép trang %1$d/%2$d…', 'laca'),
+            index + 1,
+            total
+          )
+        )
         if (index > 0) {
           tiled.addPage([page.width, page.height], page.orientation)
         }
@@ -259,10 +299,10 @@ export default function ExportButton({
         const sy = Math.round(tile.y / ptPerPx)
         const sw = Math.min(Math.round(tile.w / ptPerPx), imgWidth - sx)
         const sh = Math.min(Math.round(tile.h / ptPerPx), imgHeight - sy)
-        canvas.width = sw
-        canvas.height = sh
+        canvas.width = Math.max(1, sw)
+        canvas.height = Math.max(1, sh)
         ctx.fillStyle = paper
-        ctx.fillRect(0, 0, sw, sh)
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh)
         tiled.addImage(
           canvas.toDataURL('image/png'),
@@ -274,6 +314,18 @@ export default function ExportButton({
           undefined,
           'FAST'
         )
+        // Header stamp & color legend on top-left of first tile, page label bottom-right.
+        if (index === 0) {
+          tiled.setFontSize(9)
+          tiled.setFillColor(LIGHT_RAISED)
+          tiled.rect(8, 8, Math.min(page.width - 16, 360), 22, 'F')
+          tiled.setTextColor(LIGHT_INK_MUTED)
+          tiled.text(
+            `${headerStamp} | Nam: Xanh · Nu: Do tim · Da mat: Xam`,
+            14,
+            22
+          )
+        }
         const label = `${t('pdfPageLabel')} ${tile.row + 1},${tile.col + 1} / ${
           plan.rows
         }x${plan.cols} (${index + 1}/${total})`
@@ -289,7 +341,7 @@ export default function ExportButton({
         )
         tiled.setTextColor(LIGHT_INK_MUTED)
         tiled.text(label, page.width - 8, page.height - 7, { align: 'right' })
-      })
+      }
       tiled.save(filename)
       return
     }
@@ -343,6 +395,7 @@ export default function ExportButton({
       errorTimeoutRef.current = setTimeout(() => setError(null), 5000)
     } finally {
       setIsExporting(false)
+      setProgressText(null)
     }
   }
 
@@ -362,7 +415,7 @@ export default function ExportButton({
           <Download className='size-4 shrink-0' aria-hidden='true' />
         )}
         <span className='hidden min-w-max sm:inline'>
-          {isExporting ? t('exporting') : t('exportFile')}
+          {isExporting ? progressText || t('exporting') : t('exportFile')}
         </span>
       </button>
 
@@ -374,7 +427,7 @@ export default function ExportButton({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className='vui-menu absolute top-full right-0 z-50 mt-2 w-64 sm:right-auto sm:left-0'>
+            className='vui-menu absolute top-full right-0 z-50 mt-2 w-72 sm:right-auto sm:left-0'>
             <button
               type='button'
               onClick={() => handleExport('png')}
@@ -382,6 +435,31 @@ export default function ExportButton({
               <FileImage className='size-4' aria-hidden='true' />
               {t('saveAsImage')}
             </button>
+            <div className='border-y border-line px-3 py-2'>
+              <span className='mb-1.5 block text-xs font-medium text-ink-muted'>
+                {__('Hướng giấy in PDF', 'laca')}
+              </span>
+              <div className='flex gap-1'>
+                {(
+                  [
+                    ['auto', __('Tự động', 'laca')],
+                    ['landscape', __('Ngang', 'laca')],
+                    ['portrait', __('Dọc', 'laca')]
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type='button'
+                    onClick={() => setOrientation(val)}
+                    aria-pressed={orientation === val}
+                    className='vui-btn flex-1'
+                    data-variant={orientation === val ? 'primary' : 'secondary'}
+                    data-size='sm'>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
             {PDF_FORMATS.map((format) => (
               <button
                 type='button'
@@ -391,11 +469,7 @@ export default function ExportButton({
                   pdfFormat === format ? 'text-primary' : ''
                 }`}>
                 <FileText className='size-4 shrink-0' aria-hidden='true' />
-                {format === 'single'
-                  ? t('saveAsPdf')
-                  : format === 'a4'
-                  ? t('saveAsPdfA4')
-                  : t('saveAsPdfA3')}
+                {pdfFormatLabel(format, t)}
               </button>
             ))}
           </m.div>

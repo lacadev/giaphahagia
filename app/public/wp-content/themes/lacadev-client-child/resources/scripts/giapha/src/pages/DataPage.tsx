@@ -1,3 +1,4 @@
+import AutoBackupAndSettingsPanel from '@/components/AutoBackupAndSettingsPanel'
 import DataCheck from '@/components/DataCheck'
 import DataImportExport from '@/components/DataImportExport'
 import DuplicateScan from '@/components/DuplicateScan'
@@ -22,6 +23,7 @@ export default function DataPage() {
         </div>
 
         <div className='space-y-6'>
+          <AutoBackupAndSettingsPanel />
           <DataImportExport restoreMaxBytes={null} />
           <LunarRecompute />
           <DuplicateScan />

@@ -2,8 +2,10 @@ import { ApiError } from '@/lib/api/client'
 import {
   createPerson,
   deletePersonAvatar,
+  deletePersonGravePhoto,
   updatePerson,
-  uploadPersonAvatar
+  uploadPersonAvatar,
+  uploadPersonGravePhoto
 } from '@/lib/api/endpoints'
 import type { Person, Relationship } from '@/types'
 import { readImageType } from '@/utils/imageUpload'
@@ -42,6 +44,8 @@ export async function saveMember(
     deathValues,
     avatarFile,
     removeExistingAvatar,
+    gravePhotoFile = null,
+    removeGravePhoto = false,
     isAdmin,
     privateLoaded = true,
     privateFields
@@ -138,6 +142,31 @@ export async function saveMember(
     try {
       const cleared = await deletePersonAvatar(currentPersonId)
       savedUpdatedAt = cleared.updated_at
+    } catch (err) {
+      fail(err)
+    }
+  }
+
+  // 2b. Upload or remove grave photo
+  if (gravePhotoFile && currentPersonId && fields.isDeceased) {
+    try {
+      const withGrave = await uploadPersonGravePhoto(
+        currentPersonId,
+        gravePhotoFile
+      )
+      savedUpdatedAt = withGrave.updated_at
+      if (createdPerson) createdPerson = withGrave
+    } catch (err) {
+      fail(err)
+    }
+  } else if (
+    removeGravePhoto &&
+    initialData?.grave_photo_url &&
+    currentPersonId
+  ) {
+    try {
+      const clearedGrave = await deletePersonGravePhoto(currentPersonId)
+      savedUpdatedAt = clearedGrave.updated_at
     } catch (err) {
       fail(err)
     }

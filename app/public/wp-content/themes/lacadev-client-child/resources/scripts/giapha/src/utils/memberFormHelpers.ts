@@ -336,9 +336,11 @@ export interface MemberFormFields {
   birthYear: number | ''
   birthMonth: number | ''
   birthDay: number | ''
+  birthTime?: string
   deathYear: number | ''
   deathMonth: number | ''
   deathDay: number | ''
+  deathTime?: string
   deathLunarYear: number | ''
   deathLunarMonth: number | ''
   deathLunarDay: number | ''
@@ -350,6 +352,11 @@ export interface MemberFormFields {
   note: string
   /** Kept only for a deceased member, like the death dates. */
   burialPlace: string
+  graveArea?: string
+  graveRow?: string
+  graveNumber?: string
+  graveLat?: string
+  graveLng?: string
 }
 
 /** NFC, inner whitespace runs collapsed to one space, trimmed. */
@@ -358,6 +365,11 @@ export function cleanName(name: string): string {
 }
 
 const toNumberOrNull = (v: number | '') => (v === '' ? null : Number(v))
+const toCoordOrNull = (v?: string) => {
+  if (!v || !v.trim()) return null
+  const num = Number(v.trim())
+  return Number.isFinite(num) ? num : null
+}
 
 /**
  * The persons row of the member form. `burial_place` is only sent when there
@@ -371,15 +383,19 @@ export function buildPersonData(
 ) {
   const d = fields.isDeceased
   const burialPlace = d ? fields.burialPlace.trim() || null : null
+  const birthTime = fields.birthTime?.trim() || null
+  const deathTime = d ? fields.deathTime?.trim() || null : null
   return {
     full_name: cleanName(fields.fullName),
     gender: fields.gender,
     birth_year: toNumberOrNull(fields.birthYear),
     birth_month: toNumberOrNull(fields.birthMonth),
     birth_day: toNumberOrNull(fields.birthDay),
+    ...(fields.birthTime !== undefined ? { birth_time: birthTime } : {}),
     death_year: d ? toNumberOrNull(fields.deathYear) : null,
     death_month: d ? toNumberOrNull(fields.deathMonth) : null,
     death_day: d ? toNumberOrNull(fields.deathDay) : null,
+    ...(fields.deathTime !== undefined ? { death_time: deathTime } : {}),
     death_lunar_year: d ? toNumberOrNull(fields.deathLunarYear) : null,
     death_lunar_month: d ? toNumberOrNull(fields.deathLunarMonth) : null,
     death_lunar_day: d ? toNumberOrNull(fields.deathLunarDay) : null,
@@ -392,6 +408,21 @@ export function buildPersonData(
     note: fields.note.trim() ? fields.note : null,
     ...(burialPlace !== null || hadBurialPlace
       ? { burial_place: burialPlace }
+      : {}),
+    ...(fields.graveArea !== undefined
+      ? { grave_area: d ? fields.graveArea.trim() || null : null }
+      : {}),
+    ...(fields.graveRow !== undefined
+      ? { grave_row: d ? fields.graveRow.trim() || null : null }
+      : {}),
+    ...(fields.graveNumber !== undefined
+      ? { grave_number: d ? fields.graveNumber.trim() || null : null }
+      : {}),
+    ...(fields.graveLat !== undefined
+      ? { grave_lat: d ? toCoordOrNull(fields.graveLat) : null }
+      : {}),
+    ...(fields.graveLng !== undefined
+      ? { grave_lng: d ? toCoordOrNull(fields.graveLng) : null }
       : {})
   }
 }

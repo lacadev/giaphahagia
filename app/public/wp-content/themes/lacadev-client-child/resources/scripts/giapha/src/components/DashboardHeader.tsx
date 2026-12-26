@@ -1,9 +1,11 @@
 'use client'
 
-import { Home, LogIn } from 'lucide-react'
+import { __ } from '@wordpress/i18n'
+import { Home, LogIn, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 
 import config from '@/app/config'
+import { AppA11yControl } from '@/components/AppA11yAndOfflineBar'
 import GlobalMemberSearch from '@/components/GlobalMemberSearch'
 import HeaderMenu from '@/components/HeaderMenu'
 import SealMark from '@/components/motifs/SealMark'
@@ -15,7 +17,7 @@ import { usePathname, useSearchParams } from '@/shims/next/navigation'
 
 export default function DashboardHeader() {
   const { t } = useI18n()
-  const { isGuest } = useUser()
+  const { isGuest, isEditor } = useUser()
   // Đăng ký theo dõi đường dẫn để redirect_to luôn khớp URL hiện tại khi khách bấm Đăng nhập.
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -50,8 +52,9 @@ export default function DashboardHeader() {
             </span>
           </Link>
         </div>
-        <div className='flex shrink-0 items-center gap-2 sm:gap-3'>
+        <div className='flex shrink-0 items-center gap-1.5 sm:gap-2.5'>
           <GlobalMemberSearch />
+          <AppA11yControl />
           <div className='hidden items-center sm:flex'>
             <ThemeToggle
               data-size={undefined}
@@ -59,6 +62,16 @@ export default function DashboardHeader() {
               toLightLabel={t('themeToLight')}
             />
           </div>
+          {!isEditor && (
+            <Link
+              href='/dashboard/dong-gop'
+              className='vui-btn hidden shrink-0 md:inline-flex'
+              data-variant='secondary'
+              data-size='sm'>
+              <UserPlus className='size-4' aria-hidden='true' />
+              <span>{__('Đóng góp thành viên', 'laca')}</span>
+            </Link>
+          )}
           {isGuest && (
             <a
               href={loginHref}

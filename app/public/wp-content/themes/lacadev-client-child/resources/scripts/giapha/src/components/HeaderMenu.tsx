@@ -1,10 +1,14 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import {
   ChevronDown,
+  ClipboardCheck,
+  History,
   Home,
   Info,
+  MapPin,
   Menu,
   UserCircle,
   UserPlus
@@ -26,11 +30,12 @@ import LogoutButton from './LogoutButton'
 import { useUser } from './UserProvider'
 
 export default function HeaderMenu() {
-  const { user, isGuest, isAdmin } = useUser()
+  const { user, isGuest, isAdmin, pendingCounts } = useUser()
   const { t } = useI18n()
   const appConfig = getAppConfig()
   const userEmail = user?.email
   const navLinks = isGuest ? SEARCH_LINKS : MENU_LINKS
+  const pendingTotal = pendingCounts?.total ?? 0
   const {
     isOpen,
     close,
@@ -111,10 +116,45 @@ export default function HeaderMenu() {
                   {t(labelKey)}
                 </Link>
               ))}
+              <Link
+                href='/dashboard/mo-phan'
+                onClick={close}
+                className='vui-menu-item'>
+                <MapPin className='size-4' aria-hidden='true' />
+                {__('Mộ phần', 'laca')}
+              </Link>
+              <Link
+                href='/dashboard/dong-gop'
+                onClick={close}
+                className='vui-menu-item'>
+                <UserPlus className='size-4' aria-hidden='true' />
+                {__('Đóng góp thành viên', 'laca')}
+              </Link>
 
               {isAdmin && (
                 <>
                   <p className='vui-menu-label'>{t('admin')}</p>
+                  <Link
+                    href='/dashboard/cho-duyet'
+                    onClick={close}
+                    className='vui-menu-item justify-between'>
+                    <span className='inline-flex items-center gap-2'>
+                      <ClipboardCheck className='size-4' aria-hidden='true' />
+                      {__('Chờ duyệt', 'laca')}
+                    </span>
+                    {pendingTotal > 0 && (
+                      <span className='gp-badge gp-badge--warn'>
+                        {pendingTotal}
+                      </span>
+                    )}
+                  </Link>
+                  <Link
+                    href='/dashboard/lich-su'
+                    onClick={close}
+                    className='vui-menu-item'>
+                    <History className='size-4' aria-hidden='true' />
+                    {__('Lịch sử thay đổi', 'laca')}
+                  </Link>
                   {ADMIN_LINKS.map(({ href, icon: Icon, labelKey }) => (
                     <Link
                       key={href}

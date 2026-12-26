@@ -81,6 +81,7 @@ export default function MemberForm({
   const [birthYear, setBirthYear] = useState<number | ''>(init.birthYear)
   const [birthMonth, setBirthMonth] = useState<number | ''>(init.birthMonth)
   const [birthDay, setBirthDay] = useState<number | ''>(init.birthDay)
+  const [birthTime, setBirthTime] = useState(init.birthTime)
 
   const death = useDeathDates({
     day: init.deathDay,
@@ -90,8 +91,19 @@ export default function MemberForm({
     lunarMonth: init.deathLunarMonth,
     lunarYear: init.deathLunarYear
   })
+  const [deathTime, setDeathTime] = useState(init.deathTime)
   const [isDeceased, setIsDeceased] = useState<boolean>(init.isDeceased)
   const [burialPlace, setBurialPlace] = useState(init.burialPlace)
+  const [graveArea, setGraveArea] = useState(init.graveArea)
+  const [graveRow, setGraveRow] = useState(init.graveRow)
+  const [graveNumber, setGraveNumber] = useState(init.graveNumber)
+  const [graveLat, setGraveLat] = useState(init.graveLat)
+  const [graveLng, setGraveLng] = useState(init.graveLng)
+  const [gravePhotoFile, setGravePhotoFile] = useState<File | null>(null)
+  const [removeGravePhoto, setRemoveGravePhoto] = useState(false)
+  const [gravePhotoPreview, setGravePhotoPreview] = useState<string | null>(
+    initialDataProp?.grave_photo_url ?? null
+  )
   const [isInLaw, setIsInLaw] = useState<boolean>(init.isInLaw)
 
   const [birthOrder, setBirthOrder] = useState<number | ''>(init.birthOrder)
@@ -163,14 +175,21 @@ export default function MemberForm({
       birthYear,
       birthMonth,
       birthDay,
+      birthTime,
       deathYear: death.deathYear,
       deathMonth: death.deathMonth,
       deathDay: death.deathDay,
+      deathTime,
       deathLunarYear: death.deathLunarYear,
       deathLunarMonth: death.deathLunarMonth,
       deathLunarDay: death.deathLunarDay,
       isDeceased,
       burialPlace,
+      graveArea,
+      graveRow,
+      graveNumber,
+      graveLat,
+      graveLng,
       isInLaw,
       birthOrder,
       note,
@@ -180,6 +199,8 @@ export default function MemberForm({
     },
     avatarFile !== null ||
       removeExistingAvatar ||
+      gravePhotoFile !== null ||
+      removeGravePhoto ||
       resolvedDraftRelationships.length > 0
   )
   const [saved, setSaved] = useState(false)
@@ -217,9 +238,11 @@ export default function MemberForm({
         birthYear,
         birthMonth,
         birthDay,
+        birthTime,
         deathYear: death.deathYear,
         deathMonth: death.deathMonth,
         deathDay: death.deathDay,
+        deathTime,
         deathLunarYear: death.deathLunarYear,
         deathLunarMonth: death.deathLunarMonth,
         deathLunarDay: death.deathLunarDay,
@@ -229,7 +252,12 @@ export default function MemberForm({
         generation: computedGeneration,
         otherNames,
         note,
-        burialPlace
+        burialPlace,
+        graveArea,
+        graveRow,
+        graveNumber,
+        graveLat,
+        graveLng
       },
       draftRelationships: resolvedDraftRelationships,
       death,
@@ -244,6 +272,8 @@ export default function MemberForm({
       avatarUrl: avatarUrlRef.current,
       avatarFile,
       removeExistingAvatar,
+      gravePhotoFile,
+      removeGravePhoto,
       isAdmin,
       privateLoaded,
       privateFields: { phoneNumber, occupation, currentResidence },
@@ -293,6 +323,8 @@ export default function MemberForm({
             onBirthMonthChange={setBirthMonth}
             birthYear={birthYear}
             onBirthYearChange={setBirthYear}
+            birthTime={birthTime}
+            onBirthTimeChange={setBirthTime}
             note={note}
             onNoteChange={setNote}
           />
@@ -312,11 +344,16 @@ export default function MemberForm({
             isDeceased={isDeceased}
             onDeceasedChange={(checked) => {
               setIsDeceased(checked)
-              if (!checked) death.clearAll()
+              if (!checked) {
+                death.clearAll()
+                setDeathTime('')
+              }
             }}
             deathDay={death.deathDay}
             deathMonth={death.deathMonth}
             deathYear={death.deathYear}
+            deathTime={deathTime}
+            onDeathTimeChange={setDeathTime}
             deathLunarDay={death.deathLunarDay}
             deathLunarMonth={death.deathLunarMonth}
             deathLunarYear={death.deathLunarYear}
@@ -330,6 +367,27 @@ export default function MemberForm({
             }
             burialPlace={burialPlace}
             onBurialPlaceChange={setBurialPlace}
+            graveArea={graveArea}
+            onGraveAreaChange={setGraveArea}
+            graveRow={graveRow}
+            onGraveRowChange={setGraveRow}
+            graveNumber={graveNumber}
+            onGraveNumberChange={setGraveNumber}
+            graveLat={graveLat}
+            onGraveLatChange={setGraveLat}
+            graveLng={graveLng}
+            onGraveLngChange={setGraveLng}
+            gravePhotoPreview={gravePhotoPreview}
+            onGravePhotoSelected={(f) => {
+              setGravePhotoFile(f)
+              setRemoveGravePhoto(false)
+              setGravePhotoPreview(URL.createObjectURL(f))
+            }}
+            onGravePhotoRemove={() => {
+              setGravePhotoFile(null)
+              setRemoveGravePhoto(true)
+              setGravePhotoPreview(null)
+            }}
           />
         </div>
       </m.div>

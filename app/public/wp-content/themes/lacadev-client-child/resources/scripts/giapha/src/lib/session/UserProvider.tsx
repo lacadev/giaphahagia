@@ -12,7 +12,8 @@ import {
   fetchBootstrap,
   type BootstrapResponse,
   type BootstrapUser,
-  type FamilySettingsData
+  type FamilySettingsData,
+  type PendingCountsData
 } from '@/lib/api/endpoints'
 import { getAppConfig } from '@/lib/config'
 import { registerRefreshHandler } from '@/router/history'
@@ -32,6 +33,9 @@ export interface DerivedUserSession {
   lockedAt: string | null
   settings: FamilySettingsData
   dataVersion: string
+  recaptchaConfigured: boolean
+  recaptchaSiteKey: string
+  pendingCounts: PendingCountsData | null
   isGuest: boolean
   isActive: boolean
   canView: boolean
@@ -89,6 +93,9 @@ export function deriveUserSession(
       lockedAt: null,
       settings: data?.settings || DEFAULT_SETTINGS,
       dataVersion: data?.data_version || '',
+      recaptchaConfigured: Boolean(data?.recaptcha_configured),
+      recaptchaSiteKey: data?.recaptcha_site_key || '',
+      pendingCounts: null,
       isGuest: true,
       isActive: false,
       canView: publicView,
@@ -110,6 +117,9 @@ export function deriveUserSession(
     lockedAt: data.user.locked_at,
     settings: data.settings || DEFAULT_SETTINGS,
     dataVersion: data.data_version || '',
+    recaptchaConfigured: Boolean(data.recaptcha_configured),
+    recaptchaSiteKey: data.recaptcha_site_key || '',
+    pendingCounts: data.pending_counts ?? null,
     isGuest: false,
     isActive,
     canView: isActive || publicView,
@@ -129,6 +139,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setError(null)
       const data = await fetchBootstrap()
       setBootstrap(data)
+      // R4: Khi chuyển đổi tài khoản (hoặc đăng nhập/đăng xuất), xoá cache SW để tránh lẫn dữ liệu giữa phiên.
+      try {
+        const nextUid = data.user ? String(data.user.id) : 'guest'
+        const prevUid = sessionStorage.getItem('gp_sw_uid')
+        if (prevUid !== null && prevUid !== nextUid) {
+          if (
+            typeof navigator !== 'undefined' &&
+            'serviceWorker' in navigator &&
+            navigator.serviceWorker.controller
+          ) {
+            navigator.serviceWorker.controller.postMessage({
+              type: 'CLEAR_CACHE'
+            })
+          }
+        }
+        sessionStorage.setItem('gp_sw_uid', nextUid)
+      } catch {
+        // ignore storage errors
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {

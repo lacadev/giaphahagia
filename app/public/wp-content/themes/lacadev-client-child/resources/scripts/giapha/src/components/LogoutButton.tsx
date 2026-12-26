@@ -14,9 +14,16 @@ export default function LogoutButton() {
 
   const handleLogout = () => {
     setIsLoggingOut(true)
-    // The next account on this browser must not see this tree's names.
+    // The next account on this browser must not see this tree's names or SW cache.
     memberSearchCache.clear()
     clearRecentMembers()
+    if (
+      typeof navigator !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      navigator.serviceWorker.controller
+    ) {
+      navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' })
+    }
     window.location.assign(getAppConfig().logoutUrl)
   }
 

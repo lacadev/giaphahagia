@@ -1,7 +1,10 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
+
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Gender } from '@/types'
+import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import { MAX_NAME, MAX_NOTE } from '@/utils/limits'
 
 interface MemberGeneralFieldsProps {
@@ -22,6 +25,8 @@ interface MemberGeneralFieldsProps {
   onBirthMonthChange: (value: number | '') => void
   birthYear: number | ''
   onBirthYearChange: (value: number | '') => void
+  birthTime?: string
+  onBirthTimeChange?: (value: string) => void
   note: string
   onNoteChange: (value: string) => void
 }
@@ -44,10 +49,19 @@ export default function MemberGeneralFields({
   onBirthMonthChange,
   birthYear,
   onBirthYearChange,
+  birthTime = '',
+  onBirthTimeChange,
   note,
   onNoteChange
 }: MemberGeneralFieldsProps) {
   const { t } = useI18n()
+  const showBirthTime =
+    onBirthTimeChange &&
+    (birthYear !== '' ||
+      birthMonth !== '' ||
+      birthDay !== '' ||
+      birthTime !== '')
+  const birthCanChi = formatTimeWithCanChi(birthTime)
   return (
     <>
       <div className='vui-field md:col-span-1'>
@@ -194,6 +208,25 @@ export default function MemberGeneralFields({
             className='vui-input w-full'
           />
         </div>
+        {showBirthTime && (
+          <div className='mt-3 flex flex-wrap items-center gap-3'>
+            <label
+              htmlFor='member-birth-time'
+              className='text-sm text-ink-muted'>
+              {__('Giờ sinh (tùy chọn)', 'laca')}
+            </label>
+            <input
+              id='member-birth-time'
+              type='time'
+              value={birthTime}
+              onChange={(e) => onBirthTimeChange?.(e.target.value)}
+              className='vui-input w-36'
+            />
+            {birthCanChi && (
+              <span className='gp-badge gp-badge--gen'>{birthCanChi}</span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className='vui-field md:col-span-2'>

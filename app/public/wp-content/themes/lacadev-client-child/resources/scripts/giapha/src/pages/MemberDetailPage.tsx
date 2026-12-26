@@ -53,9 +53,12 @@ export default function MemberDetailPage({ id }: MemberDetailPageProps) {
       if (!latestRef.current.isCurrent(token)) return
       setPerson(data)
       if (galleryRes) {
+        const flatPhotos = galleryRes.items.flatMap(
+          (album) => album.images || []
+        ) as GalleryItem[]
         setPhotos({
-          items: galleryRes.items as GalleryItem[],
-          total: galleryRes.total
+          items: flatPhotos,
+          total: flatPhotos.length
         })
       }
     } catch (err) {

@@ -10,11 +10,14 @@ import { useI18n } from '@/lib/i18n/useI18n'
 import { usePathname } from '@/shims/next/navigation'
 
 const AboutPage = lazy(() => import('@/pages/AboutPage'))
+const AuditLogPage = lazy(() => import('@/pages/AuditLogPage'))
+const ContributeMemberPage = lazy(() => import('@/pages/ContributeMemberPage'))
 const DashboardHomePage = lazy(() => import('@/pages/DashboardHomePage'))
 const DataPage = lazy(() => import('@/pages/DataPage'))
 const EventsPage = lazy(() => import('@/pages/EventsPage'))
 const FamilyPage = lazy(() => import('@/pages/FamilyPage'))
 const GalleryPage = lazy(() => import('@/pages/GalleryPage'))
+const GravesPage = lazy(() => import('@/pages/GravesPage'))
 const KinshipPage = lazy(() => import('@/pages/KinshipPage'))
 const LineageBookPage = lazy(() => import('@/pages/LineageBookPage'))
 const LineagePage = lazy(() => import('@/pages/LineagePage'))
@@ -22,6 +25,7 @@ const MemberDetailPage = lazy(() => import('@/pages/MemberDetailPage'))
 const MemberEditPage = lazy(() => import('@/pages/MemberEditPage'))
 const MemberNewPage = lazy(() => import('@/pages/MemberNewPage'))
 const MembersPage = lazy(() => import('@/pages/MembersPage'))
+const ModerationPage = lazy(() => import('@/pages/ModerationPage'))
 const StatsPage = lazy(() => import('@/pages/StatsPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
@@ -93,6 +97,26 @@ function matchDashboardContent(pathname: string): ReactNode {
         <DataPage />
       </RequireCap>
     )
+  }
+  if (pathname === '/dashboard/cho-duyet') {
+    return (
+      <RequireCap cap='manage'>
+        <ModerationPage />
+      </RequireCap>
+    )
+  }
+  if (pathname === '/dashboard/lich-su') {
+    return (
+      <RequireCap cap='manage'>
+        <AuditLogPage />
+      </RequireCap>
+    )
+  }
+  if (pathname === '/dashboard/dong-gop') {
+    return <ContributeMemberPage />
+  }
+  if (pathname === '/dashboard/mo-phan') {
+    return <GravesPage />
   }
 
   return <NotFoundPage />

@@ -1,5 +1,14 @@
 import { apiFetch, apiFetchWithMeta } from '@/lib/api/client'
-import type { AccountStatusType, Person, Relationship, UserRole } from '@/types'
+import { getAppConfig } from '@/lib/config'
+import type {
+  AccountStatusType,
+  AuditLogEntry,
+  BackupItem,
+  Person,
+  Relationship,
+  SubmissionItem,
+  UserRole
+} from '@/types'
 
 export interface BootstrapUser {
   id: number
@@ -14,12 +23,29 @@ export interface BootstrapUser {
 export interface FamilySettingsData {
   introduction: string
   kinship_terms: Record<string, string>
+  gallery_categories?: string[]
+  privacy_hide_living_for_guests?: boolean
+  gallery_pending_ttl_days?: number
+  submission_pending_ttl_days?: number
+  audit_retention_days?: number
+  rate_limit_submissions_per_hour?: number
+  rate_limit_photos_per_day?: number
+}
+
+export interface PendingCountsData {
+  new_person: number
+  edit_person: number
+  photos: number
+  total: number
 }
 
 export interface BootstrapResponse {
   user: BootstrapUser | null
   settings: FamilySettingsData
   data_version: string
+  recaptcha_configured?: boolean
+  recaptcha_site_key?: string
+  pending_counts?: PendingCountsData | null
 }
 
 export interface SnapshotResponse {
@@ -275,32 +301,81 @@ export function deleteUserApi(
 
 export interface GalleryApiItem {
   id: string
+  album_id?: string | null
+  sort_order?: number
   title: string
   description: string | null
   image_url: string
-  storage_path: string
+  thumb_url?: string
+  storage_path?: string
   event_date: string | null
-  created_by: string | null
+  taken_at?: string | null
+  category?: string | null
+  width?: number | null
+  height?: number | null
+  bytes?: number | null
+  created_by?: string | null
   created_at: string
   person_ids: string[]
 }
 
+export interface GalleryAlbumApiItem {
+  id: string
+  title: string
+  description: string | null
+  category: string | null
+  event_date: string | null
+  cover_id: string | null
+  image_count: number
+  images: GalleryApiItem[]
+  created_at: string
+  updated_at?: string
+  status?: string
+  submitter_name?: string | null
+  submitter_contact?: string | null
+  days_left?: number
+}
+
 export interface GalleryPageResponse {
-  items: GalleryApiItem[]
+  items: GalleryAlbumApiItem[]
   page: number
   pageCount: number
   total: number
+  categories?: string[]
+  years?: number[]
+}
+
+export function fetchGalleryAlbum(id: string): Promise<GalleryAlbumApiItem> {
+  return apiFetch<GalleryAlbumApiItem>(
+    `gallery/albums/${encodeURIComponent(id)}`,
+    { method: 'GET' }
+  )
+}
+
+export function deleteGalleryAlbumApi(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch<{ deleted: boolean; id: string }>(
+    `gallery/albums/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  )
 }
 
 export function fetchGallery(params?: {
   page?: number
   perPage?: number
   member?: string | null
+  category?: string | null
+  year?: number | null
+  month?: number | null
 }): Promise<GalleryPageResponse> {
   const qs = new URLSearchParams()
   if (params?.page && params.page > 1) qs.set('page', String(params.page))
   if (params?.perPage) qs.set('per_page', String(params.perPage))
   if (params?.member) qs.set('member', params.member)
+  if (params?.category) qs.set('category', params.category)
+  if (params?.year) qs.set('year', String(params.year))
+  if (params?.month) qs.set('month', String(params.month))
   const suffix = qs.toString() ? `?${qs.toString()}` : ''
   return apiFetch<GalleryPageResponse>(`gallery${suffix}`, { method: 'GET' })
 }
@@ -461,3 +536,207 @@ export function postLunarRecompute(
     body: JSON.stringify({ updates })
   })
 }
+
+// === GP-08 API ENDPOINTS ===
+
+export function updateSettingsOptions(
+  patch: Partial<FamilySettingsData>
+): Promise<FamilySettingsData> {
+  return apiFetch<FamilySettingsData>('settings/options', {
+    method: 'PUT',
+    body: JSON.stringify(patch)
+  })
+}
+
+export function uploadPersonGravePhoto(
+  id: string,
+  file: File
+): Promise<Person> {
+  const fd = new FormData()
+  fd.append('file', file)
+  return apiFetch<Person>(`persons/${encodeURIComponent(id)}/grave-photo`, {
+    method: 'POST',
+    body: fd
+  })
+}
+
+export function deletePersonGravePhoto(id: string): Promise<Person> {
+  return apiFetch<Person>(`persons/${encodeURIComponent(id)}/grave-photo`, {
+    method: 'DELETE'
+  })
+}
+
+export function fetchAuditLogs(params?: {
+  entity_type?: string
+  entity_id?: string
+  page?: number
+  per_page?: number
+}): Promise<{
+  items: AuditLogEntry[]
+  page: number
+  pageCount: number
+  total: number
+}> {
+  const qs = new URLSearchParams()
+  if (params?.entity_type) qs.set('entity_type', params.entity_type)
+  if (params?.entity_id) qs.set('entity_id', params.entity_id)
+  if (params?.page) qs.set('page', String(params.page))
+  if (params?.per_page) qs.set('per_page', String(params.per_page))
+  const suffix = qs.toString() ? `?${qs.toString()}` : ''
+  return apiFetch(`audit${suffix}`, { method: 'GET' })
+}
+
+export function postRestoreAudit(id: number): Promise<{
+  restored: boolean
+  person: Person
+  relationships_restored: number
+}> {
+  return apiFetch(`audit/${id}/restore`, { method: 'POST' })
+}
+
+export function fetchGuestToken(action: string): Promise<{
+  action: string
+  form_token: string
+  recaptcha_configured: boolean
+  recaptcha_site_key: string
+}> {
+  return apiFetch(`guest-token?action=${encodeURIComponent(action)}`, {
+    method: 'GET'
+  })
+}
+
+export function postGuestSubmission(
+  payload: FormData | Record<string, unknown>
+): Promise<{ id: string; status: string; code: string; created_at: string }> {
+  if (payload instanceof FormData) {
+    return apiFetch('submissions', { method: 'POST', body: payload })
+  }
+  return apiFetch('submissions', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function fetchSubmissions(params?: {
+  status?: string
+  type?: string
+  page?: number
+}): Promise<{
+  items: SubmissionItem[]
+  page: number
+  pageCount: number
+  total: number
+  counts: PendingCountsData
+  recaptcha_configured: boolean
+  private_dir_exposed?: boolean
+}> {
+  const qs = new URLSearchParams()
+  if (params?.status) qs.set('status', params.status)
+  if (params?.type) qs.set('type', params.type)
+  if (params?.page) qs.set('page', String(params.page))
+  const suffix = qs.toString() ? `?${qs.toString()}` : ''
+  return apiFetch(`submissions${suffix}`, { method: 'GET' })
+}
+
+export function postApproveSubmission(
+  id: string,
+  options?: {
+    override?: Record<string, unknown>
+    force_overwrite?: boolean
+    review_note?: string
+  }
+): Promise<{ approved: boolean; person?: Person }> {
+  return apiFetch(`submissions/${encodeURIComponent(id)}/approve`, {
+    method: 'POST',
+    body: JSON.stringify(options ?? {})
+  })
+}
+
+export function postRejectSubmission(
+  id: string,
+  reviewNote?: string
+): Promise<{ rejected: boolean }> {
+  return apiFetch(`submissions/${encodeURIComponent(id)}/reject`, {
+    method: 'POST',
+    body: JSON.stringify({ review_note: reviewNote ?? '' })
+  })
+}
+
+export function fetchPendingGallery(page = 1): Promise<{
+  items: GalleryAlbumApiItem[]
+  page: number
+  pageCount: number
+  total: number
+  ttl_days: number
+  categories: string[]
+  private_dir_exposed?: boolean
+}> {
+  return apiFetch(`gallery/pending?page=${page}`, { method: 'GET' })
+}
+
+export function postModerateGallery(payload: {
+  action: 'approve_album' | 'reject_album' | 'approve' | 'reject'
+  album_id?: string
+  drop_image_ids?: string[]
+  ids?: string[]
+  edits?: Record<string, unknown>
+}): Promise<{
+  approved?: number
+  dropped?: number
+  rejected?: number
+  failed?: string[]
+}> {
+  return apiFetch('gallery/moderate', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export interface BackupsListResponse {
+  items: BackupItem[]
+  last_status: {
+    ok: boolean
+    last_run_at: string | null
+    filename: string | null
+    size: number
+    error: string | null
+  }
+  stale_warning: boolean
+  private_dir_exposed?: boolean
+  outside_web_root?: boolean
+}
+
+export function fetchBackups(): Promise<BackupsListResponse> {
+  return apiFetch<BackupsListResponse>('backups', { method: 'GET' })
+}
+
+export function postRunBackup(): Promise<{
+  filename: string
+  size: number
+  created_at: string
+  pruned: number
+}> {
+  return apiFetch('backups/run', { method: 'POST' })
+}
+
+export function getBackupDownloadUrl(filename: string): string {
+  const base = getAppConfig().restUrl.replace(/\/+$/, '')
+  return `${base}/backups/download?file=${encodeURIComponent(
+    filename
+  )}&_wpnonce=${encodeURIComponent(getAppConfig().nonce)}`
+}
+
+export function getGedcomExportUrl(): string {
+  const base = getAppConfig().restUrl.replace(/\/+$/, '')
+  const nonce = getAppConfig().nonce
+  return nonce
+    ? `${base}/export/gedcom?_wpnonce=${encodeURIComponent(nonce)}`
+    : `${base}/export/gedcom`
+}
+
+export function getCalendarIcsUrl(): string {
+  const base = getAppConfig().restUrl.replace(/\/+$/, '')
+  return `${base}/calendar.ics`
+}
+
+export const getIcsFeedUrl = getCalendarIcsUrl

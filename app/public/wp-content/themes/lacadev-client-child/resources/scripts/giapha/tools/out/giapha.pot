@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-25T18:52:04+0000\n"
+"POT-Creation-Date: 2026-12-26T01:17:40+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -4317,6 +4317,225 @@ msgid_plural "{count} năm"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Cỡ chữ và tương phản cao"
+msgstr ""
+
+msgid "Cỡ chữ hiển thị"
+msgstr ""
+
+msgid "Tương phản cao"
+msgstr ""
+
+msgid "Cài lên màn hình điện thoại"
+msgstr ""
+
+msgid "Trên iPhone/iPad: bấm nút Chia sẻ (biểu tượng mũi tên lên) → chọn \"Thêm vào MH chính\"."
+msgstr ""
+
+msgid "Đang xem bản lưu ngày %s, không sửa được khi mất mạng."
+msgstr ""
+
+msgid "Không tải được danh sách sao lưu."
+msgstr ""
+
+msgid "Đã tạo bản sao lưu %1$s (%2$s)."
+msgstr ""
+
+msgid "Không thể sao lưu ngay lúc này."
+msgstr ""
+
+msgid "Đã lưu cài đặt quyền riêng tư và thư viện ảnh."
+msgstr ""
+
+msgid "Không thể lưu cài đặt."
+msgstr ""
+
+msgid "Sao lưu tự động định kỳ & Xuất GEDCOM 5.5.1"
+msgstr ""
+
+msgid "Hệ thống tự động nén dữ liệu gia phả (.zip) mỗi ngày lúc 03:00 (lưu 14 bản ngày + 12 bản tháng) trong thư mục bảo vệ trên máy chủ."
+msgstr ""
+
+msgid "Đang sao lưu…"
+msgstr ""
+
+msgid "Sao lưu ngay"
+msgstr ""
+
+msgid "Xuất GEDCOM (.ged)"
+msgstr ""
+
+msgid "Cảnh báo bảo mật nghiêm trọng: Thư mục tệp riêng tư đang truy cập được trực tiếp qua HTTP (máy chủ Nginx chưa chặn .htaccess). Vui lòng thêm rule chặn trong tài liệu GIAPHA-PRODUCTION.md."
+msgstr ""
+
+msgid "Cảnh báo: Đã quá 48 giờ chưa có bản sao lưu tự động mới. Hãy kiểm tra WP-Cron hoặc bấm \"Sao lưu ngay\"."
+msgstr ""
+
+msgid "Lần chạy gần nhất: %1$s (%2$s)"
+msgstr ""
+
+msgid "Đang tải danh sách bản sao lưu…"
+msgstr ""
+
+msgid "Chưa có bản sao lưu tự động nào. Bấm \"Sao lưu ngay\" để tạo bản đầu tiên."
+msgstr ""
+
+msgid "Tên tệp"
+msgstr ""
+
+msgid "Thời gian tạo"
+msgstr ""
+
+msgid "Dung lượng"
+msgstr ""
+
+msgid "Tải về"
+msgstr ""
+
+msgid "Tải .zip"
+msgstr ""
+
+msgid "Quyền riêng tư & Thư viện ảnh"
+msgstr ""
+
+msgid "Kiểm soát mức hiển thị thông tin người còn sống cho khách chưa đăng nhập và cấu hình danh mục thư viện ảnh."
+msgstr ""
+
+msgid "Ẩn thông tin chi tiết người còn sống với khách chưa đăng nhập"
+msgstr ""
+
+msgid "Khi bật: khách chưa đăng nhập chỉ thấy họ tên, giới tính, đời và nhánh trên phả đồ; ngày tháng năm sinh, điện thoại, nơi ở, nghề nghiệp và ghi chú của người còn sống sẽ được ẩn hoàn toàn ngay từ máy chủ."
+msgstr ""
+
+msgid "Danh mục thư viện ảnh (mỗi dòng 1 danh mục)"
+msgstr ""
+
+msgid "Giỗ chạp, Từ đường, Họp họ, Chân dung, Khác"
+msgstr ""
+
+msgid "Tự xóa ảnh chờ duyệt sau (ngày)"
+msgstr ""
+
+msgid "Ảnh khách gửi không được duyệt quá số ngày này sẽ tự động xóa sạch khỏi máy chủ để tránh đầy bộ nhớ."
+msgstr ""
+
+msgid "Đang lưu…"
+msgstr ""
+
+msgid "Lưu cài đặt"
+msgstr ""
+
+msgid "Đóng góp thành viên"
+msgstr ""
+
+msgid "Theo dõi trên điện thoại"
+msgstr ""
+
+msgid "Thêm vào Google Lịch"
+msgstr ""
+
+msgid "Nhận nhắc giỗ qua email"
+msgstr ""
+
+msgid "Lưu PDF khổ A2 (dán tường)"
+msgstr ""
+
+msgid "Lưu PDF khổ A1 (dán tường)"
+msgstr ""
+
+msgid "Lưu PDF khổ A0 (khổ lớn nhà thờ)"
+msgstr ""
+
+msgid "Đang ghép trang %1$d/%2$d…"
+msgstr ""
+
+msgid "Hướng giấy in PDF"
+msgstr ""
+
+msgid "Tự động"
+msgstr ""
+
+msgid "Ngang"
+msgstr ""
+
+msgid "Dọc"
+msgstr ""
+
+msgid "Xoá toàn bộ album và mọi ảnh bên trong? Thao tác không thể hoàn tác."
+msgstr ""
+
+msgid "%d ảnh"
+msgstr ""
+
+msgid "%1$s — ảnh %2$d"
+msgstr ""
+
+msgid "Xoá album"
+msgstr ""
+
+msgid "Chế độ xem album"
+msgstr ""
+
+msgid "Trình chiếu"
+msgstr ""
+
+msgid "Ảnh tiếp theo"
+msgstr ""
+
+msgid "Gửi ảnh đóng góp"
+msgstr ""
+
+msgid "Lọc theo năm"
+msgstr ""
+
+msgid "Mọi năm"
+msgstr ""
+
+msgid "Lọc theo tháng"
+msgstr ""
+
+msgid "Cả năm"
+msgstr ""
+
+msgid "Chưa có album ảnh nào phù hợp bộ lọc."
+msgstr ""
+
+msgid "Mộ phần"
+msgstr ""
+
+msgid "Lịch sử thay đổi"
+msgstr ""
+
+msgid "Bộ lọc nâng cao"
+msgstr ""
+
+msgid "Chọn nhiều đời"
+msgstr ""
+
+msgid "Đời %d"
+msgstr ""
+
+msgid "Thuộc nhánh của"
+msgstr ""
+
+msgid "Mọi nhánh"
+msgstr ""
+
+msgid "Còn sống & đã mất"
+msgstr ""
+
+msgid "Còn sống"
+msgstr ""
+
+msgid "Đã mất"
+msgstr ""
+
+msgid "Huyết thống"
+msgstr ""
+
+msgid "Con cháu & dâu rể"
+msgstr ""
+
 msgid "Tài khoản đã bị khoá"
 msgstr ""
 
@@ -4324,6 +4543,474 @@ msgid "Tài khoản của bạn hiện đang bị khoá bởi quản trị viên
 msgstr ""
 
 msgid "Nếu cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên dòng họ."
+msgstr ""
+
+msgid "Khu %s"
+msgstr ""
+
+msgid "Hàng %s"
+msgstr ""
+
+msgid "Số %s"
+msgstr ""
+
+msgid "Chi nhánh: %s"
+msgstr ""
+
+msgid "Chỉ mục tên thành viên"
+msgstr ""
+
+msgid "Giờ mất (tùy chọn)"
+msgstr ""
+
+msgid "Giờ mất chỉ lưu hiển thị tham khảo, không làm thay đổi ngày giỗ âm lịch."
+msgstr ""
+
+msgid "Khu mộ"
+msgstr ""
+
+msgid "VD: Khu A"
+msgstr ""
+
+msgid "Hàng"
+msgstr ""
+
+msgid "VD: Hàng 2"
+msgstr ""
+
+msgid "Số mộ"
+msgstr ""
+
+msgid "VD: 05"
+msgstr ""
+
+msgid "Tọa độ GPS mộ phần (tùy chọn)"
+msgstr ""
+
+msgid "Lấy vị trí hiện tại"
+msgstr ""
+
+msgid "Vĩ độ"
+msgstr ""
+
+msgid "Vĩ độ (VD: 20.992100)"
+msgstr ""
+
+msgid "Kinh độ"
+msgstr ""
+
+msgid "Kinh độ (VD: 105.845200)"
+msgstr ""
+
+msgid "Ảnh phần mộ (tùy chọn)"
+msgstr ""
+
+msgid "Ảnh phần mộ xem trước"
+msgstr ""
+
+msgid "Gỡ ảnh mộ"
+msgstr ""
+
+msgid "Giờ sinh (tùy chọn)"
+msgstr ""
+
+msgid "Đề xuất sửa"
+msgstr ""
+
+msgid "Thêm người thân"
+msgstr ""
+
+msgid "Chỉ đường"
+msgstr ""
+
+msgid "Nghĩa trang"
+msgstr ""
+
+msgid "Hàng mộ"
+msgstr ""
+
+msgid "Tọa độ"
+msgstr ""
+
+msgid "Ảnh phần mộ"
+msgstr ""
+
+msgid "Tạo mới"
+msgstr ""
+
+msgid "Khôi phục"
+msgstr ""
+
+msgid "Duyệt đóng góp"
+msgstr ""
+
+msgid "Từ chối"
+msgstr ""
+
+msgid "Gộp trùng"
+msgstr ""
+
+msgid "Quan hệ"
+msgstr ""
+
+msgid "Sự kiện"
+msgstr ""
+
+msgid "Thư viện ảnh"
+msgstr ""
+
+msgid "Đóng góp"
+msgstr ""
+
+msgid "Toàn cây"
+msgstr ""
+
+msgid "Khôi phục thông tin thành viên về trạng thái trước thay đổi này?"
+msgstr ""
+
+msgid "Đã khôi phục thành viên thành công."
+msgstr ""
+
+msgid "Khôi phục thất bại."
+msgstr ""
+
+msgid "Đang tải lịch sử thay đổi…"
+msgstr ""
+
+msgid "Chưa có bản ghi lịch sử nào cho thành viên này."
+msgstr ""
+
+msgid "Hệ thống"
+msgstr ""
+
+msgid "Khôi phục bản này"
+msgstr ""
+
+msgid "Khôi phục bản ghi này về trạng thái trước thay đổi?"
+msgstr ""
+
+msgid "Đã khôi phục dữ liệu thành công."
+msgstr ""
+
+msgid "Lịch sử thay đổi toàn cây"
+msgstr ""
+
+msgid "Tổng cộng %d bản ghi lịch sử"
+msgstr ""
+
+msgid "Mọi loại dữ liệu"
+msgstr ""
+
+msgid "Đang tải lịch sử…"
+msgstr ""
+
+msgid "Chưa có bản ghi lịch sử nào."
+msgstr ""
+
+msgid "Gửi đóng góp thất bại. Vui lòng thử lại."
+msgstr ""
+
+msgid "Cảm ơn Quý vị đã đóng góp!"
+msgstr ""
+
+msgid "Thông tin sẽ hiển thị trên cây gia phả sau khi Ban quản trị kiểm tra và duyệt."
+msgstr ""
+
+msgid "Mã đóng góp: #%s"
+msgstr ""
+
+msgid "Về cây gia phả"
+msgstr ""
+
+msgid "Đóng góp thêm"
+msgstr ""
+
+msgid "Đề xuất chỉnh sửa: %s"
+msgstr ""
+
+msgid "Đóng góp thành viên vào gia phả"
+msgstr ""
+
+msgid "Không cần đăng ký tài khoản. Thông tin sẽ hiển thị sau khi Ban quản trị duyệt."
+msgstr ""
+
+msgid "1. Thông tin thành viên"
+msgstr ""
+
+msgid "Ví dụ: Hà Văn Minh"
+msgstr ""
+
+msgid "Tên khác (tên tự, huý, thường gọi)"
+msgstr ""
+
+msgid "Giờ sinh"
+msgstr ""
+
+msgid "Thành viên đã qua đời"
+msgstr ""
+
+msgid "Giờ mất"
+msgstr ""
+
+msgid "Nơi an táng / nghĩa trang"
+msgstr ""
+
+msgid "Khu mộ (tuỳ chọn)"
+msgstr ""
+
+msgid "Hàng mộ (tuỳ chọn)"
+msgstr ""
+
+msgid "Số mộ (tuỳ chọn)"
+msgstr ""
+
+msgid "Ghi chú / tiểu sử ngắn"
+msgstr ""
+
+msgid "Ảnh chân dung (tuỳ chọn)"
+msgstr ""
+
+msgid "2. Quan hệ với người trong gia phả"
+msgstr ""
+
+msgid "Thêm quan hệ"
+msgstr ""
+
+msgid "Là con của"
+msgstr ""
+
+msgid "Là vợ/chồng của"
+msgstr ""
+
+msgid "Chọn thành viên có sẵn…"
+msgstr ""
+
+msgid "Xoá quan hệ"
+msgstr ""
+
+msgid "2. Thông tin người đề xuất"
+msgstr ""
+
+msgid "3. Thông tin người gửi"
+msgstr ""
+
+msgid "Họ tên người gửi"
+msgstr ""
+
+msgid "SĐT hoặc email liên hệ (tuỳ chọn)"
+msgstr ""
+
+msgid "Để lại nếu muốn Ban quản trị liên hệ lại."
+msgstr ""
+
+msgid "Lời nhắn cho Ban quản trị (tuỳ chọn)"
+msgstr ""
+
+msgid "Huỷ"
+msgstr ""
+
+msgid "Đang gửi…"
+msgstr ""
+
+msgid "Gửi chờ duyệt"
+msgstr ""
+
+msgid "Tra cứu vị trí phần mộ tổ tiên và chỉ đường"
+msgstr ""
+
+msgid "Gửi bổ sung thành viên mới hoặc đề xuất cập nhật thông tin"
+msgstr ""
+
+msgid "Chờ duyệt (%d)"
+msgstr ""
+
+msgid "Duyệt thành viên mới, đề xuất sửa và ảnh con cháu gửi lên"
+msgstr ""
+
+msgid "Xem nhật ký chỉnh sửa và khôi phục bản ghi khi cần"
+msgstr ""
+
+msgid "Danh sách mộ phần dòng họ"
+msgstr ""
+
+msgid "Tra cứu khu, hàng, số mộ và mở chỉ đường khi đi tảo mộ trên điện thoại."
+msgstr ""
+
+msgid "Tất cả nghĩa trang"
+msgstr ""
+
+msgid "Tất cả khu"
+msgstr ""
+
+msgid "Chưa có thông tin mộ phần phù hợp bộ lọc."
+msgstr ""
+
+msgid "Nghĩa trang:"
+msgstr ""
+
+msgid "Vị trí:"
+msgstr ""
+
+msgid "Chỉ đường (Google Maps)"
+msgstr ""
+
+msgid "Phạm vi in sách gia phả"
+msgstr ""
+
+msgid "Chọn in toàn bộ dòng họ hoặc chỉ in một chi nhánh kể từ một cụ/ông bất kỳ."
+msgstr ""
+
+msgid "Phạm vi chi nhánh"
+msgstr ""
+
+msgid "Cả dòng họ"
+msgstr ""
+
+msgid "Tên khác"
+msgstr ""
+
+msgid "Không thể tải hàng đợi duyệt."
+msgstr ""
+
+msgid "Đã duyệt và cập nhật vào gia phả."
+msgstr ""
+
+msgid "Duyệt thất bại."
+msgstr ""
+
+msgid "Bạn có muốn ghi đè bằng đề xuất này không?"
+msgstr ""
+
+msgid "Lý do từ chối (tuỳ chọn):"
+msgstr ""
+
+msgid "Đã từ chối mục đóng góp."
+msgstr ""
+
+msgid "Từ chối thất bại."
+msgstr ""
+
+msgid "Sẽ XOÁ NGAY %1$d ảnh đã đánh dấu bỏ và duyệt %2$d ảnh còn lại vào thư viện. Tiếp tục?"
+msgstr ""
+
+msgid "Đã duyệt album (%1$d ảnh hiển thị, đã xoá %2$d ảnh bị bỏ)."
+msgstr ""
+
+msgid "Đã duyệt album và hiển thị lên thư viện công khai."
+msgstr ""
+
+msgid "Không thể duyệt album."
+msgstr ""
+
+msgid "Từ chối sẽ XOÁ VĨNH VIỄN toàn bộ tệp ảnh trong album này khỏi máy chủ. Tiếp tục?"
+msgstr ""
+
+msgid "Đã từ chối và xoá toàn bộ tệp ảnh của album."
+msgstr ""
+
+msgid "Không thể từ chối album."
+msgstr ""
+
+msgid "Hàng đợi chờ duyệt"
+msgstr ""
+
+msgid "Kiểm tra và duyệt đóng góp thành viên mới, đề xuất chỉnh sửa và album ảnh tư liệu do con cháu gửi lên."
+msgstr ""
+
+msgid "Làm mới"
+msgstr ""
+
+msgid "Cảnh báo bảo mật: Thư mục ảnh riêng tư đang bị lộ qua HTTP!"
+msgstr ""
+
+msgid "Máy chủ Nginx chưa chặn truy cập trực tiếp vào thư mục tải lên riêng tư. Vui lòng thêm rule chặn Nginx theo mục 1 của tài liệu GIAPHA-PRODUCTION.md trước khi đưa lên production."
+msgstr ""
+
+msgid "Chưa bật Google reCAPTCHA v3:"
+msgstr ""
+
+msgid "Vào Laca Admin → Google reCAPTCHA để nhập Site Key và Secret Key nhằm chống bot tốt hơn (honeypot + giới hạn tần suất vẫn đang hoạt động)."
+msgstr ""
+
+msgid "Thành viên mới"
+msgstr ""
+
+msgid "Album ảnh"
+msgstr ""
+
+msgid "Đang tải danh sách chờ duyệt…"
+msgstr ""
+
+msgid "Không có album ảnh nào đang chờ duyệt."
+msgstr ""
+
+msgid "Không để lại liên hệ"
+msgstr ""
+
+msgid "Tự xoá sau %d ngày nếu không duyệt"
+msgstr ""
+
+msgid "Tiêu đề album"
+msgstr ""
+
+msgid "Phân loại…"
+msgstr ""
+
+msgid "Người gửi:"
+msgstr ""
+
+msgid "Duyệt album (%d ảnh)"
+msgstr ""
+
+msgid "Duyệt cả album"
+msgstr ""
+
+msgid "Từ chối & xoá cả album"
+msgstr ""
+
+msgid "Giữ lại"
+msgstr ""
+
+msgid "Bỏ ảnh này"
+msgstr ""
+
+msgid "Không có mục nào đang chờ duyệt trong tab này."
+msgstr ""
+
+msgid "Đề xuất sửa: %s"
+msgstr ""
+
+msgid "Duyệt"
+msgstr ""
+
+msgid "Lời nhắn:"
+msgstr ""
+
+msgid "Giới tính:"
+msgstr ""
+
+msgid "Sinh:"
+msgstr ""
+
+msgid "Mất:"
+msgstr ""
+
+msgid "Ghi chú:"
+msgstr ""
+
+msgid "Vị trí dự kiến trên cây:"
+msgstr ""
+
+msgid "Chưa gắn quan hệ với thành viên có sẵn."
+msgstr ""
+
+msgid "Trường thông tin"
+msgstr ""
+
+msgid "Hiện tại"
+msgstr ""
+
+msgid "Đề xuất mới"
 msgstr ""
 
 msgid "Đường dẫn bạn truy cập không tồn tại trong ứng dụng gia phả."

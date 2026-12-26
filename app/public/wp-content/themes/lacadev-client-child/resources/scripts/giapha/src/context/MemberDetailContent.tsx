@@ -1,12 +1,16 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { m } from 'framer-motion'
 import {
   Calendar,
+  ExternalLink,
   MapPin,
   MessageSquare,
   Network,
+  Pencil,
   ScrollText,
+  UserPlus,
   Users
 } from 'lucide-react'
 import Link from 'next/link'
@@ -26,7 +30,9 @@ import MemberPrivateInfo from '@/context/memberDetail/MemberPrivateInfo'
 import { MemberListContext } from '@/context/memberListViewContext'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import { PersonAuditHistory } from '@/pages/AuditLogPage'
 import type { Person } from '@/types'
+import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import {
   calculateAge,
   formatDisplayDate,
@@ -261,6 +267,20 @@ export default function MemberDetailContent({
       : null
 
   const burialPlace = person.burial_place?.trim() || ''
+  const birthTimeLabel = formatTimeWithCanChi(person.birth_time)
+  const deathTimeLabel = formatTimeWithCanChi(person.death_time)
+  const hasGraveCoords =
+    typeof person.grave_lat === 'number' && typeof person.grave_lng === 'number'
+  const hasGraveDetails =
+    isDeceased &&
+    Boolean(
+      burialPlace ||
+        person.grave_area ||
+        person.grave_row ||
+        person.grave_number ||
+        person.grave_photo_url ||
+        hasGraveCoords
+    )
   const visibleChildren = showAllChildren
     ? children
     : children.slice(0, MAX_CHILDREN_COLLAPSED)
@@ -386,6 +406,32 @@ export default function MemberDetailContent({
                 data-variant='secondary'
                 data-size='sm'
               />
+              {!canEdit && (
+                <>
+                  <Link
+                    href={`/dashboard/dong-gop?edit=${encodeURIComponent(
+                      person.id
+                    )}`}
+                    onClick={() => listCtx?.setMemberModalId(null)}
+                    className='vui-btn'
+                    data-variant='secondary'
+                    data-size='sm'>
+                    <Pencil className='size-4' aria-hidden='true' />
+                    {__('Đề xuất sửa', 'laca')}
+                  </Link>
+                  <Link
+                    href={`/dashboard/dong-gop?related=${encodeURIComponent(
+                      person.id
+                    )}`}
+                    onClick={() => listCtx?.setMemberModalId(null)}
+                    className='vui-btn'
+                    data-variant='quiet'
+                    data-size='sm'>
+                    <UserPlus className='size-4' aria-hidden='true' />
+                    {__('Thêm người thân', 'laca')}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -481,7 +527,9 @@ export default function MemberDetailContent({
               </>
             )}
             <dt className='text-ink-muted'>{t('birth')}</dt>
-            <dd className='m-0 font-medium text-ink'>{birthDisplay}</dd>
+            <dd className='m-0 font-medium text-ink'>
+              {[birthDisplay, birthTimeLabel].filter(Boolean).join(' · ')}
+            </dd>
 
             {isDeceased && (
               <>
@@ -491,7 +539,8 @@ export default function MemberDetailContent({
                     deathSolarDisplay,
                     deathLunarDisplay
                       ? `${t('lunar')} ${deathLunarDisplay}`
-                      : null
+                      : null,
+                    deathTimeLabel
                   ]
                     .filter(Boolean)
                     .join(' · ') || t('unknownDate')}
@@ -554,6 +603,84 @@ export default function MemberDetailContent({
             </m.div>
           )}
 
+          {hasGraveDetails && (
+            <m.section variants={itemVariants} className='vui-card p-5'>
+              <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
+                <h2 className='flex items-center gap-2 font-display text-lg font-bold text-ink'>
+                  <MapPin
+                    className='size-[18px] text-gold'
+                    aria-hidden='true'
+                  />
+                  {__('Mộ phần', 'laca')}
+                </h2>
+                {hasGraveCoords && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${person.grave_lat},${person.grave_lng}`}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='vui-btn'
+                    data-variant='secondary'
+                    data-size='sm'>
+                    <ExternalLink className='size-4' aria-hidden='true' />
+                    {__('Chỉ đường', 'laca')}
+                  </a>
+                )}
+              </div>
+              <dl className='grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[110px_minmax(0,1fr)]'>
+                {burialPlace && (
+                  <>
+                    <dt className='text-ink-muted'>
+                      {__('Nghĩa trang', 'laca')}
+                    </dt>
+                    <dd className='m-0 font-medium text-ink'>{burialPlace}</dd>
+                  </>
+                )}
+                {person.grave_area && (
+                  <>
+                    <dt className='text-ink-muted'>{__('Khu mộ', 'laca')}</dt>
+                    <dd className='m-0 font-medium text-ink'>
+                      {person.grave_area}
+                    </dd>
+                  </>
+                )}
+                {person.grave_row && (
+                  <>
+                    <dt className='text-ink-muted'>{__('Hàng mộ', 'laca')}</dt>
+                    <dd className='m-0 font-medium text-ink'>
+                      {person.grave_row}
+                    </dd>
+                  </>
+                )}
+                {person.grave_number && (
+                  <>
+                    <dt className='text-ink-muted'>{__('Số mộ', 'laca')}</dt>
+                    <dd className='m-0 font-medium text-ink'>
+                      {person.grave_number}
+                    </dd>
+                  </>
+                )}
+                {hasGraveCoords && (
+                  <>
+                    <dt className='text-ink-muted'>{__('Tọa độ', 'laca')}</dt>
+                    <dd className='m-0 font-mono text-xs text-ink-muted'>
+                      {person.grave_lat}, {person.grave_lng}
+                    </dd>
+                  </>
+                )}
+              </dl>
+              {person.grave_photo_url && (
+                <div className='mt-3 overflow-hidden rounded-lg border border-line'>
+                  <img
+                    src={person.grave_photo_url}
+                    alt={`${__('Ảnh phần mộ', 'laca')} ${person.full_name}`}
+                    className='max-h-56 w-full object-cover'
+                    loading='lazy'
+                  />
+                </div>
+              )}
+            </m.section>
+          )}
+
           <MemberPrivateInfo isAdmin={isAdmin} fullPerson={fullPerson} />
         </div>
       </div>
@@ -573,6 +700,12 @@ export default function MemberDetailContent({
           />
         </div>
       </m.section>
+
+      {isAdmin && (
+        <m.section variants={itemVariants}>
+          <PersonAuditHistory personId={person.id} />
+        </m.section>
+      )}
     </m.div>
   )
 }

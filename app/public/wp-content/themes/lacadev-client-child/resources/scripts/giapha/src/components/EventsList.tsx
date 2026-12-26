@@ -1,13 +1,23 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { m } from 'framer-motion'
-import { CalendarDays, CalendarPlus, Plus } from 'lucide-react'
+import {
+  Bell,
+  CalendarDays,
+  CalendarPlus,
+  ExternalLink,
+  Plus,
+  Smartphone
+} from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
+import config from '@/app/config'
 import EventCard from '@/components/events/EventCard'
 import CustomEventModal from '@/components/modal/CustomEventModal'
 import { EmptyState } from '@/components/ui/empty-state'
+import { getIcsFeedUrl } from '@/lib/api/endpoints'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { toggleButtonProps } from '@/utils/a11y'
 import { canEditCustomEvent } from '@/utils/customEventMutations'
@@ -259,6 +269,37 @@ export default function EventsList({
             <CalendarPlus className='size-5' aria-hidden='true' />
             <span>{t('addToCalendar')}</span>
           </button>
+          <a
+            href={getIcsFeedUrl().replace(/^https?:/i, 'webcal:')}
+            className='vui-btn w-full sm:w-auto'
+            data-variant='secondary'
+            data-size='sm'>
+            <Smartphone className='size-4' aria-hidden='true' />
+            <span>{__('Theo dõi trên điện thoại', 'laca')}</span>
+          </a>
+          <a
+            href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(
+              getIcsFeedUrl().replace(/^https?:/i, 'webcal:')
+            )}`}
+            target='_blank'
+            rel='noopener noreferrer'
+            className='vui-btn w-full sm:w-auto'
+            data-variant='quiet'
+            data-size='sm'>
+            <ExternalLink className='size-4' aria-hidden='true' />
+            <span>{__('Thêm vào Google Lịch', 'laca')}</span>
+          </a>
+          <a
+            href={`${config.homeUrl.replace(
+              /\/+$/,
+              ''
+            )}/lich-gio-chap/#dang-ky-nhac-gio`}
+            className='vui-btn w-full sm:w-auto'
+            data-variant='quiet'
+            data-size='sm'>
+            <Bell className='size-4' aria-hidden='true' />
+            <span>{__('Nhận nhắc giỗ qua email', 'laca')}</span>
+          </a>
           <label
             htmlFor='events-ics-remind'
             className='flex items-center justify-center gap-2 text-sm text-ink-muted'>

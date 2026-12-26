@@ -31,4 +31,23 @@ if (rootEl) {
   ;(window as unknown as Record<string, string>).__GIAPHA_REACT_VERSION__ =
     React.version
   createRoot(rootEl).render(<App />)
+
+  if ('serviceWorker' in navigator) {
+    const registerSw = () => {
+      const basePath = (getAppConfig().basePath || '/gia-pha').replace(
+        /\/+$/,
+        ''
+      )
+      navigator.serviceWorker
+        .register(`${basePath}/sw.js`, { scope: `${basePath}/` })
+        .catch(() => {
+          // Bỏ qua khi trình duyệt không hỗ trợ hoặc bị tắt SW.
+        })
+    }
+    if (document.readyState === 'complete') {
+      registerSw()
+    } else {
+      window.addEventListener('load', registerSw, { once: true })
+    }
+  }
 }

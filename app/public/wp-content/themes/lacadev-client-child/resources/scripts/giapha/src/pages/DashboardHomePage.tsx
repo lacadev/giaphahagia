@@ -1,18 +1,23 @@
+import { __, sprintf } from '@wordpress/i18n'
 import {
   ArrowRight,
   BarChart2,
   BookOpen,
   Cake,
   CalendarDays,
+  ClipboardCheck,
   Database,
   Flower2,
   GitMerge,
+  History,
   Image as ImageIcon,
   Info,
   ListOrdered,
+  MapPin,
   Network,
   ScrollText,
   Star,
+  UserPlus,
   Users,
   type LucideIcon
 } from 'lucide-react'
@@ -94,7 +99,8 @@ function FeatureCard({ feature, order }: { feature: Feature; order: number }) {
 
 export default function DashboardHomePage() {
   const { t } = useI18n()
-  const { isAdmin, isGuest } = useUser()
+  const { isAdmin, isGuest, pendingCounts } = useUser()
+  const pendingTotal = pendingCounts?.total ?? 0
   const appConfig = getAppConfig()
   const { persons } = useSnapshot()
   const [customEvents, setCustomEvents] = useState<CustomEventRecord[]>([])
@@ -168,6 +174,21 @@ export default function DashboardHomePage() {
       href: '/dashboard/gallery'
     },
     {
+      title: __('Mộ phần', 'laca'),
+      description: __('Tra cứu vị trí phần mộ tổ tiên và chỉ đường', 'laca'),
+      icon: MapPin,
+      href: '/dashboard/mo-phan'
+    },
+    {
+      title: __('Đóng góp thành viên', 'laca'),
+      description: __(
+        'Gửi bổ sung thành viên mới hoặc đề xuất cập nhật thông tin',
+        'laca'
+      ),
+      icon: UserPlus,
+      href: '/dashboard/dong-gop'
+    },
+    {
       title: t('about'),
       description: t('aboutDescriptionShort'),
       icon: Info,
@@ -176,6 +197,31 @@ export default function DashboardHomePage() {
   ]
 
   const adminFeatures: Feature[] = [
+    {
+      title:
+        pendingTotal > 0
+          ? sprintf(
+              /* translators: %d: số mục chờ duyệt */
+              __('Chờ duyệt (%d)', 'laca'),
+              pendingTotal
+            )
+          : __('Chờ duyệt', 'laca'),
+      description: __(
+        'Duyệt thành viên mới, đề xuất sửa và ảnh con cháu gửi lên',
+        'laca'
+      ),
+      icon: ClipboardCheck,
+      href: '/dashboard/cho-duyet'
+    },
+    {
+      title: __('Lịch sử thay đổi', 'laca'),
+      description: __(
+        'Xem nhật ký chỉnh sửa và khôi phục bản ghi khi cần',
+        'laca'
+      ),
+      icon: History,
+      href: '/dashboard/lich-su'
+    },
     {
       title: t('manageUsers'),
       description: t('manageUsersDescription'),

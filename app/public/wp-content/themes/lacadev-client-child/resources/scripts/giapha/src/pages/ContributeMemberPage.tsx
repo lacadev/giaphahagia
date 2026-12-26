@@ -1,0 +1,686 @@
+import { __, sprintf } from '@wordpress/i18n'
+import { CheckCircle2, Plus, Trash2, UserPlus } from 'lucide-react'
+import Link from 'next/link'
+import { useEffect, useMemo, useState } from 'react'
+
+import { fetchGuestToken, postGuestSubmission } from '@/lib/api/endpoints'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import { useSearchParams } from '@/shims/next/navigation'
+import type { Gender } from '@/types'
+
+interface DraftRel {
+  relation: 'child' | 'parent' | 'spouse'
+  related_person_id: string
+  subtype: 'biological_child' | 'adopted_child'
+}
+
+export default function ContributeMemberPage() {
+  const searchParams = useSearchParams()
+  const editTargetId = searchParams?.get('edit') || ''
+  const prefillRelatedId = searchParams?.get('related') || ''
+  const { persons } = useSnapshot()
+
+  const targetPerson = useMemo(
+    () =>
+      editTargetId ? persons.find((p) => p.id === editTargetId) || null : null,
+    [editTargetId, persons]
+  )
+  const isEditMode = Boolean(targetPerson)
+
+  const [fullName, setFullName] = useState('')
+  const [otherNames, setOtherNames] = useState('')
+  const [gender, setGender] = useState<Gender>('male')
+  const [birthYear, setBirthYear] = useState('')
+  const [birthMonth, setBirthMonth] = useState('')
+  const [birthDay, setBirthDay] = useState('')
+  const [birthTime, setBirthTime] = useState('')
+  const [isDeceased, setIsDeceased] = useState(false)
+  const [deathYear, setDeathYear] = useState('')
+  const [deathMonth, setDeathMonth] = useState('')
+  const [deathDay, setDeathDay] = useState('')
+  const [deathTime, setDeathTime] = useState('')
+  const [burialPlace, setBurialPlace] = useState('')
+  const [graveArea, setGraveArea] = useState('')
+  const [graveRow, setGraveRow] = useState('')
+  const [graveNumber, setGraveNumber] = useState('')
+  const [note, setNote] = useState('')
+  const [relations, setRelations] = useState<DraftRel[]>(() =>
+    prefillRelatedId
+      ? [
+          {
+            relation: 'child',
+            related_person_id: prefillRelatedId,
+            subtype: 'biological_child'
+          }
+        ]
+      : []
+  )
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [submitterName, setSubmitterName] = useState('')
+  const [submitterContact, setSubmitterContact] = useState('')
+  const [submitterNote, setSubmitterNote] = useState('')
+  const [hpWebsite, setHpWebsite] = useState('')
+  const [formToken, setFormToken] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [doneCode, setDoneCode] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (targetPerson) {
+      setFullName(targetPerson.full_name || '')
+      setOtherNames(targetPerson.other_names || '')
+      setGender(targetPerson.gender || 'male')
+      setBirthYear(
+        targetPerson.birth_year ? String(targetPerson.birth_year) : ''
+      )
+      setBirthMonth(
+        targetPerson.birth_month ? String(targetPerson.birth_month) : ''
+      )
+      setBirthDay(targetPerson.birth_day ? String(targetPerson.birth_day) : '')
+      setBirthTime(targetPerson.birth_time || '')
+      setIsDeceased(Boolean(targetPerson.is_deceased))
+      setDeathYear(
+        targetPerson.death_year ? String(targetPerson.death_year) : ''
+      )
+      setDeathMonth(
+        targetPerson.death_month ? String(targetPerson.death_month) : ''
+      )
+      setDeathDay(targetPerson.death_day ? String(targetPerson.death_day) : '')
+      setDeathTime(targetPerson.death_time || '')
+      setBurialPlace(targetPerson.burial_place || '')
+      setGraveArea(targetPerson.grave_area || '')
+      setGraveRow(targetPerson.grave_row || '')
+      setGraveNumber(targetPerson.grave_number || '')
+      setNote(targetPerson.note || '')
+    }
+  }, [targetPerson])
+
+  useEffect(() => {
+    const action = isEditMode ? 'edit_person' : 'new_person'
+    fetchGuestToken(action)
+      .then((res) => setFormToken(res.form_token || ''))
+      .catch(() => {})
+  }, [isEditMode])
+
+  const sortedPersons = useMemo(
+    () =>
+      [...persons].sort((a, b) => a.full_name.localeCompare(b.full_name, 'vi')),
+    [persons]
+  )
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+
+    try {
+      let recaptchaToken = ''
+      const win = window as unknown as {
+        lacaRecaptcha?: { execute?: (a: string) => Promise<string> }
+      }
+      if (win.lacaRecaptcha?.execute) {
+        recaptchaToken = await win.lacaRecaptcha.execute(
+          isEditMode ? 'edit_person' : 'new_person'
+        )
+      }
+
+      const personPayload: Record<string, unknown> = {
+        full_name: fullName.trim(),
+        other_names: otherNames.trim() || null,
+        gender,
+        birth_year: birthYear ? Number(birthYear) : null,
+        birth_month: birthMonth ? Number(birthMonth) : null,
+        birth_day: birthDay ? Number(birthDay) : null,
+        birth_time:
+          birthYear || birthMonth || birthDay ? birthTime || null : null,
+        is_deceased: isDeceased,
+        death_year: isDeceased && deathYear ? Number(deathYear) : null,
+        death_month: isDeceased && deathMonth ? Number(deathMonth) : null,
+        death_day: isDeceased && deathDay ? Number(deathDay) : null,
+        death_time:
+          isDeceased && (deathYear || deathMonth || deathDay)
+            ? deathTime || null
+            : null,
+        burial_place: isDeceased ? burialPlace.trim() || null : null,
+        grave_area: isDeceased ? graveArea.trim() || null : null,
+        grave_row: isDeceased ? graveRow.trim() || null : null,
+        grave_number: isDeceased ? graveNumber.trim() || null : null,
+        note: note.trim() || null
+      }
+
+      if (isEditMode && targetPerson) {
+        const res = await postGuestSubmission({
+          type: 'edit_person',
+          target_id: targetPerson.id,
+          fields: personPayload,
+          submitter_name: submitterName.trim(),
+          submitter_contact: submitterContact.trim(),
+          submitter_note: submitterNote.trim() || null,
+          hp_website: hpWebsite,
+          form_token: formToken,
+          recaptcha_token: recaptchaToken
+        })
+        setDoneCode(res.code)
+      } else {
+        const cleanRels = relations.filter((r) => r.related_person_id)
+        if (avatarFile) {
+          const fd = new FormData()
+          fd.append('type', 'new_person')
+          fd.append('person', JSON.stringify(personPayload))
+          fd.append('relations', JSON.stringify(cleanRels))
+          fd.append('submitter_name', submitterName.trim())
+          fd.append('submitter_contact', submitterContact.trim())
+          fd.append('submitter_note', submitterNote.trim())
+          fd.append('hp_website', hpWebsite)
+          fd.append('form_token', formToken)
+          if (recaptchaToken) fd.append('recaptcha_token', recaptchaToken)
+          fd.append('avatar', avatarFile)
+          const res = await postGuestSubmission(fd)
+          setDoneCode(res.code)
+        } else {
+          const res = await postGuestSubmission({
+            type: 'new_person',
+            person: personPayload,
+            relations: cleanRels,
+            submitter_name: submitterName.trim(),
+            submitter_contact: submitterContact.trim(),
+            submitter_note: submitterNote.trim() || null,
+            hp_website: hpWebsite,
+            form_token: formToken,
+            recaptcha_token: recaptchaToken
+          })
+          setDoneCode(res.code)
+        }
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : __('Gửi đóng góp thất bại. Vui lòng thử lại.', 'laca')
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (doneCode) {
+    return (
+      <main className='mx-auto w-full max-w-xl px-4 py-12'>
+        <div className='vui-card p-8 text-center'>
+          <CheckCircle2
+            className='mx-auto size-12 text-emerald-700'
+            aria-hidden='true'
+          />
+          <h1 className='mt-4 font-display text-2xl font-bold text-ink'>
+            {__('Cảm ơn Quý vị đã đóng góp!', 'laca')}
+          </h1>
+          <p className='mt-2 text-sm text-ink-muted'>
+            {__(
+              'Thông tin sẽ hiển thị trên cây gia phả sau khi Ban quản trị kiểm tra và duyệt.',
+              'laca'
+            )}
+          </p>
+          <p className='mt-4 inline-block rounded-full bg-fill px-4 py-1.5 font-mono text-sm font-bold text-primary'>
+            {sprintf(
+              /* translators: %s: mã đóng góp */
+              __('Mã đóng góp: #%s', 'laca'),
+              doneCode
+            )}
+          </p>
+          <div className='mt-6 flex flex-wrap justify-center gap-3'>
+            <Link
+              href='/dashboard/members'
+              className='vui-btn'
+              data-variant='primary'>
+              {__('Về cây gia phả', 'laca')}
+            </Link>
+            <button
+              type='button'
+              className='vui-btn'
+              data-variant='outline'
+              onClick={() => {
+                setDoneCode(null)
+                setFullName('')
+              }}>
+              {__('Đóng góp thêm', 'laca')}
+            </button>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className='mx-auto w-full max-w-2xl px-4 py-6 sm:px-6'>
+      <div className='mb-6'>
+        <h1 className='flex items-center gap-2 font-display text-2xl font-bold text-ink'>
+          <UserPlus className='size-6 text-primary' aria-hidden='true' />
+          <span>
+            {isEditMode
+              ? sprintf(
+                  /* translators: %s: họ tên thành viên */
+                  __('Đề xuất chỉnh sửa: %s', 'laca'),
+                  targetPerson?.full_name || ''
+                )
+              : __('Đóng góp thành viên vào gia phả', 'laca')}
+          </span>
+        </h1>
+        <p className='mt-1.5 rounded-xl border border-line bg-fill px-3.5 py-2.5 text-sm text-ink-muted'>
+          {__(
+            'Không cần đăng ký tài khoản. Thông tin sẽ hiển thị sau khi Ban quản trị duyệt.',
+            'laca'
+          )}
+        </p>
+      </div>
+
+      {error && (
+        <div className='mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900'>
+          {error}
+        </div>
+      )}
+
+      <form
+        onSubmit={(e) => void handleSubmit(e)}
+        className='vui-card space-y-5 p-5 sm:p-6'>
+        <input
+          type='text'
+          name='hp_website'
+          value={hpWebsite}
+          onChange={(e) => setHpWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete='off'
+          aria-hidden='true'
+          className='pointer-events-none fixed -left-[9999px] opacity-0'
+        />
+
+        <div className='space-y-3'>
+          <h2 className='font-display text-base font-bold text-primary'>
+            {__('1. Thông tin thành viên', 'laca')}
+          </h2>
+          <div>
+            <label className='mb-1 block text-sm font-medium text-ink'>
+              {__('Họ và tên', 'laca')} *
+            </label>
+            <input
+              id='gp-contrib-fullname'
+              type='text'
+              required
+              className='vui-input w-full min-w-0'
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder={__('Ví dụ: Hà Văn Minh', 'laca')}
+            />
+          </div>
+
+          <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div>
+              <label className='mb-1 block text-sm font-medium text-ink'>
+                {__('Giới tính', 'laca')} *
+              </label>
+              <select
+                className='vui-input w-full'
+                value={gender}
+                onChange={(e) => setGender(e.target.value as Gender)}>
+                <option value='male'>{__('Nam', 'laca')}</option>
+                <option value='female'>{__('Nữ', 'laca')}</option>
+                <option value='other'>{__('Khác', 'laca')}</option>
+              </select>
+            </div>
+            <div>
+              <label className='mb-1 block text-sm font-medium text-ink'>
+                {__('Tên khác (tên tự, huý, thường gọi)', 'laca')}
+              </label>
+              <input
+                type='text'
+                className='vui-input w-full'
+                value={otherNames}
+                onChange={(e) => setOtherNames(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className='grid grid-cols-2 gap-2 sm:grid-cols-4'>
+            <div>
+              <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                {__('Ngày sinh', 'laca')}
+              </label>
+              <input
+                type='number'
+                min={1}
+                max={31}
+                className='vui-input w-full'
+                value={birthDay}
+                onChange={(e) => setBirthDay(e.target.value)}
+                placeholder='DD'
+              />
+            </div>
+            <div>
+              <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                {__('Tháng sinh', 'laca')}
+              </label>
+              <input
+                type='number'
+                min={1}
+                max={12}
+                className='vui-input w-full'
+                value={birthMonth}
+                onChange={(e) => setBirthMonth(e.target.value)}
+                placeholder='MM'
+              />
+            </div>
+            <div>
+              <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                {__('Năm sinh', 'laca')}
+              </label>
+              <input
+                type='number'
+                min={1000}
+                max={2100}
+                className='vui-input w-full'
+                value={birthYear}
+                onChange={(e) => setBirthYear(e.target.value)}
+                placeholder='YYYY'
+              />
+            </div>
+            {(birthYear || birthMonth || birthDay) && (
+              <div>
+                <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                  {__('Giờ sinh', 'laca')}
+                </label>
+                <input
+                  type='time'
+                  className='vui-input w-full'
+                  value={birthTime}
+                  onChange={(e) => setBirthTime(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+
+          <label className='flex items-center gap-2 text-sm font-medium text-ink'>
+            <input
+              type='checkbox'
+              checked={isDeceased}
+              onChange={(e) => setIsDeceased(e.target.checked)}
+            />
+            <span>{__('Thành viên đã qua đời', 'laca')}</span>
+          </label>
+
+          {isDeceased && (
+            <div className='space-y-3 rounded-xl border border-line bg-canvas p-3.5'>
+              <div className='grid grid-cols-2 gap-2 sm:grid-cols-4'>
+                <div>
+                  <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                    {__('Ngày mất', 'laca')}
+                  </label>
+                  <input
+                    type='number'
+                    min={1}
+                    max={31}
+                    className='vui-input w-full'
+                    value={deathDay}
+                    onChange={(e) => setDeathDay(e.target.value)}
+                    placeholder='DD'
+                  />
+                </div>
+                <div>
+                  <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                    {__('Tháng mất', 'laca')}
+                  </label>
+                  <input
+                    type='number'
+                    min={1}
+                    max={12}
+                    className='vui-input w-full'
+                    value={deathMonth}
+                    onChange={(e) => setDeathMonth(e.target.value)}
+                    placeholder='MM'
+                  />
+                </div>
+                <div>
+                  <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                    {__('Năm mất', 'laca')}
+                  </label>
+                  <input
+                    type='number'
+                    min={1000}
+                    max={2100}
+                    className='vui-input w-full'
+                    value={deathYear}
+                    onChange={(e) => setDeathYear(e.target.value)}
+                    placeholder='YYYY'
+                  />
+                </div>
+                {(deathYear || deathMonth || deathDay) && (
+                  <div>
+                    <label className='mb-1 block text-xs font-medium text-ink-muted'>
+                      {__('Giờ mất', 'laca')}
+                    </label>
+                    <input
+                      type='time'
+                      className='vui-input w-full'
+                      value={deathTime}
+                      onChange={(e) => setDeathTime(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+              <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+                <input
+                  type='text'
+                  className='vui-input w-full'
+                  value={burialPlace}
+                  onChange={(e) => setBurialPlace(e.target.value)}
+                  placeholder={__('Nơi an táng / nghĩa trang', 'laca')}
+                />
+                <input
+                  type='text'
+                  className='vui-input w-full'
+                  value={graveArea}
+                  onChange={(e) => setGraveArea(e.target.value)}
+                  placeholder={__('Khu mộ (tuỳ chọn)', 'laca')}
+                />
+                <input
+                  type='text'
+                  className='vui-input w-full'
+                  value={graveRow}
+                  onChange={(e) => setGraveRow(e.target.value)}
+                  placeholder={__('Hàng mộ (tuỳ chọn)', 'laca')}
+                />
+                <input
+                  type='text'
+                  className='vui-input w-full'
+                  value={graveNumber}
+                  onChange={(e) => setGraveNumber(e.target.value)}
+                  placeholder={__('Số mộ (tuỳ chọn)', 'laca')}
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className='mb-1 block text-sm font-medium text-ink'>
+              {__('Ghi chú / tiểu sử ngắn', 'laca')}
+            </label>
+            <textarea
+              className='vui-input w-full'
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </div>
+
+          {!isEditMode && (
+            <div>
+              <label className='mb-1 block text-sm font-medium text-ink'>
+                {__('Ảnh chân dung (tuỳ chọn)', 'laca')}
+              </label>
+              <input
+                type='file'
+                accept='image/jpeg,image/png,image/webp'
+                onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
+              />
+            </div>
+          )}
+        </div>
+
+        {!isEditMode && (
+          <div className='space-y-3 border-t border-line pt-4'>
+            <div className='flex items-center justify-between'>
+              <h2 className='font-display text-base font-bold text-primary'>
+                {__('2. Quan hệ với người trong gia phả', 'laca')}
+              </h2>
+              <button
+                type='button'
+                className='vui-btn'
+                data-variant='outline'
+                data-size='sm'
+                onClick={() =>
+                  setRelations((prev) => [
+                    ...prev,
+                    {
+                      relation: 'child',
+                      related_person_id: '',
+                      subtype: 'biological_child'
+                    }
+                  ])
+                }>
+                <Plus className='size-4' aria-hidden='true' />
+                <span>{__('Thêm quan hệ', 'laca')}</span>
+              </button>
+            </div>
+            {relations.map((rel, idx) => (
+              <div
+                key={idx}
+                className='grid grid-cols-1 gap-2 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[1fr_1.4fr_auto]'>
+                <select
+                  className='vui-input'
+                  value={rel.relation}
+                  onChange={(e) =>
+                    setRelations((prev) =>
+                      prev.map((r, i) =>
+                        i === idx
+                          ? {
+                              ...r,
+                              relation: e.target.value as DraftRel['relation']
+                            }
+                          : r
+                      )
+                    )
+                  }>
+                  <option value='child'>{__('Là con của', 'laca')}</option>
+                  <option value='parent'>{__('Là cha/mẹ của', 'laca')}</option>
+                  <option value='spouse'>
+                    {__('Là vợ/chồng của', 'laca')}
+                  </option>
+                </select>
+                <select
+                  className='vui-input'
+                  value={rel.related_person_id}
+                  onChange={(e) =>
+                    setRelations((prev) =>
+                      prev.map((r, i) =>
+                        i === idx
+                          ? { ...r, related_person_id: e.target.value }
+                          : r
+                      )
+                    )
+                  }>
+                  <option value=''>
+                    {__('Chọn thành viên có sẵn…', 'laca')}
+                  </option>
+                  {sortedPersons.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.full_name}
+                      {p.generation ? ` (Đời ${p.generation})` : ''}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type='button'
+                  className='vui-btn'
+                  data-variant='outline'
+                  data-size='sm'
+                  onClick={() =>
+                    setRelations((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  aria-label={__('Xoá quan hệ', 'laca')}>
+                  <Trash2 className='size-4' aria-hidden='true' />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className='space-y-3 border-t border-line pt-4'>
+          <h2 className='font-display text-base font-bold text-primary'>
+            {isEditMode
+              ? __('2. Thông tin người đề xuất', 'laca')
+              : __('3. Thông tin người gửi', 'laca')}
+          </h2>
+          <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div>
+              <label
+                htmlFor='gp-contrib-submitter-name'
+                className='mb-1 block text-sm font-medium text-ink'>
+                {__('Họ tên người gửi', 'laca')} *
+              </label>
+              <input
+                id='gp-contrib-submitter-name'
+                type='text'
+                required
+                className='vui-input w-full min-w-0'
+                value={submitterName}
+                onChange={(e) => setSubmitterName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor='gp-contrib-submitter-contact'
+                className='mb-1 block text-sm font-medium text-ink'>
+                {__('SĐT hoặc email liên hệ (tuỳ chọn)', 'laca')}
+              </label>
+              <input
+                id='gp-contrib-submitter-contact'
+                type='text'
+                className='vui-input w-full min-w-0'
+                value={submitterContact}
+                onChange={(e) => setSubmitterContact(e.target.value)}
+              />
+              <p className='mt-1 text-xs text-ink-muted'>
+                {__('Để lại nếu muốn Ban quản trị liên hệ lại.', 'laca')}
+              </p>
+            </div>
+          </div>
+          <div>
+            <label className='mb-1 block text-sm font-medium text-ink'>
+              {__('Lời nhắn cho Ban quản trị (tuỳ chọn)', 'laca')}
+            </label>
+            <textarea
+              className='vui-input w-full'
+              rows={2}
+              value={submitterNote}
+              onChange={(e) => setSubmitterNote(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className='flex flex-wrap justify-end gap-3 pt-2'>
+          <Link
+            href='/dashboard/members'
+            className='vui-btn'
+            data-variant='outline'>
+            {__('Huỷ', 'laca')}
+          </Link>
+          <button
+            type='submit'
+            className='vui-btn'
+            data-variant='primary'
+            disabled={submitting}>
+            {submitting ? __('Đang gửi…', 'laca') : __('Gửi chờ duyệt', 'laca')}
+          </button>
+        </div>
+      </form>
+    </main>
+  )
+}

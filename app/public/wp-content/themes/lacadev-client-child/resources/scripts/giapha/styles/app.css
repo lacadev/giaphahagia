@@ -378,6 +378,9 @@
   /* Thanh 3 dạng xem viên thuốc */
   .gp-views {
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
     padding: 3px;
     border-radius: 999px;
     background: var(--vui-color-bg-sunken);
@@ -389,10 +392,10 @@
     justify-content: center;
     gap: 6px;
     min-height: 36px;
-    padding: 0 16px;
+    padding: 0 12px;
     border-radius: 999px;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: var(--vui-color-text-muted);
     transition: background-color 150ms ease, color 150ms ease;
   }
@@ -486,17 +489,24 @@ select {
   cursor: pointer;
 }
 
-/* Printing a member profile: plain white A4 page, no chrome */
+/* Printing a member profile or lineage book: plain white A4 page, no chrome */
 @media print {
   @page {
     size: A4;
-    margin: 15mm;
+    margin: 18mm;
   }
 
   html,
   body {
     background: #fff !important;
     color: #000;
+  }
+
+  .gp-book-cover {
+    min-height: 210mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   * {
@@ -518,6 +528,56 @@ select {
   h3 {
     break-after: avoid;
   }
+}
+
+/* Chế độ tương phản cao (P11) cho cả nền sáng và tối */
+html.gp-high-contrast,
+html.gp-high-contrast[data-theme='light'] {
+  --vui-color-bg-canvas: #ffffff;
+  --vui-color-bg-raised: #ffffff;
+  --vui-color-bg-sunken: #f2f0ec;
+  --vui-color-bg-fill: #f2f0ec;
+  --vui-color-border-default: #4a3b30;
+  --vui-color-border-strong: #1a1410;
+  --vui-color-text-default: #0d0a08;
+  --vui-color-text-muted: #261e18;
+  --vui-color-primary-default: #6e0f0f;
+  --vui-color-primary-hover: #520a0a;
+  --vui-color-accent-default: #5a3c09;
+  --vui-color-focus: #000000;
+}
+
+html.gp-high-contrast[data-theme='dark'] {
+  --vui-color-bg-canvas: #0b0908;
+  --vui-color-bg-raised: #16110e;
+  --vui-color-bg-sunken: #1e1713;
+  --vui-color-bg-fill: #1e1713;
+  --vui-color-border-default: #d8c6ae;
+  --vui-color-border-strong: #ffffff;
+  --vui-color-text-default: #ffffff;
+  --vui-color-text-muted: #f0e6d8;
+  --vui-color-primary-default: #ff9c8c;
+  --vui-color-accent-default: #ffe08a;
+  --vui-color-focus: #ffffff;
+}
+
+html.gp-high-contrast .vui-card,
+html.gp-high-contrast .vui-btn,
+html.gp-high-contrast .vui-input,
+html.gp-high-contrast .vui-select {
+  border-width: 1.5px;
+}
+
+html,
+body.giapha-app {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body.giapha-app .vui-input,
+body.giapha-app .vui-select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Respect users who ask for less motion */

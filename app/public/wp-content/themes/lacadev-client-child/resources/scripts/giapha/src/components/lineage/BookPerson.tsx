@@ -1,9 +1,11 @@
+import { __, sprintf } from '@wordpress/i18n'
 import { Cake, Flower2, MapPin, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { TranslationValues } from '@/lib/i18n/interpolate'
 import type { TranslationKey } from '@/lib/i18n/messages'
+import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import { formatLunarDate } from '@/utils/dateHelpers'
 import { formatSolarDate, type BookEntry } from '@/utils/lineageBook'
 
@@ -32,23 +34,69 @@ export default function BookPerson({
   entry: BookEntry
   t: Translate
 }) {
-  const p = entry.person
+  const p = entry.person as BookEntry['person'] & {
+    birth_time?: string | null
+    death_time?: string | null
+    grave_area?: string | null
+    grave_row?: string | null
+    grave_number?: string | null
+  }
   const born = formatSolarDate(p.birth_year, p.birth_month, p.birth_day)
+  const birthTimeLabel = formatTimeWithCanChi(p.birth_time)
   const died = formatSolarDate(p.death_year, p.death_month, p.death_day)
+  const deathTimeLabel = formatTimeWithCanChi(p.death_time)
   const lunar = entry.deathLunar ? formatLunarDate(entry.deathLunar, t) : null
   const death = [
     died ? t('lineageBookDied', { date: died }) : null,
-    lunar ? t('lineageBookDeathLunar', { date: lunar }) : null
+    lunar ? t('lineageBookDeathLunar', { date: lunar }) : null,
+    deathTimeLabel
   ].filter(Boolean)
   const facts: { icon: LucideIcon; text: string }[] = []
-  if (born)
-    facts.push({ icon: Cake, text: t('lineageBookBorn', { date: born }) })
+  if (born) {
+    facts.push({
+      icon: Cake,
+      text: [t('lineageBookBorn', { date: born }), birthTimeLabel]
+        .filter(Boolean)
+        .join(' · ')
+    })
+  }
   if (death.length) facts.push({ icon: Flower2, text: death.join(' · ') })
-  if (entry.burialPlace)
+  const graveBits = [
+    entry.burialPlace,
+    p.grave_area
+      ? /^khu(\s|$)/iu.test(p.grave_area.trim())
+        ? p.grave_area.trim()
+        : sprintf(
+            /* translators: %s: tên khu mộ */
+            __('Khu %s', 'laca'),
+            p.grave_area.trim()
+          )
+      : null,
+    p.grave_row
+      ? /^hàng(\s|$)/iu.test(p.grave_row.trim())
+        ? p.grave_row.trim()
+        : sprintf(
+            /* translators: %s: số/tên hàng mộ */
+            __('Hàng %s', 'laca'),
+            p.grave_row.trim()
+          )
+      : null,
+    p.grave_number
+      ? /^số(\s|$)/iu.test(p.grave_number.trim())
+        ? p.grave_number.trim()
+        : sprintf(
+            /* translators: %s: số hiệu mộ */
+            __('Số %s', 'laca'),
+            p.grave_number.trim()
+          )
+      : null
+  ].filter(Boolean)
+  if (graveBits.length) {
     facts.push({
       icon: MapPin,
-      text: t('lineageBookBuried', { place: entry.burialPlace })
+      text: t('lineageBookBuried', { place: graveBits.join(' · ') })
     })
+  }
   const hasFamily =
     entry.parents.length + entry.spouses.length + entry.children.length > 0
 

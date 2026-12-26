@@ -13,13 +13,16 @@ export type PdfTilePlan = {
   tiles: PdfTile[]
 }
 
-export type PdfPageFormat = 'single' | 'a4' | 'a3'
+export type PdfPageFormat = 'single' | 'a4' | 'a3' | 'a2' | 'a1' | 'a0'
 
-// Landscape page sizes in points (1/72 inch).
+// Landscape page sizes in points (1/72 inch, ISO 216).
 export const PDF_PAGE_SIZES_PT: Record<
   Exclude<PdfPageFormat, 'single'>,
   { height: number; width: number }
 > = {
+  a0: { height: 2383.94, width: 3370.39 },
+  a1: { height: 1683.78, width: 2383.94 },
+  a2: { height: 1190.55, width: 1683.78 },
   a3: { height: 841.89, width: 1190.55 },
   a4: { height: 595.28, width: 841.89 }
 }
@@ -123,11 +126,16 @@ export function choosePdfLayout(
   cssW: number,
   cssH: number,
   format: Exclude<PdfPageFormat, 'single'>,
-  overlap = PDF_OVERLAP_PT
+  overlap = PDF_OVERLAP_PT,
+  forcedOrientation: 'auto' | 'landscape' | 'portrait' = 'auto'
 ): PdfPageLayout {
   const landscape = PDF_PAGE_SIZES_PT[format]
   const preferred = cssH > cssW ? 'portrait' : 'landscape'
-  const layouts = (['landscape', 'portrait'] as const).map((orientation) => {
+  const orientations =
+    forcedOrientation === 'auto'
+      ? (['landscape', 'portrait'] as const)
+      : ([forcedOrientation] as const)
+  const layouts = orientations.map((orientation) => {
     const width =
       orientation === 'landscape' ? landscape.width : landscape.height
     const height =

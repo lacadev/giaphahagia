@@ -67,7 +67,7 @@ $favicon_dir = CHILD_RESOURCES_DIR . 'images' . DIRECTORY_SEPARATOR . 'favicon' 
 	if (is_front_page()) {
 		$front_post = get_post();
 		if ($front_post instanceof WP_Post) {
-			if (str_contains($front_post->post_content, 'gp-home-hero')) {
+			if (str_contains($front_post->post_content, 'gp-home-hero') || str_contains($front_post->post_content, 'lacadev/gp-hero')) {
 				$front_has_h1 = true;
 			} elseif (has_block('core/heading', $front_post)) {
 				$scanBlocks = static function (array $blocks) use (&$scanBlocks): bool {
@@ -146,6 +146,28 @@ $favicon_dir = CHILD_RESOURCES_DIR . 'images' . DIRECTORY_SEPARATOR . 'favicon' 
 						</nav>
 
 						<div class="header__right">
+							<div class="gp-a11y">
+								<button
+									type="button"
+									class="header__icon-btn gp-a11y__btn"
+									data-gp-a11y-toggle
+									aria-label="<?php esc_attr_e('Cỡ chữ và độ tương phản', 'laca'); ?>"
+									aria-expanded="false"
+									aria-haspopup="true"
+								>Aa</button>
+								<div class="gp-a11y__panel" data-gp-a11y-panel hidden role="region" aria-label="<?php esc_attr_e('Tuỳ chỉnh hiển thị cho người lớn tuổi', 'laca'); ?>">
+									<div class="gp-a11y__label"><?php esc_html_e('Cỡ chữ', 'laca'); ?></div>
+									<div class="gp-a11y__sizes">
+										<button type="button" class="gp-a11y__opt is-active" data-gp-font-scale="100">100%</button>
+										<button type="button" class="gp-a11y__opt" data-gp-font-scale="115">115%</button>
+										<button type="button" class="gp-a11y__opt" data-gp-font-scale="130">130%</button>
+									</div>
+									<button type="button" class="gp-a11y__contrast" data-gp-contrast-toggle aria-pressed="false">
+										<?php esc_html_e('Tương phản cao', 'laca'); ?>
+									</button>
+								</div>
+							</div>
+
 							<button
 								type="button"
 								class="header__icon-btn"

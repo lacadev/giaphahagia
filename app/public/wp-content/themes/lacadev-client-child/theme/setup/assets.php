@@ -46,6 +46,18 @@ function child_enqueue_frontend_assets()
 add_action('wp_enqueue_scripts', 'child_enqueue_frontend_assets', 20); // priority 20 — sau parent (10)
 
 /**
+ * Áp dụng cỡ chữ (100/115/130%) và chế độ tương phản cao từ localStorage TRƯỚC khi trình duyệt vẽ (tránh nháy).
+ */
+function child_print_a11y_init_script()
+{
+    if (is_admin()) {
+        return;
+    }
+    echo '<script>(function(){try{var s=parseInt(localStorage.getItem("gp_font_scale")||"100",10);if(s===115||s===130){document.documentElement.style.fontSize=s+"%"}if(localStorage.getItem("gp_high_contrast")==="1"){document.documentElement.classList.add("gp-high-contrast")}}catch(e){}})()</script>' . "\n";
+}
+add_action('wp_head', 'child_print_a11y_init_script', 1);
+
+/**
  * Enqueue CSS bổ sung cho các form phụ trên wp-login.php (đăng ký, quên mật khẩu, đặt lại mật khẩu).
  * Chạy SAU CSS login của parent (handle: theme-login-css-bundle).
  */
@@ -65,6 +77,30 @@ function child_enqueue_login_assets()
     }
 }
 add_action('login_enqueue_scripts', 'child_enqueue_login_assets', 20);
+
+/**
+ * Enqueue CSS nền chung của child theme vào iframe trình soạn thảo Gutenberg (chỉ trong wp-admin).
+ * Không tải ngoài frontend (frontend đã có dist/styles/child.css).
+ */
+function child_enqueue_editor_block_assets()
+{
+    if (!is_admin()) {
+        return;
+    }
+
+    $child_dir_uri   = dirname(get_stylesheet_directory_uri());
+    $editor_css_path = CHILD_DIST_DIR . 'styles' . DIRECTORY_SEPARATOR . 'editor-child.css';
+
+    if (file_exists($editor_css_path)) {
+        wp_enqueue_style(
+            'child-editor-css',
+            $child_dir_uri . '/dist/styles/editor-child.css',
+            [],
+            (string) filemtime($editor_css_path)
+        );
+    }
+}
+add_action('enqueue_block_assets', 'child_enqueue_editor_block_assets', 20);
 
 /**
  * Sửa nhãn/placeholder cho form đăng ký (?action=register) chạy SAU script login của parent.

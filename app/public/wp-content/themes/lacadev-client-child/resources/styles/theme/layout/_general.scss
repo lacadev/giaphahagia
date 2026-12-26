@@ -259,3 +259,157 @@ body.laca-layout-fluid {
 
   @include container-gutter;
 }
+
+// Trang mặc định chứa block rộng (Lịch giỗ chạp, Liên hệ, Thư viện ảnh, Nhắc giỗ): mở rộng container 1160px nhưng giữ đoạn văn ở 72ch
+.gp-prose:has(.gp-contact),
+.gp-prose:has(.gp-anniversary-calendar),
+.gp-prose:has(.gp-gallery-block),
+.gp-prose:has(.gp-reminder-section) {
+  max-width: rem(1160);
+
+  > p,
+  > ul,
+  > ol,
+  > h2,
+  > h3 {
+    max-width: 72ch;
+    margin-inline: auto;
+  }
+
+  > .gp-contact,
+  > .gp-anniversary-calendar,
+  > .gp-gallery-block,
+  > .gp-reminder-section {
+    padding-inline: 0;
+  }
+}
+
+// Nút Aa (cỡ chữ & tương phản cao — GP-08 P11)
+.gp-a11y {
+  position: relative;
+
+  &__btn {
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(14);
+    letter-spacing: -0.02em;
+  }
+
+  &__panel {
+    position: absolute;
+    top: calc(100% + #{rem(8)});
+    right: 0;
+    z-index: 200;
+    width: rem(220);
+    padding: rem(12);
+    background: $surfaceBg;
+    border: 1px solid $borderStrong;
+    border-radius: $radiusCard;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: rem(10);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__label {
+    font-size: rem(12.5);
+    font-weight: $semiBold;
+    color: $mutedColor;
+  }
+
+  &__sizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: rem(6);
+  }
+
+  &__opt,
+  &__contrast {
+    appearance: none;
+    border: 1px solid $borderColor;
+    border-radius: rem(8);
+    background: $pageBg;
+    color: $darkColor;
+    font-family: $mainFont;
+    font-size: rem(13);
+    font-weight: $semiBold;
+    padding: rem(6) rem(8);
+    cursor: pointer;
+
+    &.is-active {
+      background: $primaryColor;
+      border-color: $primaryColor;
+      color: $onPrimary;
+    }
+  }
+}
+
+// Chế độ tương phản cao cho người lớn tuổi (GP-08 P11)
+html.gp-high-contrast {
+  body:not(.wp-admin) {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .header,
+  .page-hero,
+  .gp-altar,
+  .gp-stats,
+  .gp-ritual-card,
+  .gp-news-card,
+  .gp-home-couplet,
+  .gp-gio__month,
+  .gp-gallery__card,
+  .gp-gallery__toolbar,
+  .gp-reminder-box,
+  .contact-card,
+  .gp-a11y__panel {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #111 !important;
+    box-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  span,
+  label,
+  .gp-eyebrow,
+  .gp-home-hero__lead,
+  .gp-news-card__meta,
+  .gp-gio__lunar,
+  .gp-gio__meta {
+    color: #000 !important;
+  }
+
+  a:not(.btn-pill) {
+    color: #6b0000 !important;
+    text-decoration: underline;
+  }
+
+  .btn-pill--primary {
+    background: #6b0000 !important;
+    border-color: #000 !important;
+    color: #fff !important;
+  }
+
+  .btn-pill--outline {
+    background: #fff !important;
+    border: 2px solid #000 !important;
+    color: #000 !important;
+  }
+
+  .gp-motif-drum,
+  .page-hero__drum,
+  .gp-altar__drum,
+  .gp-motif-band {
+    display: none !important;
+  }
+}

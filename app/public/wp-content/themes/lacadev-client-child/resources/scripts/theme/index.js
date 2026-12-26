@@ -7,10 +7,18 @@ import './components/floating-contact.js';
 import './components/share-popup.js';
 import { initSearchPopup } from './components/search-popup.js';
 import { initOverlayA11y } from './components/overlay-a11y.js';
+import {
+	initA11yControls,
+	initPublicGalleryBlocks,
+	initReminderSignupBlocks,
+} from './components/gp-public-blocks.js';
 
 const initChildUi = () => {
 	initSearchPopup();
 	initOverlayA11y();
+	initPublicGalleryBlocks();
+	initReminderSignupBlocks();
+	initA11yControls();
 };
 
 if ( document.readyState === 'loading' ) {

@@ -1,18 +1,37 @@
 {
   "name": "Gia phả họ Hà",
   "short_name": "Hà Gia",
+  "start_url": "/gia-pha/",
+  "scope": "/",
   "icons": [
     {
       "src": "web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     },
     {
       "src": "web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cây gia phả",
+      "short_name": "Cây gia phả",
+      "url": "/gia-pha/"
+    },
+    {
+      "name": "Lịch giỗ chạp",
+      "short_name": "Lịch giỗ",
+      "url": "/lich-gio-chap/"
+    },
+    {
+      "name": "Thư viện ảnh",
+      "short_name": "Thư viện ảnh",
+      "url": "/thu-vien-anh/"
     }
   ],
   "theme_color": "#8a1c1c",

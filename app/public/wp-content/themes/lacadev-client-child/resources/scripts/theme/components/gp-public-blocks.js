@@ -1,0 +1,1046 @@
+/**
+ * Tương tác vanilla JS cho các block công khai GP-08 (R19, R20, R21):
+ * - lacadev/gp-gallery: thẻ album lưới ghép (1/2/3/2x2+N), trình xem album toàn màn hình
+ *   (chế độ Lưới & Trình chiếu, focus trap, Esc, URL ?album=<id>&anh=<k>, Back đóng dialog,
+ *   tải trước ảnh kế tiếp, vuốt cảm ứng), tải album công khai.
+ * - lacadev/gp-reminder-signup: đăng ký nhắc giỗ double opt-in + GuestGuard.
+ * - Nút "Aa" cỡ chữ (100% / 115% / 130%) & tương phản cao (P11).
+ */
+
+async function fetchGuestToken( apiUrl, action ) {
+	const res = await fetch(
+		`${ apiUrl }?action=${ encodeURIComponent( action ) }`,
+		{ credentials: 'same-origin' }
+	);
+	if ( ! res.ok ) {
+		return { form_token: '', recaptcha_configured: false };
+	}
+	return res.json();
+}
+
+async function getRecaptchaToken( action ) {
+	if (
+		typeof window.lacaRecaptcha === 'object' &&
+		typeof window.lacaRecaptcha.execute === 'function'
+	) {
+		try {
+			return await window.lacaRecaptcha.execute( action );
+		} catch ( e ) {
+			return '';
+		}
+	}
+	return '';
+}
+
+function escapeHtml( str ) {
+	return String( str ?? '' )
+		.replace( /&/g, '&amp;' )
+		.replace( /</g, '&lt;' )
+		.replace( />/g, '&gt;' )
+		.replace( /"/g, '&quot;' )
+		.replace( /'/g, '&#039;' );
+}
+
+function getFocusableElements( container ) {
+	return Array.from(
+		container.querySelectorAll(
+			'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+		)
+	).filter( ( el ) => el.offsetParent !== null );
+}
+
+export function initPublicGalleryBlocks() {
+	const sections = document.querySelectorAll( '[data-gp-gallery]' );
+	sections.forEach( ( root ) => {
+		let cfg;
+		try {
+			cfg = JSON.parse( root.getAttribute( 'data-gp-gallery' ) || '{}' );
+		} catch ( e ) {
+			return;
+		}
+		const i18n = cfg.i18n || {};
+		const listEl = root.querySelector( '[data-gp-gallery-list]' );
+		const statusEl = root.querySelector( '[data-gp-gallery-status]' );
+		const pagerEl = root.querySelector( '[data-gp-gallery-pager]' );
+		const moreBtn = root.querySelector( '[data-gp-gallery-more]' );
+		const catsWrap = root.querySelector( '[data-gp-gallery-cats]' );
+		const yearSel = root.querySelector( '[data-gp-gallery-year]' );
+		const monthSel = root.querySelector( '[data-gp-gallery-month]' );
+
+		const state = {
+			albums: Array.isArray( cfg.initialItems ) ? cfg.initialItems : [],
+			page: cfg.initialPage || 1,
+			pageCount: cfg.initialPages || 1,
+			category: '',
+			year: 0,
+			month: 0,
+			loading: false,
+			formToken: '',
+			activeAlbum: null,
+			viewerMode: 'grid',
+			slideIndex: 0,
+			triggerEl: null,
+			pushedUrl: false,
+		};
+
+		function buildAlbumCardHtml( album ) {
+			const imgs = Array.isArray( album.images ) ? album.images : [];
+			const count = Number( album.image_count ?? imgs.length );
+			const shown = imgs.slice( 0, 4 );
+			const extra = Math.max( 0, count - 4 );
+			const layoutCls = `gp-album-collage--${ Math.min(
+				4,
+				Math.max( 1, shown.length )
+			) }`;
+			const metaParts = [
+				album.category || '',
+				album.event_date || '',
+				`${ count } ${ i18n.photosUnit || '' }`.trim(),
+			].filter( Boolean );
+
+			const tilesHtml = shown
+				.map( ( img, tIdx ) => {
+					const thumb = img.thumb_url || img.image_url || '';
+					const moreOverlay =
+						tIdx === 3 && extra > 0
+							? `<span class="gp-album-collage__more" aria-hidden="true">+${ extra }</span>`
+							: '';
+					return `<button type="button" class="gp-album-collage__tile"
+						data-gp-open-album="${ escapeHtml( album.id ) }"
+						data-gp-open-mode="slide"
+						data-gp-open-index="${ tIdx }"
+						aria-label="${ escapeHtml( `${ album.title } — ${ tIdx + 1 }` ) }">
+						<img src="${ escapeHtml( thumb ) }" alt="${ escapeHtml(
+							img.title || album.title
+						) }" loading="lazy" decoding="async">
+						${ moreOverlay }
+					</button>`;
+				} )
+				.join( '' );
+
+			return `<article class="gp-gallery__card gp-album-card" data-gp-album-id="${ escapeHtml(
+				album.id
+			) }">
+				<div class="gp-album-collage ${ layoutCls }">${ tilesHtml }</div>
+				<div class="gp-gallery__caption">
+					<button type="button" class="gp-gallery__card-title-btn"
+						data-gp-open-album="${ escapeHtml( album.id ) }"
+						data-gp-open-mode="grid">
+						<span class="gp-gallery__card-title">${ escapeHtml( album.title ) }</span>
+					</button>
+					<div class="gp-gallery__card-foot">
+						<span class="gp-gallery__card-meta">${ escapeHtml(
+							metaParts.join( ' · ' )
+						) }</span>
+						<button type="button" class="gp-gallery__grid-btn"
+							data-gp-open-album="${ escapeHtml( album.id ) }"
+							data-gp-open-mode="grid">
+							${ escapeHtml( i18n.viewGrid || '' ) }
+						</button>
+					</div>
+				</div>
+			</article>`;
+		}
+
+		function renderTimeline() {
+			if ( ! listEl ) {
+				return;
+			}
+			if ( state.albums.length === 0 ) {
+				listEl.innerHTML = `<p class="gp-gallery__empty">${ escapeHtml(
+					i18n.empty || ''
+				) }</p>`;
+				return;
+			}
+
+			const groups = new Map();
+			state.albums.forEach( ( album ) => {
+				const rawDate = album.event_date || album.created_at || '';
+				const yrMatch = String( rawDate ).match( /^(\d{4})/ );
+				const key = yrMatch
+					? `${ i18n.yearPrefix || '' } ${ yrMatch[ 1 ] }`.trim()
+					: i18n.otherTime || '';
+				if ( ! groups.has( key ) ) {
+					groups.set( key, [] );
+				}
+				groups.get( key ).push( album );
+			} );
+
+			let html = '';
+			groups.forEach( ( groupAlbums, heading ) => {
+				if ( heading ) {
+					html += `<h3 class="gp-gallery__year-heading">${ escapeHtml(
+						heading
+					) }</h3>`;
+				}
+				html += '<div class="gp-gallery__grid">';
+				groupAlbums.forEach( ( album ) => {
+					html += buildAlbumCardHtml( album );
+				} );
+				html += '</div>';
+			} );
+
+			listEl.innerHTML = html;
+		}
+
+		function updatePager() {
+			if ( ! pagerEl ) {
+				return;
+			}
+			pagerEl.hidden = state.page >= state.pageCount;
+		}
+
+		async function loadPage( nextPage, append ) {
+			if ( state.loading ) {
+				return;
+			}
+			state.loading = true;
+			if ( statusEl ) {
+				statusEl.textContent = i18n.loading || '';
+			}
+			try {
+				const params = new URLSearchParams( {
+					page: String( nextPage ),
+					per_page: String( cfg.perPage || 24 ),
+				} );
+				if ( state.category ) {
+					params.set( 'category', state.category );
+				}
+				if ( state.year > 0 ) {
+					params.set( 'year', String( state.year ) );
+				}
+				if ( state.year > 0 && state.month > 0 ) {
+					params.set( 'month', String( state.month ) );
+				}
+				const headers = {};
+				if ( cfg.nonce ) {
+					headers[ 'X-WP-Nonce' ] = cfg.nonce;
+				}
+				const res = await fetch(
+					`${ cfg.apiGallery }?${ params.toString() }`,
+					{ credentials: 'same-origin', headers }
+				);
+				if ( ! res.ok ) {
+					throw new Error( 'HTTP ' + res.status );
+				}
+				const data = await res.json();
+				const newAlbums = Array.isArray( data.items ) ? data.items : [];
+				state.albums = append
+					? [ ...state.albums, ...newAlbums ]
+					: newAlbums;
+				state.page = data.page || nextPage;
+				state.pageCount = data.pageCount || 1;
+				renderTimeline();
+				updatePager();
+				if ( statusEl ) {
+					statusEl.textContent = '';
+				}
+			} catch ( err ) {
+				if ( statusEl ) {
+					statusEl.textContent = i18n.loadError || '';
+				}
+			} finally {
+				state.loading = false;
+			}
+		}
+
+		if ( state.albums.length > 0 ) {
+			renderTimeline();
+		}
+
+		if ( catsWrap ) {
+			catsWrap.addEventListener( 'click', ( ev ) => {
+				const btn = ev.target.closest( '[data-cat]' );
+				if ( ! btn ) {
+					return;
+				}
+				catsWrap
+					.querySelectorAll( '[data-cat]' )
+					.forEach( ( b ) => b.classList.remove( 'is-active' ) );
+				btn.classList.add( 'is-active' );
+				state.category = btn.getAttribute( 'data-cat' ) || '';
+				loadPage( 1, false );
+			} );
+		}
+
+		if ( yearSel ) {
+			yearSel.addEventListener( 'change', () => {
+				state.year = parseInt( yearSel.value, 10 ) || 0;
+				if ( monthSel ) {
+					monthSel.disabled = state.year === 0;
+					if ( state.year === 0 ) {
+						monthSel.value = '0';
+						state.month = 0;
+					}
+				}
+				loadPage( 1, false );
+			} );
+		}
+
+		if ( monthSel ) {
+			monthSel.addEventListener( 'change', () => {
+				state.month = parseInt( monthSel.value, 10 ) || 0;
+				loadPage( 1, false );
+			} );
+		}
+
+		if ( moreBtn ) {
+			moreBtn.addEventListener( 'click', () => {
+				if ( state.page < state.pageCount ) {
+					loadPage( state.page + 1, true );
+				}
+			} );
+		}
+
+		// ===== Trình xem album toàn màn hình (Lưới & Trình chiếu) =====
+		const viewer = root.querySelector( '[data-gp-album-viewer]' );
+		const avTitle = root.querySelector( '[data-gp-av-title]' );
+		const avMeta = root.querySelector( '[data-gp-av-meta]' );
+		const avGridWrap = root.querySelector( '[data-gp-av-grid-wrap]' );
+		const avGrid = root.querySelector( '[data-gp-av-grid]' );
+		const avSlideWrap = root.querySelector( '[data-gp-av-slide-wrap]' );
+		const avImg = root.querySelector( '[data-gp-av-img]' );
+		const avImgTitle = root.querySelector( '[data-gp-av-img-title]' );
+		const avCounter = root.querySelector( '[data-gp-av-counter]' );
+		const avDesc = root.querySelector( '[data-gp-av-desc]' );
+		const avStrip = root.querySelector( '[data-gp-av-strip]' );
+		const modeBtns = root.querySelectorAll( '[data-gp-av-mode]' );
+
+		function syncViewerUrl( albumId, mode, slideIdx, push ) {
+			try {
+				const url = new URL( window.location.href );
+				if ( ! albumId ) {
+					url.searchParams.delete( 'album' );
+					url.searchParams.delete( 'anh' );
+				} else {
+					url.searchParams.set( 'album', albumId );
+					if ( mode === 'slide' ) {
+						url.searchParams.set( 'anh', String( slideIdx + 1 ) );
+					} else {
+						url.searchParams.delete( 'anh' );
+					}
+				}
+				const nextUrl = url.pathname + url.search + url.hash;
+				if ( push ) {
+					window.history.pushState(
+						{ gpAlbum: albumId },
+						'',
+						nextUrl
+					);
+					state.pushedUrl = true;
+				} else {
+					window.history.replaceState(
+						{ gpAlbum: albumId },
+						'',
+						nextUrl
+					);
+				}
+			} catch ( e ) {
+				// ignore history errors
+			}
+		}
+
+		function preloadNextSlide() {
+			const imgs = state.activeAlbum?.images || [];
+			if ( imgs.length < 2 ) {
+				return;
+			}
+			const nextImg = imgs[ ( state.slideIndex + 1 ) % imgs.length ];
+			if ( nextImg && nextImg.image_url ) {
+				const pre = new window.Image();
+				pre.src = nextImg.image_url;
+			}
+		}
+
+		function renderViewer() {
+			if ( ! viewer || ! state.activeAlbum ) {
+				return;
+			}
+			const album = state.activeAlbum;
+			const imgs = Array.isArray( album.images ) ? album.images : [];
+
+			if ( avTitle ) {
+				avTitle.textContent = album.title || '';
+			}
+			if ( avMeta ) {
+				const parts = [
+					album.category || '',
+					album.event_date || '',
+					`${ imgs.length } ${ i18n.photosUnit || '' }`.trim(),
+				].filter( Boolean );
+				avMeta.textContent = parts.join( ' · ' );
+			}
+
+			modeBtns.forEach( ( b ) => {
+				const m = b.getAttribute( 'data-gp-av-mode' );
+				const active = m === state.viewerMode;
+				b.classList.toggle( 'is-active', active );
+				b.setAttribute( 'aria-pressed', active ? 'true' : 'false' );
+			} );
+
+			if ( state.viewerMode === 'grid' ) {
+				if ( avGridWrap ) {
+					avGridWrap.hidden = false;
+				}
+				if ( avSlideWrap ) {
+					avSlideWrap.hidden = true;
+				}
+				if ( avGrid ) {
+					avGrid.innerHTML = imgs
+						.map( ( img, idx ) => {
+							const thumb = img.thumb_url || img.image_url || '';
+							return `<button type="button" class="gp-album-viewer__grid-item" data-gp-av-pick="${ idx }" aria-label="${ escapeHtml(
+								`${ img.title || album.title } (${ idx + 1 }/${
+									imgs.length
+								})`
+							) }">
+								<img src="${ escapeHtml( thumb ) }" alt="${ escapeHtml(
+									img.title || album.title
+								) }" loading="lazy" decoding="async">
+								<span class="gp-album-viewer__grid-num">${ idx + 1 }</span>
+							</button>`;
+						} )
+						.join( '' );
+				}
+			} else {
+				if ( avGridWrap ) {
+					avGridWrap.hidden = true;
+				}
+				if ( avSlideWrap ) {
+					avSlideWrap.hidden = false;
+				}
+				if ( imgs.length > 0 ) {
+					const idx = Math.max(
+						0,
+						Math.min( state.slideIndex, imgs.length - 1 )
+					);
+					state.slideIndex = idx;
+					const cur = imgs[ idx ];
+					if ( avImg ) {
+						const thumb = cur.thumb_url || '';
+						const full = cur.image_url || thumb;
+						avImg.src = full;
+						if ( thumb && full && thumb !== full && cur.width ) {
+							avImg.srcset = `${ thumb } 480w, ${ full } ${ cur.width }w`;
+							avImg.sizes = '92vw';
+						} else {
+							avImg.removeAttribute( 'srcset' );
+							avImg.removeAttribute( 'sizes' );
+						}
+						avImg.alt = cur.title || album.title || '';
+					}
+					if ( avImgTitle ) {
+						avImgTitle.textContent = cur.title || album.title || '';
+					}
+					if ( avCounter ) {
+						avCounter.textContent = `${ idx + 1 } / ${
+							imgs.length
+						}`;
+					}
+					if ( avDesc ) {
+						avDesc.textContent =
+							cur.description || album.description || '';
+					}
+					if ( avStrip ) {
+						avStrip.innerHTML = imgs
+							.map( ( im, sIdx ) => {
+								const tUrl = im.thumb_url || im.image_url || '';
+								return `<button type="button" class="gp-album-viewer__strip-btn ${
+									sIdx === idx ? 'is-active' : ''
+								}" data-gp-av-pick="${ sIdx }" aria-label="${ escapeHtml(
+									`${ sIdx + 1 } / ${ imgs.length }`
+								) }"><img src="${ escapeHtml(
+									tUrl
+								) }" alt="" loading="lazy"></button>`;
+							} )
+							.join( '' );
+						const activeThumb =
+							avStrip.querySelector( '.is-active' );
+						activeThumb?.scrollIntoView( {
+							block: 'nearest',
+							inline: 'center',
+						} );
+					}
+					preloadNextSlide();
+				}
+			}
+		}
+
+		async function openAlbumViewer(
+			albumId,
+			mode = 'grid',
+			index = 0,
+			trigger = null,
+			pushHistory = true
+		) {
+			if ( ! viewer ) {
+				return;
+			}
+			let album = state.albums.find( ( a ) => a.id === albumId ) || null;
+			if ( ! album && cfg.apiAlbumBase ) {
+				try {
+					const headers = {};
+					if ( cfg.nonce ) {
+						headers[ 'X-WP-Nonce' ] = cfg.nonce;
+					}
+					const res = await fetch(
+						`${ cfg.apiAlbumBase }${ encodeURIComponent(
+							albumId
+						) }`,
+						{ credentials: 'same-origin', headers }
+					);
+					if ( res.ok ) {
+						album = await res.json();
+					}
+				} catch ( e ) {
+					album = null;
+				}
+			}
+			if ( ! album ) {
+				return;
+			}
+			state.activeAlbum = album;
+			state.viewerMode = mode === 'slide' ? 'slide' : 'grid';
+			state.slideIndex = Math.max( 0, index );
+			state.triggerEl = trigger || viewer.ownerDocument.activeElement;
+			viewer.hidden = false;
+			document.body.style.overflow = 'hidden';
+			renderViewer();
+			syncViewerUrl(
+				album.id,
+				state.viewerMode,
+				state.slideIndex,
+				pushHistory
+			);
+			const closeBtn = viewer.querySelector( '[data-gp-av-close]' );
+			closeBtn?.focus();
+		}
+
+		function closeAlbumViewer( fromPopstate = false ) {
+			if ( ! viewer || viewer.hidden ) {
+				return;
+			}
+			viewer.hidden = true;
+			document.body.style.overflow = '';
+			state.activeAlbum = null;
+			if ( ! fromPopstate ) {
+				if ( state.pushedUrl ) {
+					state.pushedUrl = false;
+					syncViewerUrl( null, 'grid', 0, false );
+				} else {
+					syncViewerUrl( null, 'grid', 0, false );
+				}
+			}
+			if (
+				state.triggerEl &&
+				typeof state.triggerEl.focus === 'function'
+			) {
+				state.triggerEl.focus();
+			}
+			state.triggerEl = null;
+		}
+
+		function stepSlide( delta ) {
+			const imgs = state.activeAlbum?.images || [];
+			if ( imgs.length < 2 ) {
+				return;
+			}
+			state.slideIndex =
+				( state.slideIndex + delta + imgs.length ) % imgs.length;
+			renderViewer();
+			syncViewerUrl(
+				state.activeAlbum.id,
+				'slide',
+				state.slideIndex,
+				false
+			);
+		}
+
+		listEl?.addEventListener( 'click', ( ev ) => {
+			const btn = ev.target.closest( '[data-gp-open-album]' );
+			if ( ! btn ) {
+				return;
+			}
+			const albumId = btn.getAttribute( 'data-gp-open-album' ) || '';
+			const mode = btn.getAttribute( 'data-gp-open-mode' ) || 'grid';
+			const idx = parseInt(
+				btn.getAttribute( 'data-gp-open-index' ) || '0',
+				10
+			);
+			openAlbumViewer( albumId, mode, idx, btn, true );
+		} );
+
+		if ( viewer ) {
+			viewer
+				.querySelector( '[data-gp-av-close]' )
+				?.addEventListener( 'click', () => closeAlbumViewer( false ) );
+			viewer
+				.querySelector( '[data-gp-av-prev]' )
+				?.addEventListener( 'click', () => stepSlide( -1 ) );
+			viewer
+				.querySelector( '[data-gp-av-next]' )
+				?.addEventListener( 'click', () => stepSlide( 1 ) );
+
+			modeBtns.forEach( ( b ) => {
+				b.addEventListener( 'click', () => {
+					const m = b.getAttribute( 'data-gp-av-mode' ) || 'grid';
+					state.viewerMode = m;
+					renderViewer();
+					if ( state.activeAlbum ) {
+						syncViewerUrl(
+							state.activeAlbum.id,
+							m,
+							state.slideIndex,
+							false
+						);
+					}
+				} );
+			} );
+
+			viewer.addEventListener( 'click', ( ev ) => {
+				const pick = ev.target.closest( '[data-gp-av-pick]' );
+				if ( pick ) {
+					const idx = parseInt(
+						pick.getAttribute( 'data-gp-av-pick' ) || '0',
+						10
+					);
+					state.viewerMode = 'slide';
+					state.slideIndex = idx;
+					renderViewer();
+					if ( state.activeAlbum ) {
+						syncViewerUrl(
+							state.activeAlbum.id,
+							'slide',
+							idx,
+							false
+						);
+					}
+				}
+			} );
+
+			let touchStartX = 0;
+			viewer.addEventListener(
+				'touchstart',
+				( ev ) => {
+					touchStartX = ev.changedTouches?.[ 0 ]?.clientX || 0;
+				},
+				{ passive: true }
+			);
+			viewer.addEventListener(
+				'touchend',
+				( ev ) => {
+					if ( state.viewerMode !== 'slide' ) {
+						return;
+					}
+					const dx =
+						( ev.changedTouches?.[ 0 ]?.clientX || 0 ) -
+						touchStartX;
+					if ( Math.abs( dx ) > 45 ) {
+						stepSlide( dx > 0 ? -1 : 1 );
+					}
+				},
+				{ passive: true }
+			);
+
+			document.addEventListener( 'keydown', ( ev ) => {
+				if ( viewer.hidden ) {
+					return;
+				}
+				if ( ev.key === 'Escape' ) {
+					ev.preventDefault();
+					closeAlbumViewer( false );
+				} else if (
+					ev.key === 'ArrowLeft' &&
+					state.viewerMode === 'slide'
+				) {
+					ev.preventDefault();
+					stepSlide( -1 );
+				} else if (
+					ev.key === 'ArrowRight' &&
+					state.viewerMode === 'slide'
+				) {
+					ev.preventDefault();
+					stepSlide( 1 );
+				} else if ( ev.key === 'Tab' ) {
+					const focusables = getFocusableElements( viewer );
+					if ( focusables.length === 0 ) {
+						return;
+					}
+					const first = focusables[ 0 ];
+					const last = focusables[ focusables.length - 1 ];
+					const activeEl = viewer.ownerDocument.activeElement;
+					if ( ev.shiftKey && activeEl === first ) {
+						ev.preventDefault();
+						last.focus();
+					} else if ( ! ev.shiftKey && activeEl === last ) {
+						ev.preventDefault();
+						first.focus();
+					}
+				}
+			} );
+
+			window.addEventListener( 'popstate', () => {
+				const sp = new URLSearchParams( window.location.search );
+				const alb = sp.get( 'album' );
+				if ( ! alb ) {
+					closeAlbumViewer( true );
+				} else {
+					const anh = parseInt( sp.get( 'anh' ) || '0', 10 );
+					openAlbumViewer(
+						alb,
+						anh > 0 ? 'slide' : 'grid',
+						Math.max( 0, anh - 1 ),
+						null,
+						false
+					);
+				}
+			} );
+
+			// Mở sẵn nếu URL có ?album=<id>(&anh=<k>)
+			const initialSp = new URLSearchParams( window.location.search );
+			const initAlbum = initialSp.get( 'album' );
+			if ( initAlbum ) {
+				const initAnh = parseInt( initialSp.get( 'anh' ) || '0', 10 );
+				openAlbumViewer(
+					initAlbum,
+					initAnh > 0 ? 'slide' : 'grid',
+					Math.max( 0, initAnh - 1 ),
+					null,
+					false
+				);
+			}
+		}
+
+		// ===== Modal tải album ảnh công khai =====
+		const openUploadBtn = root.querySelector(
+			'[data-gp-gallery-open-upload]'
+		);
+		const uploadModal = root.querySelector( '[data-gp-upload-modal]' );
+		const uploadForm = root.querySelector( '[data-gp-upload-form]' );
+		const uploadMsg = root.querySelector( '[data-gp-upload-msg]' );
+		const uploadSubmit = root.querySelector( '[data-gp-upload-submit]' );
+
+		async function openUploadModal() {
+			if ( ! uploadModal ) {
+				return;
+			}
+			uploadModal.hidden = false;
+			if ( uploadMsg ) {
+				uploadMsg.textContent = '';
+				uploadMsg.className = 'gp-gallery-upload-form__msg';
+			}
+			if ( ! cfg.isEditor && cfg.apiGuestToken ) {
+				const tok = await fetchGuestToken(
+					cfg.apiGuestToken,
+					'gallery_submit'
+				);
+				state.formToken = tok.form_token || '';
+			}
+		}
+
+		function closeUploadModal() {
+			if ( uploadModal ) {
+				uploadModal.hidden = true;
+			}
+		}
+
+		openUploadBtn?.addEventListener( 'click', openUploadModal );
+		uploadModal
+			?.querySelectorAll( '[data-gp-upload-close]' )
+			.forEach( ( b ) =>
+				b.addEventListener( 'click', closeUploadModal )
+			);
+		uploadModal?.addEventListener( 'click', ( ev ) => {
+			if ( ev.target === uploadModal ) {
+				closeUploadModal();
+			}
+		} );
+
+		uploadForm?.addEventListener( 'submit', async ( ev ) => {
+			ev.preventDefault();
+			const fileInput = uploadForm.querySelector( 'input[type="file"]' );
+			const files = fileInput?.files ? Array.from( fileInput.files ) : [];
+			if ( files.length === 0 ) {
+				if ( uploadMsg ) {
+					uploadMsg.textContent = i18n.needFilesError || '';
+					uploadMsg.className = 'gp-gallery-upload-form__msg is-err';
+				}
+				return;
+			}
+			if ( files.length > 10 ) {
+				if ( uploadMsg ) {
+					uploadMsg.textContent = i18n.maxFilesError || '';
+					uploadMsg.className = 'gp-gallery-upload-form__msg is-err';
+				}
+				return;
+			}
+			if ( ! cfg.isEditor ) {
+				const nameEl =
+					uploadForm.elements.namedItem( 'submitter_name' );
+				if ( ! nameEl || ! String( nameEl.value || '' ).trim() ) {
+					if ( uploadMsg ) {
+						uploadMsg.textContent = i18n.needNameError || '';
+						uploadMsg.className =
+							'gp-gallery-upload-form__msg is-err';
+					}
+					return;
+				}
+			}
+
+			if ( uploadSubmit ) {
+				uploadSubmit.disabled = true;
+			}
+			if ( uploadMsg ) {
+				uploadMsg.textContent = i18n.uploading || '';
+				uploadMsg.className = 'gp-gallery-upload-form__msg';
+			}
+
+			try {
+				const fd = new FormData();
+				files.forEach( ( f ) => fd.append( 'files[]', f ) );
+				[
+					'title',
+					'description',
+					'category',
+					'taken_at',
+					'submitter_name',
+					'submitter_contact',
+					'hp_website',
+				].forEach( ( name ) => {
+					const el = uploadForm.elements.namedItem( name );
+					if ( el && 'value' in el && el.value !== '' ) {
+						fd.append( name, el.value );
+					}
+				} );
+
+				if ( ! cfg.isEditor ) {
+					if ( ! state.formToken && cfg.apiGuestToken ) {
+						const tok = await fetchGuestToken(
+							cfg.apiGuestToken,
+							'gallery_submit'
+						);
+						state.formToken = tok.form_token || '';
+					}
+					fd.append( 'form_token', state.formToken );
+					const recTok = await getRecaptchaToken( 'gallery_submit' );
+					if ( recTok ) {
+						fd.append( 'recaptcha_token', recTok );
+					}
+				}
+
+				const headers = {};
+				if ( cfg.nonce ) {
+					headers[ 'X-WP-Nonce' ] = cfg.nonce;
+				}
+				const res = await fetch( cfg.apiSubmit, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers,
+					body: fd,
+				} );
+				const json = await res.json().catch( () => ( {} ) );
+				if ( ! res.ok ) {
+					throw new Error( json.message || i18n.uploadError || '' );
+				}
+
+				if ( uploadMsg ) {
+					uploadMsg.textContent = i18n.uploadSuccess || '';
+					uploadMsg.className = 'gp-gallery-upload-form__msg is-ok';
+				}
+				uploadForm.reset();
+				if ( cfg.isEditor ) {
+					loadPage( 1, false );
+				}
+			} catch ( err ) {
+				if ( uploadMsg ) {
+					uploadMsg.textContent =
+						err?.message || i18n.uploadError || '';
+					uploadMsg.className = 'gp-gallery-upload-form__msg is-err';
+				}
+			} finally {
+				if ( uploadSubmit ) {
+					uploadSubmit.disabled = false;
+				}
+			}
+		} );
+	} );
+}
+
+export function initReminderSignupBlocks() {
+	const sections = document.querySelectorAll( '[data-gp-reminder]' );
+	sections.forEach( ( root ) => {
+		let cfg;
+		try {
+			cfg = JSON.parse( root.getAttribute( 'data-gp-reminder' ) || '{}' );
+		} catch ( e ) {
+			return;
+		}
+		const i18n = cfg.i18n || {};
+		const form = root.querySelector( '[data-gp-reminder-form]' );
+		const msg = root.querySelector( '[data-gp-reminder-msg]' );
+		const submitBtn = root.querySelector( '[data-gp-reminder-submit]' );
+		let formToken = '';
+
+		if ( cfg.apiGuestToken ) {
+			fetchGuestToken( cfg.apiGuestToken, 'reminder_subscribe' )
+				.then( ( d ) => {
+					formToken = d.form_token || '';
+				} )
+				.catch( () => {} );
+		}
+
+		form?.addEventListener( 'submit', async ( ev ) => {
+			ev.preventDefault();
+			const emailEl = form.elements.namedItem( 'email' );
+			const daysEl = form.elements.namedItem( 'days_before' );
+			const hpEl = form.elements.namedItem( 'hp_website' );
+			const email = emailEl?.value?.trim() || '';
+			if ( ! email ) {
+				return;
+			}
+			if ( submitBtn ) {
+				submitBtn.disabled = true;
+			}
+			if ( msg ) {
+				msg.textContent = i18n.submitting || '';
+				msg.className = 'gp-reminder-form__msg';
+			}
+
+			try {
+				const recTok = await getRecaptchaToken( 'reminder_subscribe' );
+				const res = await fetch( cfg.apiSubscribe, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify( {
+						email,
+						days_before: daysEl?.value || '7,1',
+						hp_website: hpEl?.value || '',
+						form_token: formToken,
+						recaptcha_token: recTok,
+					} ),
+				} );
+				const json = await res.json().catch( () => ( {} ) );
+				if ( ! res.ok ) {
+					throw new Error( json.message || i18n.error || '' );
+				}
+				if ( msg ) {
+					msg.textContent = i18n.success || '';
+					msg.className = 'gp-reminder-form__msg is-ok';
+				}
+				form.reset();
+			} catch ( err ) {
+				if ( msg ) {
+					msg.textContent = err?.message || i18n.error || '';
+					msg.className = 'gp-reminder-form__msg is-err';
+				}
+			} finally {
+				if ( submitBtn ) {
+					submitBtn.disabled = false;
+				}
+			}
+		} );
+	} );
+}
+
+export function initA11yControls() {
+	const toggles = document.querySelectorAll( '[data-gp-a11y-toggle]' );
+	if ( ! toggles.length ) {
+		return;
+	}
+
+	const applyPrefs = ( scale, contrast ) => {
+		const safeScale = [ 100, 115, 130 ].includes( Number( scale ) )
+			? Number( scale )
+			: 100;
+		document.documentElement.style.fontSize = `${ safeScale }%`;
+		document.documentElement.classList.toggle(
+			'gp-high-contrast',
+			Boolean( contrast )
+		);
+		try {
+			window.localStorage.setItem( 'gp_font_scale', String( safeScale ) );
+			window.localStorage.setItem(
+				'gp_high_contrast',
+				contrast ? '1' : '0'
+			);
+		} catch ( e ) {
+			// ignore storage quota errors
+		}
+		document.querySelectorAll( '[data-gp-font-scale]' ).forEach( ( b ) => {
+			b.classList.toggle(
+				'is-active',
+				Number( b.getAttribute( 'data-gp-font-scale' ) ) === safeScale
+			);
+		} );
+		document
+			.querySelectorAll( '[data-gp-contrast-toggle]' )
+			.forEach( ( b ) => {
+				b.setAttribute( 'aria-pressed', contrast ? 'true' : 'false' );
+				b.classList.toggle( 'is-active', Boolean( contrast ) );
+			} );
+	};
+
+	const readPrefs = () => {
+		let scale = 100;
+		let contrast = false;
+		try {
+			scale =
+				parseInt(
+					window.localStorage.getItem( 'gp_font_scale' ) || '100',
+					10
+				) || 100;
+			contrast =
+				window.localStorage.getItem( 'gp_high_contrast' ) === '1';
+		} catch ( e ) {
+			// ignore
+		}
+		return { scale, contrast };
+	};
+
+	const init = readPrefs();
+	applyPrefs( init.scale, init.contrast );
+
+	toggles.forEach( ( btn ) => {
+		const panel = btn
+			.closest( '.gp-a11y' )
+			?.querySelector( '[data-gp-a11y-panel]' );
+		if ( ! panel ) {
+			return;
+		}
+		btn.addEventListener( 'click', ( ev ) => {
+			ev.stopPropagation();
+			const open = panel.hidden;
+			panel.hidden = ! open;
+			btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		} );
+		panel.addEventListener( 'click', ( ev ) => ev.stopPropagation() );
+	} );
+
+	document.addEventListener( 'click', () => {
+		document
+			.querySelectorAll( '[data-gp-a11y-panel]' )
+			.forEach( ( p ) => ( p.hidden = true ) );
+		toggles.forEach( ( b ) => b.setAttribute( 'aria-expanded', 'false' ) );
+	} );
+
+	document.querySelectorAll( '[data-gp-font-scale]' ).forEach( ( btn ) => {
+		btn.addEventListener( 'click', () => {
+			const cur = readPrefs();
+			const nextScale = parseInt(
+				btn.getAttribute( 'data-gp-font-scale' ) || '100',
+				10
+			);
+			applyPrefs( nextScale, cur.contrast );
+		} );
+	} );
+
+	document
+		.querySelectorAll( '[data-gp-contrast-toggle]' )
+		.forEach( ( btn ) => {
+			btn.addEventListener( 'click', () => {
+				const cur = readPrefs();
+				applyPrefs( cur.scale, ! cur.contrast );
+			} );
+		} );
+}

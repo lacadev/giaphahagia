@@ -13,21 +13,44 @@
     box-shadow: 0 2px 12px rgba(42, 33, 27, 0.06);
   }
 
+  > .container-fluid {
+    max-width: rem(1380);
+    padding-right: rem(32) !important;
+    padding-left: rem(32) !important;
+
+    @include maxWidth($lg) {
+      padding-right: rem(20) !important;
+      padding-left: rem(20) !important;
+    }
+
+    @include maxWidth($sm) {
+      padding-right: rem(16) !important;
+      padding-left: rem(16) !important;
+    }
+  }
+
   &__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: nowrap;
     gap: rem(20);
     min-height: rem(72);
 
-    @include maxWidth($md) {
+    @include maxWidth($lg) {
+      min-height: rem(64);
+      gap: rem(12);
+    }
+
+    @include maxWidth($sm) {
       min-height: rem(60);
-      gap: rem(10);
+      gap: rem(8);
     }
   }
 
   &__logo {
     flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   &__logo-link {
@@ -85,10 +108,11 @@
 
   &__nav {
     flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     justify-content: center;
 
-    @include maxWidth($md) {
+    @include maxWidth($lg) {
       display: none;
     }
   }
@@ -96,30 +120,55 @@
   &__menu-list {
     display: flex;
     align-items: center;
-    gap: rem(4);
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: rem(24);
     list-style: none;
     margin: 0;
     padding: 0;
 
     > li {
       position: relative;
+      flex: 0 0 auto;
 
       > a {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        padding: rem(8) rem(12);
-        border-radius: $radiusSm;
+        padding: rem(10) 0;
         font-family: $mainFont;
-        font-size: rem(15);
         font-weight: $medium;
+        line-height: 1.25;
+        white-space: nowrap;
         color: $darkColor;
         text-decoration: none;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        transition: color 0.15s ease;
+
+        &::after {
+          content: "";
+          position: absolute;
+          right: 0;
+          bottom: rem(2);
+          left: 0;
+          height: 2px;
+          border-radius: 2px;
+          background: $primaryColor;
+          transform: scaleX(0);
+          transform-origin: center;
+          transition: transform 0.18s ease, opacity 0.18s ease;
+          opacity: 0;
+        }
 
         &:hover {
-          background: $bgDeep;
-          color: $darkColor;
+          color: $primaryColor;
+
+          &::after {
+            transform: scaleX(1);
+            opacity: 0.35;
+          }
         }
+
+        @include resFont(rem(14), rem(15));
       }
 
       &.current-menu-item > a,
@@ -128,12 +177,18 @@
       &.actived-menu > a {
         color: $primaryColor;
         font-weight: $semiBold;
-        border-radius: 0;
-        box-shadow: inset 0 -2px 0 $primaryColor;
+
+        &::after {
+          transform: scaleX(1);
+          opacity: 1;
+        }
 
         &:hover {
-          background: transparent;
           color: $primaryColor;
+
+          &::after {
+            opacity: 1;
+          }
         }
       }
 
@@ -159,6 +214,7 @@
           display: block;
           padding: rem(9) rem(16);
           font-size: rem(14);
+          white-space: nowrap;
           color: $darkColor;
           text-decoration: none;
 
@@ -176,22 +232,33 @@
         transform: translateY(0);
       }
     }
+
+    @include maxWidth($xl) {
+      gap: rem(18);
+    }
   }
 
   &__right {
     flex: 0 0 auto;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: rem(10);
+    white-space: nowrap;
 
-    @include maxWidth($md) {
+    @include maxWidth($lg) {
       margin-left: auto;
+    }
+
+    @include maxWidth($sm) {
+      gap: rem(8);
     }
   }
 
   &__icon-btn {
     display: inline-grid;
     place-items: center;
+    flex-shrink: 0;
     width: rem(40);
     height: rem(40);
     border-radius: $radiusPill;
@@ -209,9 +276,15 @@
   &__auth {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: rem(10);
 
-    @include maxWidth($sm) {
+    .header__cta {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @include maxWidth($xs) {
       .header__cta {
         width: rem(40);
         height: rem(40);
@@ -227,6 +300,8 @@
   }
 
   &__logout-link {
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: rem(14);
     font-weight: $medium;
     color: $mutedColor;
@@ -240,6 +315,7 @@
 
   &__hamburger {
     display: none;
+    flex-shrink: 0;
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -277,7 +353,7 @@
       transform: translateY(-7px) rotate(-45deg);
     }
 
-    @include maxWidth($md) {
+    @include maxWidth($lg) {
       display: inline-flex;
       order: -1;
     }

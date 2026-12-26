@@ -7,10 +7,16 @@
 
 declare(strict_types=1);
 
+use App\GiaPha\Auth\PublicAccess;
 use App\GiaPha\Frontend\AppAssets;
 
 if (!defined('ABSPATH')) {
     exit;
+}
+
+// Chỉ đánh dấu cache offline cho khách chưa đăng nhập (tránh lưu HTML chứa nonce người đăng nhập).
+if (!is_user_logged_in() && PublicAccess::isEnabled() && !headers_sent()) {
+    header('X-GP-Offline-Cacheable: 1');
 }
 
 $config      = AppAssets::getConfig();
@@ -36,7 +42,7 @@ $favicon_dir = CHILD_RESOURCES_DIR . 'images' . DIRECTORY_SEPARATOR . 'favicon' 
     <?php if (file_exists($favicon_dir . 'site.webmanifest')): ?>
         <link rel="manifest" href="<?php echo esc_url($favicon_uri . 'site.webmanifest'); ?>">
     <?php endif; ?>
-    <script>(function(){try{var t=localStorage.getItem('vui-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})()</script>
+    <script>(function(){try{var t=localStorage.getItem('vui-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t;var s=parseInt(localStorage.getItem('gp_font_scale')||'100',10);if(s===115||s===130){document.documentElement.style.fontSize=s+'%'}if(localStorage.getItem('gp_high_contrast')==='1'){document.documentElement.classList.add('gp-high-contrast')}}catch(e){}})()</script>
     <?php wp_head(); ?>
 </head>
 <body class="giapha-app relative font-sans antialiased">

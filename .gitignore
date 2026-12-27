@@ -17,5 +17,8 @@ app/public/wp-content/laca-block-library/
 laca-sync.yml
 
 
-# Gia pha auto backups (private data)
+# Gia pha private data & backups
 /app/giapha-backups/
+/info/
+/.ai-workflow/data/
+*.po~

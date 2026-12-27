@@ -35,17 +35,15 @@ $clan_name    = trim((string) $getOpt('clan_name'));
 $site_name    = (string) get_bloginfo('name');
 $display_name = $clan_name !== '' ? $clan_name : $site_name;
 $clan_motto   = trim((string) $getOpt('clan_motto'));
-$hall_name    = trim((string) $getOpt('ancestral_hall_name'));
-$anniversary  = trim((string) $getOpt('ancestral_anniversary'));
-$footer_note  = trim((string) $getOpt('footer_note'));
-$address      = trim((string) $getOpt('address'));
-$phone        = trim((string) $getOpt('phone_number'));
-$email        = trim((string) $getOpt('email'));
-
-$footer_links_col1 = $getOpt('footer_links_col1');
-$footer_links_col1 = is_array($footer_links_col1) ? array_filter($footer_links_col1, static fn($i) => !empty($i['name']) && !empty($i['url']) && trim((string) $i['url']) !== '#') : [];
-$footer_links_col2 = $getOpt('footer_links_col2');
-$footer_links_col2 = is_array($footer_links_col2) ? array_filter($footer_links_col2, static fn($i) => !empty($i['name']) && !empty($i['url']) && trim((string) $i['url']) !== '#') : [];
+if ($clan_motto === '') {
+	$clan_motto = __('Uống nước nhớ nguồn — Con cháu thảo hiền, dòng họ hưng thịnh', 'laca');
+}
+$hall_name   = trim((string) $getOpt('ancestral_hall_name'));
+$anniversary = trim((string) $getOpt('ancestral_anniversary'));
+$footer_note = trim((string) $getOpt('footer_note'));
+$address     = trim((string) $getOpt('address'));
+$phone       = trim((string) $getOpt('phone_number'));
+$email       = trim((string) $getOpt('email'));
 
 $social_urls = array_filter([
 	'facebook' => trim((string) $getOpt('facebook')),
@@ -54,13 +52,16 @@ $social_urls = array_filter([
 	'zalo'     => trim((string) $getOpt('zalo')),
 ], static fn(string $u): bool => $u !== '' && $u !== '#');
 
+$has_contact_items = ($hall_name !== '' || $address !== '' || $phone !== '' || $email !== '');
+$has_contact_col   = ($has_contact_items || !empty($social_urls));
+
 $logo_white_id  = function_exists('carbon_get_theme_option') ? carbon_get_theme_option('logo_white') : 0;
 $logo_white_url = $logo_white_id ? wp_get_attachment_image_url($logo_white_id, 'full') : '';
 ?>
 
 <footer class="footer" role="contentinfo">
 	<div class="container-fluid">
-		<div class="footer__grid">
+		<div class="footer__grid<?php echo $has_contact_col ? '' : ' footer__grid--single'; ?>">
 			<div class="footer__brand">
 				<a href="<?php echo esc_url(home_url('/')); ?>" class="footer__logo-link">
 					<?php if ($logo_white_url): ?>
@@ -79,9 +80,7 @@ $logo_white_url = $logo_white_id ? wp_get_attachment_image_url($logo_white_id, '
 						</span>
 					<?php endif; ?>
 				</a>
-				<?php if ($clan_motto !== ''): ?>
-					<p class="footer__motto"><?php echo esc_html($clan_motto); ?></p>
-				<?php endif; ?>
+				<p class="footer__motto"><?php echo esc_html($clan_motto); ?></p>
 				<?php if ($anniversary !== ''): ?>
 					<p class="footer__anniversary">
 						<?php
@@ -98,91 +97,59 @@ $logo_white_url = $logo_white_id ? wp_get_attachment_image_url($logo_white_id, '
 				<?php endif; ?>
 			</div>
 
-			<div class="footer__contact">
-				<h2 class="footer__heading"><?php esc_html_e('Nhà thờ họ & Liên hệ', 'laca'); ?></h2>
-				<ul class="footer__contact-list">
-					<?php if ($hall_name !== ''): ?>
-						<li><strong><?php echo esc_html($hall_name); ?></strong></li>
-					<?php endif; ?>
-					<?php if ($address !== ''): ?>
-						<li><?php echo esc_html($address); ?></li>
-					<?php endif; ?>
-					<?php if ($phone !== ''): ?>
-						<li>
-							<span><?php esc_html_e('Điện thoại:', 'laca'); ?></span>
-							<a href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $phone)); ?>"><?php echo esc_html($phone); ?></a>
-						</li>
-					<?php endif; ?>
-					<?php if ($email !== ''): ?>
-						<li>
-							<span><?php esc_html_e('Email:', 'laca'); ?></span>
-							<a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a>
-						</li>
-					<?php endif; ?>
-				</ul>
-				<?php if (!empty($social_urls)): ?>
-					<div class="footer__socials">
-						<?php foreach ($social_urls as $network => $url): ?>
-							<a
-								href="<?php echo esc_url($url); ?>"
-								class="footer__social-link footer__social-link--<?php echo esc_attr($network); ?>"
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="<?php echo esc_attr(ucfirst($network)); ?>"
-							>
-								<?php echo laca_footer_social_icon($network); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							</a>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
-			</div>
-
-			<div class="footer__links">
-				<h2 class="footer__heading"><?php esc_html_e('Liên kết nhanh', 'laca'); ?></h2>
-				<?php if (has_nav_menu('footer-menu')): ?>
-					<nav class="footer__nav" aria-label="<?php esc_attr_e('Menu chân trang', 'laca'); ?>">
-						<?php
-						wp_nav_menu([
-							'theme_location' => 'footer-menu',
-							'container'      => false,
-							'items_wrap'     => '<ul class="%2$s">%3$s</ul>',
-							'menu_class'     => 'footer__menu-list',
-							'fallback_cb'    => false,
-						]);
-						?>
-					</nav>
-				<?php endif; ?>
-
-				<?php if (!empty($footer_links_col1) || !empty($footer_links_col2)): ?>
-					<div class="footer__extra-cols">
-						<?php foreach ([$footer_links_col1, $footer_links_col2] as $col): ?>
-							<?php if (!empty($col)): ?>
-								<ul class="footer__extra-list">
-									<?php foreach ($col as $link): ?>
-										<li>
-											<a href="<?php echo esc_url((string) $link['url']); ?>">
-												<?php echo esc_html((string) $link['name']); ?>
-											</a>
-										</li>
-									<?php endforeach; ?>
-								</ul>
+			<?php if ($has_contact_col): ?>
+				<div class="footer__contact">
+					<h2 class="footer__heading"><?php esc_html_e('Nhà thờ họ & Liên hệ', 'laca'); ?></h2>
+					<?php if ($has_contact_items): ?>
+						<ul class="footer__contact-list">
+							<?php if ($hall_name !== ''): ?>
+								<li><strong><?php echo esc_html($hall_name); ?></strong></li>
 							<?php endif; ?>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
-			</div>
+							<?php if ($address !== ''): ?>
+								<li><?php echo esc_html($address); ?></li>
+							<?php endif; ?>
+							<?php if ($phone !== ''): ?>
+								<li>
+									<span><?php esc_html_e('Điện thoại:', 'laca'); ?></span>
+									<a href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $phone)); ?>"><?php echo esc_html($phone); ?></a>
+								</li>
+							<?php endif; ?>
+							<?php if ($email !== ''): ?>
+								<li>
+									<span><?php esc_html_e('Email:', 'laca'); ?></span>
+									<a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a>
+								</li>
+							<?php endif; ?>
+						</ul>
+					<?php endif; ?>
+					<?php if (!empty($social_urls)): ?>
+						<div class="footer__socials">
+							<?php foreach ($social_urls as $network => $url): ?>
+								<a
+									href="<?php echo esc_url($url); ?>"
+									class="footer__social-link footer__social-link--<?php echo esc_attr($network); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label="<?php echo esc_attr(ucfirst($network)); ?>"
+								>
+									<?php echo laca_footer_social_icon($network); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</a>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 		</div>
 
 		<div class="footer__bottom">
 			<p class="footer__copyright">
-				&copy; <?php echo esc_html(gmdate('Y')); ?> <?php echo esc_html($site_name); ?>.
-			</p>
-			<p class="footer__credit">
 				<?php
 				$lacadev_link = '<a href="https://lacadev.com" target="_blank" rel="noopener" class="footer__credit-link">lacadev.com</a>';
 				printf(
-					/* translators: %s: liên kết đơn vị xây dựng trang web */
-					esc_html__('Xây dựng bởi %s', 'laca'),
+					/* translators: 1: năm hiện tại, 2: tên trang, 3: liên kết đơn vị xây dựng */
+					esc_html__('© %1$s %2$s · Xây dựng bởi %3$s', 'laca'),
+					esc_html(gmdate('Y')),
+					esc_html($site_name),
 					$lacadev_link // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				);
 				?>

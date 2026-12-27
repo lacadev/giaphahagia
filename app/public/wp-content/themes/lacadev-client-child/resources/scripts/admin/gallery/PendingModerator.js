@@ -1,0 +1,505 @@
+import { useState, useEffect, useCallback } from '@wordpress/element';
+import {
+	Button,
+	CheckboxControl,
+	Modal,
+	Notice,
+	SelectControl,
+	Spinner,
+	TextControl,
+} from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	fetchSnapshotForPicker,
+	getAdminConfig,
+	listPendingAlbums,
+	moderateAlbum,
+	updateSidebarPendingBadge,
+} from './api';
+import PersonMultiPicker from './PersonMultiPicker';
+
+export default function PendingModerator() {
+	const cfg = getAdminConfig();
+	const [ items, setItems ] = useState( [] );
+	const [ categories, setCategories ] = useState( cfg.categories || [] );
+	const [ allPersons, setAllPersons ] = useState( [] );
+	const [ allRelationships, setAllRelationships ] = useState( [] );
+	const [ ttlDays, setTtlDays ] = useState( cfg.ttlDays || 14 );
+	const [ privateExposed, setPrivateExposed ] = useState( false );
+	const [ loading, setLoading ] = useState( true );
+	const [ error, setError ] = useState( '' );
+	const [ notice, setNotice ] = useState( null );
+	const [ busyId, setBusyId ] = useState( '' );
+	const [ keptMap, setKeptMap ] = useState( {} );
+	const [ editsMap, setEditsMap ] = useState( {} );
+	const [ rejectTarget, setRejectTarget ] = useState( null );
+
+	const load = useCallback( async () => {
+		setLoading( true );
+		setError( '' );
+		try {
+			const res = await listPendingAlbums( 1 );
+			const list = Array.isArray( res.items ) ? res.items : [];
+			setItems( list );
+			if ( Array.isArray( res.categories ) ) {
+				setCategories( res.categories );
+			}
+			if ( typeof res.ttl_days === 'number' ) {
+				setTtlDays( res.ttl_days );
+			}
+			setPrivateExposed( Boolean( res.private_dir_exposed ) );
+			updateSidebarPendingBadge( res.total ?? list.length );
+
+			const nextKept = {};
+			const nextEdits = {};
+			list.forEach( ( alb ) => {
+				const imgs = Array.isArray( alb.images ) ? alb.images : [];
+				nextKept[ alb.id ] = imgs.reduce( ( acc, im ) => {
+					acc[ im.id ] = true;
+					return acc;
+				}, {} );
+				nextEdits[ alb.id ] = {
+					title: alb.title || '',
+					category: alb.category || '',
+					event_date: alb.event_date || '',
+					person_ids: Array.isArray( alb.person_ids )
+						? alb.person_ids
+						: [],
+				};
+			} );
+			setKeptMap( nextKept );
+			setEditsMap( nextEdits );
+		} catch ( err ) {
+			setError(
+				err?.message ||
+					__( 'Không thể tải danh sách ảnh chờ duyệt.', 'laca' )
+			);
+		} finally {
+			setLoading( false );
+		}
+	}, [] );
+
+	useEffect( () => {
+		load();
+	}, [ load ] );
+
+	useEffect( () => {
+		fetchSnapshotForPicker().then( ( snap ) => {
+			setAllPersons( Array.isArray( snap?.persons ) ? snap.persons : [] );
+			setAllRelationships(
+				Array.isArray( snap?.relationships ) ? snap.relationships : []
+			);
+		} );
+	}, [] );
+
+	const toggleKeep = ( albumId, imgId, checked ) => {
+		setKeptMap( ( prev ) => ( {
+			...prev,
+			[ albumId ]: {
+				...( prev[ albumId ] || {} ),
+				[ imgId ]: checked,
+			},
+		} ) );
+	};
+
+	const setAlbumEdit = ( albumId, field, value ) => {
+		setEditsMap( ( prev ) => ( {
+			...prev,
+			[ albumId ]: {
+				...( prev[ albumId ] || {} ),
+				[ field ]: value,
+			},
+		} ) );
+	};
+
+	const handleApprove = async ( album ) => {
+		const imgs = Array.isArray( album.images ) ? album.images : [];
+		const keepState = keptMap[ album.id ] || {};
+		const dropIds = imgs
+			.filter( ( im ) => keepState[ im.id ] === false )
+			.map( ( im ) => im.id );
+
+		setBusyId( album.id );
+		setNotice( null );
+		try {
+			const res = await moderateAlbum( {
+				action: 'approve_album',
+				album_id: album.id,
+				drop_image_ids: dropIds,
+				edits: editsMap[ album.id ] || {},
+			} );
+			const approvedCount = Number( res?.approved || 0 );
+			const droppedCount = Number( res?.dropped || 0 );
+			setNotice( {
+				status: 'success',
+				text:
+					approvedCount > 0
+						? sprintf(
+								/* translators: 1: số ảnh đã duyệt, 2: số ảnh đã bỏ */
+								__(
+									'Đã duyệt %1$d ảnh công khai (bỏ %2$d ảnh).',
+									'laca'
+								),
+								approvedCount,
+								droppedCount
+						  )
+						: __(
+								'Đã từ chối album do tất cả ảnh đều bị bỏ chọn.',
+								'laca'
+						  ),
+			} );
+			await load();
+		} catch ( err ) {
+			setNotice( {
+				status: 'error',
+				text:
+					err?.message ||
+					__( 'Không thể duyệt album. Vui lòng thử lại.', 'laca' ),
+			} );
+		} finally {
+			setBusyId( '' );
+		}
+	};
+
+	const handleRejectConfirm = async () => {
+		if ( ! rejectTarget ) {
+			return;
+		}
+		const album = rejectTarget;
+		setRejectTarget( null );
+		setBusyId( album.id );
+		setNotice( null );
+		try {
+			const res = await moderateAlbum( {
+				action: 'reject_album',
+				album_id: album.id,
+			} );
+			setNotice( {
+				status: 'success',
+				text: sprintf(
+					/* translators: %d: số ảnh đã xoá */
+					__( 'Đã từ chối và xoá ngay %d ảnh chờ duyệt.', 'laca' ),
+					Number( res?.rejected || 0 )
+				),
+			} );
+			await load();
+		} catch ( err ) {
+			setNotice( {
+				status: 'error',
+				text:
+					err?.message ||
+					__( 'Không thể từ chối album. Vui lòng thử lại.', 'laca' ),
+			} );
+		} finally {
+			setBusyId( '' );
+		}
+	};
+
+	const categoryOptions = [
+		{ label: __( '— Chọn phân loại —', 'laca' ), value: '' },
+		...categories.map( ( c ) => ( { label: c, value: c } ) ),
+	];
+
+	return (
+		<div className="gp-admin-gallery">
+			<div className="gp-admin-gallery__header">
+				<div>
+					<h1>{ __( 'Ảnh chờ duyệt', 'laca' ) }</h1>
+					<p className="description">
+						{ sprintf(
+							/* translators: %d: số ngày giữ ảnh chờ duyệt */
+							__(
+								'Ảnh khách gửi sẽ tự động xoá sau %d ngày nếu chưa duyệt. Đồng bộ trực tiếp với mục Chờ duyệt trên ứng dụng gia phả.',
+								'laca'
+							),
+							ttlDays
+						) }
+					</p>
+				</div>
+				<div className="gp-admin-gallery__actions">
+					<Button variant="secondary" href={ cfg.albumsUrl }>
+						{ __( 'Quay lại Thư viện ảnh', 'laca' ) }
+					</Button>
+					<Button variant="tertiary" href={ cfg.spaPendingUrl }>
+						{ __( 'Mở trang Chờ duyệt ↗', 'laca' ) }
+					</Button>
+				</div>
+			</div>
+
+			{ privateExposed && (
+				<Notice status="warning" isDismissible={ false }>
+					{ __(
+						'Cảnh báo bảo mật: Thư mục uploads/giapha-private/ hiện có thể truy cập trực tiếp. Hãy cấu hình chặn trong Nginx theo hướng dẫn production.',
+						'laca'
+					) }
+				</Notice>
+			) }
+
+			{ notice && (
+				<Notice
+					status={ notice.status }
+					onRemove={ () => setNotice( null ) }
+				>
+					{ notice.text }
+				</Notice>
+			) }
+
+			{ error && (
+				<Notice status="error" isDismissible={ false }>
+					{ error }{ ' ' }
+					<Button variant="link" onClick={ load }>
+						{ __( 'Thử lại', 'laca' ) }
+					</Button>
+				</Notice>
+			) }
+
+			{ loading && (
+				<div className="gp-admin-gallery__loading">
+					<Spinner />
+					<span>
+						{ __( 'Đang tải danh sách chờ duyệt…', 'laca' ) }
+					</span>
+				</div>
+			) }
+			{ ! loading && items.length === 0 && (
+				<div className="gp-admin-gallery__empty">
+					<p>
+						{ __(
+							'Hiện không có album ảnh nào đang chờ duyệt.',
+							'laca'
+						) }
+					</p>
+					<Button variant="secondary" href={ cfg.albumsUrl }>
+						{ __( 'Về danh sách Thư viện ảnh', 'laca' ) }
+					</Button>
+				</div>
+			) }
+			{ ! loading && items.length > 0 && (
+				<div className="gp-admin-pending-list">
+					{ items.map( ( album ) => {
+						const imgs = Array.isArray( album.images )
+							? album.images
+							: [];
+						const keepState = keptMap[ album.id ] || {};
+						const keptCount = imgs.filter(
+							( im ) => keepState[ im.id ] !== false
+						).length;
+						const edit = editsMap[ album.id ] || {};
+						const isBusy = busyId === album.id;
+
+						return (
+							<div
+								key={ album.id }
+								className="gp-admin-pending-card"
+							>
+								<div className="gp-admin-pending-card__top">
+									<div>
+										<strong>
+											{ album.submitter_name ||
+												__( 'Khách đóng góp', 'laca' ) }
+										</strong>
+										{ album.submitter_contact && (
+											<span className="gp-admin-pending-card__meta">
+												{ ' · ' }
+												{ album.submitter_contact }
+											</span>
+										) }
+										{ album.created_at && (
+											<span className="gp-admin-pending-card__meta">
+												{ ' · ' }
+												{ new Date(
+													album.created_at
+												).toLocaleString( 'vi-VN' ) }
+											</span>
+										) }
+									</div>
+									<span className="gp-admin-badge gp-admin-badge--pending">
+										{ sprintf(
+											/* translators: %d: số ngày còn lại trước khi tự xoá */
+											__( 'Còn %d ngày tự xoá', 'laca' ),
+											Number( album.days_left ?? ttlDays )
+										) }
+									</span>
+								</div>
+
+								<div className="gp-admin-pending-card__fields">
+									<TextControl
+										label={ __( 'Tiêu đề album', 'laca' ) }
+										value={ edit.title || '' }
+										onChange={ ( val ) =>
+											setAlbumEdit(
+												album.id,
+												'title',
+												val
+											)
+										}
+									/>
+									<SelectControl
+										label={ __( 'Phân loại', 'laca' ) }
+										value={ edit.category || '' }
+										options={ categoryOptions }
+										onChange={ ( val ) =>
+											setAlbumEdit(
+												album.id,
+												'category',
+												val
+											)
+										}
+									/>
+									<TextControl
+										label={ __( 'Ngày chụp', 'laca' ) }
+										type="date"
+										value={ edit.event_date || '' }
+										onChange={ ( val ) =>
+											setAlbumEdit(
+												album.id,
+												'event_date',
+												val
+											)
+										}
+									/>
+								</div>
+
+								<PersonMultiPicker
+									persons={ allPersons }
+									relationships={ allRelationships }
+									selectedIds={ edit.person_ids || [] }
+									onChange={ ( nextIds ) =>
+										setAlbumEdit(
+											album.id,
+											'person_ids',
+											nextIds
+										)
+									}
+									label={ __( 'Người liên quan', 'laca' ) }
+								/>
+
+								{ album.description && (
+									<p className="gp-admin-pending-card__desc">
+										{ album.description }
+									</p>
+								) }
+
+								<div className="gp-admin-pending-card__photos">
+									{ imgs.map( ( img ) => {
+										const checked =
+											keepState[ img.id ] !== false;
+										return (
+											<div
+												key={ img.id }
+												className={ `gp-admin-pending-photo ${
+													checked ? '' : 'is-dropped'
+												}` }
+											>
+												<img
+													src={
+														img.thumb_url ||
+														img.image_url
+													}
+													alt={ img.title || '' }
+												/>
+												<CheckboxControl
+													label={
+														checked
+															? __(
+																	'Giữ ảnh này',
+																	'laca'
+															  )
+															: __(
+																	'Sẽ bỏ ảnh',
+																	'laca'
+															  )
+													}
+													checked={ checked }
+													onChange={ ( val ) =>
+														toggleKeep(
+															album.id,
+															img.id,
+															val
+														)
+													}
+												/>
+											</div>
+										);
+									} ) }
+								</div>
+
+								<div className="gp-admin-pending-card__actions">
+									<Button
+										variant="primary"
+										disabled={ isBusy }
+										isBusy={ isBusy }
+										onClick={ () => handleApprove( album ) }
+									>
+										{ keptCount === imgs.length
+											? sprintf(
+													/* translators: %d: số ảnh */
+													__(
+														'Duyệt cả album (%d ảnh)',
+														'laca'
+													),
+													imgs.length
+											  )
+											: sprintf(
+													/* translators: 1: số ảnh giữ, 2: tổng ảnh */
+													__(
+														'Duyệt %1$d/%2$d ảnh đã chọn',
+														'laca'
+													),
+													keptCount,
+													imgs.length
+											  ) }
+									</Button>
+									<Button
+										variant="secondary"
+										isDestructive
+										disabled={ isBusy }
+										onClick={ () =>
+											setRejectTarget( album )
+										}
+									>
+										{ __( 'Từ chối & xoá ảnh', 'laca' ) }
+									</Button>
+								</div>
+							</div>
+						);
+					} ) }
+				</div>
+			) }
+
+			{ rejectTarget && (
+				<Modal
+					title={ __( 'Xác nhận từ chối album', 'laca' ) }
+					onRequestClose={ () => setRejectTarget( null ) }
+				>
+					<p>
+						{ sprintf(
+							/* translators: 1: tên album, 2: số ảnh sẽ xoá */
+							__(
+								'Từ chối album "%1$s" sẽ xoá ngay toàn bộ %2$d ảnh chờ duyệt khỏi máy chủ. Bạn có chắc chắn?',
+								'laca'
+							),
+							rejectTarget.title || '',
+							( rejectTarget.images || [] ).length
+						) }
+					</p>
+					<div className="gp-admin-modal-actions">
+						<Button
+							variant="secondary"
+							onClick={ () => setRejectTarget( null ) }
+						>
+							{ __( 'Huỷ', 'laca' ) }
+						</Button>
+						<Button
+							variant="primary"
+							isDestructive
+							onClick={ handleRejectConfirm }
+						>
+							{ __( 'Từ chối & xoá ngay', 'laca' ) }
+						</Button>
+					</div>
+				</Modal>
+			) }
+		</div>
+	);
+}

@@ -152,4 +152,50 @@ const gutenbergLegacyConfig = patchSassLoader({
   }
 });
 
-module.exports = [...childBlockConfigs, ...parentBlockConfigs, gutenbergLegacyConfig];
+// === WP-Admin Gia phả Gallery UI (dùng @wordpress/* external, không cài package mới) ===
+const adminGalleryBase = patchSassLoader({
+  ...defaultConfig,
+  entry: {
+    index: path.resolve(__dirname, '../scripts/admin/gallery/index.js'),
+  },
+  output: {
+    ...defaultConfig.output,
+    path: path.resolve(__dirname, '../../dist/admin-gallery'),
+    filename: '[name].js',
+  },
+});
+
+const adminGalleryConfig = {
+  ...adminGalleryBase,
+  module: {
+    ...adminGalleryBase.module,
+    rules: adminGalleryBase.module.rules.map(rule => {
+      if (!rule.use || !Array.isArray(rule.use)) return rule;
+      const hasBabel = rule.use.some(u => {
+        const l = typeof u === 'string' ? u : u?.loader;
+        return typeof l === 'string' && l.includes('babel-loader');
+      });
+      if (!hasBabel) return rule;
+      return {
+        ...rule,
+        use: rule.use.map(u => {
+          const l = typeof u === 'string' ? u : u?.loader;
+          if (typeof l !== 'string' || !l.includes('babel-loader')) return u;
+          return {
+            ...(typeof u === 'object' ? u : { loader: l }),
+            options: {
+              babelrc: false,
+              configFile: false,
+              presets: [
+                ['@babel/preset-env', { targets: { esmodules: true }, bugfixes: true }],
+                ['@babel/preset-react', { runtime: 'automatic' }],
+              ],
+            },
+          };
+        }),
+      };
+    }),
+  },
+};
+
+module.exports = [...childBlockConfigs, ...parentBlockConfigs, gutenbergLegacyConfig, adminGalleryConfig];

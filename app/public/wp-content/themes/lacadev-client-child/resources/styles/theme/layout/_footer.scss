@@ -10,12 +10,12 @@
 
   &__grid {
     display: grid;
-    grid-template-columns: 1.3fr 1.2fr 1fr;
-    gap: rem(32);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: rem(36);
+    align-items: start;
 
-    @include maxWidth($md) {
-      grid-template-columns: 1fr 1fr;
-      gap: rem(24);
+    &--single {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     @include maxWidth($sm) {
@@ -173,19 +173,15 @@
   }
 
   &__bottom {
-    margin-top: rem(32);
+    margin-top: rem(28);
     padding-top: rem(18);
     border-top: 1px solid rgba($accentSoft, 0.18);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: rem(12);
-
-    @include maxWidth($sm) {
-      flex-direction: column;
-      text-align: center;
-    }
+    justify-content: center;
+    text-align: center;
+    gap: rem(8);
   }
 
   &__copyright,

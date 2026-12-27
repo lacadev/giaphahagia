@@ -41,6 +41,16 @@ function escapeHtml( str ) {
 		.replace( /'/g, '&#039;' );
 }
 
+function normalizeViText( str ) {
+	return String( str ?? '' )
+		.normalize( 'NFD' )
+		.replace( /[\u0300-\u036f]/g, '' )
+		.replace( /đ/g, 'd' )
+		.replace( /Đ/g, 'd' )
+		.toLowerCase()
+		.trim();
+}
+
 function getFocusableElements( container ) {
 	return Array.from(
 		container.querySelectorAll(
@@ -64,18 +74,25 @@ export function initPublicGalleryBlocks() {
 		const pagerEl = root.querySelector( '[data-gp-gallery-pager]' );
 		const moreBtn = root.querySelector( '[data-gp-gallery-more]' );
 		const catsWrap = root.querySelector( '[data-gp-gallery-cats]' );
+		const memberSel = root.querySelector( '[data-gp-gallery-member]' );
 		const yearSel = root.querySelector( '[data-gp-gallery-year]' );
 		const monthSel = root.querySelector( '[data-gp-gallery-month]' );
+
+		const personsList = Array.isArray( cfg.persons ) ? cfg.persons : [];
+		const personsById = new Map();
+		personsList.forEach( ( p ) => personsById.set( p.id, p ) );
 
 		const state = {
 			albums: Array.isArray( cfg.initialItems ) ? cfg.initialItems : [],
 			page: cfg.initialPage || 1,
 			pageCount: cfg.initialPages || 1,
 			category: '',
+			member: cfg.initialMember || '',
 			year: 0,
 			month: 0,
 			loading: false,
 			formToken: '',
+			uploadPersonIds: [],
 			activeAlbum: null,
 			viewerMode: 'grid',
 			slideIndex: 0,
@@ -206,6 +223,9 @@ export function initPublicGalleryBlocks() {
 				if ( state.category ) {
 					params.set( 'category', state.category );
 				}
+				if ( state.member ) {
+					params.set( 'member', state.member );
+				}
 				if ( state.year > 0 ) {
 					params.set( 'year', String( state.year ) );
 				}
@@ -263,6 +283,28 @@ export function initPublicGalleryBlocks() {
 			} );
 		}
 
+		if ( memberSel ) {
+			memberSel.addEventListener( 'change', () => {
+				state.member = memberSel.value || '';
+				try {
+					const url = new URL( window.location.href );
+					if ( state.member ) {
+						url.searchParams.set( 'member', state.member );
+					} else {
+						url.searchParams.delete( 'member' );
+					}
+					window.history.replaceState(
+						null,
+						'',
+						url.pathname + url.search + url.hash
+					);
+				} catch ( e ) {
+					// ignore
+				}
+				loadPage( 1, false );
+			} );
+		}
+
 		if ( yearSel ) {
 			yearSel.addEventListener( 'change', () => {
 				state.year = parseInt( yearSel.value, 10 ) || 0;
@@ -296,6 +338,7 @@ export function initPublicGalleryBlocks() {
 		const viewer = root.querySelector( '[data-gp-album-viewer]' );
 		const avTitle = root.querySelector( '[data-gp-av-title]' );
 		const avMeta = root.querySelector( '[data-gp-av-meta]' );
+		const avPersons = root.querySelector( '[data-gp-av-persons]' );
 		const avGridWrap = root.querySelector( '[data-gp-av-grid-wrap]' );
 		const avGrid = root.querySelector( '[data-gp-av-grid]' );
 		const avSlideWrap = root.querySelector( '[data-gp-av-slide-wrap]' );
@@ -369,6 +412,33 @@ export function initPublicGalleryBlocks() {
 					`${ imgs.length } ${ i18n.photosUnit || '' }`.trim(),
 				].filter( Boolean );
 				avMeta.textContent = parts.join( ' · ' );
+			}
+			if ( avPersons ) {
+				const linked = Array.isArray( album.persons )
+					? album.persons
+					: [];
+				if ( linked.length === 0 ) {
+					avPersons.hidden = true;
+					avPersons.innerHTML = '';
+				} else {
+					const baseUrl = String(
+						cfg.memberDetailBase || '/gia-pha/members/'
+					).replace( /\/+$/, '' );
+					const linksHtml = linked
+						.map(
+							( p ) =>
+								`<a class="gp-album-viewer__person-link" href="${ escapeHtml(
+									`${ baseUrl }/${ encodeURIComponent(
+										p.id
+									) }`
+								) }">${ escapeHtml( p.full_name ) }</a>`
+						)
+						.join( ', ' );
+					avPersons.innerHTML = `<span class="gp-album-viewer__persons-label">${ escapeHtml(
+						i18n.relatedPersons || ''
+					) }</span> ${ linksHtml }`;
+					avPersons.hidden = false;
+				}
 			}
 
 			modeBtns.forEach( ( b ) => {
@@ -719,6 +789,131 @@ export function initPublicGalleryBlocks() {
 		const uploadForm = root.querySelector( '[data-gp-upload-form]' );
 		const uploadMsg = root.querySelector( '[data-gp-upload-msg]' );
 		const uploadSubmit = root.querySelector( '[data-gp-upload-submit]' );
+		const upPersonsChips = root.querySelector(
+			'[data-gp-upload-persons-chips]'
+		);
+		const upPersonsSearch = root.querySelector(
+			'[data-gp-upload-persons-search]'
+		);
+		const upPersonsList = root.querySelector(
+			'[data-gp-upload-persons-list]'
+		);
+
+		function renderUploadPersonChips() {
+			if ( ! upPersonsChips ) {
+				return;
+			}
+			upPersonsChips.innerHTML = state.uploadPersonIds
+				.map( ( pid ) => {
+					const p = personsById.get( pid );
+					if ( ! p ) {
+						return '';
+					}
+					return `<span class="gp-up-persons__chip">
+						<span>${ escapeHtml( p.full_name ) }</span>
+						<button type="button" data-gp-rm-person="${ escapeHtml(
+							p.id
+						) }" aria-label="${ escapeHtml(
+							`${ i18n.removePerson || '' } ${
+								p.full_name
+							}`.trim()
+						) }">&times;</button>
+					</span>`;
+				} )
+				.join( '' );
+		}
+
+		function renderUploadPersonMenu( query ) {
+			if ( ! upPersonsList ) {
+				return;
+			}
+			const normQ = normalizeViText( query );
+			const selectedSet = new Set( state.uploadPersonIds );
+			const matches = [];
+			for ( let i = 0; i < personsList.length; i++ ) {
+				const p = personsList[ i ];
+				if ( selectedSet.has( p.id ) ) {
+					continue;
+				}
+				if (
+					! normQ ||
+					normalizeViText( p.full_name ).includes( normQ )
+				) {
+					matches.push( p );
+				}
+				if ( matches.length >= 15 ) {
+					break;
+				}
+			}
+			if ( matches.length === 0 ) {
+				upPersonsList.innerHTML = `<div class="gp-up-persons__empty">${ escapeHtml(
+					i18n.noPersonMatch || ''
+				) }</div>`;
+			} else {
+				upPersonsList.innerHTML = matches
+					.map( ( p ) => {
+						const gen =
+							p.generation !== null && p.generation !== undefined
+								? ` · ${ i18n.genPrefix || '' } ${
+										p.generation
+								  }`
+								: '';
+						return `<button type="button" role="option" class="gp-up-persons__opt" data-gp-add-person="${ escapeHtml(
+							p.id
+						) }">${ escapeHtml(
+							`${ p.full_name }${ gen }`
+						) }</button>`;
+					} )
+					.join( '' );
+			}
+			upPersonsList.hidden = false;
+		}
+
+		upPersonsChips?.addEventListener( 'click', ( ev ) => {
+			const rm = ev.target.closest( '[data-gp-rm-person]' );
+			if ( ! rm ) {
+				return;
+			}
+			const pid = rm.getAttribute( 'data-gp-rm-person' ) || '';
+			state.uploadPersonIds = state.uploadPersonIds.filter(
+				( x ) => x !== pid
+			);
+			renderUploadPersonChips();
+		} );
+
+		upPersonsSearch?.addEventListener( 'focus', () => {
+			renderUploadPersonMenu( upPersonsSearch.value );
+		} );
+		upPersonsSearch?.addEventListener( 'input', () => {
+			renderUploadPersonMenu( upPersonsSearch.value );
+		} );
+		upPersonsSearch?.addEventListener( 'blur', () => {
+			window.setTimeout( () => {
+				if ( upPersonsList ) {
+					upPersonsList.hidden = true;
+				}
+			}, 160 );
+		} );
+		upPersonsList?.addEventListener( 'mousedown', ( ev ) => {
+			const opt = ev.target.closest( '[data-gp-add-person]' );
+			if ( ! opt ) {
+				return;
+			}
+			ev.preventDefault();
+			const pid = opt.getAttribute( 'data-gp-add-person' ) || '';
+			if (
+				pid &&
+				! state.uploadPersonIds.includes( pid ) &&
+				state.uploadPersonIds.length < 50
+			) {
+				state.uploadPersonIds.push( pid );
+				renderUploadPersonChips();
+			}
+			if ( upPersonsSearch ) {
+				upPersonsSearch.value = '';
+			}
+			upPersonsList.hidden = true;
+		} );
 
 		async function openUploadModal() {
 			if ( ! uploadModal ) {
@@ -812,6 +1007,12 @@ export function initPublicGalleryBlocks() {
 						fd.append( name, el.value );
 					}
 				} );
+				if ( state.uploadPersonIds.length > 0 ) {
+					fd.append(
+						'person_ids',
+						JSON.stringify( state.uploadPersonIds )
+					);
+				}
 
 				if ( ! cfg.isEditor ) {
 					if ( ! state.formToken && cfg.apiGuestToken ) {
@@ -848,6 +1049,8 @@ export function initPublicGalleryBlocks() {
 					uploadMsg.className = 'gp-gallery-upload-form__msg is-ok';
 				}
 				uploadForm.reset();
+				state.uploadPersonIds = [];
+				renderUploadPersonChips();
 				if ( cfg.isEditor ) {
 					loadPage( 1, false );
 				}
@@ -893,6 +1096,7 @@ export function initReminderSignupBlocks() {
 			ev.preventDefault();
 			const emailEl = form.elements.namedItem( 'email' );
 			const daysEl = form.elements.namedItem( 'days_before' );
+			const longevityEl = form.elements.namedItem( 'notify_longevity' );
 			const hpEl = form.elements.namedItem( 'hp_website' );
 			const email = emailEl?.value?.trim() || '';
 			if ( ! email ) {
@@ -915,6 +1119,9 @@ export function initReminderSignupBlocks() {
 					body: JSON.stringify( {
 						email,
 						days_before: daysEl?.value || '7,1',
+						notify_longevity: longevityEl
+							? Boolean( longevityEl.checked )
+							: true,
 						hp_website: hpEl?.value || '',
 						form_token: formToken,
 						recaptcha_token: recTok,
@@ -925,7 +1132,7 @@ export function initReminderSignupBlocks() {
 					throw new Error( json.message || i18n.error || '' );
 				}
 				if ( msg ) {
-					msg.textContent = i18n.success || '';
+					msg.textContent = json.message || i18n.success || '';
 					msg.className = 'gp-reminder-form__msg is-ok';
 				}
 				form.reset();

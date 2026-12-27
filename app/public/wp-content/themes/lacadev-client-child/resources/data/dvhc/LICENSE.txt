@@ -1,0 +1,10 @@
+Dữ liệu đơn vị hành chính Việt Nam (trước và sau sáp nhập 1/7/2025)
+====================================================================
+
+1. Danh mục đơn vị hành chính 63 tỉnh/3 cấp (v1) và 34 tỉnh/2 cấp (v2):
+   - Nguồn API: https://provinces.open-api.vn (dự án hongquan/vn-open-api-provinces / vietnam-provinces, GPL-3.0-or-later)
+   - Dữ liệu gốc: Cục Thống kê Việt Nam (danhmuchanhchinh.nso.gov.vn), dùng mã số chuẩn Tổng cục Thống kê.
+
+2. Bảng chuyển đổi đơn vị hành chính cũ -> mới sau Nghị quyết sáp nhập 2025:
+   - Nguồn: tranngocminhhieu/vietnamadminunits (data/processed/convert_legacy_2025_with_location_and_default_ward.csv)
+   - Giấy phép: MIT License (Copyright (c) 2025 Tran Ngoc Minh Hieu)

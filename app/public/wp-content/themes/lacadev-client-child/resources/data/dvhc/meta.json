@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "provinces.open-api.vn",
+  "converter_source": "tranngocminhhieu/vietnamadminunits (MIT)",
+  "updated_at": "2026-12-27T11:25:00+07:00",
+  "content_hash": "b0a2a337e49c581b44a687a5cb552615d5cc3f8aa60d180f6264e28eb385b92b",
+  "new_provinces": 34,
+  "new_wards": 3321,
+  "old_provinces": 63,
+  "old_districts": 696,
+  "old_wards": 10051,
+  "mapped_old_wards": 10025,
+  "split_old_wards": 470
+}

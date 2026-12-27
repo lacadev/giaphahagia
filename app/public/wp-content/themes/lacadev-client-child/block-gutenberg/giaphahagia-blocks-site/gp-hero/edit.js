@@ -5,7 +5,7 @@ import {
 	RichText,
 	useBlockProps,
 } from '@wordpress/block-editor';
-import { PanelBody, TextControl } from '@wordpress/components';
+import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
 import { BlockPreviewMock, useInserterPreview } from '../../utils/preview';
 import { GpLayoutPanels, getGpMaxWidthStyle } from '../gp-block-layout';
 
@@ -36,6 +36,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		primaryUrl,
 		secondaryText,
 		secondaryUrl,
+		showSearch,
+		searchLabel,
+		searchPlaceholder,
 	} = attributes;
 
 	return (
@@ -55,7 +58,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						onChange={ ( value ) =>
 							setAttributes( { primaryUrl: value } )
 						}
-						placeholder="/gia-pha/"
+						placeholder="/gia-pha/members"
 					/>
 					<TextControl
 						label={ __( 'Đường dẫn nút phụ', 'laca' ) }
@@ -63,8 +66,46 @@ export default function Edit( { attributes, setAttributes } ) {
 						onChange={ ( value ) =>
 							setAttributes( { secondaryUrl: value } )
 						}
-						placeholder="/gioi-thieu/"
+						placeholder="/gia-pha/members?view=tree"
 					/>
+					<ToggleControl
+						label={ __(
+							'Hiện ô tìm kiếm thành viên ngay dưới nút',
+							'laca'
+						) }
+						checked={ showSearch !== false }
+						onChange={ ( value ) =>
+							setAttributes( { showSearch: value } )
+						}
+					/>
+					{ showSearch !== false && (
+						<>
+							<TextControl
+								label={ __( 'Nhãn ô tìm kiếm', 'laca' ) }
+								value={ searchLabel || '' }
+								onChange={ ( value ) =>
+									setAttributes( { searchLabel: value } )
+								}
+								placeholder={ __(
+									'Tìm người trong gia phả',
+									'laca'
+								) }
+							/>
+							<TextControl
+								label={ __( 'Gợi ý trong ô tìm kiếm', 'laca' ) }
+								value={ searchPlaceholder || '' }
+								onChange={ ( value ) =>
+									setAttributes( {
+										searchPlaceholder: value,
+									} )
+								}
+								placeholder={ __(
+									'Nhập họ tên cần tìm (có hoặc không dấu)…',
+									'laca'
+								) }
+							/>
+						</>
+					) }
 				</PanelBody>
 			</InspectorControls>
 
@@ -156,7 +197,7 @@ export default function Edit( { attributes, setAttributes } ) {
 											} )
 										}
 										placeholder={ __(
-											'Xem cây gia phả',
+											'Danh sách thành viên',
 											'laca'
 										) }
 										allowedFormats={ [] }
@@ -172,13 +213,36 @@ export default function Edit( { attributes, setAttributes } ) {
 											} )
 										}
 										placeholder={ __(
-											'Lịch sử dòng họ',
+											'Xem cây gia phả',
 											'laca'
 										) }
 										allowedFormats={ [] }
 									/>
 								</span>
 							</div>
+							{ showSearch !== false && (
+								<div className="gp-home-hero__search gp-home-hero__search--preview">
+									<span className="gp-home-hero__search-label">
+										{ searchLabel ||
+											__(
+												'Tìm người trong gia phả',
+												'laca'
+											) }
+									</span>
+									<div className="gp-home-hero__search-row">
+										<span className="gp-home-hero__search-input">
+											{ searchPlaceholder ||
+												__(
+													'Nhập họ tên cần tìm (có hoặc không dấu)…',
+													'laca'
+												) }
+										</span>
+										<span className="btn-pill btn-pill--primary gp-home-hero__search-btn">
+											{ __( 'Tìm', 'laca' ) }
+										</span>
+									</div>
+								</div>
+							) }
 						</div>
 
 						<div className="gp-home-hero__altar">

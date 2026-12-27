@@ -29,21 +29,35 @@
 		},
 		"primaryText": {
 			"type": "string",
-			"default": "Xem cây gia phả",
+			"default": "Danh sách thành viên",
 			"translatable": true
 		},
 		"primaryUrl": {
 			"type": "string",
-			"default": "/gia-pha/"
+			"default": "/gia-pha/members?view=list"
 		},
 		"secondaryText": {
 			"type": "string",
-			"default": "Lịch sử dòng họ",
+			"default": "Xem cây gia phả",
 			"translatable": true
 		},
 		"secondaryUrl": {
 			"type": "string",
-			"default": "/gioi-thieu/"
+			"default": "/gia-pha/members?view=tree"
+		},
+		"showSearch": {
+			"type": "boolean",
+			"default": true
+		},
+		"searchLabel": {
+			"type": "string",
+			"default": "Tìm người trong gia phả",
+			"translatable": true
+		},
+		"searchPlaceholder": {
+			"type": "string",
+			"default": "Nhập họ tên cần tìm (có hoặc không dấu)…",
+			"translatable": true
 		},
 		"maxWidth": {
 			"type": "number",

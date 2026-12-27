@@ -208,6 +208,10 @@
     border: 1px solid $borderColor;
     border-radius: $radiusCard;
     color: $mutedColor;
+
+    a.btn-pill {
+      text-decoration: none;
+    }
   }
 
   &__pager {
@@ -698,5 +702,112 @@
     justify-content: flex-end;
     gap: rem(10);
     margin-top: rem(4);
+  }
+}
+
+.gp-album-viewer__persons {
+  margin-top: rem(4);
+  font-size: rem(13);
+  color: #e6dac6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.gp-album-viewer__persons-label {
+  color: #cbbba2;
+  font-weight: $semiBold;
+}
+
+.gp-album-viewer__person-link {
+  color: #fffaf0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: #e5c689;
+  }
+}
+
+.gp-up-persons {
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: rem(6);
+    margin-bottom: rem(4);
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(5);
+    padding: rem(3) rem(10);
+    border-radius: $radiusPill;
+    background: $primarySoft;
+    color: $primaryColor;
+    font-size: rem(12.5);
+    font-weight: $semiBold;
+
+    button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: rem(15);
+      line-height: 1;
+      padding: 0 rem(2);
+    }
+  }
+
+  &__input-wrap {
+    position: relative;
+  }
+
+  &__menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 30;
+    max-height: rem(200);
+    overflow-y: auto;
+    background: $cardBg;
+    border: 1px solid $borderColor;
+    border-radius: rem(8);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    padding: rem(4);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    padding: rem(8) rem(10);
+    border-radius: rem(6);
+    font-size: rem(13.5);
+    color: $darkColor;
+    cursor: pointer;
+
+    &:hover {
+      background: $primarySoft;
+      color: $primaryColor;
+    }
+  }
+
+  &__empty {
+    padding: rem(8) rem(10);
+    font-size: rem(13);
+    color: $mutedColor;
   }
 }

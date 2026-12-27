@@ -36,7 +36,7 @@ $config = [
 	'apiGuestToken' => rest_url('giapha/v1/guest-token'),
 	'i18n'          => [
 		'submitting' => __('Đang gửi đăng ký…', 'laca'),
-		'success'    => __('Đã gửi email xác nhận! Vui lòng mở hộp thư và bấm liên kết xác nhận để kích hoạt nhắc giỗ.', 'laca'),
+		'success'    => __('Nếu địa chỉ hợp lệ, bạn sẽ nhận được email xác nhận.', 'laca'),
 		'error'      => __('Không thể đăng ký lúc này. Vui lòng kiểm tra email và thử lại.', 'laca'),
 	],
 ];
@@ -64,8 +64,14 @@ $config = [
 					</select>
 
 					<button type="submit" class="btn-pill btn-pill--primary" data-gp-reminder-submit>
-						<?php esc_html_e('Đăng ký nhắc giỗ', 'laca'); ?>
+						<?php esc_html_e('Đăng ký nhắc lịch', 'laca'); ?>
 					</button>
+				</div>
+				<div class="gp-reminder-form__options" style="margin-top:0.75rem;">
+					<label class="gp-reminder-form__check" style="display:inline-flex;align-items:center;gap:0.5rem;font-size:0.9375rem;cursor:pointer;">
+						<input type="checkbox" name="notify_longevity" value="1" checked>
+						<span><?php esc_html_e('Nhận thêm nhắc mừng thọ các cụ (70, 80, 90, 100 tuổi âm)', 'laca'); ?></span>
+					</label>
 				</div>
 				<div class="gp-reminder-form__msg" data-gp-reminder-msg aria-live="polite"></div>
 			</form>

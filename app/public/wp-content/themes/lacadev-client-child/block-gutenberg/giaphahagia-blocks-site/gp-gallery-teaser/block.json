@@ -1,0 +1,72 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "lacadev/gp-gallery-teaser",
+	"version": "1.0.0",
+	"title": "Album ảnh mới",
+	"category": "giaphahagia-blocks-site",
+	"icon": "images-alt2",
+	"description": "Hiển thị các album ảnh dòng họ mới nhất đã duyệt trên trang chủ, tự ẩn khi chưa có album.",
+	"supports": {
+		"html": false,
+		"align": false
+	},
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "Hình ảnh dòng họ",
+			"translatable": true
+		},
+		"moreText": {
+			"type": "string",
+			"default": "Xem thư viện",
+			"translatable": true
+		},
+		"moreUrl": {
+			"type": "string",
+			"default": "/thu-vien-anh/"
+		},
+		"count": {
+			"type": "number",
+			"default": 3
+		},
+		"showMeta": {
+			"type": "boolean",
+			"default": true
+		},
+		"maxWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthTablet": {
+			"type": "number",
+			"default": 100
+		},
+		"maxWidthMobile": {
+			"type": "number",
+			"default": 100
+		},
+		"contentAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignTablet": {
+			"type": "string",
+			"default": "center"
+		},
+		"contentAlignMobile": {
+			"type": "string",
+			"default": "center"
+		},
+		"__isPreview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"__isPreview": true
+		}
+	},
+	"textdomain": "laca"
+}

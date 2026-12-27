@@ -24,12 +24,12 @@
 		},
 		"buttonText": {
 			"type": "string",
-			"default": "Mở cây gia phả",
+			"default": "Danh sách thành viên",
 			"translatable": true
 		},
 		"buttonUrl": {
 			"type": "string",
-			"default": "/gia-pha/"
+			"default": "/gia-pha/members?view=list"
 		},
 		"showDrum": {
 			"type": "boolean",

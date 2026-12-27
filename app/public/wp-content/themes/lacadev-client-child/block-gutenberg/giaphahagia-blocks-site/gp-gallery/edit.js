@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import {
+	Button,
 	PanelBody,
 	RangeControl,
 	TextControl,
@@ -58,6 +59,12 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { perPage: value } )
 						}
 					/>
+					<Button
+						variant="secondary"
+						href="admin.php?page=giapha-gallery"
+					>
+						{ __( 'Quản lý thư viện ảnh', 'laca' ) }
+					</Button>
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Giao diện', 'laca' ) }

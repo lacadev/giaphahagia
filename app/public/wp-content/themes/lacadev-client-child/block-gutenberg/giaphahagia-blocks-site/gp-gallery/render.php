@@ -8,8 +8,10 @@
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
 use App\GiaPha\Models\GalleryAlbumRepository;
+use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\SettingsRepository;
 use App\GiaPha\Security\GuestGuard;
+use App\GiaPha\Services\Validator;
 
 if (!defined('ABSPATH')) {
 	exit;
@@ -31,32 +33,63 @@ $signingUserId = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id
 $isEditor      = Capabilities::can(Capabilities::CAP_EDIT);
 $isAdmin       = Capabilities::can(Capabilities::CAP_MANAGE);
 $categories    = SettingsRepository::get()['gallery_categories'];
+
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- bộ lọc đọc URL ?member=<uuid>
+$rawMemberParam  = isset($_GET['member']) && is_string($_GET['member']) ? sanitize_text_field(wp_unslash($_GET['member'])) : '';
+$initialMemberId = ($rawMemberParam !== '' && Validator::isUuid($rawMemberParam)) ? $rawMemberParam : null;
+
 $initialData   = $canView
-	? GalleryAlbumRepository::paginateAlbums(1, $perPage, null, $signingUserId, ['status' => GalleryAlbumRepository::STATUS_APPROVED], $isAdmin)
+	? GalleryAlbumRepository::paginateAlbums(1, $perPage, $initialMemberId, $signingUserId, ['status' => GalleryAlbumRepository::STATUS_APPROVED], $isAdmin)
 	: ['items' => [], 'page' => 1, 'pageCount' => 1, 'total' => 0, 'years' => []];
+
+$pickerPersons = [];
+if ($canView) {
+	foreach (PersonRepository::findAll() as $pRow) {
+		$pickerPersons[] = [
+			'id'         => (string) $pRow['id'],
+			'full_name'  => (string) $pRow['full_name'],
+			'generation' => $pRow['generation'] !== null ? (int) $pRow['generation'] : null,
+		];
+	}
+	usort($pickerPersons, static function (array $a, array $b): int {
+		$ga = $a['generation'] ?? 999;
+		$gb = $b['generation'] ?? 999;
+		if ($ga !== $gb) {
+			return $ga <=> $gb;
+		}
+		return strcmp($a['full_name'], $b['full_name']);
+	});
+}
 
 $lotus = function_exists('laca_gp_lotus_svg')
 	? '<span class="gp-motif-lotus" aria-hidden="true">' . laca_gp_lotus_svg(['size' => 28]) . '</span>'
 	: '';
 
 $config = [
-	'apiGallery'    => rest_url('giapha/v1/gallery'),
-	'apiAlbumBase'  => rest_url('giapha/v1/gallery/albums/'),
-	'apiSubmit'     => rest_url('giapha/v1/gallery/submit'),
-	'apiGuestToken' => rest_url('giapha/v1/guest-token'),
-	'nonce'         => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
-	'isEditor'      => $isEditor,
-	'perPage'       => $perPage,
-	'categories'    => $categories,
-	'initialItems'  => $initialData['items'],
-	'initialPage'   => $initialData['page'],
-	'initialPages'  => $initialData['pageCount'],
-	'initialTotal'  => $initialData['total'],
-	'initialYears'  => $initialData['years'],
-	'i18n'          => [
+	'apiGallery'       => rest_url('giapha/v1/gallery'),
+	'apiAlbumBase'     => rest_url('giapha/v1/gallery/albums/'),
+	'apiSubmit'        => rest_url('giapha/v1/gallery/submit'),
+	'apiGuestToken'    => rest_url('giapha/v1/guest-token'),
+	'memberDetailBase' => home_url('/gia-pha/members/'),
+	'nonce'            => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
+	'isEditor'         => $isEditor,
+	'perPage'          => $perPage,
+	'categories'       => $categories,
+	'persons'          => $pickerPersons,
+	'initialMember'    => $initialMemberId ?? '',
+	'initialItems'     => $initialData['items'],
+	'initialPage'      => $initialData['page'],
+	'initialPages'     => $initialData['pageCount'],
+	'initialTotal'     => $initialData['total'],
+	'initialYears'     => $initialData['years'],
+	'i18n'             => [
 		'all'            => __('Tất cả', 'laca'),
 		'allYears'       => __('Mọi năm', 'laca'),
 		'allMonths'      => __('Mọi tháng', 'laca'),
+		'relatedPersons' => __('Người liên quan:', 'laca'),
+		'genPrefix'      => __('Đời', 'laca'),
+		'removePerson'   => __('Gỡ', 'laca'),
+		'noPersonMatch'  => __('Không tìm thấy thành viên phù hợp.', 'laca'),
 		'monthPrefix'    => __('Tháng', 'laca'),
 		'yearPrefix'     => __('Năm', 'laca'),
 		'otherTime'      => __('Chưa rõ thời gian', 'laca'),
@@ -123,6 +156,31 @@ $config = [
 					</div>
 
 					<div class="gp-gallery__time-filters">
+						<?php if (!empty($pickerPersons)) : ?>
+							<label class="gp-gallery__select-wrap">
+								<span class="screen-reader-text"><?php esc_html_e('Lọc theo người', 'laca'); ?></span>
+								<select class="gp-gallery__select" data-gp-gallery-member>
+									<option value=""><?php esc_html_e('Theo người (tất cả)', 'laca'); ?></option>
+									<?php foreach ($pickerPersons as $pp) : ?>
+										<option value="<?php echo esc_attr($pp['id']); ?>" <?php selected($initialMemberId, $pp['id']); ?>>
+											<?php
+											echo esc_html(
+												$pp['generation'] !== null
+													? sprintf(
+														/* translators: 1: họ tên, 2: số đời */
+														__('%1$s (Đời %2$d)', 'laca'),
+														$pp['full_name'],
+														$pp['generation']
+													)
+													: $pp['full_name']
+											);
+											?>
+										</option>
+									<?php endforeach; ?>
+								</select>
+							</label>
+						<?php endif; ?>
+
 						<label class="gp-gallery__select-wrap">
 							<span class="screen-reader-text"><?php esc_html_e('Lọc theo năm', 'laca'); ?></span>
 							<select class="gp-gallery__select" data-gp-gallery-year>
@@ -160,7 +218,19 @@ $config = [
 
 			<div class="gp-gallery__timeline" data-gp-gallery-list>
 				<?php if (empty($initialData['items'])) : ?>
-					<p class="gp-gallery__empty"><?php esc_html_e('Chưa có album ảnh nào trong thư viện.', 'laca'); ?></p>
+					<?php
+					$isEditorRender = is_admin() || (defined('REST_REQUEST') && REST_REQUEST && current_user_can('edit_posts'));
+					?>
+					<div class="gp-gallery__empty">
+						<p><?php esc_html_e('Chưa có album ảnh nào trong thư viện.', 'laca'); ?></p>
+						<?php if ($isEditorRender && Capabilities::can(Capabilities::CAP_MANAGE)) : ?>
+							<p style="margin-top:12px;">
+								<a class="btn-pill btn-pill--primary" href="<?php echo esc_url(admin_url('admin.php?page=giapha-gallery')); ?>">
+									<?php esc_html_e('Quản lý thư viện ảnh', 'laca'); ?>
+								</a>
+							</p>
+						<?php endif; ?>
+					</div>
 				<?php else : ?>
 					<div class="gp-gallery__grid">
 						<?php foreach ($initialData['items'] as $album) : ?>
@@ -247,6 +317,7 @@ $config = [
 					<div class="gp-album-viewer__heading">
 						<h3 id="gp-av-title" data-gp-av-title></h3>
 						<span class="gp-album-viewer__meta" data-gp-av-meta></span>
+						<div class="gp-album-viewer__persons" data-gp-av-persons hidden></div>
 					</div>
 					<div class="gp-album-viewer__controls">
 						<div class="gp-album-viewer__modes" role="group" aria-label="<?php esc_attr_e('Chế độ xem album', 'laca'); ?>">
@@ -325,6 +396,22 @@ $config = [
 								<label for="gp-up-desc"><?php esc_html_e('Mô tả / chú thích (tuỳ chọn)', 'laca'); ?></label>
 								<textarea id="gp-up-desc" name="description" rows="2" maxlength="1000"></textarea>
 							</div>
+							<?php if (!empty($pickerPersons)) : ?>
+								<div class="gp-form-row gp-up-persons" data-gp-upload-persons-wrap>
+									<label for="gp-up-persons-search"><?php esc_html_e('Album này liên quan đến ai? (tuỳ chọn)', 'laca'); ?></label>
+									<div class="gp-up-persons__chips" data-gp-upload-persons-chips></div>
+									<div class="gp-up-persons__input-wrap">
+										<input
+											id="gp-up-persons-search"
+											type="search"
+											autocomplete="off"
+											data-gp-upload-persons-search
+											placeholder="<?php esc_attr_e('Gõ tên thành viên (có hoặc không dấu) để gắn…', 'laca'); ?>"
+										>
+										<div class="gp-up-persons__menu" data-gp-upload-persons-list hidden role="listbox"></div>
+									</div>
+								</div>
+							<?php endif; ?>
 							<?php if (!$isEditor) : ?>
 								<div class="gp-form-grid">
 									<div class="gp-form-row">

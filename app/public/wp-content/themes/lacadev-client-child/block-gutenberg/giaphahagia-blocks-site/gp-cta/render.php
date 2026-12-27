@@ -11,8 +11,8 @@ if (!defined('ABSPATH')) {
 
 $title = (string) ($attributes['title'] ?? __('Tra cứu cây gia phả trực tuyến', 'laca'));
 $desc = (string) ($attributes['desc'] ?? __('Tìm cha ông, xem cách xưng hô giữa hai người trong họ.', 'laca'));
-$buttonText = (string) ($attributes['buttonText'] ?? __('Mở cây gia phả', 'laca'));
-$buttonUrl = (string) ($attributes['buttonUrl'] ?? '/gia-pha/');
+$buttonText = (string) ($attributes['buttonText'] ?? __('Danh sách thành viên', 'laca'));
+$buttonUrl = (string) ($attributes['buttonUrl'] ?? '/gia-pha/members?view=list');
 $showDrum = !isset($attributes['showDrum']) || (bool) $attributes['showDrum'];
 
 $mwStyle = function_exists('laca_gp_block_maxwidth_style')

@@ -34,7 +34,8 @@ final class DemoAdminPage
 
     public static function addMenu(): void
     {
-        add_management_page(
+        add_submenu_page(
+            GiaPhaAdminMenu::SLUG_GALLERY,
             __('Dữ liệu mẫu Gia phả', 'laca'),
             __('Dữ liệu mẫu Gia phả', 'laca'),
             'manage_options',

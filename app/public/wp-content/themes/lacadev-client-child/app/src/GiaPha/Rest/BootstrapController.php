@@ -17,6 +17,7 @@ use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
 use App\GiaPha\Models\SettingsRepository;
 use App\GiaPha\Security\GuestGuard;
+use App\GiaPha\Services\BranchService;
 use App\GiaPha\Services\DataVersion;
 use App\GiaPha\Services\SubmissionService;
 use stdClass;
@@ -82,17 +83,20 @@ final class BootstrapController extends BaseController
         $isActive = $status === AccountStatus::STATUS_ACTIVE;
         $canView  = $isActive || $publicEnabled;
 
-        $recaptcha = GuestGuard::getRecaptchaConfig();
-        $canManage = Capabilities::can(Capabilities::CAP_MANAGE, $userId);
-        $payload   = [
+        $recaptcha         = GuestGuard::getRecaptchaConfig();
+        $canManage         = Capabilities::can(Capabilities::CAP_MANAGE, $userId);
+        $editableBranchIds = $isActive ? BranchService::editableBranchIds($userId) : [];
+        $canReview         = $canManage || ($isActive && $editableBranchIds !== []);
+        $payload           = [
             'user' => [
-                'id'           => $userId,
-                'email'        => (string) $user->user_email,
-                'display_name' => (string) $user->display_name,
-                'role'         => Capabilities::getAppRole($userId),
-                'caps'         => Capabilities::getEffectiveCaps($userId),
-                'status'       => $status,
-                'locked_at'    => AccountStatus::getLockedAt($userId),
+                'id'                  => $userId,
+                'email'               => (string) $user->user_email,
+                'display_name'        => (string) $user->display_name,
+                'role'                => Capabilities::getAppRole($userId),
+                'caps'                => Capabilities::getEffectiveCaps($userId),
+                'editable_branch_ids' => $editableBranchIds,
+                'status'              => $status,
+                'locked_at'           => AccountStatus::getLockedAt($userId),
             ],
             'settings' => $canView
                 ? SettingsRepository::getForApi()
@@ -103,7 +107,7 @@ final class BootstrapController extends BaseController
             'data_version'         => $canView ? DataVersion::get() : '',
             'recaptcha_configured' => $recaptcha['configured'],
             'recaptcha_site_key'   => $recaptcha['configured'] ? $recaptcha['site_key'] : '',
-            'pending_counts'       => $canManage ? SubmissionService::pendingCounts() : null,
+            'pending_counts'       => $canReview ? SubmissionService::pendingCounts($canManage ? null : $userId) : null,
         ];
 
         $response = new WP_REST_Response($payload, 200);

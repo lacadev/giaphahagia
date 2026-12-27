@@ -32,7 +32,7 @@ final class MediaStorage
     public const MAX_PIXELS       = 40000000; // 40 MP — chống bom giải nén RAM
     public const MAX_EDGE         = 12000;    // 12000 px mỗi cạnh
 
-    private const ALLOWED_BUCKETS = ['avatars', 'gallery', 'graves', 'pending'];
+    private const ALLOWED_BUCKETS = ['avatars', 'gallery', 'graves', 'pending', 'documents', 'documents-private'];
 
     private const ALLOWED_MIMES = [
         'image/jpeg' => 'jpg',
@@ -351,6 +351,9 @@ final class MediaStorage
         if (strpos($cleanPath, 'pending/') === 0 && ($userId === 0 || !Capabilities::can(Capabilities::CAP_MANAGE, $userId))) {
             return null;
         }
+        if (strpos($cleanPath, 'documents-private/') === 0 && ($userId === 0 || !Capabilities::can(Capabilities::CAP_VIEW, $userId))) {
+            return null;
+        }
 
         if ($exp === null) {
             $exp = gmmktime(23, 59, 59, (int) gmdate('n'), (int) gmdate('j') + 1, (int) gmdate('Y'));
@@ -394,9 +397,13 @@ final class MediaStorage
             return null;
         }
 
-        // Ảnh pending chỉ dành cho admin quản trị gia phả
+        // Ảnh pending chỉ dành cho admin quản trị gia phả; documents-private chỉ dành cho thành viên đã đăng nhập
         if (strpos($cleanPath, 'pending/') === 0) {
             if ($userId <= 0 || !Capabilities::can(Capabilities::CAP_MANAGE, $userId)) {
+                return null;
+            }
+        } elseif (strpos($cleanPath, 'documents-private/') === 0) {
+            if ($userId <= 0 || !Capabilities::can(Capabilities::CAP_VIEW, $userId)) {
                 return null;
             }
         } elseif ($userId === 0) {

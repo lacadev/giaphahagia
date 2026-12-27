@@ -14,7 +14,10 @@ namespace App\GiaPha\Services;
 
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Database\Transaction;
+use App\GiaPha\Frontend\PublicShortcodes;
+use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\PersonRepository;
+use App\GiaPha\Models\PersonSourceRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
 use App\GiaPha\Models\RelationshipRepository;
 use WP_Error;
@@ -202,6 +205,8 @@ final class MemberService
             RelationshipRepository::deleteByPersonId($id);
             PrivateDetailsRepository::deleteByPersonId($id);
             PersonRepository::deleteGalleryTagsByPersonId($id);
+            GalleryAlbumRepository::deleteAlbumPersonsByPersonId($id);
+            PersonSourceRepository::deleteByPersonId($id);
 
             $deleted = PersonRepository::delete($id);
             if (!$deleted) {
@@ -226,9 +231,224 @@ final class MemberService
             if ($oldGravePhotoPath !== null) {
                 MediaStorage::deleteFile($oldGravePhotoPath);
             }
+            GenerationService::syncAll();
+            PublicShortcodes::flushCache();
         }
 
         return $result;
+    }
+
+    /**
+     * Thêm nhanh 1 thành viên kèm quan hệ (con / vợ chồng / cha mẹ / anh chị em) trong 1 Transaction (GP-10 B).
+     * Lỗi bất kỳ bước nào sẽ rollback toàn bộ, không để lại người mồ côi.
+     *
+     * @param array<string, mixed> $input { person: array, relation: { kind, anchor_id, other_parent_id?, spouse_order? } }
+     * @return array{person: array<string, mixed>, relationships: array<int, array<string, mixed>>, relationship_ids: string[]}|WP_Error
+     */
+    public static function quickAdd(array $input, bool $canManagePrivate)
+    {
+        $personInput   = isset($input['person']) && is_array($input['person']) ? $input['person'] : null;
+        $relationInput = isset($input['relation']) && is_array($input['relation']) ? $input['relation'] : null;
+
+        if ($personInput === null) {
+            return Validator::invalid('person', __('Thông tin thành viên không hợp lệ.', 'laca'));
+        }
+        if ($relationInput === null) {
+            return Validator::invalid('relation', __('Thông tin quan hệ không hợp lệ.', 'laca'));
+        }
+
+        $allowedKinds = ['child', 'spouse', 'parent', 'sibling'];
+        $kind         = Validator::validateEnum($relationInput['kind'] ?? null, $allowedKinds, 'relation.kind');
+        if ($kind instanceof WP_Error) {
+            return $kind;
+        }
+
+        $anchorId = isset($relationInput['anchor_id']) && is_string($relationInput['anchor_id'])
+            ? trim($relationInput['anchor_id'])
+            : '';
+        if (!Validator::isUuid($anchorId)) {
+            return Validator::invalid('relation.anchor_id', __('Mã thành viên gốc không hợp lệ.', 'laca'));
+        }
+
+        $anchor = PersonRepository::findById($anchorId);
+        if ($anchor === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên liên kết.', 'laca'), ['status' => 404]);
+        }
+
+        $otherParentId = null;
+        if (isset($relationInput['other_parent_id']) && is_string($relationInput['other_parent_id']) && trim($relationInput['other_parent_id']) !== '') {
+            $otherParentId = trim($relationInput['other_parent_id']);
+            if (!Validator::isUuid($otherParentId)) {
+                return Validator::invalid('relation.other_parent_id', __('Mã cha/mẹ còn lại không hợp lệ.', 'laca'));
+            }
+            if ($otherParentId === $anchorId) {
+                return Validator::invalid('relation.other_parent_id', __('Cha và mẹ không thể là cùng một người.', 'laca'));
+            }
+            if (PersonRepository::findById($otherParentId) === null) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy cha/mẹ liên kết.', 'laca'), ['status' => 404]);
+            }
+        }
+
+        $spouseOrder = Validator::sanitizeSingleLine($relationInput['spouse_order'] ?? null, 'relation.spouse_order', 100, false);
+        if ($spouseOrder instanceof WP_Error) {
+            return $spouseOrder;
+        }
+
+        // Mặc định đánh dấu dâu/rể khi thêm vợ/chồng nếu client không truyền cờ riêng.
+        if ($kind === 'spouse' && !array_key_exists('is_in_law', $personInput)) {
+            $personInput['is_in_law'] = true;
+        }
+
+        $validated = Validator::validatePersonPayload($personInput, false, $canManagePrivate);
+        if ($validated instanceof WP_Error) {
+            return $validated;
+        }
+
+        // Kiểm tra nghiệp vụ quan hệ trước khi ghi
+        $anchorRels = RelationshipRepository::findByPersonId($anchorId);
+        $anchorParentIds = [];
+        foreach ($anchorRels as $r) {
+            $rType = (string) ($r['type'] ?? '');
+            if (($rType === 'biological_child' || $rType === 'adopted_child') && (string) $r['person_b'] === $anchorId) {
+                $anchorParentIds[] = (string) $r['person_a'];
+            }
+        }
+        $anchorParentIds = array_values(array_unique($anchorParentIds));
+
+        if ($kind === 'parent' && count($anchorParentIds) >= 2) {
+            return new WP_Error(
+                'giapha_conflict',
+                __('Thành viên này đã có đủ cha và mẹ.', 'laca'),
+                ['status' => 409]
+            );
+        }
+
+        if ($kind === 'sibling' && count($anchorParentIds) === 0) {
+            return Validator::invalid(
+                'relation.kind',
+                __('Thành viên này chưa có thông tin cha mẹ nên chưa thể thêm anh/chị/em cùng cha mẹ.', 'laca')
+            );
+        }
+
+        if ($kind === 'child' && $otherParentId !== null) {
+            // Đảm bảo other_parent_id khác anchor và hợp lệ (đã kiểm tồn tại ở trên).
+            if ($otherParentId === $anchorId) {
+                return Validator::invalid('relation.other_parent_id', __('Cha và mẹ không thể là cùng một người.', 'laca'));
+            }
+        }
+
+        $txResult = Transaction::run(static function () use (
+            $validated,
+            $canManagePrivate,
+            $kind,
+            $anchorId,
+            $otherParentId,
+            $spouseOrder,
+            $anchorParentIds
+        ) {
+            $personRow = PersonRepository::insert($validated['person']);
+            if ($personRow instanceof WP_Error) {
+                return $personRow;
+            }
+
+            $personId = (string) $personRow['id'];
+            $private  = null;
+
+            if ($canManagePrivate) {
+                if (isset($validated['private'])) {
+                    $saved = PrivateDetailsRepository::upsert($personId, $validated['private']);
+                    if (!$saved) {
+                        return new WP_Error('giapha_server', __('Không thể lưu thông tin riêng tư.', 'laca'), ['status' => 500]);
+                    }
+                    AuditLog::record('private', $personId, 'create', null, $validated['private'], 'app');
+                }
+                $private = PrivateDetailsRepository::findByPersonId($personId);
+            }
+
+            $relsToCreate = [];
+            if ($kind === 'child') {
+                $relsToCreate[] = [
+                    'type'     => 'biological_child',
+                    'person_a' => $anchorId,
+                    'person_b' => $personId,
+                    'note'     => null,
+                ];
+                if ($otherParentId !== null) {
+                    $relsToCreate[] = [
+                        'type'     => 'biological_child',
+                        'person_a' => $otherParentId,
+                        'person_b' => $personId,
+                        'note'     => null,
+                    ];
+                }
+            } elseif ($kind === 'spouse') {
+                $relsToCreate[] = [
+                    'type'     => 'marriage',
+                    'person_a' => $anchorId,
+                    'person_b' => $personId,
+                    'note'     => $spouseOrder,
+                ];
+            } elseif ($kind === 'parent') {
+                $relsToCreate[] = [
+                    'type'     => 'biological_child',
+                    'person_a' => $personId,
+                    'person_b' => $anchorId,
+                    'note'     => null,
+                ];
+            } elseif ($kind === 'sibling') {
+                foreach ($anchorParentIds as $pid) {
+                    $relsToCreate[] = [
+                        'type'     => 'biological_child',
+                        'person_a' => $pid,
+                        'person_b' => $personId,
+                        'note'     => null,
+                    ];
+                }
+            }
+
+            $createdRels   = [];
+            $createdRelIds = [];
+            foreach ($relsToCreate as $spec) {
+                if (RelationshipRepository::existsDuplicate($spec['type'], $spec['person_a'], $spec['person_b'])) {
+                    return new WP_Error('giapha_duplicate', __('Mối quan hệ này đã tồn tại.', 'laca'), ['status' => 409]);
+                }
+                $relRow = RelationshipRepository::insert($spec);
+                if ($relRow instanceof WP_Error) {
+                    return $relRow;
+                }
+                $relId           = (string) $relRow['id'];
+                $createdRelIds[] = $relId;
+                $createdRels[]   = RelationshipRepository::formatForApi($relRow);
+                AuditLog::record('relationship', $relId, 'create', null, $relRow, 'app');
+            }
+
+            AuditLog::record('person', $personId, 'create', null, $personRow, 'app');
+
+            return [
+                'person_id'        => $personId,
+                'private'          => $private,
+                'relationships'    => $createdRels,
+                'relationship_ids' => $createdRelIds,
+            ];
+        });
+
+        if ($txResult instanceof WP_Error) {
+            return $txResult;
+        }
+
+        // Đồng bộ lại số đời (bắt đầu từ generation_start), bump version và xoá cache công khai
+        GenerationService::syncAll();
+        DataVersion::bump();
+        PublicShortcodes::flushCache();
+
+        $freshRow  = PersonRepository::findById($txResult['person_id']);
+        $formatted = PersonRepository::formatForApi($freshRow ?? [], $txResult['private'], null, null);
+
+        return [
+            'person'           => PrivacyFilter::maskPerson($formatted),
+            'relationships'    => $txResult['relationships'],
+            'relationship_ids' => $txResult['relationship_ids'],
+        ];
     }
 
     /**

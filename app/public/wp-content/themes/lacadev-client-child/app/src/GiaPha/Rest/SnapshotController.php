@@ -10,11 +10,15 @@ declare(strict_types=1);
 namespace App\GiaPha\Rest;
 
 use App\GiaPha\Auth\Capabilities;
+use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\PersonRepository;
+use App\GiaPha\Models\PersonSourceRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
 use App\GiaPha\Models\RelationshipRepository;
+use App\GiaPha\Services\BranchService;
 use App\GiaPha\Services\DataVersion;
 use App\GiaPha\Services\MediaStorage;
+use stdClass;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -96,10 +100,25 @@ final class SnapshotController extends BaseController
             $relationships[] = RelationshipRepository::formatForApi($rel);
         }
 
+        $branchSnapshot = BranchService::getSnapshotData();
+        $canViewMembers = Capabilities::can(Capabilities::CAP_VIEW);
+        $sourceSummary  = PersonSourceRepository::findSummaryMap($canViewMembers);
+        $personAlbums   = GalleryAlbumRepository::findSnapshotSummaryMap($userId);
+
         $response = new WP_REST_Response([
-            'persons'       => $persons,
-            'relationships' => $relationships,
-            'version'       => $version,
+            'persons'         => $persons,
+            'relationships'   => $relationships,
+            'branches'        => $branchSnapshot['branches'],
+            'person_branches' => $branchSnapshot['person_branches'] === []
+                ? new stdClass()
+                : $branchSnapshot['person_branches'],
+            'person_sources'  => $sourceSummary === []
+                ? new stdClass()
+                : $sourceSummary,
+            'person_albums'   => $personAlbums === []
+                ? new stdClass()
+                : $personAlbums,
+            'version'         => $version,
         ], 200);
         $response->header('ETag', $etag);
         $response->header('Cache-Control', 'private, no-cache');

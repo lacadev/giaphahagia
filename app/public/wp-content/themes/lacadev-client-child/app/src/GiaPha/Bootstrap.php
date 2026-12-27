@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\GiaPha;
 
 use App\GiaPha\Admin\DemoAdminPage;
+use App\GiaPha\Admin\GiaPhaAdminMenu;
 use App\GiaPha\Auth\AccountStatus;
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
@@ -62,13 +63,34 @@ final class Bootstrap
         add_action('template_redirect', [AppRoute::class, 'handleTemplateRedirect'], 1);
         add_filter('template_include', [AppRoute::class, 'filterTemplateInclude'], 99);
         add_action('wp_enqueue_scripts', [AppAssets::class, 'enqueue'], 100);
-        DemoAdminPage::register();
+        GiaPhaAdminMenu::register();
+        if (get_option('giapha_demo_manifest')) {
+            DemoAdminPage::register();
+        }
 
         if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI')) {
             \WP_CLI::add_command('giapha demo', DemoCommand::class);
             \WP_CLI::add_command('giapha reindex', static function (): void {
                 $count = \App\GiaPha\Models\PersonRepository::reindexAllSearchText();
                 \WP_CLI::success(sprintf('Đã cập nhật chỉ mục tìm kiếm cho %d thành viên.', $count));
+            });
+            \WP_CLI::add_command('giapha import-json', static function (array $args): void {
+                $file = $args[0] ?? '';
+                if (!is_string($file) || trim($file) === '') {
+                    \WP_CLI::error('Vui lòng truyền đường dẫn tệp JSON: wp giapha import-json <file>');
+                }
+                $res = \App\GiaPha\Services\JsonImporter::importFile($file);
+                if (is_wp_error($res)) {
+                    \WP_CLI::error($res->get_error_message());
+                }
+                \WP_CLI::success(sprintf(
+                    'Đã nhập JSON: +%d thành viên (bỏ qua %d), +%d quan hệ (bỏ qua %d), đời bắt đầu = %d.',
+                    $res['persons_added'],
+                    $res['persons_skipped'],
+                    $res['relationships_added'],
+                    $res['relationships_skipped'],
+                    $res['generation_start']
+                ));
             });
         }
     }
@@ -84,21 +106,24 @@ final class Bootstrap
     {
         $routes[] = '/giapha/v1/media';
         $routes[] = '/giapha/v1/health';
-        $routes[] = '/giapha/v1/guest-token';
+        // Link xác nhận / huỷ đăng ký nhắc giỗ từ email luôn truy cập được bằng token/chữ ký riêng.
+        $routes[] = '/giapha/v1/reminders/confirm';
+        $routes[] = '/giapha/v1/reminders/unsubscribe';
 
         if (PublicAccess::isEnabled()) {
-            // Các route ghi công khai đều tự bảo vệ bằng GuestGuard (honeypot + HMAC timing + reCAPTCHA + rate limit)
+            // Các route công khai chỉ mở khi PublicAccess bật (GP-08b S4).
+            $routes[] = '/giapha/v1/guest-token';
             $routes[] = '/giapha/v1/submissions';
             $routes[] = '/giapha/v1/gallery/submit';
             $routes[] = '/giapha/v1/reminders/subscribe';
-            $routes[] = '/giapha/v1/reminders/confirm';
-            $routes[] = '/giapha/v1/reminders/unsubscribe';
 
             if (self::isReadOnlyHttpMethod()) {
                 $routes[] = '/giapha/v1/bootstrap';
                 $routes[] = '/giapha/v1/snapshot';
                 $routes[] = '/giapha/v1/events';
                 $routes[] = '/giapha/v1/gallery';
+                $routes[] = '/giapha/v1/branches';
+                $routes[] = '/giapha/v1/documents';
                 $routes[] = '/giapha/v1/calendar.ics';
                 $routes[] = '/giapha/v1/export/gedcom';
             }
@@ -117,6 +142,7 @@ final class Bootstrap
     {
         if (PublicAccess::isEnabled() && self::isReadOnlyHttpMethod()) {
             $prefixes[] = '/giapha/v1/persons/';
+            $prefixes[] = '/giapha/v1/documents/';
         }
 
         return $prefixes;

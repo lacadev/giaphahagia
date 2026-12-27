@@ -25,9 +25,11 @@ final class CronScheduler
     public const HOOK_PRUNE_PENDING_PHOTOS = 'giapha_cron_prune_pending_gallery';
     public const HOOK_ANNIVERSARY_REMINDER = 'giapha_cron_anniversary_reminders';
     public const HOOK_AUTO_BACKUP          = 'giapha_cron_auto_backup';
+    public const HOOK_DVHC_SYNC            = 'giapha_cron_dvhc_sync';
 
     public static function register(): void
     {
+        add_filter('cron_schedules', [self::class, 'registerSchedules']);
         add_action('init', [self::class, 'ensureScheduled'], 25);
 
         add_action(self::HOOK_PRUNE_AUDIT, [self::class, 'runPruneAudit']);
@@ -35,6 +37,22 @@ final class CronScheduler
         add_action(self::HOOK_PRUNE_PENDING_PHOTOS, [self::class, 'runPrunePendingPhotos']);
         add_action(self::HOOK_ANNIVERSARY_REMINDER, [self::class, 'runAnniversaryReminders']);
         add_action(self::HOOK_AUTO_BACKUP, [self::class, 'runAutoBackup']);
+        add_action(self::HOOK_DVHC_SYNC, [self::class, 'runDvhcSync']);
+    }
+
+    /**
+     * @param array<string, array{interval: int, display: string}> $schedules
+     * @return array<string, array{interval: int, display: string}>
+     */
+    public static function registerSchedules(array $schedules): array
+    {
+        if (!isset($schedules['monthly'])) {
+            $schedules['monthly'] = [
+                'interval' => 30 * DAY_IN_SECONDS,
+                'display'  => __('Mỗi tháng một lần', 'laca'),
+            ];
+        }
+        return $schedules;
     }
 
     public static function ensureScheduled(): void
@@ -54,6 +72,10 @@ final class CronScheduler
             if (!wp_next_scheduled($hook)) {
                 wp_schedule_event($timestamp, 'daily', $hook);
             }
+        }
+
+        if (!wp_next_scheduled(self::HOOK_DVHC_SYNC)) {
+            wp_schedule_event(self::nextVnTime($now, 4, 0), 'monthly', self::HOOK_DVHC_SYNC);
         }
     }
 
@@ -81,12 +103,22 @@ final class CronScheduler
         if (class_exists(ReminderService::class) && method_exists(ReminderService::class, 'sendDailyReminders')) {
             ReminderService::sendDailyReminders();
         }
+        if (class_exists(ReminderService::class) && method_exists(ReminderService::class, 'sendLongevityReminders')) {
+            ReminderService::sendLongevityReminders();
+        }
     }
 
     public static function runAutoBackup(): void
     {
         if (class_exists(AutoBackupService::class) && method_exists(AutoBackupService::class, 'runDailyBackup')) {
             AutoBackupService::runDailyBackup();
+        }
+    }
+
+    public static function runDvhcSync(): void
+    {
+        if (class_exists(DvhcSyncService::class) && method_exists(DvhcSyncService::class, 'syncNow')) {
+            DvhcSyncService::syncNow();
         }
     }
 

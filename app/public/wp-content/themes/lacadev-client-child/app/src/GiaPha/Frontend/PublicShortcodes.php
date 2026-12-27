@@ -311,7 +311,7 @@ final class PublicShortcodes
 
 					$personId = is_string($item['person_id'] ?? null) ? $item['person_id'] : '';
 					$nameHtml = esc_html((string) ($item['name'] ?? ''));
-					if ($personId !== '' && (PublicAccess::isEnabled() || is_user_logged_in())) {
+					if ($personId !== '' && PublicAccess::canView()) {
 						$memberUrl = home_url('/gia-pha/members/' . rawurlencode($personId));
 						$nameHtml  = '<a class="gp-upcoming__name-link" href="' . esc_url($memberUrl) . '">' . $nameHtml . '</a>';
 					}
@@ -958,7 +958,12 @@ final class PublicShortcodes
 		$relsTable    = Schema::relationshipsTable();
 
 		$members     = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$personsTable}");
-		$generations = $members > 0 ? (int) $wpdb->get_var("SELECT COALESCE(MAX(generation), 0) FROM {$personsTable}") : 0;
+		$genRow      = $members > 0
+			? $wpdb->get_row("SELECT MIN(generation) AS min_g, MAX(generation) AS max_g FROM {$personsTable} WHERE generation IS NOT NULL", ARRAY_A)
+			: null;
+		$generations = ($genRow && $genRow['min_g'] !== null && $genRow['max_g'] !== null)
+			? max(1, (int) $genRow['max_g'] - (int) $genRow['min_g'] + 1)
+			: 0;
 		$families    = $members > 0
 			? (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$relsTable} WHERE type = %s", 'marriage'))
 			: 0;

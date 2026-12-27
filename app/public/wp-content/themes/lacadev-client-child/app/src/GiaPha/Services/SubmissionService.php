@@ -112,12 +112,20 @@ final class SubmissionService
             $avatarThumb   = $opt['thumb_path'];
         }
 
+        $sourceNote = Validator::sanitizeMultiLine($input['source_note'] ?? null, 'source_note', 500, false);
+        if ($sourceNote instanceof WP_Error) {
+            return $sourceNote;
+        }
+
         $payload = [
             'person'            => $validated['person'],
             'relations'         => $relations,
             'avatar_path'       => $avatarRelPath,
             'avatar_thumb_path' => $avatarThumb,
         ];
+        if ($sourceNote !== null && $sourceNote !== '') {
+            $payload['source_note'] = $sourceNote;
+        }
 
         $inserted = self::insertRow([
             'type'              => self::TYPE_NEW_PERSON,
@@ -174,7 +182,7 @@ final class SubmissionService
 
         $rawFields = isset($input['fields']) && is_array($input['fields']) ? $input['fields'] : [];
         // Chặn tuyệt đối trường riêng tư
-        foreach (['phone_number', 'occupation', 'current_residence'] as $forbidden) {
+        foreach (['phone_number', 'occupation', 'current_residence', 'residence_street', 'residence_old_ward_code', 'residence_new_ward_code'] as $forbidden) {
             unset($rawFields[$forbidden]);
         }
 
@@ -185,16 +193,43 @@ final class SubmissionService
             }
         }
 
-        if ($filteredInput === []) {
+        $proposedParentId = isset($input['proposed_parent_id']) && is_string($input['proposed_parent_id'])
+            ? trim($input['proposed_parent_id'])
+            : '';
+        if ($proposedParentId !== '') {
+            if (!Validator::isUuid($proposedParentId) || !PersonRepository::exists($proposedParentId) || $proposedParentId === $targetId) {
+                return Validator::invalid('proposed_parent_id', __('Cha/mẹ được đề xuất không hợp lệ.', 'laca'));
+            }
+        }
+
+        $sourceNote = Validator::sanitizeMultiLine($input['source_note'] ?? null, 'source_note', 500, false);
+        if ($sourceNote instanceof WP_Error) {
+            return $sourceNote;
+        }
+
+        if ($filteredInput === [] && $proposedParentId === '') {
             return Validator::invalid('fields', __('Vui lòng thay đổi ít nhất một trường thông tin.', 'laca'));
         }
 
-        $validated = Validator::validatePersonPayload($filteredInput, true, false);
+        $validated = $filteredInput !== []
+            ? Validator::validatePersonPayload($filteredInput, true, false)
+            : ['person' => []];
         if ($validated instanceof WP_Error) {
             return $validated;
         }
 
-        $mergedDatesError = Validator::validateSolarDates(array_merge($existing, $validated['person']));
+        // GP-08b S2: Khi ẩn thông tin người còn sống với khách, không so đề xuất với giá trị thật
+        // của các trường đang bị ẩn (birth_month, birth_day, birth_time, note) để tránh thành oracle dò thông tin.
+        $hideLiving   = PrivacyFilter::shouldMaskLiving() && empty($existing['is_deceased']);
+        $maskedFields = ['birth_month', 'birth_day', 'birth_time', 'note'];
+
+        $existingForDates = $existing;
+        if ($hideLiving) {
+            $existingForDates['birth_month'] = null;
+            $existingForDates['birth_day']   = null;
+            $existingForDates['birth_time']  = null;
+        }
+        $mergedDatesError = Validator::validateSolarDates(array_merge($existingForDates, $validated['person']));
         if ($mergedDatesError instanceof WP_Error) {
             return $mergedDatesError;
         }
@@ -202,18 +237,19 @@ final class SubmissionService
         $changes = [];
         foreach ($validated['person'] as $field => $newVal) {
             $oldVal = $existing[$field] ?? null;
-            if (in_array($field, ['is_deceased', 'is_in_law'], true)) {
-                $oldNorm = (int) $oldVal;
-                $newNorm = (int) $newVal;
-            } elseif (in_array($field, ['birth_time', 'death_time'], true)) {
-                $oldNorm = Validator::formatTimeShort($oldVal !== null ? (string) $oldVal : null);
-                $newNorm = Validator::formatTimeShort($newVal !== null ? (string) $newVal : null);
-            } elseif (in_array($field, ['birth_year', 'birth_month', 'birth_day', 'death_year', 'death_month', 'death_day', 'death_lunar_year', 'death_lunar_month', 'death_lunar_day', 'birth_order'], true)) {
-                $oldNorm = $oldVal !== null && $oldVal !== '' ? (int) $oldVal : null;
-                $newNorm = $newVal !== null && $newVal !== '' ? (int) $newVal : null;
-            } else {
-                $oldNorm = $oldVal !== null && $oldVal !== '' ? (string) $oldVal : null;
-                $newNorm = $newVal !== null && $newVal !== '' ? (string) $newVal : null;
+            $oldNorm = self::normalizePersonFieldValue($field, $oldVal);
+            $newNorm = self::normalizePersonFieldValue($field, $newVal);
+
+            if ($hideLiving && in_array($field, $maskedFields, true)) {
+                // Luôn nhận nếu khách có nhập giá trị (from = null), không so sánh với dữ liệu thật đang bị ẩn.
+                if ($newNorm !== null) {
+                    $changes[$field] = [
+                        'from'   => null,
+                        'to'     => $newVal,
+                        'masked' => true,
+                    ];
+                }
+                continue;
             }
 
             if ($oldNorm !== $newNorm) {
@@ -224,14 +260,22 @@ final class SubmissionService
             }
         }
 
-        if ($changes === []) {
+        if ($changes === [] && $proposedParentId === '') {
             return Validator::invalid('fields', __('Thông tin đề xuất giống hệt dữ liệu hiện có.', 'laca'));
+        }
+
+        $editPayload = ['changes' => $changes];
+        if ($proposedParentId !== '') {
+            $editPayload['proposed_parent_id'] = $proposedParentId;
+        }
+        if ($sourceNote !== null && $sourceNote !== '') {
+            $editPayload['source_note'] = $sourceNote;
         }
 
         $inserted = self::insertRow([
             'type'              => self::TYPE_EDIT_PERSON,
             'target_id'         => $targetId,
-            'payload'           => ['changes' => $changes],
+            'payload'           => $editPayload,
             'submitter_user_id' => get_current_user_id() > 0 ? get_current_user_id() : null,
             'submitter_name'    => $submitter['submitter_name'],
             'submitter_contact' => $submitter['submitter_contact'],
@@ -288,12 +332,12 @@ final class SubmissionService
     }
 
     /**
-     * Phân trang danh sách chờ duyệt (admin `giapha_manage`).
+     * Phân trang danh sách chờ duyệt (quản trị chung hoặc lọc theo chi của trưởng chi).
      *
      * @param array<string, mixed> $filters status, type
      * @return array{items: array<int, array<string, mixed>>, page: int, pageCount: int, total: int, counts: array<string, int>}
      */
-    public static function paginate(array $filters = [], int $page = 1, int $perPage = 20): array
+    public static function paginate(array $filters = [], int $page = 1, int $perPage = 20, ?int $branchManagerUserId = null): array
     {
         global $wpdb;
         $table = Schema::submissionsTable();
@@ -313,18 +357,40 @@ final class SubmissionService
             $params[] = sanitize_key($filters['type']);
         }
 
-        $whereSql  = $where !== [] ? 'WHERE ' . implode(' AND ', $where) : '';
-        $countSql  = "SELECT COUNT(*) FROM {$table} {$whereSql}";
-        $total     = (int) ($params !== [] ? $wpdb->get_var($wpdb->prepare($countSql, ...$params)) : $wpdb->get_var($countSql));
-        $pageCount = max(1, (int) ceil($total / $perPage));
-        $page      = min($page, $pageCount);
-        $offset    = ($page - 1) * $perPage;
+        $whereSql = $where !== [] ? 'WHERE ' . implode(' AND ', $where) : '';
 
-        $listSql    = "SELECT * FROM {$table} {$whereSql} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d";
-        $listParams = array_merge($params, [$perPage, $offset]);
-        $rows       = $wpdb->get_results($wpdb->prepare($listSql, ...$listParams), ARRAY_A);
+        if ($branchManagerUserId !== null && $branchManagerUserId > 0) {
+            // Trưởng chi: lọc đúng các đề xuất thuộc chi họ quản lý
+            $allSql = "SELECT * FROM {$table} {$whereSql} ORDER BY created_at DESC, id DESC LIMIT 500";
+            $allRows = $params !== []
+                ? $wpdb->get_results($wpdb->prepare($allSql, ...$params), ARRAY_A)
+                : $wpdb->get_results($allSql, ARRAY_A);
+            $filtered = [];
+            if (is_array($allRows)) {
+                foreach ($allRows as $r) {
+                    if (Capabilities::canReviewSubmission($branchManagerUserId, $r)) {
+                        $filtered[] = $r;
+                    }
+                }
+            }
+            $total     = count($filtered);
+            $pageCount = max(1, (int) ceil($total / $perPage));
+            $page      = min($page, $pageCount);
+            $offset    = ($page - 1) * $perPage;
+            $rows      = array_slice($filtered, $offset, $perPage);
+        } else {
+            $countSql  = "SELECT COUNT(*) FROM {$table} {$whereSql}";
+            $total     = (int) ($params !== [] ? $wpdb->get_var($wpdb->prepare($countSql, ...$params)) : $wpdb->get_var($countSql));
+            $pageCount = max(1, (int) ceil($total / $perPage));
+            $page      = min($page, $pageCount);
+            $offset    = ($page - 1) * $perPage;
 
-        $counts = self::pendingCounts();
+            $listSql    = "SELECT * FROM {$table} {$whereSql} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d";
+            $listParams = array_merge($params, [$perPage, $offset]);
+            $rows       = $wpdb->get_results($wpdb->prepare($listSql, ...$listParams), ARRAY_A);
+        }
+
+        $counts = self::pendingCounts($branchManagerUserId);
 
         if (!is_array($rows) || $rows === []) {
             return [
@@ -336,11 +402,16 @@ final class SubmissionService
             ];
         }
 
-        // Batch resolve target_name & related person names (không N+1)
-        $personIds = [];
+        // Batch resolve target_name, related person names & live person rows cho edit_person (không N+1)
+        $personIds    = [];
+        $editTargetIds = [];
         foreach ($rows as $r) {
             if (!empty($r['target_id']) && Validator::isUuid($r['target_id'])) {
-                $personIds[] = (string) $r['target_id'];
+                $tid         = (string) $r['target_id'];
+                $personIds[] = $tid;
+                if ((string) ($r['type'] ?? '') === self::TYPE_EDIT_PERSON) {
+                    $editTargetIds[] = $tid;
+                }
             }
             $payload = json_decode((string) $r['payload'], true);
             if (is_array($payload) && !empty($payload['relations']) && is_array($payload['relations'])) {
@@ -351,7 +422,8 @@ final class SubmissionService
                 }
             }
         }
-        $personMap = self::loadPersonNamesMap($personIds);
+        $personMap     = self::loadPersonNamesMap($personIds);
+        $editTargetMap = self::loadPersonsMap($editTargetIds);
 
         $uid   = get_current_user_id();
         $items = [];
@@ -374,6 +446,23 @@ final class SubmissionService
             }
 
             $targetId = isset($r['target_id']) && is_string($r['target_id']) && $r['target_id'] !== '' ? $r['target_id'] : null;
+
+            // GP-08b S2: Hiển thị giá trị hiện tại thật từ DB cho quản trị viên (không dựa vào payload đã ẩn).
+            if (
+                (string) ($r['type'] ?? '') === self::TYPE_EDIT_PERSON &&
+                $targetId !== null &&
+                isset($editTargetMap[$targetId]) &&
+                !empty($payload['changes']) &&
+                is_array($payload['changes'])
+            ) {
+                $liveRow = $editTargetMap[$targetId];
+                foreach ($payload['changes'] as $chgField => &$chgDiff) {
+                    if (is_array($chgDiff) && in_array($chgField, self::EDITABLE_PUBLIC_FIELDS, true)) {
+                        $chgDiff['from'] = self::normalizePersonFieldValue($chgField, $liveRow[$chgField] ?? null);
+                    }
+                }
+                unset($chgDiff);
+            }
 
             $items[] = [
                 'id'                => (string) $r['id'],
@@ -404,15 +493,44 @@ final class SubmissionService
     }
 
     /**
-     * Đếm số mục đang chờ duyệt cho huy hiệu menu admin.
+     * Đếm số mục đang chờ duyệt cho huy hiệu menu admin / trưởng chi.
      *
      * @return array{new_person: int, edit_person: int, photos: int, total: int}
      */
-    public static function pendingCounts(): array
+    public static function pendingCounts(?int $branchManagerUserId = null): array
     {
         global $wpdb;
         $table = Schema::submissionsTable();
-        $rows  = $wpdb->get_results(
+
+        if ($branchManagerUserId !== null && $branchManagerUserId > 0) {
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT id, type, target_id, payload FROM {$table} WHERE status = %s AND type IN ('new_person', 'edit_person') LIMIT 500",
+                    self::STATUS_PENDING
+                ),
+                ARRAY_A
+            );
+            $counts = [
+                'new_person'  => 0,
+                'edit_person' => 0,
+                'photos'      => 0,
+                'total'       => 0,
+            ];
+            if (is_array($rows)) {
+                foreach ($rows as $r) {
+                    if (Capabilities::canReviewSubmission($branchManagerUserId, $r)) {
+                        $t = (string) ($r['type'] ?? '');
+                        if ($t === self::TYPE_NEW_PERSON || $t === self::TYPE_EDIT_PERSON) {
+                            $counts[$t]++;
+                        }
+                    }
+                }
+            }
+            $counts['total'] = $counts['new_person'] + $counts['edit_person'];
+            return $counts;
+        }
+
+        $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT type, COUNT(*) AS cnt FROM {$table} WHERE status = %s GROUP BY type",
                 self::STATUS_PENDING
@@ -616,22 +734,11 @@ final class SubmissionService
                     if (!in_array($field, self::EDITABLE_PUBLIC_FIELDS, true) || !is_array($diff)) {
                         continue;
                     }
-                    $fromVal = $diff['from'] ?? null;
-                    $curRaw  = $existing[$field] ?? null;
-                    if (in_array($field, ['birth_time', 'death_time'], true)) {
-                        $curNorm = Validator::formatTimeShort($curRaw !== null ? (string) $curRaw : null);
-                    } elseif (in_array($field, ['is_deceased', 'is_in_law'], true)) {
-                        $curNorm = (int) $curRaw;
-                        $fromVal = (int) $fromVal;
-                    } elseif (in_array($field, ['birth_year', 'birth_month', 'birth_day', 'death_year', 'death_month', 'death_day', 'death_lunar_year', 'death_lunar_month', 'death_lunar_day', 'birth_order'], true)) {
-                        $curNorm = $curRaw !== null && $curRaw !== '' ? (int) $curRaw : null;
-                        $fromVal = $fromVal !== null && $fromVal !== '' ? (int) $fromVal : null;
-                    } else {
-                        $curNorm = $curRaw !== null && $curRaw !== '' ? (string) $curRaw : null;
-                        $fromVal = $fromVal !== null && $fromVal !== '' ? (string) $fromVal : null;
-                    }
+                    $curNorm = self::normalizePersonFieldValue($field, $existing[$field] ?? null);
+                    $fromVal = self::normalizePersonFieldValue($field, $diff['from'] ?? null);
 
-                    if (!$forceOverwrite && $curNorm !== $fromVal) {
+                    // Trường bị ẩn lúc khách gửi (from = null) không kiểm xung đột theo from giả.
+                    if (!$forceOverwrite && empty($diff['masked']) && $curNorm !== $fromVal) {
                         $conflicts[$field] = ['expected' => $fromVal, 'current' => $curNorm, 'proposed' => $diff['to'] ?? null];
                     }
                     $patch[$field] = $diff['to'] ?? null;
@@ -646,7 +753,13 @@ final class SubmissionService
                 }
             }
 
-            $validated = Validator::validatePersonPayload($patch, true, false);
+            $proposedParentId = isset($payload['proposed_parent_id']) && is_string($payload['proposed_parent_id'])
+                ? trim($payload['proposed_parent_id'])
+                : '';
+
+            $validated = $patch !== []
+                ? Validator::validatePersonPayload($patch, true, false)
+                : ['person' => []];
             if ($validated instanceof WP_Error) {
                 return $validated;
             }
@@ -655,10 +768,24 @@ final class SubmissionService
                 return $dateErr;
             }
 
-            return Transaction::run(static function () use ($id, $targetId, $existing, $validated, $reviewerId, $now, $cleanNote) {
-                $updated = PersonRepository::update($targetId, $validated['person']);
+            return Transaction::run(static function () use ($id, $targetId, $existing, $validated, $proposedParentId, $reviewerId, $now, $cleanNote) {
+                $updated = $validated['person'] !== []
+                    ? PersonRepository::update($targetId, $validated['person'])
+                    : $existing;
                 if ($updated instanceof WP_Error) {
                     return $updated;
+                }
+
+                if ($proposedParentId !== '' && Validator::isUuid($proposedParentId) && PersonRepository::exists($proposedParentId)) {
+                    if (!RelationshipRepository::existsDuplicate('biological_child', $proposedParentId, $targetId)) {
+                        RelationshipRepository::insert([
+                            'type'     => 'biological_child',
+                            'person_a' => $proposedParentId,
+                            'person_b' => $targetId,
+                            'note'     => null,
+                        ]);
+                        GenerationService::syncAll();
+                    }
                 }
 
                 self::markReviewed($id, self::STATUS_APPROVED, $reviewerId, $now, $cleanNote);
@@ -981,6 +1108,51 @@ final class SubmissionService
 
         $vals[] = $id;
         $wpdb->query($wpdb->prepare("UPDATE {$table} SET " . implode(', ', $sets) . ' WHERE id = %s', ...$vals));
+    }
+
+    /**
+     * Chuẩn hoá giá trị trường thành viên để so sánh/hiển thị nhất quán.
+     *
+     * @param mixed $val
+     * @return int|string|null
+     */
+    private static function normalizePersonFieldValue(string $field, $val)
+    {
+        if (in_array($field, ['is_deceased', 'is_in_law'], true)) {
+            return (int) $val;
+        }
+        if (in_array($field, ['birth_time', 'death_time'], true)) {
+            return Validator::formatTimeShort($val !== null ? (string) $val : null);
+        }
+        if (in_array($field, ['birth_year', 'birth_month', 'birth_day', 'death_year', 'death_month', 'death_day', 'death_lunar_year', 'death_lunar_month', 'death_lunar_day', 'birth_order'], true)) {
+            return $val !== null && $val !== '' ? (int) $val : null;
+        }
+        return $val !== null && $val !== '' ? (string) $val : null;
+    }
+
+    /**
+     * Batch nạp bản ghi thành viên theo danh sách UUID cho trang Chờ duyệt (không N+1).
+     *
+     * @param string[] $ids
+     * @return array<string, array<string, mixed>>
+     */
+    private static function loadPersonsMap(array $ids): array
+    {
+        $unique = array_values(array_unique(array_filter($ids, static fn($v): bool => is_string($v) && Validator::isUuid($v))));
+        if ($unique === []) {
+            return [];
+        }
+        global $wpdb;
+        $table = Schema::personsTable();
+        $ph    = implode(',', array_fill(0, count($unique), '%s'));
+        $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE id IN ({$ph})", ...$unique), ARRAY_A);
+        $map   = [];
+        if (is_array($rows)) {
+            foreach ($rows as $r) {
+                $map[(string) $r['id']] = $r;
+            }
+        }
+        return $map;
     }
 
     /**

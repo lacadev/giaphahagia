@@ -255,6 +255,13 @@ final class Validator
             }
         }
 
+        // GP-11 B: Đánh dấu đã xác nhận tình trạng còn sống/đã mất
+        if (array_key_exists('status_confirmed', $input)) {
+            $person['status_confirmed'] = self::validateBool($input['status_confirmed']) ? 1 : 0;
+        } elseif (array_key_exists('is_deceased', $input) || !$isUpdate) {
+            $person['status_confirmed'] = 1;
+        }
+
         foreach (['other_names', 'note', 'burial_place'] as $textField) {
             if (array_key_exists($textField, $input)) {
                 $val = self::sanitizeMultiLine($input[$textField], $textField, self::MAX_NOTE, false);
@@ -321,6 +328,29 @@ final class Validator
                         return $val;
                     }
                     $privateData[$pKey] = $val;
+                }
+            }
+            if (array_key_exists('residence_street', $input)) {
+                $hasPrivate = true;
+                $val        = self::sanitizeSingleLine($input['residence_street'], 'residence_street', 255, false);
+                if ($val instanceof WP_Error) {
+                    return $val;
+                }
+                $privateData['residence_street'] = $val;
+            }
+            foreach (['residence_old_ward_code', 'residence_new_ward_code'] as $codeKey) {
+                if (array_key_exists($codeKey, $input)) {
+                    $hasPrivate = true;
+                    $rawCode    = $input[$codeKey];
+                    if ($rawCode === null || $rawCode === '') {
+                        $privateData[$codeKey] = null;
+                    } else {
+                        $strCode = trim((string) $rawCode);
+                        if (!preg_match('/^[0-9]{1,10}$/', $strCode)) {
+                            return self::invalid($codeKey, __('Mã đơn vị hành chính không hợp lệ.', 'laca'));
+                        }
+                        $privateData[$codeKey] = (string) ((int) $strCode);
+                    }
                 }
             }
             if ($hasPrivate) {

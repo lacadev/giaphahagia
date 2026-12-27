@@ -16,6 +16,7 @@ namespace App\GiaPha\Services;
 
 use App\GiaPha\Database\Schema;
 use App\GiaPha\Database\Transaction;
+use App\GiaPha\Frontend\PublicShortcodes;
 use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\GalleryRepository;
 use App\GiaPha\Models\SettingsRepository;
@@ -183,7 +184,15 @@ final class GalleryModerationService
         }
 
         GalleryAlbumRepository::update($albumId, $albumPatch);
+        if (isset($edits['person_ids']) && is_array($edits['person_ids'])) {
+            $linked = GalleryAlbumRepository::replaceAlbumPersons($albumId, $edits['person_ids']);
+            if ($linked instanceof WP_Error) {
+                return $linked;
+            }
+            AuditLog::record('gallery_album', $albumId, 'update', null, ['person_ids' => $linked], 'submission', $reviewerId);
+        }
         self::syncPhotoSubmissionStatuses();
+        self::invalidateCaches();
 
         return [
             'approved' => $approved,
@@ -233,6 +242,7 @@ final class GalleryModerationService
         ]);
 
         self::syncPhotoSubmissionStatuses();
+        self::invalidateCaches();
 
         return [
             'rejected' => $rejected,
@@ -351,6 +361,7 @@ final class GalleryModerationService
 
         self::syncAlbumStatuses(array_keys($touchedAlbums), $reviewerId, $now);
         self::syncPhotoSubmissionStatuses();
+        self::invalidateCaches();
 
         return [
             'approved' => $approved,
@@ -409,6 +420,7 @@ final class GalleryModerationService
 
         self::syncAlbumStatuses(array_keys($touchedAlbums), $reviewerId, $now);
         self::syncPhotoSubmissionStatuses();
+        self::invalidateCaches();
 
         return [
             'rejected' => $rejected,
@@ -472,7 +484,16 @@ final class GalleryModerationService
         }
 
         self::syncPhotoSubmissionStatuses();
+        if ($deletedCount > 0) {
+            self::invalidateCaches();
+        }
         return $deletedCount;
+    }
+
+    private static function invalidateCaches(): void
+    {
+        DataVersion::bump();
+        PublicShortcodes::flushCache();
     }
 
     /**

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace App\GiaPha\Rest;
 
+use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
 use App\GiaPha\Security\GuestGuard;
 use App\GiaPha\Services\AutoBackupService;
@@ -36,7 +37,7 @@ final class SubmissionsController extends BaseController
         register_rest_route(self::REST_NAMESPACE, '/guest-token', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [self::class, 'guestToken'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => [self::class, 'requireView'],
         ]);
 
         register_rest_route(self::REST_NAMESPACE, '/submissions', [
@@ -48,34 +49,34 @@ final class SubmissionsController extends BaseController
             [
                 'methods'             => WP_REST_Server::READABLE,
                 'callback'            => [self::class, 'index'],
-                'permission_callback' => [self::class, 'requireManage'],
+                'permission_callback' => [self::class, 'requireManageOrBranch'],
             ],
         ]);
 
         register_rest_route(self::REST_NAMESPACE, '/submissions/(?P<id>' . self::UUID_PATTERN . ')/approve', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [self::class, 'approve'],
-            'permission_callback' => [self::class, 'requireManage'],
+            'permission_callback' => [self::class, 'requireManageOrBranch'],
         ]);
 
         register_rest_route(self::REST_NAMESPACE, '/submissions/(?P<id>' . self::UUID_PATTERN . ')/reject', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [self::class, 'reject'],
-            'permission_callback' => [self::class, 'requireManage'],
+            'permission_callback' => [self::class, 'requireManageOrBranch'],
         ]);
     }
 
     /**
-     * Cho phép khách hoặc thành viên gửi đóng góp (khi site cho phép xem công khai hoặc đã đăng nhập).
+     * Cho phép khách (khi công khai bật) hoặc thành viên đang hoạt động có quyền giapha_view gửi đóng góp (GP-08b S4).
      *
      * @return bool|WP_Error
      */
     public static function allowGuestOrMember()
     {
-        if (PublicAccess::isEnabled() || is_user_logged_in()) {
+        if (PublicAccess::isEnabled() || Capabilities::can(Capabilities::CAP_VIEW)) {
             return true;
         }
-        return new WP_Error('giapha_unauthorized', __('Vui lòng đăng nhập để đóng góp thông tin.', 'laca'), ['status' => 401]);
+        return self::requireCap(Capabilities::CAP_VIEW);
     }
 
     public static function guestToken(WP_REST_Request $request): WP_REST_Response
@@ -150,15 +151,30 @@ final class SubmissionsController extends BaseController
             'type'   => (string) ($request->get_param('type') ?? ''),
         ];
 
-        $data                         = SubmissionService::paginate($filters, $page, $perPage);
+        $canManage  = Capabilities::can(Capabilities::CAP_MANAGE);
+        $scopedUser = $canManage ? null : get_current_user_id();
+
+        $data                         = SubmissionService::paginate($filters, $page, $perPage, $scopedUser);
         $data['recaptcha_configured'] = GuestGuard::isRecaptchaConfigured();
-        $data['private_dir_exposed']  = AutoBackupService::checkPrivateDirExposed();
+        $data['private_dir_exposed']  = $canManage ? AutoBackupService::checkPrivateDirExposed() : false;
         return new WP_REST_Response($data, 200);
     }
 
     public static function approve(WP_REST_Request $request)
     {
-        $id   = (string) $request->get_param('id');
+        $id  = (string) $request->get_param('id');
+        $row = SubmissionService::findById($id);
+        if ($row === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy mục đóng góp.', 'laca'), ['status' => 404]);
+        }
+        if (!Capabilities::canReviewSubmission(get_current_user_id(), $row)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền duyệt đề xuất liên quan tới chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
         $body = self::getJsonBody($request);
         if ($body instanceof WP_Error) {
             $body = [];
@@ -173,7 +189,19 @@ final class SubmissionsController extends BaseController
 
     public static function reject(WP_REST_Request $request)
     {
-        $id   = (string) $request->get_param('id');
+        $id  = (string) $request->get_param('id');
+        $row = SubmissionService::findById($id);
+        if ($row === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy mục đóng góp.', 'laca'), ['status' => 404]);
+        }
+        if (!Capabilities::canReviewSubmission(get_current_user_id(), $row)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền từ chối đề xuất liên quan tới chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
         $body = self::getJsonBody($request);
         if ($body instanceof WP_Error) {
             $body = [];

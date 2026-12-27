@@ -24,12 +24,14 @@ use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
 use App\GiaPha\Database\Schema;
 use App\GiaPha\Database\Transaction;
+use App\GiaPha\Frontend\PublicShortcodes;
 use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\GalleryRepository;
 use App\GiaPha\Models\SettingsRepository;
 use App\GiaPha\Security\GuestGuard;
 use App\GiaPha\Services\AuditLog;
 use App\GiaPha\Services\AutoBackupService;
+use App\GiaPha\Services\DataVersion;
 use App\GiaPha\Services\GalleryModerationService;
 use App\GiaPha\Services\MediaStorage;
 use App\GiaPha\Services\SubmissionService;
@@ -55,12 +57,15 @@ final class GalleryController extends BaseController
                 'callback'            => [self::class, 'index'],
                 'permission_callback' => [self::class, 'requireView'],
                 'args'                => [
-                    'page'     => ['type' => 'integer', 'default' => 1, 'sanitize_callback' => 'absint'],
-                    'per_page' => ['type' => 'integer', 'default' => GalleryAlbumRepository::DEFAULT_PAGE_SIZE, 'sanitize_callback' => 'absint'],
-                    'member'   => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
-                    'category' => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
-                    'year'     => ['type' => 'integer', 'default' => 0, 'sanitize_callback' => 'absint'],
-                    'month'    => ['type' => 'integer', 'default' => 0, 'sanitize_callback' => 'absint'],
+                    'page'          => ['type' => 'integer', 'default' => 1, 'sanitize_callback' => 'absint'],
+                    'per_page'      => ['type' => 'integer', 'default' => GalleryAlbumRepository::DEFAULT_PAGE_SIZE, 'sanitize_callback' => 'absint'],
+                    'member'        => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
+                    'category'      => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
+                    'year'          => ['type' => 'integer', 'default' => 0, 'sanitize_callback' => 'absint'],
+                    'month'         => ['type' => 'integer', 'default' => 0, 'sanitize_callback' => 'absint'],
+                    'status'        => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_key'],
+                    'search'        => ['type' => 'string', 'default' => '', 'sanitize_callback' => 'sanitize_text_field'],
+                    'include_empty' => ['type' => 'boolean', 'default' => false],
                 ],
             ],
             [
@@ -146,14 +151,16 @@ final class GalleryController extends BaseController
     }
 
     /**
+     * Cho phép khách (khi công khai bật) hoặc thành viên đang hoạt động có quyền giapha_view tải ảnh (GP-08b S4).
+     *
      * @return bool|WP_Error
      */
     public static function allowPublicUpload()
     {
-        if (PublicAccess::isEnabled() || is_user_logged_in()) {
+        if (PublicAccess::isEnabled() || Capabilities::can(Capabilities::CAP_VIEW)) {
             return true;
         }
-        return new WP_Error('giapha_unauthorized', __('Vui lòng đăng nhập để tải ảnh lên.', 'laca'), ['status' => 401]);
+        return self::requireCap(Capabilities::CAP_VIEW);
     }
 
     /**
@@ -166,17 +173,34 @@ final class GalleryController extends BaseController
         $member   = trim((string) $request->get_param('member'));
         $memberId = ($member !== '' && Validator::isUuid($member)) ? $member : null;
 
+        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
+        $includeAdmin  = Capabilities::can(Capabilities::CAP_MANAGE);
+
+        $requestedStatus = sanitize_key((string) $request->get_param('status'));
+        $allowedStatuses = [
+            GalleryAlbumRepository::STATUS_APPROVED,
+            GalleryAlbumRepository::STATUS_PENDING,
+            GalleryAlbumRepository::STATUS_REJECTED,
+            'all',
+        ];
+        $effectiveStatus = ($includeAdmin && in_array($requestedStatus, $allowedStatuses, true))
+            ? $requestedStatus
+            : GalleryAlbumRepository::STATUS_APPROVED;
+
         $filters = [
-            'status'   => GalleryAlbumRepository::STATUS_APPROVED,
-            'category' => trim((string) $request->get_param('category')),
-            'year'     => (int) $request->get_param('year'),
-            'month'    => (int) $request->get_param('month'),
+            'status'        => $effectiveStatus,
+            'category'      => trim((string) $request->get_param('category')),
+            'search'        => trim((string) $request->get_param('search')),
+            'year'          => (int) $request->get_param('year'),
+            'month'         => (int) $request->get_param('month'),
+            'include_empty' => $includeAdmin && rest_sanitize_boolean($request->get_param('include_empty')),
         ];
 
-        $signingUserId        = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
-        $includeAdmin         = Capabilities::can(Capabilities::CAP_MANAGE);
         $result               = GalleryAlbumRepository::paginateAlbums($page, $perPage, $memberId, $signingUserId, $filters, $includeAdmin);
         $result['categories'] = SettingsRepository::get()['gallery_categories'];
+        if ($includeAdmin) {
+            $result['pending_count'] = GalleryAlbumRepository::countPendingAlbums();
+        }
 
         $res = new WP_REST_Response($result, 200);
         return self::maybeMarkOfflineCacheable($res);
@@ -224,21 +248,41 @@ final class GalleryController extends BaseController
         if ($eventDate instanceof WP_Error) {
             return $eventDate;
         }
-
-        $uid   = get_current_user_id();
-        $album = GalleryAlbumRepository::insert([
-            'title'       => $title,
-            'description' => $description,
-            'category'    => $category,
-            'event_date'  => $eventDate,
-            'status'      => GalleryAlbumRepository::STATUS_APPROVED,
-        ], $uid);
-        if ($album instanceof WP_Error) {
-            return $album;
+        $personIds = self::parsePersonIds($body['person_ids'] ?? null, GalleryAlbumRepository::MAX_ALBUM_PERSONS);
+        if ($personIds instanceof WP_Error) {
+            return $personIds;
         }
 
+        $uid = get_current_user_id();
+        $res = Transaction::run(static function () use ($title, $description, $category, $eventDate, $personIds, $uid) {
+            $album = GalleryAlbumRepository::insert([
+                'title'       => $title,
+                'description' => $description,
+                'category'    => $category,
+                'event_date'  => $eventDate,
+                'status'      => GalleryAlbumRepository::STATUS_APPROVED,
+            ], $uid);
+            if ($album instanceof WP_Error) {
+                return $album;
+            }
+            if ($personIds !== []) {
+                $linked = GalleryAlbumRepository::replaceAlbumPersons((string) $album['id'], $personIds);
+                if ($linked instanceof WP_Error) {
+                    return $linked;
+                }
+                AuditLog::record('gallery_album', (string) $album['id'], 'update', ['person_ids' => []], ['person_ids' => $linked], 'app', $uid);
+            }
+            return $album;
+        });
+        if ($res instanceof WP_Error) {
+            return $res;
+        }
+
+        self::invalidateGalleryCaches();
+
+        $albumPersons = GalleryAlbumRepository::findPersonsSummaryByAlbumIds([(string) $res['id']]);
         return new WP_REST_Response(
-            GalleryAlbumRepository::formatAlbumForApi($album, [], [], $uid, true),
+            GalleryAlbumRepository::formatAlbumForApi($res, [], [], $uid, true, $albumPersons[(string) $res['id']] ?? []),
             201
         );
     }
@@ -299,12 +343,34 @@ final class GalleryController extends BaseController
             }
         }
 
+        $hasPersonIds = array_key_exists('person_ids', $body);
+        $personIds    = [];
+        if ($hasPersonIds) {
+            $parsed = self::parsePersonIds($body['person_ids'], GalleryAlbumRepository::MAX_ALBUM_PERSONS);
+            if ($parsed instanceof WP_Error) {
+                return $parsed;
+            }
+            $personIds = $parsed;
+        }
+
         $filesToDelete = [];
-        $tx            = Transaction::run(static function () use ($id, $patch, $body, &$filesToDelete) {
+        $tx            = Transaction::run(static function () use ($id, $patch, $body, $hasPersonIds, $personIds, &$filesToDelete) {
             if ($patch !== []) {
                 $upd = GalleryAlbumRepository::update($id, $patch);
                 if ($upd instanceof WP_Error) {
                     return $upd;
+                }
+            }
+
+            if ($hasPersonIds) {
+                $prevSummary = GalleryAlbumRepository::findPersonsSummaryByAlbumIds([$id]);
+                $prevIds     = array_map(static fn(array $p): string => (string) $p['id'], $prevSummary[$id] ?? []);
+                $savedIds    = GalleryAlbumRepository::replaceAlbumPersons($id, $personIds);
+                if ($savedIds instanceof WP_Error) {
+                    return $savedIds;
+                }
+                if ($prevIds !== $savedIds) {
+                    AuditLog::record('gallery_album', $id, 'update', ['person_ids' => $prevIds], ['person_ids' => $savedIds], 'app');
                 }
             }
 
@@ -349,6 +415,8 @@ final class GalleryController extends BaseController
             MediaStorage::deleteFile($p);
         }
 
+        self::invalidateGalleryCaches();
+
         $uid   = get_current_user_id();
         $fresh = GalleryAlbumRepository::findAlbumForApi($id, $uid, false, true);
         return new WP_REST_Response($fresh, 200);
@@ -392,6 +460,8 @@ final class GalleryController extends BaseController
         foreach ($filesToDelete as $p) {
             MediaStorage::deleteFile($p);
         }
+
+        self::invalidateGalleryCaches();
 
         return new WP_REST_Response(['deleted' => true, 'id' => $id, 'images_deleted' => count($imgs)], 200);
     }
@@ -450,6 +520,8 @@ final class GalleryController extends BaseController
             return $res;
         }
 
+        self::invalidateGalleryCaches();
+
         return new WP_REST_Response(GalleryAlbumRepository::findAlbumForApi((string) $res, $uid, false, true), 201);
     }
 
@@ -499,6 +571,8 @@ final class GalleryController extends BaseController
         if ($res instanceof WP_Error) {
             return $res;
         }
+
+        self::invalidateGalleryCaches();
 
         return new WP_REST_Response(GalleryAlbumRepository::findAlbumForApi($targetId, $uid, false, true), 200);
     }
@@ -598,7 +672,7 @@ final class GalleryController extends BaseController
         if ($manualDate instanceof WP_Error) {
             return $manualDate;
         }
-        $personIds = self::parsePersonIds($request->get_param('person_ids'));
+        $personIds = self::parsePersonIds($request->get_param('person_ids'), GalleryAlbumRepository::MAX_ALBUM_PERSONS);
         if ($personIds instanceof WP_Error) {
             return $personIds;
         }
@@ -698,6 +772,12 @@ final class GalleryController extends BaseController
             if ($albumRow instanceof WP_Error) {
                 return $albumRow;
             }
+            if ($personIds !== []) {
+                $linked = GalleryAlbumRepository::replaceAlbumPersons($albumId, $personIds);
+                if ($linked instanceof WP_Error) {
+                    return $linked;
+                }
+            }
             $createdAlbum = $albumRow;
 
             foreach ($uploaded as $idx => $entry) {
@@ -748,15 +828,21 @@ final class GalleryController extends BaseController
             return $tx;
         }
 
-        $signingUid = $isEditor ? $uid : 0;
-        $isAdmin    = Capabilities::can(Capabilities::CAP_MANAGE);
-        $albumOut   = is_array($createdAlbum)
+        self::invalidateGalleryCaches();
+
+        $signingUid   = $isEditor ? $uid : 0;
+        $isAdmin      = Capabilities::can(Capabilities::CAP_MANAGE);
+        $albumPersons = is_array($createdAlbum)
+            ? GalleryAlbumRepository::findPersonsSummaryByAlbumIds([(string) $createdAlbum['id']])[(string) $createdAlbum['id']] ?? []
+            : [];
+        $albumOut     = is_array($createdAlbum)
             ? GalleryAlbumRepository::formatAlbumForApi(
                 $createdAlbum,
                 array_map(static fn(array $c): array => $c['row'], $createdItems),
                 [],
                 $signingUid,
-                $isAdmin
+                $isAdmin,
+                $albumPersons
             )
             : null;
 
@@ -849,7 +935,7 @@ final class GalleryController extends BaseController
             return $eventDate;
         }
 
-        $personIds = self::parsePersonIds($request->get_param('person_ids'));
+        $personIds = self::parsePersonIds($request->get_param('person_ids'), GalleryAlbumRepository::MAX_ALBUM_PERSONS);
         if ($personIds instanceof WP_Error) {
             return $personIds;
         }
@@ -888,6 +974,12 @@ final class GalleryController extends BaseController
                     return $albumRow;
                 }
                 $albumId = (string) $albumRow['id'];
+                if ($personIds !== []) {
+                    $linked = GalleryAlbumRepository::replaceAlbumPersons($albumId, array_slice($personIds, 0, GalleryAlbumRepository::MAX_ALBUM_PERSONS));
+                    if ($linked instanceof WP_Error) {
+                        return $linked;
+                    }
+                }
             } else {
                 global $wpdb;
                 $galTable = Schema::galleryTable();
@@ -920,6 +1012,13 @@ final class GalleryController extends BaseController
                 return $tags;
             }
 
+            if ($targetAlbumId !== '') {
+                $existingAlbum = GalleryAlbumRepository::findById($targetAlbumId);
+                if ($existingAlbum !== null && empty($existingAlbum['cover_id'])) {
+                    GalleryAlbumRepository::update($targetAlbumId, ['cover_id' => $photoId]);
+                }
+            }
+
             return ['row' => $inserted, 'tags' => $tags];
         });
 
@@ -930,6 +1029,8 @@ final class GalleryController extends BaseController
             }
             return $res;
         }
+
+        self::invalidateGalleryCaches();
 
         return new WP_REST_Response(
             GalleryRepository::formatForApi($res['row'], $res['tags'], $uid, Capabilities::can(Capabilities::CAP_MANAGE)),
@@ -992,6 +1093,23 @@ final class GalleryController extends BaseController
             $update['event_date'] = $eventDate;
         }
 
+        $oldAlbumId    = isset($existing['album_id']) && is_string($existing['album_id']) ? $existing['album_id'] : '';
+        $movedToAlbum  = '';
+        if (array_key_exists('album_id', $body)) {
+            $targetAlbumId = is_string($body['album_id']) ? trim($body['album_id']) : '';
+            if (!Validator::isUuid($targetAlbumId) || GalleryAlbumRepository::findById($targetAlbumId) === null) {
+                return Validator::invalid('album_id', __('Album ảnh đích không tồn tại.', 'laca'));
+            }
+            if ($targetAlbumId !== $oldAlbumId) {
+                global $wpdb;
+                $galTable             = Schema::galleryTable();
+                $maxOrder             = (int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(MAX(sort_order), -1) FROM {$galTable} WHERE album_id = %s", $targetAlbumId));
+                $update['album_id']   = $targetAlbumId;
+                $update['sort_order'] = $maxOrder + 1;
+                $movedToAlbum         = $targetAlbumId;
+            }
+        }
+
         $hasPersonIds = array_key_exists('person_ids', $body);
         $personIds    = [];
         if ($hasPersonIds) {
@@ -1002,10 +1120,28 @@ final class GalleryController extends BaseController
             $personIds = $parsed;
         }
 
-        $res = Transaction::run(static function () use ($id, $update, $hasPersonIds, $personIds) {
+        $res = Transaction::run(static function () use ($id, $update, $hasPersonIds, $personIds, $oldAlbumId, $movedToAlbum) {
             $row = GalleryRepository::update($id, $update);
             if ($row instanceof WP_Error) {
                 return $row;
+            }
+
+            if ($movedToAlbum !== '') {
+                global $wpdb;
+                $galTable = Schema::galleryTable();
+                if ($oldAlbumId !== '') {
+                    $oldAlbum = GalleryAlbumRepository::findById($oldAlbumId);
+                    if ($oldAlbum !== null && (string) ($oldAlbum['cover_id'] ?? '') === $id) {
+                        $nextCover = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$galTable} WHERE album_id = %s ORDER BY sort_order ASC, created_at ASC LIMIT 1", $oldAlbumId));
+                        GalleryAlbumRepository::update($oldAlbumId, [
+                            'cover_id' => is_string($nextCover) && $nextCover !== '' ? $nextCover : null,
+                        ]);
+                    }
+                }
+                $newAlbum = GalleryAlbumRepository::findById($movedToAlbum);
+                if ($newAlbum !== null && empty($newAlbum['cover_id'])) {
+                    GalleryAlbumRepository::update($movedToAlbum, ['cover_id' => $id]);
+                }
             }
 
             if ($hasPersonIds) {
@@ -1024,6 +1160,8 @@ final class GalleryController extends BaseController
         if ($res instanceof WP_Error) {
             return $res;
         }
+
+        self::invalidateGalleryCaches();
 
         return new WP_REST_Response(
             GalleryRepository::formatForApi($res['row'], $res['tags'], get_current_user_id(), true),
@@ -1058,6 +1196,14 @@ final class GalleryController extends BaseController
                 $remaining = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$galTable} WHERE album_id = %s", $albumId));
                 if ($remaining === 0) {
                     GalleryAlbumRepository::delete($albumId);
+                } else {
+                    $albumRow = GalleryAlbumRepository::findById($albumId);
+                    if ($albumRow !== null && (string) ($albumRow['cover_id'] ?? '') === $id) {
+                        $nextCover = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$galTable} WHERE album_id = %s ORDER BY sort_order ASC, created_at ASC LIMIT 1", $albumId));
+                        GalleryAlbumRepository::update($albumId, [
+                            'cover_id' => is_string($nextCover) && $nextCover !== '' ? $nextCover : null,
+                        ]);
+                    }
                 }
             }
             return $ok;
@@ -1074,7 +1220,15 @@ final class GalleryController extends BaseController
             MediaStorage::deleteFile($thumbPath);
         }
 
+        self::invalidateGalleryCaches();
+
         return new WP_REST_Response(['deleted' => true, 'id' => $id], 200);
+    }
+
+    private static function invalidateGalleryCaches(): void
+    {
+        DataVersion::bump();
+        PublicShortcodes::flushCache();
     }
 
     /**
@@ -1134,7 +1288,7 @@ final class GalleryController extends BaseController
      * @param mixed $raw
      * @return string[]|WP_Error
      */
-    private static function parsePersonIds($raw)
+    private static function parsePersonIds($raw, int $maxCount = 200)
     {
         if ($raw === null || $raw === '') {
             return [];
@@ -1152,8 +1306,15 @@ final class GalleryController extends BaseController
         if (!is_array($raw)) {
             return Validator::invalid('person_ids', __('Danh sách thẻ thành viên không hợp lệ.', 'laca'));
         }
-        if (count($raw) > 200) {
-            return Validator::invalid('person_ids', __('Số lượng thành viên gắn thẻ vượt quá giới hạn.', 'laca'));
+        if (count($raw) > $maxCount) {
+            return Validator::invalid(
+                'person_ids',
+                sprintf(
+                    /* translators: %d: số thành viên tối đa */
+                    __('Số lượng thành viên gắn thẻ vượt quá giới hạn (%d).', 'laca'),
+                    $maxCount
+                )
+            );
         }
         $ids = [];
         foreach ($raw as $val) {

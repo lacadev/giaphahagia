@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\GiaPha\Rest;
 
+use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Database\Schema;
 use App\GiaPha\Services\AutoBackupService;
 use WP_REST_Response;
@@ -43,12 +44,16 @@ final class HealthController extends BaseController
 
         $status  = $dbOk ? 200 : 503;
         $payload = [
-            'ok'                  => $dbOk,
-            'db'                  => $dbOk,
-            'private_dir_exposed' => AutoBackupService::checkPrivateDirExposed(),
-            'version'             => Schema::DB_VERSION,
-            'time'                => gmdate('Y-m-d\TH:i:s\Z'),
+            'ok'   => $dbOk,
+            'db'   => $dbOk,
+            'time' => gmdate('Y-m-d\TH:i:s\Z'),
         ];
+
+        // GP-08b S1: Chỉ quản trị viên (giapha_manage) mới thấy trạng thái thư mục riêng tư và phiên bản DB.
+        if (Capabilities::can(Capabilities::CAP_MANAGE)) {
+            $payload['private_dir_exposed'] = AutoBackupService::checkPrivateDirExposed();
+            $payload['version']             = Schema::DB_VERSION;
+        }
 
         $res = new WP_REST_Response($payload, $status);
         $res->header('Cache-Control', 'no-store, no-cache, must-revalidate');

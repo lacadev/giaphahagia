@@ -32,6 +32,7 @@ final class PersonRepository
         'death_lunar_month',
         'death_lunar_day',
         'is_deceased',
+        'status_confirmed',
         'is_in_law',
         'birth_order',
         'generation',
@@ -52,6 +53,7 @@ final class PersonRepository
         'death_lunar_month',
         'death_lunar_day',
         'is_deceased',
+        'status_confirmed',
         'is_in_law',
         'birth_order',
         'generation',
@@ -359,6 +361,7 @@ final class PersonRepository
             'death_lunar_month' => self::toNullableInt($row['death_lunar_month'] ?? null),
             'death_lunar_day'   => self::toNullableInt($row['death_lunar_day'] ?? null),
             'is_deceased'       => (bool) ($row['is_deceased'] ?? false),
+            'status_confirmed'  => (bool) ($row['status_confirmed'] ?? false),
             'is_in_law'         => (bool) ($row['is_in_law'] ?? false),
             'birth_order'       => self::toNullableInt($row['birth_order'] ?? null),
             'generation'        => self::toNullableInt($row['generation'] ?? null),
@@ -377,9 +380,12 @@ final class PersonRepository
         ];
 
         if ($private !== null) {
-            $person['phone_number']      = self::toNullableString($private['phone_number'] ?? null);
-            $person['occupation']        = self::toNullableString($private['occupation'] ?? null);
-            $person['current_residence'] = self::toNullableString($private['current_residence'] ?? null);
+            $person['phone_number']            = self::toNullableString($private['phone_number'] ?? null);
+            $person['occupation']              = self::toNullableString($private['occupation'] ?? null);
+            $person['current_residence']       = self::toNullableString($private['current_residence'] ?? null);
+            $person['residence_street']        = self::toNullableString($private['residence_street'] ?? null);
+            $person['residence_old_ward_code'] = self::toNullableString($private['residence_old_ward_code'] ?? null);
+            $person['residence_new_ward_code'] = self::toNullableString($private['residence_new_ward_code'] ?? null);
         }
 
         return $person;

@@ -19,17 +19,27 @@ if (!defined('ABSPATH')) {
 
 final class PrivateDetailsRepository
 {
+    private const COLUMNS = [
+        'phone_number',
+        'occupation',
+        'current_residence',
+        'residence_street',
+        'residence_old_ward_code',
+        'residence_new_ward_code',
+    ];
+
     /**
      * Lấy toàn bộ dữ liệu riêng tư thành map theo person_id (1 query).
      *
-     * @return array<string, array{phone_number: ?string, occupation: ?string, current_residence: ?string}>
+     * @return array<string, array<string, ?string>>
      */
     public static function findAllMap(): array
     {
         global $wpdb;
         $table = Schema::privateTable();
+        $cols  = implode(', ', self::COLUMNS);
         $rows  = $wpdb->get_results(
-            "SELECT person_id, phone_number, occupation, current_residence FROM {$table}",
+            "SELECT person_id, {$cols} FROM {$table}",
             ARRAY_A
         );
 
@@ -39,49 +49,51 @@ final class PrivateDetailsRepository
 
         $map = [];
         foreach ($rows as $row) {
-            $pid       = (string) $row['person_id'];
-            $map[$pid] = [
-                'phone_number'      => isset($row['phone_number']) ? (string) $row['phone_number'] : null,
-                'occupation'        => isset($row['occupation']) ? (string) $row['occupation'] : null,
-                'current_residence' => isset($row['current_residence']) ? (string) $row['current_residence'] : null,
-            ];
+            $pid  = (string) $row['person_id'];
+            $item = [];
+            foreach (self::COLUMNS as $c) {
+                $item[$c] = isset($row[$c]) ? (string) $row[$c] : null;
+            }
+            $map[$pid] = $item;
         }
 
         return $map;
     }
 
     /**
-     * @return array{phone_number: ?string, occupation: ?string, current_residence: ?string}
+     * @return array<string, ?string>
      */
     public static function findByPersonId(string $personId): array
     {
         global $wpdb;
         $table = Schema::privateTable();
+        $cols  = implode(', ', self::COLUMNS);
         $row   = $wpdb->get_row(
             $wpdb->prepare(
-                "SELECT phone_number, occupation, current_residence FROM {$table} WHERE person_id = %s LIMIT 1",
+                "SELECT {$cols} FROM {$table} WHERE person_id = %s LIMIT 1",
                 $personId
             ),
             ARRAY_A
         );
 
-        if (!is_array($row)) {
-            return [
-                'phone_number'      => null,
-                'occupation'        => null,
-                'current_residence' => null,
-            ];
+        $empty = [];
+        foreach (self::COLUMNS as $c) {
+            $empty[$c] = null;
         }
 
-        return [
-            'phone_number'      => isset($row['phone_number']) ? (string) $row['phone_number'] : null,
-            'occupation'        => isset($row['occupation']) ? (string) $row['occupation'] : null,
-            'current_residence' => isset($row['current_residence']) ? (string) $row['current_residence'] : null,
-        ];
+        if (!is_array($row)) {
+            return $empty;
+        }
+
+        $out = [];
+        foreach (self::COLUMNS as $c) {
+            $out[$c] = isset($row[$c]) ? (string) $row[$c] : null;
+        }
+        return $out;
     }
 
     /**
-     * Ghi đè hoặc tạo mới bản ghi thông tin riêng tư; xoá dòng nếu cả 3 ô đều trống.
+     * Ghi đè hoặc tạo mới bản ghi thông tin riêng tư; xoá dòng nếu mọi ô đều trống.
      *
      * @param array<string, ?string> $data
      */
@@ -90,15 +102,14 @@ final class PrivateDetailsRepository
         global $wpdb;
 
         $existing = self::findByPersonId($personId);
-        $merged   = [
-            'phone_number'      => array_key_exists('phone_number', $data) ? $data['phone_number'] : $existing['phone_number'],
-            'occupation'        => array_key_exists('occupation', $data) ? $data['occupation'] : $existing['occupation'],
-            'current_residence' => array_key_exists('current_residence', $data) ? $data['current_residence'] : $existing['current_residence'],
-        ];
-
-        $hasAny = $merged['phone_number'] !== null
-            || $merged['occupation'] !== null
-            || $merged['current_residence'] !== null;
+        $merged   = [];
+        $hasAny   = false;
+        foreach (self::COLUMNS as $col) {
+            $merged[$col] = array_key_exists($col, $data) ? $data[$col] : ($existing[$col] ?? null);
+            if ($merged[$col] !== null && $merged[$col] !== '') {
+                $hasAny = true;
+            }
+        }
 
         if (!$hasAny) {
             self::deleteByPersonId($personId);
@@ -108,11 +119,11 @@ final class PrivateDetailsRepository
         $table = Schema::privateTable();
         $now   = current_time('mysql', true);
 
-        $fields       = ['person_id', 'phone_number', 'occupation', 'current_residence', 'created_at', 'updated_at'];
+        $fields       = array_merge(['person_id'], self::COLUMNS, ['created_at', 'updated_at']);
         $placeholders = ['%s'];
         $values       = [$personId];
 
-        foreach (['phone_number', 'occupation', 'current_residence'] as $col) {
+        foreach (self::COLUMNS as $col) {
             if ($merged[$col] === null) {
                 $placeholders[] = 'NULL';
             } else {
@@ -127,7 +138,7 @@ final class PrivateDetailsRepository
         $values[]       = $now;
 
         $updates = [];
-        foreach (['phone_number', 'occupation', 'current_residence'] as $col) {
+        foreach (self::COLUMNS as $col) {
             if ($merged[$col] === null) {
                 $updates[] = "{$col} = NULL";
             } else {

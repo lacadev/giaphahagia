@@ -32,5 +32,8 @@ final class RestRoutes
         RemindersController::register();
         BackupController::register();
         HealthController::register();
+        BranchesController::register();
+        DocumentsController::register();
+        DvhcController::register();
     }
 }

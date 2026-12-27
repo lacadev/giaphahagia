@@ -69,29 +69,51 @@ final class RemindersController extends BaseController
         if ($body instanceof WP_Error) {
             $body = [];
         }
-        $email = (string) ($body['email'] ?? $request->get_param('email') ?? '');
-        $days  = (string) ($body['days_before'] ?? $request->get_param('days_before') ?? '7,1');
+        $email           = (string) ($body['email'] ?? $request->get_param('email') ?? '');
+        $days            = (string) ($body['days_before'] ?? $request->get_param('days_before') ?? '7,1');
+        $rawLongevity    = $body['notify_longevity'] ?? $request->get_param('notify_longevity');
+        $notifyLongevity = $rawLongevity === null ? true : rest_sanitize_boolean($rawLongevity);
 
-        $res = ReminderService::subscribe($email, $days);
-        return self::fromResult($res, 201);
+        $res = ReminderService::subscribe($email, $days, $notifyLongevity);
+        return self::fromResult($res, 200);
     }
 
     public static function confirm(WP_REST_Request $request)
     {
-        $token = (string) ($request->get_param('token') ?? '');
-        $res   = ReminderService::confirm($token);
+        $action = (string) ($request->get_param('action') ?? '');
+        $id     = (string) ($request->get_param('id') ?? '');
+        $sig    = (string) ($request->get_param('sig') ?? '');
+
+        $isUpdatePrefs = ($action === 'update_prefs') || ($id !== '' && $sig !== '');
+        if ($isUpdatePrefs) {
+            $days = (string) ($request->get_param('days') ?? '');
+            $exp  = (int) ($request->get_param('exp') ?? 0);
+            $res  = ReminderService::confirmUpdatePrefs($id, $days, $exp, $sig);
+        } else {
+            $token = (string) ($request->get_param('token') ?? '');
+            $res   = ReminderService::confirm($token);
+        }
 
         if ($request->get_param('format') === 'json') {
             return self::fromResult($res);
         }
 
-        $title = is_wp_error($res)
-            ? __('Xác nhận không thành công', 'laca')
+        if (is_wp_error($res)) {
+            $errData = $res->get_error_data();
+            $status  = is_array($errData) && isset($errData['status']) ? (int) $errData['status'] : 400;
+            $title   = __('Xác nhận không thành công', 'laca');
+            $msg     = $res->get_error_message();
+            self::outputSimpleHtmlPage($title, $msg, $status);
+            exit;
+        }
+
+        $title = $isUpdatePrefs
+            ? __('Đã cập nhật tuỳ chọn nhắc lịch giỗ chạp', 'laca')
             : __('Đã xác nhận nhận nhắc lịch giỗ chạp', 'laca');
-        $msg   = is_wp_error($res)
-            ? $res->get_error_message()
+        $msg = $isUpdatePrefs
+            ? __('Tuỳ chọn nhận nhắc ngày giỗ chạp của Quý vị đã được cập nhật thành công.', 'laca')
             : __('Đăng ký của Quý vị đã được kích hoạt. Hệ thống sẽ gửi email nhắc các ngày giỗ sắp tới vào 06:00 sáng.', 'laca');
-        self::outputSimpleHtmlPage($title, $msg, is_wp_error($res) ? 400 : 200);
+        self::outputSimpleHtmlPage($title, $msg, 200);
         exit;
     }
 

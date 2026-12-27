@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\GiaPha\Rest;
 
 use App\GiaPha\Auth\Capabilities;
+use App\GiaPha\Services\BranchService;
 use App\GiaPha\Services\GenerationService;
 use App\GiaPha\Services\MemberService;
 use App\GiaPha\Services\Validator;
@@ -34,6 +35,14 @@ final class PersonsController extends BaseController
             ],
         ]);
 
+        register_rest_route(self::REST_NAMESPACE, '/persons/quick-add', [
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'quickAdd'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
+            ],
+        ]);
+
         register_rest_route(self::REST_NAMESPACE, '/persons/generations', [
             [
                 'methods'             => WP_REST_Server::CREATABLE,
@@ -46,13 +55,13 @@ final class PersonsController extends BaseController
             [
                 'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => [self::class, 'uploadAvatar'],
-                'permission_callback' => [self::class, 'requireEdit'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
                 'args'                => ['id' => self::uuidArg()],
             ],
             [
                 'methods'             => WP_REST_Server::DELETABLE,
                 'callback'            => [self::class, 'deleteAvatar'],
-                'permission_callback' => [self::class, 'requireEdit'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
                 'args'                => ['id' => self::uuidArg()],
             ],
         ]);
@@ -61,13 +70,13 @@ final class PersonsController extends BaseController
             [
                 'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => [self::class, 'uploadGravePhoto'],
-                'permission_callback' => [self::class, 'requireEdit'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
                 'args'                => ['id' => self::uuidArg()],
             ],
             [
                 'methods'             => WP_REST_Server::DELETABLE,
                 'callback'            => [self::class, 'deleteGravePhoto'],
-                'permission_callback' => [self::class, 'requireEdit'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
                 'args'                => ['id' => self::uuidArg()],
             ],
         ]);
@@ -82,13 +91,13 @@ final class PersonsController extends BaseController
             [
                 'methods'             => 'PATCH',
                 'callback'            => [self::class, 'update'],
-                'permission_callback' => [self::class, 'requireEdit'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
                 'args'                => ['id' => self::uuidArg()],
             ],
             [
                 'methods'             => WP_REST_Server::DELETABLE,
                 'callback'            => [self::class, 'delete'],
-                'permission_callback' => [self::class, 'requireEdit'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
                 'args'                => [
                     'id'               => self::uuidArg(),
                     'require_unlinked' => [
@@ -130,6 +139,54 @@ final class PersonsController extends BaseController
     }
 
     /**
+     * Thêm nhanh thành viên kèm quan hệ trong 1 transaction (GP-10 B).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function quickAdd(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $uid = get_current_user_id();
+        if (!Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
+            $rel      = is_array($body['relation'] ?? null) ? $body['relation'] : [];
+            $anchorId = isset($rel['anchor_id']) && is_string($rel['anchor_id']) ? trim($rel['anchor_id']) : '';
+            $kind     = isset($rel['kind']) && is_string($rel['kind']) ? trim($rel['kind']) : '';
+            if ($anchorId === '' || !Capabilities::canEditPerson($uid, $anchorId)) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Thành viên này nằm ngoài phạm vi chi bạn quản lý. Vui lòng gửi đề xuất để duyệt.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+            // Trưởng chi không được thêm cha/mẹ cho người khởi chi (vì cha/mẹ ở ngoài chi)
+            if ($kind === 'parent' && BranchService::isFounder($anchorId)) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Không thể thêm cha/mẹ cho người khởi chi vì ở ngoài phạm vi chi bạn quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+            $otherParentId = isset($rel['other_parent_id']) && is_string($rel['other_parent_id'])
+                ? trim($rel['other_parent_id'])
+                : '';
+            if ($otherParentId !== '' && !Capabilities::canEditPerson($uid, $otherParentId)) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Cha/mẹ liên kết nằm ngoài phạm vi chi bạn quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+        }
+
+        $canManagePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
+        return self::respond(MemberService::quickAdd($body, $canManagePrivate), 201);
+    }
+
+    /**
      * @return WP_REST_Response|WP_Error
      */
     public static function update(WP_REST_Request $request)
@@ -139,7 +196,15 @@ final class PersonsController extends BaseController
             return $body;
         }
 
-        $id               = (string) $request->get_param('id');
+        $id = (string) $request->get_param('id');
+        if (!Capabilities::canEditPerson(get_current_user_id(), $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền sửa thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
         $canManagePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::updatePerson($id, $body, $canManagePrivate), 200);
     }
@@ -149,7 +214,15 @@ final class PersonsController extends BaseController
      */
     public static function delete(WP_REST_Request $request)
     {
-        $id              = (string) $request->get_param('id');
+        $id = (string) $request->get_param('id');
+        if (!Capabilities::canDeletePerson(get_current_user_id(), $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn không có quyền xoá thành viên này (hoặc đây là người khởi chi).', 'laca'),
+                ['status' => 403]
+            );
+        }
+
         $requireUnlinked = Validator::validateBool($request->get_param('require_unlinked'));
         return self::respond(MemberService::deletePerson($id, $requireUnlinked), 200);
     }
@@ -159,13 +232,21 @@ final class PersonsController extends BaseController
      */
     public static function uploadAvatar(WP_REST_Request $request)
     {
+        $id = (string) $request->get_param('id');
+        if (!Capabilities::canEditPerson(get_current_user_id(), $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền cập nhật ảnh cho thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
         $files = $request->get_file_params();
         $file  = $files['file'] ?? $files['avatar'] ?? null;
         if (!is_array($file)) {
             return Validator::invalid('file', __('Vui lòng chọn tệp ảnh để tải lên.', 'laca'));
         }
 
-        $id             = (string) $request->get_param('id');
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::uploadAvatar($id, $file, $includePrivate), 200);
     }
@@ -175,7 +256,14 @@ final class PersonsController extends BaseController
      */
     public static function deleteAvatar(WP_REST_Request $request)
     {
-        $id             = (string) $request->get_param('id');
+        $id = (string) $request->get_param('id');
+        if (!Capabilities::canEditPerson(get_current_user_id(), $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền xoá ảnh của thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::deleteAvatar($id, $includePrivate), 200);
     }
@@ -185,12 +273,19 @@ final class PersonsController extends BaseController
      */
     public static function uploadGravePhoto(WP_REST_Request $request)
     {
+        $id = (string) $request->get_param('id');
+        if (!Capabilities::canEditPerson(get_current_user_id(), $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền cập nhật ảnh mộ phần của thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
         $files = $request->get_file_params();
         $file  = $files['file'] ?? $files['photo'] ?? null;
         if (!is_array($file)) {
             return Validator::invalid('file', __('Vui lòng chọn tệp ảnh mộ phần để tải lên.', 'laca'));
         }
-        $id             = (string) $request->get_param('id');
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::uploadGravePhoto($id, $file, $includePrivate), 200);
     }
@@ -200,7 +295,14 @@ final class PersonsController extends BaseController
      */
     public static function deleteGravePhoto(WP_REST_Request $request)
     {
-        $id             = (string) $request->get_param('id');
+        $id = (string) $request->get_param('id');
+        if (!Capabilities::canEditPerson(get_current_user_id(), $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền xoá ảnh mộ phần của thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::deleteGravePhoto($id, $includePrivate), 200);
     }

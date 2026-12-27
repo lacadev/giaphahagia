@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 final class Schema
 {
-    public const DB_VERSION = '1.2.0';
+    public const DB_VERSION = '1.3.2';
     public const OPTION_KEY = 'giapha_db_version';
 
     public static function personsTable(): string
@@ -64,6 +64,12 @@ final class Schema
         return $wpdb->prefix . 'gp_gallery_persons';
     }
 
+    public static function galleryAlbumPersonsTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_gallery_album_persons';
+    }
+
     public static function submissionsTable(): string
     {
         global $wpdb;
@@ -80,6 +86,36 @@ final class Schema
     {
         global $wpdb;
         return $wpdb->prefix . 'gp_subscribers';
+    }
+
+    public static function documentsTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_documents';
+    }
+
+    public static function documentPagesTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_document_pages';
+    }
+
+    public static function personSourcesTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_person_sources';
+    }
+
+    public static function branchesTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_branches';
+    }
+
+    public static function branchManagersTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_branch_managers';
     }
 
     public static function maybeUpgrade(): void
@@ -103,11 +139,17 @@ final class Schema
         $relationships  = self::relationshipsTable();
         $events         = self::eventsTable();
         $gallery        = self::galleryTable();
-        $galleryAlbums  = self::galleryAlbumsTable();
-        $galleryPersons = self::galleryPersonsTable();
+        $galleryAlbums       = self::galleryAlbumsTable();
+        $galleryPersons      = self::galleryPersonsTable();
+        $galleryAlbumPersons = self::galleryAlbumPersonsTable();
         $submissions    = self::submissionsTable();
         $auditLog       = self::auditLogTable();
         $subscribers    = self::subscribersTable();
+        $documents      = self::documentsTable();
+        $documentPages  = self::documentPagesTable();
+        $personSources  = self::personSourcesTable();
+        $branches       = self::branchesTable();
+        $branchManagers = self::branchManagersTable();
 
         $sql = [];
 
@@ -127,6 +169,7 @@ final class Schema
             death_lunar_month TINYINT NULL,
             death_lunar_day TINYINT NULL,
             is_deceased TINYINT(1) NOT NULL DEFAULT 0,
+            status_confirmed TINYINT(1) NOT NULL DEFAULT 0,
             is_in_law TINYINT(1) NOT NULL DEFAULT 0,
             birth_order INT NULL,
             generation INT NULL,
@@ -157,6 +200,9 @@ final class Schema
             phone_number VARCHAR(500) NULL,
             occupation VARCHAR(500) NULL,
             current_residence VARCHAR(500) NULL,
+            residence_street VARCHAR(255) NULL,
+            residence_old_ward_code VARCHAR(10) NULL,
+            residence_new_ward_code VARCHAR(10) NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (person_id)
@@ -252,6 +298,13 @@ final class Schema
             KEY person_id (person_id)
         ) ENGINE=InnoDB {$charsetCollate};";
 
+        $sql[] = "CREATE TABLE {$galleryAlbumPersons} (
+            album_id CHAR(36) NOT NULL,
+            person_id CHAR(36) NOT NULL,
+            PRIMARY KEY  (album_id, person_id),
+            KEY person_id (person_id)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
         $sql[] = "CREATE TABLE {$submissions} (
             id CHAR(36) NOT NULL,
             type VARCHAR(20) NOT NULL,
@@ -295,11 +348,84 @@ final class Schema
             token CHAR(64) NOT NULL,
             confirmed_at DATETIME NULL,
             days_before VARCHAR(20) NOT NULL DEFAULT '7,1',
+            notify_longevity TINYINT(1) NOT NULL DEFAULT 1,
             created_at DATETIME NOT NULL,
             unsubscribed_at DATETIME NULL,
             PRIMARY KEY  (id),
             UNIQUE KEY email (email),
             KEY token (token)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$documents} (
+            id CHAR(36) NOT NULL,
+            title VARCHAR(255) NOT NULL,
+            kind VARCHAR(30) NOT NULL DEFAULT 'gia_pha',
+            author VARCHAR(200) NULL,
+            date_text VARCHAR(100) NULL,
+            description TEXT NULL,
+            visibility VARCHAR(20) NOT NULL DEFAULT 'public',
+            cover_page_id CHAR(36) NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY visibility (visibility),
+            KEY kind (kind),
+            KEY sort_order (sort_order)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$documentPages} (
+            id CHAR(36) NOT NULL,
+            document_id CHAR(36) NOT NULL,
+            page_label VARCHAR(20) NOT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            storage_path VARCHAR(255) NOT NULL,
+            thumb_path VARCHAR(255) NULL,
+            width INT NULL,
+            height INT NULL,
+            transcript TEXT NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY doc_order (document_id, sort_order),
+            KEY doc_label (document_id, page_label)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$personSources} (
+            id CHAR(36) NOT NULL,
+            person_id CHAR(36) NOT NULL,
+            document_id CHAR(36) NOT NULL,
+            page_id CHAR(36) NULL,
+            field VARCHAR(20) NOT NULL DEFAULT 'all',
+            quote TEXT NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY person_id (person_id),
+            KEY document_id (document_id),
+            KEY page_id (page_id)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$branches} (
+            id CHAR(36) NOT NULL,
+            name VARCHAR(200) NOT NULL,
+            founder_person_id CHAR(36) NOT NULL,
+            parent_branch_id CHAR(36) NULL,
+            description TEXT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY founder_person_id (founder_person_id),
+            KEY parent_branch_id (parent_branch_id)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$branchManagers} (
+            branch_id CHAR(36) NOT NULL,
+            user_id BIGINT UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (branch_id, user_id),
+            KEY user_id (user_id)
         ) ENGINE=InnoDB {$charsetCollate};";
 
         foreach ($sql as $statement) {
@@ -312,7 +438,59 @@ final class Schema
         // R21 (DB 1.2.0): Chuyển ảnh lẻ chưa thuộc album sang album 1 ảnh (idempotent)
         self::migrateUngroupedPhotosToAlbums();
 
+        // GP-11 (DB 1.3.0): Khởi tạo chi thật đầu tiên "Chi ông Hà Văn Hanh" (chạy 1 lần, idempotent)
+        self::seedInitialBranchIfNeeded();
+
         update_option(self::OPTION_KEY, self::DB_VERSION, true);
+    }
+
+    /**
+     * Tạo chi mặc định "Chi ông Hà Văn Hanh" (khởi chi Hà Văn Hanh đời 12) nếu chưa có chi nào.
+     * Chỉ chạy đúng 1 lần nhờ option cờ `giapha_branch_seeded_hanh`.
+     */
+    public static function seedInitialBranchIfNeeded(): bool
+    {
+        if (get_option('giapha_branch_seeded_hanh')) {
+            return false;
+        }
+        global $wpdb;
+        $branchesTable = self::branchesTable();
+        $personsTable  = self::personsTable();
+
+        $existingCount = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$branchesTable}");
+        if ($existingCount > 0) {
+            update_option('giapha_branch_seeded_hanh', '1', false);
+            return false;
+        }
+
+        $hanhId = $wpdb->get_var(
+            $wpdb->prepare("SELECT id FROM {$personsTable} WHERE full_name = %s ORDER BY generation ASC LIMIT 1", 'Hà Văn Hanh')
+        );
+        if (!is_string($hanhId) || $hanhId === '') {
+            return false;
+        }
+
+        $now = current_time('mysql', true);
+        $ok  = $wpdb->insert(
+            $branchesTable,
+            [
+                'id'                => wp_generate_uuid4(),
+                'name'              => __('Chi ông Hà Văn Hanh', 'laca'),
+                'founder_person_id' => $hanhId,
+                'parent_branch_id'  => null,
+                'description'       => null,
+                'sort_order'        => 0,
+                'created_at'        => $now,
+                'updated_at'        => $now,
+            ],
+            ['%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s']
+        );
+
+        if ($ok !== false) {
+            update_option('giapha_branch_seeded_hanh', '1', false);
+            return true;
+        }
+        return false;
     }
 
     /**

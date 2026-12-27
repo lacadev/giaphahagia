@@ -74,6 +74,54 @@ abstract class BaseController
     }
 
     /**
+     * Cho phép người có cap giapha_edit HOẶC trưởng chi (kiểm tra phạm vi người cụ thể ở tầng callback).
+     *
+     * @return bool|WP_Error
+     */
+    public static function requireEditOrBranch()
+    {
+        if (!is_user_logged_in()) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Vui lòng đăng nhập để tiếp tục.', 'laca'),
+                ['status' => 401]
+            );
+        }
+        if (!Capabilities::canEditAnyBranch()) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn không có quyền thực hiện thao tác này.', 'laca'),
+                ['status' => 403]
+            );
+        }
+        return true;
+    }
+
+    /**
+     * Cho phép quản trị chung (giapha_manage) HOẶC trưởng chi (duyệt đề xuất trong chi mình).
+     *
+     * @return bool|WP_Error
+     */
+    public static function requireManageOrBranch()
+    {
+        if (!is_user_logged_in()) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Vui lòng đăng nhập để tiếp tục.', 'laca'),
+                ['status' => 401]
+            );
+        }
+        if (!Capabilities::can(Capabilities::CAP_MANAGE) && !Capabilities::canEditAnyBranch()) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn không có quyền thực hiện thao tác này.', 'laca'),
+                ['status' => 403]
+            );
+        }
+        return true;
+    }
+
+    /**
      * @return bool|WP_Error
      */
     public static function requireManage()

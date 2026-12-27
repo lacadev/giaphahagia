@@ -118,7 +118,7 @@ final class SettingsController extends BaseController
     }
 
     /**
-     * Cập nhật các tuỳ chọn GP-08 (quyền riêng tư người còn sống, danh mục ảnh, TTL, rate limit).
+     * Cập nhật các tuỳ chọn GP-08 / GP-09 (quyền riêng tư, đời bắt đầu, danh mục ảnh, TTL, rate limit).
      *
      * @return WP_REST_Response|WP_Error
      */
@@ -129,7 +129,38 @@ final class SettingsController extends BaseController
             return $body;
         }
 
-        $saved = SettingsRepository::saveOptions($body);
+        $before   = SettingsRepository::get();
+        $oldStart = (int) ($before['generation_start'] ?? 1);
+        $oldCats  = (array) ($before['gallery_categories'] ?? []);
+        $saved    = SettingsRepository::saveOptions($body);
+        $newStart = (int) ($saved['generation_start'] ?? 1);
+        $newCats  = (array) ($saved['gallery_categories'] ?? []);
+
+        if ($newStart !== $oldStart) {
+            \App\GiaPha\Services\GenerationService::syncAll($newStart);
+            \App\GiaPha\Services\AuditLog::record(
+                'settings',
+                '00000000-0000-0000-0000-000000000000',
+                'update',
+                ['generation_start' => $oldStart],
+                ['generation_start' => $newStart],
+                'app'
+            );
+            \App\GiaPha\Frontend\PublicShortcodes::flushCache();
+        }
+
+        if ($newCats !== $oldCats) {
+            \App\GiaPha\Services\AuditLog::record(
+                'settings',
+                '00000000-0000-0000-0000-000000000000',
+                'update',
+                ['gallery_categories' => $oldCats],
+                ['gallery_categories' => $newCats],
+                'app'
+            );
+            \App\GiaPha\Frontend\PublicShortcodes::flushCache();
+        }
+
         \App\GiaPha\Services\DataVersion::bump();
 
         return new WP_REST_Response($saved, 200);

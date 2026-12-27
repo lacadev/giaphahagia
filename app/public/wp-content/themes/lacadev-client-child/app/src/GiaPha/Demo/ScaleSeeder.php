@@ -96,13 +96,14 @@ final class ScaleSeeder
             ];
         };
 
-        // Gốc đời 1 (2 vợ chồng)
-        $rootA       = $makePerson(1, 'male', false, 1);
-        $rootB       = $makePerson(1, 'female', true, null);
-        $persons[]   = $rootA;
-        $persons[]   = $rootB;
-        $byGen[1][]  = [$rootA['id'], $rootB['id']];
-        $relationships[] = [
+        $startGen = max(1, min(99, (int) (\App\GiaPha\Models\SettingsRepository::get()['generation_start'] ?? 1)));
+        // Gốc đời đầu ($startGen, 2 vợ chồng)
+        $rootA                = $makePerson($startGen, 'male', false, 1);
+        $rootB                = $makePerson($startGen, 'female', true, null);
+        $persons[]            = $rootA;
+        $persons[]            = $rootB;
+        $byGen[$startGen][]   = [$rootA['id'], $rootB['id']];
+        $relationships[]      = [
             'id'         => wp_generate_uuid4(),
             'type'       => 'marriage',
             'person_a'   => $rootA['id'],
@@ -111,8 +112,8 @@ final class ScaleSeeder
             'updated_at' => $now,
         ];
 
-        $maxGen = 11;
-        $gen    = 2;
+        $maxGen = $startGen + 10;
+        $gen    = $startGen + 1;
         while (count($persons) < $target && $gen <= $maxGen) {
             $parentPairs = $byGen[$gen - 1] ?? [];
             if ($parentPairs === []) {
@@ -267,7 +268,7 @@ final class ScaleSeeder
         return [
             'persons'       => count($personIds),
             'relationships' => count($relIds),
-            'generations'   => $gen - 1,
+            'generations'   => max(1, $gen - $startGen),
             'elapsed_ms'    => (int) round((microtime(true) - $startedAt) * 1000),
         ];
     }

@@ -141,10 +141,11 @@ final class GenerationService
     }
 
     /**
-     * Tự tính và đồng bộ lại số đời (`generation`) cho toàn bộ thành viên từ quan hệ cha-con & hôn nhân.
-     * Gọi nội bộ sau khi duyệt thành viên mới hoặc khôi phục từ lịch sử.
+     * Tự tính và đồng bộ lại số đời (`generation`) cho toàn bộ thành viên từ quan hệ cha-con & hôn nhân,
+     * bắt đầu từ `generation_start` trong cài đặt dòng họ (mặc định 1; GP-09 hỗ trợ bắt đầu từ đời 11...).
+     * Gọi nội bộ sau khi duyệt thành viên mới, khôi phục từ lịch sử, nhập gia phả hoặc đổi `generation_start`.
      */
-    public static function syncAll(): int
+    public static function syncAll(?int $generationStart = null): int
     {
         global $wpdb;
         $personsTable = Schema::personsTable();
@@ -155,6 +156,10 @@ final class GenerationService
         if (!is_array($persons) || $persons === []) {
             return 0;
         }
+
+        $startGen = $generationStart !== null
+            ? max(1, min(99, $generationStart))
+            : max(1, min(99, (int) (\App\GiaPha\Models\SettingsRepository::get()['generation_start'] ?? 1)));
 
         $currentGen = [];
         $isInLaw    = [];
@@ -183,45 +188,99 @@ final class GenerationService
             }
         }
 
-        // Tìm gốc: người không có cha mẹ và không phải dâu/rể (nếu có vợ/chồng có cha mẹ thì chờ lan truyền).
-        $computed = [];
-        $queue    = [];
+        // Tìm gốc:
+        // 1) Người không cha mẹ và không có vợ/chồng.
+        // 2) Cặp/cụm vợ chồng không ai có cha mẹ: ưu tiên người không phải dâu/rể làm gốc; vợ/chồng sẽ nhận cùng đời qua BFS.
+        $computed  = [];
+        $queue     = [];
+        $rootSeeds = [];
+
         foreach (array_keys($currentGen) as $pid) {
             if (!empty($parentsOf[$pid])) {
                 continue;
             }
-            $spouseHasParent = false;
-            foreach ($spousesOf[$pid] ?? [] as $sp) {
-                if (!empty($parentsOf[$sp])) {
-                    $spouseHasParent = true;
-                    break;
-                }
+            if (empty($spousesOf[$pid])) {
+                $rootSeeds[$pid] = true;
+                $computed[$pid]  = $startGen;
+                $queue[]         = $pid;
             }
-            if ($spouseHasParent && $isInLaw[$pid]) {
-                continue;
-            }
-            $base           = ($currentGen[$pid] !== null && $currentGen[$pid] >= 1) ? $currentGen[$pid] : 1;
-            $computed[$pid] = $base;
-            $queue[]        = $pid;
         }
 
-        $head = 0;
-        $maxSteps = count($currentGen) * 10 + 100;
+        foreach (array_keys($currentGen) as $pid) {
+            if (isset($rootSeeds[$pid]) || !empty($parentsOf[$pid]) || empty($spousesOf[$pid])) {
+                continue;
+            }
+            $anySpouseHasParent = false;
+            $anySpouseSeeded    = false;
+            foreach ($spousesOf[$pid] as $sp) {
+                if (!empty($parentsOf[$sp])) {
+                    $anySpouseHasParent = true;
+                    break;
+                }
+                if (isset($rootSeeds[$sp])) {
+                    $anySpouseSeeded = true;
+                }
+            }
+            if ($anySpouseHasParent || $anySpouseSeeded) {
+                continue;
+            }
+            // Nếu bản thân là dâu/rể nhưng còn có vợ/chồng không phải dâu/rể cũng chưa có cha mẹ -> để người kia làm gốc.
+            if ($isInLaw[$pid]) {
+                $hasBloodSpouse = false;
+                foreach ($spousesOf[$pid] as $sp) {
+                    if (!$isInLaw[$sp] && empty($parentsOf[$sp])) {
+                        $hasBloodSpouse = true;
+                        break;
+                    }
+                }
+                if ($hasBloodSpouse) {
+                    continue;
+                }
+            }
+            $rootSeeds[$pid] = true;
+            $computed[$pid]  = $startGen;
+            $queue[]         = $pid;
+        }
+
+        $head      = 0;
+        $maxSteps  = count($currentGen) * 10 + 100;
+        $maxGenCap = $startGen + count($currentGen) - 1;
         while ($head < count($queue) && $head < $maxSteps) {
             $curr = $queue[$head++];
             $g    = $computed[$curr];
 
             foreach ($spousesOf[$curr] ?? [] as $sp) {
-                if (!isset($computed[$sp])) {
+                if (!isset($computed[$sp]) || $g > $computed[$sp]) {
                     $computed[$sp] = $g;
                     $queue[]       = $sp;
                 }
             }
             foreach ($childrenOf[$curr] ?? [] as $child) {
                 $nextGen = $g + 1;
+                if ($nextGen > $maxGenCap) {
+                    continue;
+                }
                 if (!isset($computed[$child]) || $nextGen > $computed[$child]) {
                     $computed[$child] = $nextGen;
                     $queue[]          = $child;
+                }
+            }
+        }
+
+        // Lan truyền fallback cho vợ/chồng nếu chưa được gán
+        $changed = true;
+        while ($changed) {
+            $changed = false;
+            foreach (array_keys($currentGen) as $pid) {
+                if (isset($computed[$pid])) {
+                    continue;
+                }
+                foreach ($spousesOf[$pid] ?? [] as $sp) {
+                    if (isset($computed[$sp])) {
+                        $computed[$pid] = $computed[$sp];
+                        $changed        = true;
+                        break;
+                    }
                 }
             }
         }

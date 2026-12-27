@@ -28,6 +28,7 @@ final class GalleryAlbumRepository
 {
     public const DEFAULT_PAGE_SIZE = 24;
     public const MAX_PAGE_SIZE     = 48;
+    public const MAX_ALBUM_PERSONS = 50;
 
     public const STATUS_APPROVED = 'approved';
     public const STATUS_PENDING  = 'pending';
@@ -74,9 +75,10 @@ final class GalleryAlbumRepository
     ): array {
         global $wpdb;
 
-        $albumsTable = Schema::galleryAlbumsTable();
-        $galTable    = Schema::galleryTable();
-        $tagsTable   = Schema::galleryPersonsTable();
+        $albumsTable       = Schema::galleryAlbumsTable();
+        $galTable          = Schema::galleryTable();
+        $tagsTable         = Schema::galleryPersonsTable();
+        $albumPersonsTable = Schema::galleryAlbumPersonsTable();
 
         $page     = max(1, $page);
         $perPage  = max(1, min(self::MAX_PAGE_SIZE, $perPage));
@@ -86,25 +88,45 @@ final class GalleryAlbumRepository
         $status   = isset($filters['status']) && is_string($filters['status']) && $filters['status'] !== ''
             ? $filters['status']
             : self::STATUS_APPROVED;
-        $category = isset($filters['category']) && is_string($filters['category']) ? trim($filters['category']) : '';
-        $year     = isset($filters['year']) ? (int) $filters['year'] : 0;
-        $month    = isset($filters['month']) ? (int) $filters['month'] : 0;
+        $category     = isset($filters['category']) && is_string($filters['category']) ? trim($filters['category']) : '';
+        $search       = isset($filters['search']) && is_string($filters['search']) ? trim($filters['search']) : '';
+        $year         = isset($filters['year']) ? (int) $filters['year'] : 0;
+        $month        = isset($filters['month']) ? (int) $filters['month'] : 0;
+        $includeEmpty = $isAdmin && !empty($filters['include_empty']);
 
-        $where  = ['a.status = %s'];
-        $params = [$status];
+        // Người dùng không có quyền quản trị luôn chỉ xem album đã duyệt và có ảnh đã duyệt (R2).
+        if (!$isAdmin) {
+            $status = self::STATUS_APPROVED;
+        }
 
-        // Chỉ hiển thị album có ít nhất 1 ảnh cùng trạng thái (tránh album rỗng ngoài giao diện công khai)
-        if ($status === self::STATUS_APPROVED) {
-            $where[]  = "EXISTS (SELECT 1 FROM {$galTable} g WHERE g.album_id = a.id AND g.status = %s)";
-            $params[] = self::STATUS_APPROVED;
-        } elseif ($status === self::STATUS_PENDING) {
-            $where[]  = "EXISTS (SELECT 1 FROM {$galTable} g WHERE g.album_id = a.id AND g.status = %s)";
-            $params[] = self::STATUS_PENDING;
+        $where  = ['1=1'];
+        $params = [];
+
+        if ($status !== 'all') {
+            $where[]  = 'a.status = %s';
+            $params[] = $status;
+        }
+
+        // Chỉ hiển thị album có ít nhất 1 ảnh cùng trạng thái ngoài giao diện công khai
+        if (!$includeEmpty) {
+            if ($status === self::STATUS_APPROVED) {
+                $where[]  = "EXISTS (SELECT 1 FROM {$galTable} g WHERE g.album_id = a.id AND g.status = %s)";
+                $params[] = self::STATUS_APPROVED;
+            } elseif ($status === self::STATUS_PENDING) {
+                $where[]  = "EXISTS (SELECT 1 FROM {$galTable} g WHERE g.album_id = a.id AND g.status = %s)";
+                $params[] = self::STATUS_PENDING;
+            }
         }
 
         if ($category !== '') {
             $where[]  = 'a.category = %s';
             $params[] = $category;
+        }
+        if ($search !== '') {
+            $like     = '%' . $wpdb->esc_like($search) . '%';
+            $where[]  = '(a.title LIKE %s OR a.description LIKE %s)';
+            $params[] = $like;
+            $params[] = $like;
         }
         if ($year >= 1900 && $year <= 2100) {
             $where[]  = 'YEAR(COALESCE(a.event_date, DATE(a.created_at))) = %d';
@@ -115,16 +137,22 @@ final class GalleryAlbumRepository
             }
         }
         if ($memberId !== null && Validator::isUuid($memberId)) {
-            $where[]  = "EXISTS (SELECT 1 FROM {$galTable} gm INNER JOIN {$tagsTable} t ON t.gallery_item_id = gm.id WHERE gm.album_id = a.id AND gm.status = %s AND t.person_id = %s)";
-            $params[] = $status;
-            $params[] = $memberId;
+            if ($status === 'all') {
+                $where[]  = "(EXISTS (SELECT 1 FROM {$albumPersonsTable} ap WHERE ap.album_id = a.id AND ap.person_id = %s) OR EXISTS (SELECT 1 FROM {$galTable} gm INNER JOIN {$tagsTable} t ON t.gallery_item_id = gm.id WHERE gm.album_id = a.id AND t.person_id = %s))";
+                $params[] = $memberId;
+                $params[] = $memberId;
+            } else {
+                $where[]  = "(EXISTS (SELECT 1 FROM {$albumPersonsTable} ap WHERE ap.album_id = a.id AND ap.person_id = %s) OR EXISTS (SELECT 1 FROM {$galTable} gm INNER JOIN {$tagsTable} t ON t.gallery_item_id = gm.id WHERE gm.album_id = a.id AND gm.status = %s AND t.person_id = %s))";
+                $params[] = $memberId;
+                $params[] = $status;
+                $params[] = $memberId;
+            }
         }
 
         $whereSql = implode(' AND ', $where);
 
-        $total = (int) $wpdb->get_var(
-            $wpdb->prepare("SELECT COUNT(*) FROM {$albumsTable} a WHERE {$whereSql}", ...$params)
-        );
+        $countSql = "SELECT COUNT(*) FROM {$albumsTable} a WHERE {$whereSql}";
+        $total    = (int) ($params !== [] ? $wpdb->get_var($wpdb->prepare($countSql, ...$params)) : $wpdb->get_var($countSql));
 
         $rows = $wpdb->get_results(
             $wpdb->prepare(
@@ -139,8 +167,9 @@ final class GalleryAlbumRepository
             $rows = [];
         }
 
-        $albumIds  = array_map(static fn(array $r): string => (string) $r['id'], $rows);
-        $imagesMap = self::findImagesByAlbumIds($albumIds, $status === self::STATUS_APPROVED ? self::STATUS_APPROVED : $status);
+        $albumIds       = array_map(static fn(array $r): string => (string) $r['id'], $rows);
+        $imgStatusFilter = $status === 'all' ? null : ($status === self::STATUS_APPROVED ? self::STATUS_APPROVED : $status);
+        $imagesMap      = self::findImagesByAlbumIds($albumIds, $imgStatusFilter);
 
         $allPhotoIds = [];
         foreach ($imagesMap as $imgs) {
@@ -148,13 +177,14 @@ final class GalleryAlbumRepository
                 $allPhotoIds[] = (string) $im['id'];
             }
         }
-        $tagsMap = GalleryRepository::findTagsByItemIds($allPhotoIds);
+        $tagsMap         = GalleryRepository::findTagsByItemIds($allPhotoIds);
+        $albumPersonsMap = self::findPersonsSummaryByAlbumIds($albumIds);
 
         $items = [];
         foreach ($rows as $row) {
-            $aid   = (string) $row['id'];
-            $imgs  = $imagesMap[$aid] ?? [];
-            $items[] = self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin);
+            $aid     = (string) $row['id'];
+            $imgs    = $imagesMap[$aid] ?? [];
+            $items[] = self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin, $albumPersonsMap[$aid] ?? []);
         }
 
         $years = self::listAvailableYears($status);
@@ -192,10 +222,11 @@ final class GalleryAlbumRepository
         if ($approvedOnly && $imgs === []) {
             return null;
         }
-        $photoIds = array_map(static fn(array $im): string => (string) $im['id'], $imgs);
-        $tagsMap  = GalleryRepository::findTagsByItemIds($photoIds);
+        $photoIds        = array_map(static fn(array $im): string => (string) $im['id'], $imgs);
+        $tagsMap         = GalleryRepository::findTagsByItemIds($photoIds);
+        $albumPersonsMap = self::findPersonsSummaryByAlbumIds([$albumId]);
 
-        return self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin);
+        return self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin, $albumPersonsMap[$albumId] ?? []);
     }
 
     /**
@@ -332,12 +363,262 @@ final class GalleryAlbumRepository
         global $wpdb;
         $table  = Schema::galleryAlbumsTable();
         $before = self::findById($id);
+        self::deleteAlbumPersonsByAlbumId($id);
         $del    = $wpdb->delete($table, ['id' => $id], ['%s']);
         if ($del !== false && $del > 0) {
             AuditLog::record('gallery_album', $id, 'delete', $before, null, 'app');
             return true;
         }
         return false;
+    }
+
+    /**
+     * Thay thế danh sách thành viên gắn với album (kiểm tra tồn tại, tối đa 50 người).
+     *
+     * @param string[] $personIds
+     * @return string[]|WP_Error
+     */
+    public static function replaceAlbumPersons(string $albumId, array $personIds)
+    {
+        if (!Validator::isUuid($albumId)) {
+            return Validator::invalid('album_id', __('Mã album không hợp lệ.', 'laca'));
+        }
+
+        $cleanIds = [];
+        foreach ($personIds as $pid) {
+            if (!is_string($pid) || !Validator::isUuid($pid)) {
+                return Validator::invalid('person_ids', __('Mã thành viên gắn với album không hợp lệ.', 'laca'));
+            }
+            $cleanIds[] = $pid;
+        }
+        $cleanIds = array_values(array_unique($cleanIds));
+
+        if (count($cleanIds) > self::MAX_ALBUM_PERSONS) {
+            return Validator::invalid(
+                'person_ids',
+                sprintf(
+                    /* translators: %d: số người tối đa gắn vào 1 album */
+                    __('Mỗi album chỉ được gắn tối đa %d người.', 'laca'),
+                    self::MAX_ALBUM_PERSONS
+                )
+            );
+        }
+
+        global $wpdb;
+        if ($cleanIds !== []) {
+            $personsTable = Schema::personsTable();
+            $in           = implode(',', array_fill(0, count($cleanIds), '%s'));
+            $foundIds     = $wpdb->get_col(
+                $wpdb->prepare("SELECT id FROM {$personsTable} WHERE id IN ({$in})", ...$cleanIds)
+            );
+            $foundSet = is_array($foundIds) ? array_flip(array_map('strval', $foundIds)) : [];
+            foreach ($cleanIds as $pid) {
+                if (!isset($foundSet[$pid])) {
+                    return Validator::invalid('person_ids', __('Một hoặc nhiều thành viên gắn với album không tồn tại.', 'laca'));
+                }
+            }
+        }
+
+        $table = Schema::galleryAlbumPersonsTable();
+        $wpdb->delete($table, ['album_id' => $albumId], ['%s']);
+
+        foreach ($cleanIds as $pid) {
+            $ok = $wpdb->insert(
+                $table,
+                ['album_id' => $albumId, 'person_id' => $pid],
+                ['%s', '%s']
+            );
+            if ($ok === false) {
+                return new WP_Error('giapha_server', __('Không thể lưu danh sách người liên quan của album.', 'laca'), ['status' => 500]);
+            }
+        }
+
+        return $cleanIds;
+    }
+
+    public static function deleteAlbumPersonsByAlbumId(string $albumId): void
+    {
+        if (!Validator::isUuid($albumId)) {
+            return;
+        }
+        global $wpdb;
+        $table = Schema::galleryAlbumPersonsTable();
+        $wpdb->delete($table, ['album_id' => $albumId], ['%s']);
+    }
+
+    public static function deleteAlbumPersonsByPersonId(string $personId): void
+    {
+        if (!Validator::isUuid($personId)) {
+            return;
+        }
+        global $wpdb;
+        $table = Schema::galleryAlbumPersonsTable();
+        $wpdb->delete($table, ['person_id' => $personId], ['%s']);
+    }
+
+    /**
+     * Nạp danh sách người gắn với nhiều album bằng 1 truy vấn (0 N+1).
+     *
+     * @param string[] $albumIds
+     * @return array<string, array<int, array{id: string, full_name: string, generation: ?int}>>
+     */
+    public static function findPersonsSummaryByAlbumIds(array $albumIds): array
+    {
+        if ($albumIds === []) {
+            return [];
+        }
+        global $wpdb;
+        $linkTable    = Schema::galleryAlbumPersonsTable();
+        $personsTable = Schema::personsTable();
+        $in           = implode(',', array_fill(0, count($albumIds), '%s'));
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT ap.album_id, p.id, p.full_name, p.generation
+                 FROM {$linkTable} ap
+                 INNER JOIN {$personsTable} p ON p.id = ap.person_id
+                 WHERE ap.album_id IN ({$in})
+                 ORDER BY p.generation ASC, p.full_name ASC",
+                ...$albumIds
+            ),
+            ARRAY_A
+        );
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        $map = [];
+        foreach ($rows as $row) {
+            $aid         = (string) $row['album_id'];
+            $map[$aid][] = [
+                'id'         => (string) $row['id'],
+                'full_name'  => (string) $row['full_name'],
+                'generation' => $row['generation'] !== null ? (int) $row['generation'] : null,
+            ];
+        }
+        return $map;
+    }
+
+    /**
+     * Nạp bản tóm tắt album đã duyệt gắn với từng thành viên cho /snapshot (2 truy vấn, 0 N+1).
+     * Chỉ gồm album `approved` có ít nhất 1 ảnh `approved`. Tối đa 3 album mới nhất mỗi người.
+     *
+     * @return array<string, array{count: int, albums: array<int, array<string, mixed>>}>
+     */
+    public static function findSnapshotSummaryMap(int $signingUserId): array
+    {
+        global $wpdb;
+        $linkTable   = Schema::galleryAlbumPersonsTable();
+        $albumsTable = Schema::galleryAlbumsTable();
+        $galTable    = Schema::galleryTable();
+
+        $links = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT ap.person_id, a.id AS album_id, a.title, a.event_date, a.cover_id, a.created_at
+                 FROM {$linkTable} ap
+                 INNER JOIN {$albumsTable} a ON a.id = ap.album_id
+                 WHERE a.status = %s
+                 ORDER BY COALESCE(a.event_date, DATE(a.created_at)) DESC, a.created_at DESC",
+                self::STATUS_APPROVED
+            ),
+            ARRAY_A
+        );
+        if (!is_array($links) || $links === []) {
+            return [];
+        }
+
+        $albumIds = [];
+        foreach ($links as $row) {
+            $albumIds[(string) $row['album_id']] = true;
+        }
+        $uniqueAlbumIds = array_keys($albumIds);
+        $in             = implode(',', array_fill(0, count($uniqueAlbumIds), '%s'));
+
+        $imgRows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT id, album_id, storage_path, thumb_path, sort_order, created_at
+                 FROM {$galTable}
+                 WHERE album_id IN ({$in}) AND status = %s
+                 ORDER BY sort_order ASC, created_at ASC",
+                ...array_merge($uniqueAlbumIds, [self::STATUS_APPROVED])
+            ),
+            ARRAY_A
+        );
+        if (!is_array($imgRows) || $imgRows === []) {
+            return [];
+        }
+
+        $imagesByAlbum = [];
+        foreach ($imgRows as $im) {
+            $aid                   = (string) $im['album_id'];
+            $imagesByAlbum[$aid][] = $im;
+        }
+
+        $albumMeta = [];
+        foreach ($uniqueAlbumIds as $aid) {
+            $imgs = $imagesByAlbum[$aid] ?? [];
+            if ($imgs === []) {
+                continue;
+            }
+            $albumMeta[$aid] = [
+                'count' => count($imgs),
+                'imgs'  => $imgs,
+            ];
+        }
+
+        $signedCoverCache = [];
+        $resolveCover     = static function (string $aid, ?string $coverId) use (&$albumMeta, &$signedCoverCache, $signingUserId): ?string {
+            if (array_key_exists($aid, $signedCoverCache)) {
+                return $signedCoverCache[$aid];
+            }
+            $imgs = $albumMeta[$aid]['imgs'] ?? [];
+            if ($imgs === []) {
+                $signedCoverCache[$aid] = null;
+                return null;
+            }
+            $chosen = $imgs[0];
+            if ($coverId !== null && $coverId !== '') {
+                foreach ($imgs as $im) {
+                    if ((string) $im['id'] === $coverId) {
+                        $chosen = $im;
+                        break;
+                    }
+                }
+            }
+            $thumbPath              = isset($chosen['thumb_path']) && is_string($chosen['thumb_path']) && $chosen['thumb_path'] !== ''
+                ? $chosen['thumb_path']
+                : (isset($chosen['storage_path']) && is_string($chosen['storage_path']) ? $chosen['storage_path'] : null);
+            $signedCoverCache[$aid] = MediaStorage::signUrl($thumbPath, $signingUserId);
+            return $signedCoverCache[$aid];
+        };
+
+        $out = [];
+        foreach ($links as $row) {
+            $aid = (string) $row['album_id'];
+            if (!isset($albumMeta[$aid])) {
+                continue;
+            }
+            $pid = (string) $row['person_id'];
+            if (!isset($out[$pid])) {
+                $out[$pid] = [
+                    'count'  => 0,
+                    'albums' => [],
+                ];
+            }
+            $out[$pid]['count']++;
+            if (count($out[$pid]['albums']) < 3) {
+                $coverId                = isset($row['cover_id']) && is_string($row['cover_id']) ? $row['cover_id'] : null;
+                $out[$pid]['albums'][] = [
+                    'id'              => $aid,
+                    'title'           => (string) $row['title'],
+                    'event_date'      => isset($row['event_date']) && $row['event_date'] !== null ? (string) $row['event_date'] : null,
+                    'image_count'     => $albumMeta[$aid]['count'],
+                    'cover_thumb_url' => $resolveCover($aid, $coverId),
+                ];
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -409,17 +690,25 @@ final class GalleryAlbumRepository
         global $wpdb;
         $albums = Schema::galleryAlbumsTable();
         $gal    = Schema::galleryTable();
-        $cols   = $wpdb->get_col(
-            $wpdb->prepare(
+        if ($status === 'all' || $status === '') {
+            $cols = $wpdb->get_col(
                 "SELECT DISTINCT YEAR(COALESCE(a.event_date, DATE(a.created_at))) AS yr
                  FROM {$albums} a
-                 WHERE a.status = %s
-                   AND EXISTS (SELECT 1 FROM {$gal} g WHERE g.album_id = a.id AND g.status = %s)
-                 ORDER BY yr DESC",
-                $status,
-                $status
-            )
-        );
+                 ORDER BY yr DESC"
+            );
+        } else {
+            $cols = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT DISTINCT YEAR(COALESCE(a.event_date, DATE(a.created_at))) AS yr
+                     FROM {$albums} a
+                     WHERE a.status = %s
+                       AND EXISTS (SELECT 1 FROM {$gal} g WHERE g.album_id = a.id AND g.status = %s)
+                     ORDER BY yr DESC",
+                    $status,
+                    $status
+                )
+            );
+        }
         if (!is_array($cols)) {
             return [];
         }
@@ -429,9 +718,10 @@ final class GalleryAlbumRepository
     /**
      * Chuẩn hoá album + danh sách ảnh cho REST API (áp R2: chỉ trả submitter_* cho quản trị).
      *
-     * @param array<string, mixed>               $albumRow
-     * @param array<int, array<string, mixed>>   $imageRows
-     * @param array<string, string[]>            $tagsMap
+     * @param array<string, mixed>                                                      $albumRow
+     * @param array<int, array<string, mixed>>                                          $imageRows
+     * @param array<string, string[]>                                                   $tagsMap
+     * @param array<int, array{id: string, full_name: string, generation: ?int}>        $albumPersons
      * @return array<string, mixed>
      */
     public static function formatAlbumForApi(
@@ -439,7 +729,8 @@ final class GalleryAlbumRepository
         array $imageRows,
         array $tagsMap,
         int $signingUserId,
-        bool $includeAdminMeta = false
+        bool $includeAdminMeta = false,
+        array $albumPersons = []
     ): array {
         // Sắp xếp ảnh bìa lên đầu nếu cover_id có trong danh sách
         $coverId = isset($albumRow['cover_id']) && is_string($albumRow['cover_id']) ? $albumRow['cover_id'] : null;
@@ -460,6 +751,8 @@ final class GalleryAlbumRepository
             $images[] = GalleryRepository::formatForApi($img, $tagsMap[$imgId] ?? [], $signingUserId, $includeAdminMeta);
         }
 
+        $personIds = array_map(static fn(array $p): string => (string) $p['id'], $albumPersons);
+
         $out = [
             'id'          => (string) $albumRow['id'],
             'title'       => (string) $albumRow['title'],
@@ -467,6 +760,8 @@ final class GalleryAlbumRepository
             'category'    => isset($albumRow['category']) && $albumRow['category'] !== null ? (string) $albumRow['category'] : null,
             'event_date'  => isset($albumRow['event_date']) && $albumRow['event_date'] !== null ? (string) $albumRow['event_date'] : null,
             'cover_id'    => $coverId,
+            'person_ids'  => $personIds,
+            'persons'     => $albumPersons,
             'image_count' => count($images),
             'images'      => $images,
             'created_at'  => Validator::formatUtcIso(isset($albumRow['created_at']) ? (string) $albumRow['created_at'] : null) ?? '',

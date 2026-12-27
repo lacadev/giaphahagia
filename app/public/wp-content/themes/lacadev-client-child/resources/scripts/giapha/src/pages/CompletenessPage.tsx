@@ -1,0 +1,902 @@
+'use client'
+
+import { __, sprintf } from '@wordpress/i18n'
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  ClipboardList,
+  Edit3,
+  HeartHandshake,
+  RotateCcw,
+  X
+} from 'lucide-react'
+import Link from 'next/link'
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+import { useUser } from '@/components/UserProvider'
+import {
+  createRelationship,
+  deleteRelationship,
+  updatePerson
+} from '@/lib/api/endpoints'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import { getFilteredBranchPersonIds } from '@/utils/branchHelpers'
+import {
+  COMPLETENESS_ISSUE_ORDER,
+  type CompletenessIssue,
+  type CompletenessIssueType,
+  computeCompleteness,
+  getIssueGroupTitle,
+  isEffectivelyDeceased
+} from '@/utils/completeness'
+import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
+import { memberSearchCache } from '@/utils/memberSearchCache'
+
+interface InlineUndoState {
+  message: string
+  undo?: () => Promise<void>
+}
+
+export default function CompletenessPage() {
+  const { isGuest, settings } = useUser()
+  const {
+    persons,
+    relationships,
+    branches,
+    personBranches,
+    canEditPerson,
+    branchOfPerson,
+    loading,
+    refresh
+  } = useSnapshot()
+
+  const [selectedBranchId, setSelectedBranchId] = useState<string>('all')
+  const [selectedType, setSelectedType] = useState<
+    'all' | CompletenessIssueType
+  >('all')
+
+  // Inline editors state per issue id
+  const [motherPick, setMotherPick] = useState<Record<string, string>>({})
+  const [birthOrderPick, setBirthOrderPick] = useState<Record<string, string>>(
+    {}
+  )
+  const [birthYearPick, setBirthYearPick] = useState<Record<string, string>>({})
+  const [deathDateOpen, setDeathDateOpen] = useState<Record<string, boolean>>(
+    {}
+  )
+  const [deathLunarDay, setDeathLunarDay] = useState<Record<string, string>>({})
+  const [deathLunarMonth, setDeathLunarMonth] = useState<
+    Record<string, string>
+  >({})
+  const [busyIssueId, setBusyIssueId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const [undoToast, setUndoToast] = useState<InlineUndoState | null>(null)
+  const [undoBusy, setUndoBusy] = useState(false)
+  const undoTimerRef = useRef<number | null>(null)
+
+  const showUndo = (message: string, undo?: () => Promise<void>) => {
+    if (undoTimerRef.current !== null) {
+      window.clearTimeout(undoTimerRef.current)
+      undoTimerRef.current = null
+    }
+    setUndoToast({ message, undo })
+    undoTimerRef.current = window.setTimeout(() => {
+      setUndoToast(null)
+      undoTimerRef.current = null
+    }, 10000)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current !== null) {
+        window.clearTimeout(undoTimerRef.current)
+      }
+    }
+  }, [])
+
+  const hideLivingForGuest = Boolean(
+    isGuest && settings.privacy_hide_living_for_guests
+  )
+
+  const report = useMemo(
+    () =>
+      computeCompleteness(persons, relationships, {
+        lifeStatusCheckFromGeneration:
+          settings.life_status_check_from_generation ?? 13,
+        branches,
+        personBranches
+      }),
+    [
+      persons,
+      relationships,
+      settings.life_status_check_from_generation,
+      branches,
+      personBranches
+    ]
+  )
+
+  const allowedBranchPersonIds = useMemo(() => {
+    if (selectedBranchId === 'all') return null
+    return getFilteredBranchPersonIds(
+      selectedBranchId,
+      branches,
+      personBranches
+    )
+  }, [selectedBranchId, branches, personBranches])
+
+  const visibleIssues = useMemo(() => {
+    return report.issues.filter((issue) => {
+      if (hideLivingForGuest && !isEffectivelyDeceased(issue.person)) {
+        return false
+      }
+      if (
+        allowedBranchPersonIds &&
+        !allowedBranchPersonIds.has(issue.person.id)
+      ) {
+        return false
+      }
+      if (selectedType !== 'all' && issue.type !== selectedType) {
+        return false
+      }
+      return true
+    })
+  }, [report.issues, hideLivingForGuest, allowedBranchPersonIds, selectedType])
+
+  const groupedVisible = useMemo(() => {
+    const groups: Array<{
+      type: CompletenessIssueType
+      items: CompletenessIssue[]
+    }> = []
+    for (const type of COMPLETENESS_ISSUE_ORDER) {
+      const list = visibleIssues.filter((i) => i.type === type)
+      if (list.length > 0) {
+        groups.push({ type, items: list })
+      }
+    }
+    return groups
+  }, [visibleIssues])
+
+  const activeBranchScore = useMemo(() => {
+    if (selectedBranchId === 'all') return null
+    return (
+      report.branchScores.find((b) => b.branchId === selectedBranchId) ?? null
+    )
+  }, [selectedBranchId, report.branchScores])
+
+  const displayPercent = activeBranchScore
+    ? activeBranchScore.percent
+    : report.percent
+
+  const handleUndoClick = async () => {
+    if (!undoToast?.undo || undoBusy) return
+    setUndoBusy(true)
+    setActionError(null)
+    try {
+      await undoToast.undo()
+      memberSearchCache.clear()
+      await refresh()
+      setUndoToast(null)
+      showUndo(__('Đã hoàn tác thao tác vừa rồi.', 'laca'))
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : __('Không thể hoàn tác.', 'laca')
+      )
+    } finally {
+      setUndoBusy(false)
+    }
+  }
+
+  const handleAssignSecondParent = async (issue: CompletenessIssue) => {
+    const chosenId = (motherPick[issue.id] ?? '').trim()
+    if (!chosenId || busyIssueId) return
+    setBusyIssueId(issue.id)
+    setActionError(null)
+    try {
+      const created = await createRelationship({
+        type: 'biological_child',
+        person_a: chosenId,
+        person_b: issue.person.id
+      })
+      memberSearchCache.clear()
+      await refresh()
+      const spouseName =
+        issue.candidateSpouses?.find((s) => s.id === chosenId)?.full_name ?? ''
+      showUndo(
+        sprintf(
+          /* translators: 1: child name, 2: parent name */
+          __('Đã bổ sung quan hệ cha/mẹ cho %1$s (%2$s).', 'laca'),
+          issue.person.full_name,
+          spouseName
+        ),
+        async () => {
+          await deleteRelationship(created.id)
+        }
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể bổ sung quan hệ cha/mẹ.', 'laca')
+      )
+    } finally {
+      setBusyIssueId(null)
+    }
+  }
+
+  const handleSaveBirthOrder = async (issue: CompletenessIssue) => {
+    const raw = (birthOrderPick[issue.id] ?? '').trim()
+    const num = Number(raw)
+    if (!Number.isInteger(num) || num < 1 || num > 30 || busyIssueId) return
+    setBusyIssueId(issue.id)
+    setActionError(null)
+    const prevOrder = issue.person.birth_order
+    try {
+      await updatePerson(issue.person.id, { birth_order: num })
+      memberSearchCache.clear()
+      await refresh()
+      showUndo(
+        sprintf(
+          /* translators: 1: full name, 2: birth order */
+          __('Đã cập nhật thứ tự con %2$d cho %1$s.', 'laca'),
+          issue.person.full_name,
+          num
+        ),
+        async () => {
+          await updatePerson(issue.person.id, { birth_order: prevOrder })
+        }
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể lưu thứ tự con.', 'laca')
+      )
+    } finally {
+      setBusyIssueId(null)
+    }
+  }
+
+  const handleSaveBirthYear = async (issue: CompletenessIssue) => {
+    const raw = (birthYearPick[issue.id] ?? '').trim()
+    const year = Number(raw)
+    if (!Number.isInteger(year) || year < 1000 || year > 2100 || busyIssueId)
+      return
+    setBusyIssueId(issue.id)
+    setActionError(null)
+    const prevYear = issue.person.birth_year
+    try {
+      await updatePerson(issue.person.id, { birth_year: year })
+      memberSearchCache.clear()
+      await refresh()
+      showUndo(
+        sprintf(
+          /* translators: 1: full name, 2: birth year */
+          __('Đã cập nhật năm sinh %2$d cho %1$s.', 'laca'),
+          issue.person.full_name,
+          year
+        ),
+        async () => {
+          await updatePerson(issue.person.id, { birth_year: prevYear })
+        }
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể lưu năm sinh.', 'laca')
+      )
+    } finally {
+      setBusyIssueId(null)
+    }
+  }
+
+  const handleConfirmLifeStatus = async (
+    issue: CompletenessIssue,
+    deceased: boolean
+  ) => {
+    if (busyIssueId) return
+    setBusyIssueId(issue.id)
+    setActionError(null)
+    const prevDeceased = issue.person.is_deceased
+    const prevConfirmed = Boolean(issue.person.status_confirmed)
+    try {
+      await updatePerson(issue.person.id, {
+        is_deceased: deceased,
+        status_confirmed: true
+      })
+      memberSearchCache.clear()
+      await refresh()
+      showUndo(
+        deceased
+          ? sprintf(
+              /* translators: %s: person name */
+              __('Đã ghi nhận %s đã mất.', 'laca'),
+              issue.person.full_name
+            )
+          : sprintf(
+              /* translators: %s: person name */
+              __('Đã xác nhận %s còn sống.', 'laca'),
+              issue.person.full_name
+            ),
+        async () => {
+          await updatePerson(issue.person.id, {
+            is_deceased: prevDeceased,
+            status_confirmed: prevConfirmed
+          })
+        }
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể cập nhật trạng thái.', 'laca')
+      )
+    } finally {
+      setBusyIssueId(null)
+    }
+  }
+
+  const handleSaveDeathDate = async (issue: CompletenessIssue) => {
+    const d = Number((deathLunarDay[issue.id] ?? '').trim())
+    const m = Number((deathLunarMonth[issue.id] ?? '').trim())
+    if (
+      !Number.isInteger(d) ||
+      d < 1 ||
+      d > 30 ||
+      !Number.isInteger(m) ||
+      m < 1 ||
+      m > 12 ||
+      busyIssueId
+    ) {
+      return
+    }
+    setBusyIssueId(issue.id)
+    setActionError(null)
+    const prevDay = issue.person.death_lunar_day
+    const prevMonth = issue.person.death_lunar_month
+    try {
+      await updatePerson(issue.person.id, {
+        is_deceased: true,
+        status_confirmed: true,
+        death_lunar_day: d,
+        death_lunar_month: m
+      })
+      setDeathDateOpen((prev) => ({ ...prev, [issue.id]: false }))
+      memberSearchCache.clear()
+      await refresh()
+      showUndo(
+        sprintf(
+          /* translators: 1: person name, 2: day, 3: month */
+          __('Đã ghi ngày giỗ %2$d/%3$d âm lịch cho %1$s.', 'laca'),
+          issue.person.full_name,
+          d,
+          m
+        ),
+        async () => {
+          await updatePerson(issue.person.id, {
+            death_lunar_day: prevDay,
+            death_lunar_month: prevMonth
+          })
+        }
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể lưu ngày giỗ.', 'laca')
+      )
+    } finally {
+      setBusyIssueId(null)
+    }
+  }
+
+  return (
+    <main className='mx-auto flex w-full max-w-7xl flex-1 flex-col p-4 pb-24 sm:p-8 md:pb-10'>
+      <header className='mb-6'>
+        <h1 className='flex items-center gap-2.5 font-display text-2xl font-bold text-ink sm:text-3xl'>
+          <ClipboardList className='size-7 text-primary' aria-hidden='true' />
+          <span>{__('Thông tin còn thiếu', 'laca')}</span>
+        </h1>
+        <p className='mt-1.5 text-[15px] text-ink-muted'>
+          {__(
+            'Danh sách các mục cần bổ sung để gia phả dòng họ ngày càng đầy đủ và chính xác.',
+            'laca'
+          )}
+        </p>
+      </header>
+
+      {/* Thanh tiến độ tổng & theo từng chi */}
+      <section
+        className='vui-card mb-6 p-5'
+        data-testid='completeness-summary-card'>
+        <div className='flex flex-wrap items-baseline justify-between gap-2'>
+          <h2 className='font-display text-lg font-bold text-ink sm:text-xl'>
+            {activeBranchScore
+              ? sprintf(
+                  /* translators: 1: branch name, 2: percent */
+                  __('%1$s hoàn thiện %2$d%%', 'laca'),
+                  activeBranchScore.branchName,
+                  displayPercent
+                )
+              : sprintf(
+                  /* translators: %s: completion percentage with % sign */
+                  __('Gia phả hoàn thiện %s', 'laca'),
+                  `${displayPercent}%`
+                )}
+          </h2>
+          <span className='text-[15px] font-medium text-ink-muted'>
+            {sprintf(
+              /* translators: %d: number of visible missing items */
+              __('%d mục cần bổ sung', 'laca'),
+              visibleIssues.length
+            )}
+          </span>
+        </div>
+
+        <div
+          className='mt-3 h-3 w-full overflow-hidden rounded-full bg-surface'
+          role='progressbar'
+          aria-valuenow={displayPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}>
+          <div
+            className='h-full rounded-full bg-primary transition-all duration-300'
+            style={{ width: `${Math.min(100, Math.max(0, displayPercent))}%` }}
+          />
+        </div>
+
+        {/* Bộ lọc theo chi */}
+        {report.branchScores.length > 0 && (
+          <div className='mt-4 flex flex-wrap gap-2'>
+            <button
+              type='button'
+              onClick={() => setSelectedBranchId('all')}
+              className='vui-btn min-h-11 text-sm'
+              data-variant={
+                selectedBranchId === 'all' ? 'primary' : 'secondary'
+              }>
+              {sprintf(
+                /* translators: %s: overall percent with % sign */
+                __('Toàn dòng họ (%s)', 'laca'),
+                `${report.percent}%`
+              )}
+            </button>
+            {report.branchScores.map((bs) => (
+              <button
+                key={bs.branchId}
+                type='button'
+                onClick={() => setSelectedBranchId(bs.branchId)}
+                className='vui-btn min-h-11 text-sm'
+                data-variant={
+                  selectedBranchId === bs.branchId ? 'primary' : 'secondary'
+                }>
+                <span>{bs.branchName}</span>
+                <span className='rounded-full bg-canvas/80 px-2 py-0.5 text-xs font-semibold text-ink'>
+                  {bs.percent}%
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {hideLivingForGuest && (
+        <div className='mb-5 rounded-xl border border-line bg-raised px-4 py-3 text-sm text-ink-muted'>
+          {__(
+            'Một số mục thuộc thành viên còn sống đang được ẩn đối với khách. Đăng nhập để xem đầy đủ.',
+            'laca'
+          )}
+        </div>
+      )}
+
+      {/* Bộ lọc theo loại thiếu */}
+      <div className='mb-6 flex flex-wrap gap-2'>
+        <button
+          type='button'
+          onClick={() => setSelectedType('all')}
+          className='vui-btn min-h-11 text-sm'
+          data-variant={selectedType === 'all' ? 'primary' : 'secondary'}>
+          {__('Tất cả loại thiếu', 'laca')}
+        </button>
+        {COMPLETENESS_ISSUE_ORDER.map((tKey) => {
+          const count = report.issuesByType[tKey].filter((issue) => {
+            if (hideLivingForGuest && !isEffectivelyDeceased(issue.person))
+              return false
+            if (
+              allowedBranchPersonIds &&
+              !allowedBranchPersonIds.has(issue.person.id)
+            )
+              return false
+            return true
+          }).length
+          if (count === 0) return null
+          return (
+            <button
+              key={tKey}
+              type='button'
+              onClick={() => setSelectedType(tKey)}
+              className='vui-btn min-h-11 text-sm'
+              data-variant={selectedType === tKey ? 'primary' : 'secondary'}>
+              {getIssueGroupTitle(tKey)} ({count})
+            </button>
+          )
+        })}
+      </div>
+
+      {actionError && (
+        <div
+          role='alert'
+          className='mb-5 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger'>
+          <AlertCircle className='size-4 shrink-0' aria-hidden='true' />
+          <span>{actionError}</span>
+        </div>
+      )}
+
+      {loading && persons.length === 0 ? (
+        <div className='vui-card p-8 text-center text-[15px] text-ink-muted'>
+          {__('Đang phân tích dữ liệu gia phả…', 'laca')}
+        </div>
+      ) : groupedVisible.length === 0 ? (
+        <div className='vui-card flex flex-col items-center justify-center p-10 text-center'>
+          <CheckCircle2
+            className='mb-3 size-12 text-success'
+            aria-hidden='true'
+          />
+          <h2 className='font-display text-lg font-semibold text-ink'>
+            {__('Không có mục nào còn thiếu trong phạm vi đang chọn', 'laca')}
+          </h2>
+          <p className='mt-1 text-[15px] text-ink-muted'>
+            {__('Thông tin gia phả ở nhóm này đã rất đầy đủ.', 'laca')}
+          </p>
+        </div>
+      ) : (
+        <div className='space-y-6'>
+          {groupedVisible.map(({ type, items }) => (
+            <section
+              key={type}
+              data-testid={`completeness-group-${type}`}
+              className='vui-card overflow-hidden'>
+              <div className='flex items-center justify-between border-b border-line bg-surface/50 px-5 py-3.5'>
+                <h2 className='font-display text-base font-bold text-ink sm:text-lg'>
+                  {getIssueGroupTitle(type)}
+                </h2>
+                <span className='gp-badge gp-badge--warn'>{items.length}</span>
+              </div>
+
+              <ul className='divide-y divide-line'>
+                {items.map((issue) => {
+                  const editable = canEditPerson(issue.person.id)
+                  const branch = branchOfPerson(issue.person.id)
+                  const isBusy = busyIssueId === issue.id
+                  const orderVal = birthOrderPick[issue.id] ?? ''
+                  const orderHint = formatBirthOrderHint(
+                    orderVal ? Number(orderVal) : null
+                  )
+                  const suggestHref = `/dashboard/dong-gop?edit=${encodeURIComponent(
+                    issue.person.id
+                  )}&field=${encodeURIComponent(issue.type)}`
+
+                  return (
+                    <li
+                      key={issue.id}
+                      data-testid={`completeness-row-${issue.type}-${issue.person.id}`}
+                      className='flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between'>
+                      <div className='min-w-0 flex-1'>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          <Link
+                            href={`/dashboard/members/${encodeURIComponent(
+                              issue.person.id
+                            )}`}
+                            className='text-[16px] font-semibold text-ink hover:text-primary hover:underline'>
+                            {issue.person.full_name}
+                          </Link>
+                          {issue.person.generation != null && (
+                            <span className='rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-muted'>
+                              {sprintf(
+                                /* translators: %d: generation number */
+                                __('Đời %d', 'laca'),
+                                issue.person.generation
+                              )}
+                            </span>
+                          )}
+                          {branch && (
+                            <span className='rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary'>
+                              {branch.name}
+                            </span>
+                          )}
+                        </div>
+                        {issue.lineagePath && (
+                          <p className='mt-0.5 text-sm text-ink-muted'>
+                            {issue.lineagePath}
+                          </p>
+                        )}
+                        <p className='mt-1 text-[15px] text-ink'>
+                          {issue.description}
+                        </p>
+                      </div>
+
+                      {/* Khu vực hành động: sửa ngay tại dòng cho người có quyền, hoặc nút Đề xuất cho khách */}
+                      <div className='flex flex-wrap items-center gap-2 lg:justify-end'>
+                        {!editable ? (
+                          <Link
+                            href={suggestHref}
+                            data-testid={`suggest-fix-${issue.type}-${issue.person.id}`}
+                            className='vui-btn min-h-11 text-sm'
+                            data-variant='secondary'>
+                            <HeartHandshake
+                              className='size-4'
+                              aria-hidden='true'
+                            />
+                            <span>
+                              {__('Tôi biết, đề xuất bổ sung', 'laca')}
+                            </span>
+                          </Link>
+                        ) : issue.type === 'missing_second_parent' &&
+                          issue.candidateSpouses &&
+                          issue.candidateSpouses.length > 0 ? (
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <select
+                              aria-label={__('Chọn mẹ / cha', 'laca')}
+                              data-testid={`inline-mother-select-${issue.person.id}`}
+                              value={motherPick[issue.id] ?? ''}
+                              onChange={(e) =>
+                                setMotherPick((prev) => ({
+                                  ...prev,
+                                  [issue.id]: e.target.value
+                                }))
+                              }
+                              className='vui-input min-h-11 text-[15px]'>
+                              <option value=''>
+                                {issue.missingParentRole === 'mother'
+                                  ? __('— Chọn bà —', 'laca')
+                                  : issue.missingParentRole === 'father'
+                                  ? __('— Chọn ông —', 'laca')
+                                  : __('— Chọn cha / mẹ —', 'laca')}
+                              </option>
+                              {issue.candidateSpouses.map((sp) => (
+                                <option key={sp.id} value={sp.id}>
+                                  {sp.full_name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type='button'
+                              disabled={isBusy || !motherPick[issue.id]}
+                              onClick={() =>
+                                void handleAssignSecondParent(issue)
+                              }
+                              data-testid={`inline-save-mother-${issue.person.id}`}
+                              className='vui-btn min-h-11 text-sm'
+                              data-variant='primary'>
+                              <Check className='size-4' aria-hidden='true' />
+                              <span>
+                                {isBusy
+                                  ? __('Đang lưu…', 'laca')
+                                  : issue.missingParentRole === 'mother'
+                                  ? __('Chọn mẹ này', 'laca')
+                                  : __('Lưu', 'laca')}
+                              </span>
+                            </button>
+                          </div>
+                        ) : issue.type === 'missing_birth_order' ? (
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <input
+                              type='number'
+                              min={1}
+                              max={30}
+                              placeholder={__('Thứ tự (1, 2…)', 'laca')}
+                              value={orderVal}
+                              onChange={(e) =>
+                                setBirthOrderPick((prev) => ({
+                                  ...prev,
+                                  [issue.id]: e.target.value
+                                }))
+                              }
+                              className='vui-input min-h-11 w-32 text-[15px]'
+                            />
+                            {orderHint && (
+                              <span className='text-sm font-medium text-primary'>
+                                {orderHint}
+                              </span>
+                            )}
+                            <button
+                              type='button'
+                              disabled={isBusy || !orderVal}
+                              onClick={() => void handleSaveBirthOrder(issue)}
+                              className='vui-btn min-h-11 text-sm'
+                              data-variant='primary'>
+                              {__('Lưu', 'laca')}
+                            </button>
+                          </div>
+                        ) : issue.type === 'unconfirmed_life_status' ||
+                          issue.type === 'suspect_over_105' ? (
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <button
+                              type='button'
+                              disabled={isBusy}
+                              onClick={() =>
+                                void handleConfirmLifeStatus(issue, false)
+                              }
+                              className='vui-btn min-h-11 text-sm'
+                              data-variant='secondary'>
+                              {__('Xác nhận còn sống', 'laca')}
+                            </button>
+                            <button
+                              type='button'
+                              disabled={isBusy}
+                              onClick={() =>
+                                void handleConfirmLifeStatus(issue, true)
+                              }
+                              className='vui-btn min-h-11 text-sm'
+                              data-variant='primary'>
+                              {__('Đã mất', 'laca')}
+                            </button>
+                          </div>
+                        ) : issue.type === 'deceased_missing_death_date' ? (
+                          deathDateOpen[issue.id] ? (
+                            <div className='flex flex-wrap items-center gap-2'>
+                              <input
+                                type='number'
+                                min={1}
+                                max={30}
+                                placeholder={__('Ngày ÂL', 'laca')}
+                                value={deathLunarDay[issue.id] ?? ''}
+                                onChange={(e) =>
+                                  setDeathLunarDay((prev) => ({
+                                    ...prev,
+                                    [issue.id]: e.target.value
+                                  }))
+                                }
+                                className='vui-input min-h-11 w-24 text-[15px]'
+                              />
+                              <input
+                                type='number'
+                                min={1}
+                                max={12}
+                                placeholder={__('Tháng ÂL', 'laca')}
+                                value={deathLunarMonth[issue.id] ?? ''}
+                                onChange={(e) =>
+                                  setDeathLunarMonth((prev) => ({
+                                    ...prev,
+                                    [issue.id]: e.target.value
+                                  }))
+                                }
+                                className='vui-input min-h-11 w-24 text-[15px]'
+                              />
+                              <button
+                                type='button'
+                                disabled={isBusy}
+                                onClick={() => void handleSaveDeathDate(issue)}
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='primary'>
+                                {__('Lưu ngày giỗ', 'laca')}
+                              </button>
+                              <button
+                                type='button'
+                                onClick={() =>
+                                  setDeathDateOpen((prev) => ({
+                                    ...prev,
+                                    [issue.id]: false
+                                  }))
+                                }
+                                className='vui-btn min-h-11'
+                                data-variant='quiet'
+                                data-icon>
+                                <X className='size-4' aria-hidden='true' />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className='flex items-center gap-2'>
+                              <button
+                                type='button'
+                                onClick={() =>
+                                  setDeathDateOpen((prev) => ({
+                                    ...prev,
+                                    [issue.id]: true
+                                  }))
+                                }
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='primary'>
+                                {__('Nhập ngày giỗ', 'laca')}
+                              </button>
+                              <Link
+                                href={`/dashboard/members/${encodeURIComponent(
+                                  issue.person.id
+                                )}/edit`}
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='secondary'>
+                                <Edit3 className='size-4' aria-hidden='true' />
+                                <span>{__('Sửa đủ', 'laca')}</span>
+                              </Link>
+                            </div>
+                          )
+                        ) : issue.type === 'missing_birth_year' ? (
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <input
+                              type='number'
+                              min={1500}
+                              max={2030}
+                              placeholder={__('Năm sinh', 'laca')}
+                              value={birthYearPick[issue.id] ?? ''}
+                              onChange={(e) =>
+                                setBirthYearPick((prev) => ({
+                                  ...prev,
+                                  [issue.id]: e.target.value
+                                }))
+                              }
+                              className='vui-input min-h-11 w-28 text-[15px]'
+                            />
+                            <button
+                              type='button'
+                              disabled={isBusy || !birthYearPick[issue.id]}
+                              onClick={() => void handleSaveBirthYear(issue)}
+                              className='vui-btn min-h-11 text-sm'
+                              data-variant='primary'>
+                              {__('Lưu', 'laca')}
+                            </button>
+                          </div>
+                        ) : (
+                          <Link
+                            href={`/dashboard/members/${encodeURIComponent(
+                              issue.person.id
+                            )}`}
+                            className='vui-btn min-h-11 text-sm'
+                            data-variant='secondary'>
+                            <Edit3 className='size-4' aria-hidden='true' />
+                            <span>{__('Mở trang chi tiết', 'laca')}</span>
+                          </Link>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {/* Toast hoàn tác riêng cho trang Thông tin còn thiếu */}
+      {undoToast && (
+        <div
+          role='status'
+          aria-live='polite'
+          data-testid='completeness-undo-toast'
+          className='fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-60 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-line-strong bg-raised px-4 py-3 text-sm text-ink shadow-xl md:inset-x-auto md:bottom-6 md:left-6 md:mx-0 md:w-96'>
+          <span className='min-w-0 flex-1 font-medium'>
+            {undoToast.message}
+          </span>
+          {undoToast.undo && (
+            <button
+              type='button'
+              disabled={undoBusy}
+              onClick={() => void handleUndoClick()}
+              data-testid='completeness-undo-btn'
+              className='vui-btn shrink-0'
+              data-variant='primary'
+              data-size='sm'>
+              <RotateCcw className='size-3.5' aria-hidden='true' />
+              <span>
+                {undoBusy
+                  ? __('Đang hoàn tác…', 'laca')
+                  : __('Hoàn tác', 'laca')}
+              </span>
+            </button>
+          )}
+          <button
+            type='button'
+            onClick={() => setUndoToast(null)}
+            aria-label={__('Đóng thông báo', 'laca')}
+            className='vui-btn shrink-0'
+            data-variant='quiet'
+            data-size='sm'
+            data-icon>
+            <X className='size-4' aria-hidden='true' />
+          </button>
+        </div>
+      )}
+    </main>
+  )
+}

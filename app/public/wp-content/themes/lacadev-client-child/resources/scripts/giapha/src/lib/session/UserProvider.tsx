@@ -29,6 +29,9 @@ export interface DerivedUserSession {
   user: AppUser | null
   profile: Profile | null
   caps: string[]
+  editableBranchIds: string[]
+  isBranchManager: boolean
+  canReviewSubmissions: boolean
   status: AccountStatusType | null
   lockedAt: string | null
   settings: FamilySettingsData
@@ -52,7 +55,19 @@ export interface UserState extends DerivedUserSession {
 
 const DEFAULT_SETTINGS: FamilySettingsData = {
   introduction: '',
-  kinship_terms: {}
+  kinship_terms: {},
+  generation_start: 1
+}
+
+let cachedGenerationStart = 1
+
+export function getGenerationStart(): number {
+  return cachedGenerationStart
+}
+
+export function setGenerationStartCache(start: number | undefined): void {
+  const n = Math.trunc(Number(start ?? 1))
+  cachedGenerationStart = Number.isFinite(n) && n >= 1 && n <= 99 ? n : 1
 }
 
 const UserContext = createContext<UserState | undefined>(undefined)
@@ -89,6 +104,9 @@ export function deriveUserSession(
       user: null,
       profile: null,
       caps: [],
+      editableBranchIds: [],
+      isBranchManager: false,
+      canReviewSubmissions: false,
       status: null,
       lockedAt: null,
       settings: data?.settings || DEFAULT_SETTINGS,
@@ -108,11 +126,17 @@ export function deriveUserSession(
   const isActive = data.user.status === 'active'
   const isAdmin = isActive && profile.role === 'admin'
   const isEditor = isActive && (profile.role === 'editor' || isAdmin)
+  const editableBranchIds = isActive ? data.user.editable_branch_ids ?? [] : []
+  const isBranchManager = isActive && !isEditor && editableBranchIds.length > 0
+  const canReviewSubmissions = isAdmin || isBranchManager
 
   return {
     user: toAppUser(data.user),
     profile,
     caps: isActive ? data.user.caps : [],
+    editableBranchIds,
+    isBranchManager,
+    canReviewSubmissions,
     status: data.user.status,
     lockedAt: data.user.locked_at,
     settings: data.settings || DEFAULT_SETTINGS,
@@ -138,6 +162,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     try {
       setError(null)
       const data = await fetchBootstrap()
+      setGenerationStartCache(data.settings?.generation_start)
       setBootstrap(data)
       // R4: Khi chuyển đổi tài khoản (hoặc đăng nhập/đăng xuất), xoá cache SW để tránh lẫn dữ liệu giữa phiên.
       try {

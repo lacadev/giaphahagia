@@ -33,7 +33,25 @@ export function useMemberListView(): MemberListViewState {
       startKinship: () => {},
       pickKinshipTarget: () => {},
       stopKinship: () => {},
-      activatePerson: () => {}
+      activatePerson: () => {},
+      quickEditMode: false,
+      setQuickEditMode: () => {},
+      quickActionMenu: null,
+      openQuickActionMenu: () => {},
+      closeQuickActionMenu: () => {},
+      quickAddModal: null,
+      openQuickAdd: () => {},
+      closeQuickAdd: () => {},
+      quickDeceasedPerson: null,
+      openQuickDeceased: () => {},
+      closeQuickDeceased: () => {},
+      highlightedPersonId: null,
+      highlightPerson: () => {},
+      focusRequest: null,
+      focusPersonOnCanvas: () => {},
+      undoToast: null,
+      showUndoToast: () => {},
+      dismissUndoToast: () => {}
     }
   }
   return context

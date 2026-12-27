@@ -32,8 +32,14 @@ export function pickDefaultRootId(
   )
   const roots = persons.filter((p) => !childIds.has(p.id))
   const blood = roots.filter((p) => !p.is_in_law)
+  const bloodGens = blood
+    .map((p) => p.generation)
+    .filter((g): g is number => typeof g === 'number')
+  const minBloodGen = bloodGens.length > 0 ? Math.min(...bloodGens) : null
   const pick =
-    earliest(blood.filter((p) => p.generation === 1)) ??
+    (minBloodGen != null
+      ? earliest(blood.filter((p) => p.generation === minBloodGen))
+      : undefined) ??
     earliest(blood) ??
     earliest(roots)
   return pick?.id ?? persons[0]?.id

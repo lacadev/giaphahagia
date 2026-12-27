@@ -1,3 +1,4 @@
+import { getGenerationStart } from '@/lib/session/UserProvider'
 import type { Person, Relationship } from '@/types'
 import {
   applyGenerationUpdates,
@@ -17,9 +18,10 @@ export interface PersonGenerationDiff {
  */
 export function computeGenerationUpdates(
   persons: Person[],
-  relationships: Relationship[]
+  relationships: Relationship[],
+  generationStart = getGenerationStart()
 ): PersonGenerationDiff[] {
-  const genMap = computeGenerations(persons, relationships)
+  const genMap = computeGenerations(persons, relationships, generationStart)
   const updates: PersonGenerationDiff[] = []
 
   for (const person of persons) {
@@ -38,9 +40,14 @@ export function computeGenerationUpdates(
  */
 export async function syncGenerations(
   persons: Person[],
-  relationships: Relationship[]
+  relationships: Relationship[],
+  generationStart = getGenerationStart()
 ): Promise<ApplyGenerationUpdatesResult> {
-  const updates = computeGenerationUpdates(persons, relationships)
+  const updates = computeGenerationUpdates(
+    persons,
+    relationships,
+    generationStart
+  )
   if (updates.length === 0) {
     return { ok: true, count: 0, legacy: false }
   }
@@ -49,13 +56,14 @@ export async function syncGenerations(
 
 /**
  * Dự đoán "Đời thứ" của một thành viên đang nhập trên form thêm mới từ danh sách
- * quan hệ dự kiến (trả về 1 khi chưa nối quan hệ nào).
+ * quan hệ dự kiến (trả về `generationStart` khi chưa nối quan hệ nào).
  */
 export function predictNewMemberGeneration(
   draftPerson: Pick<Person, 'id' | 'gender' | 'is_in_law'>,
   draftRelationships: Pick<Relationship, 'person_a' | 'person_b' | 'type'>[],
   persons: Person[],
-  relationships: Relationship[]
+  relationships: Relationship[],
+  generationStart = getGenerationStart()
 ): number {
   const tempPerson = {
     id: draftPerson.id,
@@ -92,7 +100,8 @@ export function predictNewMemberGeneration(
 
   const genMap = computeGenerations(
     [...persons, tempPerson],
-    [...relationships, ...tempRels]
+    [...relationships, ...tempRels],
+    generationStart
   )
-  return genMap.get(draftPerson.id) ?? 1
+  return genMap.get(draftPerson.id) ?? generationStart
 }

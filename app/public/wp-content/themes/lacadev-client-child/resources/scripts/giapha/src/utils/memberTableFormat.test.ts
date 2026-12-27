@@ -189,7 +189,7 @@ describe('memberTableFormat', () => {
     expect(formatLifeSpan(makePerson('x'), t)).toBe('Chưa rõ năm sinh')
   })
 
-  it('formats Cha mẹ / vợ chồng column across parents, spouses, root, and unlinked', () => {
+  it('formats Cha mẹ / vợ chồng column across parents, spouses, root, and unlinked with full names (GP-10 A)', () => {
     expect(
       formatFamilyRelationSummary(
         truong,
@@ -200,7 +200,7 @@ describe('memberTableFormat', () => {
         personMap,
         t
       )
-    ).toBe('Con cụ Văn Tổ & cụ Thị Hiền')
+    ).toBe('Con cụ Hà Văn Tổ & cụ Nguyễn Thị Hiền')
 
     expect(
       formatFamilyRelationSummary(
@@ -212,7 +212,7 @@ describe('memberTableFormat', () => {
         personMap,
         t
       )
-    ).toBe('Vợ cả cụ Văn Tổ')
+    ).toBe('Vợ cả cụ Hà Văn Tổ')
 
     expect(
       formatFamilyRelationSummary(
@@ -224,7 +224,7 @@ describe('memberTableFormat', () => {
         personMap,
         t
       )
-    ).toBe('Chồng bà Thị Mai')
+    ).toBe('Chồng bà Hà Thị Mai')
 
     expect(
       formatFamilyRelationSummary(
@@ -251,13 +251,83 @@ describe('memberTableFormat', () => {
     ).toBe('Chưa nối')
   })
 
-  it('formats Vai trong họ badge for first child, nth child, wife rank, and son-in-law', () => {
+  it('uses full names for 3-word and 2-word Vietnamese names (GP-10 A)', () => {
+    const hanh = makePerson('hanh', {
+      full_name: 'Hà Văn Hanh',
+      gender: 'male',
+      generation: 12
+    })
+    const khai = makePerson('khai', {
+      full_name: 'Đoàn Thị Khái',
+      gender: 'female',
+      is_in_law: true,
+      generation: 12
+    })
+    const hoi = makePerson('hoi', {
+      full_name: 'Hà Văn Hợi',
+      gender: 'male',
+      generation: 13
+    })
+    const tien = makePerson('tien', {
+      full_name: 'Nguyễn Thị Tiến',
+      gender: 'female',
+      is_in_law: true,
+      generation: 13
+    })
+    const hoa = makePerson('hoa', {
+      full_name: 'Hà Hòa',
+      gender: 'male',
+      generation: 14
+    })
+    const hai = makePerson('hai', {
+      full_name: 'Hà Công Hải',
+      gender: 'male',
+      generation: 15
+    })
+    const pMap = new Map(
+      [hanh, khai, hoi, tien, hoa, hai].map((p) => [p.id, p])
+    )
+    const pOf = new Map<string, string[]>([
+      ['hoi', ['hanh', 'khai']],
+      ['hai', ['hoa']]
+    ])
+    const sOf = new Map<string, string[]>([
+      ['khai', ['hanh']],
+      ['hanh', ['khai']],
+      ['tien', ['hoi']],
+      ['hoi', ['tien']]
+    ])
+    const cOf = new Map<string, string[]>([
+      ['hanh', ['hoi']],
+      ['khai', ['hoi']],
+      ['hoa', ['hai']]
+    ])
+    const rList: Relationship[] = [
+      makeRel('m1', 'hanh', 'khai', 'marriage'),
+      makeRel('m2', 'hoi', 'tien', 'marriage', 'Vợ cả')
+    ]
+
+    expect(
+      formatFamilyRelationSummary(hoi, pOf, sOf, cOf, rList, pMap, t)
+    ).toBe('Con ông Hà Văn Hanh & bà Đoàn Thị Khái')
+    expect(
+      formatFamilyRelationSummary(khai, pOf, sOf, cOf, rList, pMap, t)
+    ).toBe('Vợ ông Hà Văn Hanh')
+    expect(
+      formatFamilyRelationSummary(tien, pOf, sOf, cOf, rList, pMap, t)
+    ).toBe('Vợ cả ông Hà Văn Hợi')
+    expect(
+      formatFamilyRelationSummary(hai, pOf, sOf, cOf, rList, pMap, t)
+    ).toBe('Con ông Hà Hòa')
+  })
+
+  it('formats Vai trong họ badge using Central Vietnamese household ranks (GP-10 G)', () => {
     expect(formatFamilyRoleBadge(truong, spousesOf, rels, t)).toEqual({
-      label: 'Con trưởng',
+      label: 'Thứ Hai (con đầu)',
       tone: 'gen'
     })
     expect(formatFamilyRoleBadge(mai, spousesOf, rels, t)).toEqual({
-      label: 'Con thứ 2',
+      label: 'Thứ Ba',
       tone: 'gen'
     })
     expect(formatFamilyRoleBadge(thiHien, spousesOf, rels, t)).toEqual({

@@ -2,9 +2,24 @@ import { apiFetch, apiFetchWithMeta } from '@/lib/api/client'
 import { getAppConfig } from '@/lib/config'
 import type {
   AccountStatusType,
+  AlbumLinkedPerson,
   AuditLogEntry,
   BackupItem,
+  BranchItem,
+  DocumentItem,
+  DocumentKind,
+  DocumentPageItem,
+  DocumentVisibility,
+  DvhcNewWardResolved,
+  DvhcOldDistrict,
+  DvhcOldWardResolved,
+  DvhcSyncStatus,
+  DvhcUnit,
   Person,
+  PersonAlbumSummary,
+  PersonSourceField,
+  PersonSourceItem,
+  PersonSourceSummary,
   Relationship,
   SubmissionItem,
   UserRole
@@ -16,6 +31,7 @@ export interface BootstrapUser {
   display_name: string
   role: UserRole
   caps: string[]
+  editable_branch_ids?: string[]
   status: AccountStatusType
   locked_at: string | null
 }
@@ -25,11 +41,15 @@ export interface FamilySettingsData {
   kinship_terms: Record<string, string>
   gallery_categories?: string[]
   privacy_hide_living_for_guests?: boolean
+  generation_start?: number
   gallery_pending_ttl_days?: number
   submission_pending_ttl_days?: number
   audit_retention_days?: number
   rate_limit_submissions_per_hour?: number
   rate_limit_photos_per_day?: number
+  life_status_check_from_generation?: number
+  longevity_milestones?: number[]
+  longevity_senior_age?: number
 }
 
 export interface PendingCountsData {
@@ -51,6 +71,10 @@ export interface BootstrapResponse {
 export interface SnapshotResponse {
   persons: Person[]
   relationships: Relationship[]
+  branches?: BranchItem[]
+  person_branches?: Record<string, string>
+  person_sources?: Record<string, PersonSourceSummary>
+  person_albums?: Record<string, PersonAlbumSummary>
   version: string
 }
 
@@ -90,6 +114,33 @@ export function createPerson(
   payload: Record<string, unknown>
 ): Promise<Person> {
   return apiFetch<Person>('persons', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export type QuickAddRelationKind = 'child' | 'spouse' | 'parent' | 'sibling'
+
+export interface QuickAddPayload {
+  person: Record<string, unknown>
+  relation: {
+    kind: QuickAddRelationKind
+    anchor_id: string
+    other_parent_id?: string | null
+    spouse_order?: string | null
+  }
+}
+
+export interface QuickAddResponse {
+  person: Person
+  relationships: Relationship[]
+  relationship_ids: string[]
+}
+
+export function quickAddPerson(
+  payload: QuickAddPayload
+): Promise<QuickAddResponse> {
+  return apiFetch<QuickAddResponse>('persons/quick-add', {
     method: 'POST',
     body: JSON.stringify(payload)
   })
@@ -326,6 +377,8 @@ export interface GalleryAlbumApiItem {
   category: string | null
   event_date: string | null
   cover_id: string | null
+  person_ids?: string[]
+  persons?: AlbumLinkedPerson[]
   image_count: number
   images: GalleryApiItem[]
   created_at: string
@@ -349,6 +402,26 @@ export function fetchGalleryAlbum(id: string): Promise<GalleryAlbumApiItem> {
   return apiFetch<GalleryAlbumApiItem>(
     `gallery/albums/${encodeURIComponent(id)}`,
     { method: 'GET' }
+  )
+}
+
+export function updateGalleryAlbumApi(
+  id: string,
+  payload: {
+    title?: string
+    description?: string | null
+    category?: string | null
+    event_date?: string | null
+    cover_id?: string | null
+    person_ids?: string[]
+  }
+): Promise<GalleryAlbumApiItem> {
+  return apiFetch<GalleryAlbumApiItem>(
+    `gallery/albums/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    }
   )
 }
 
@@ -740,3 +813,296 @@ export function getCalendarIcsUrl(): string {
 }
 
 export const getIcsFeedUrl = getCalendarIcsUrl
+
+// === GP-11 API ENDPOINTS: Branches, Documents & Sources ===
+
+export function fetchBranches(): Promise<{ items: BranchItem[] }> {
+  return apiFetch<{ items: BranchItem[] }>('branches', { method: 'GET' })
+}
+
+export function createBranch(payload: {
+  name: string
+  founder_person_id: string
+  parent_branch_id?: string | null
+  description?: string | null
+  sort_order?: number
+}): Promise<BranchItem> {
+  return apiFetch<BranchItem>('branches', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateBranch(
+  id: string,
+  payload: Partial<{
+    name: string
+    founder_person_id: string
+    parent_branch_id: string | null
+    description: string | null
+    sort_order: number
+  }>
+): Promise<BranchItem> {
+  return apiFetch<BranchItem>(`branches/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteBranch(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch(`branches/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  })
+}
+
+export function setBranchManagers(
+  branchId: string,
+  userIds: number[]
+): Promise<{ branch_id: string; user_ids: number[] }> {
+  return apiFetch(`branches/${encodeURIComponent(branchId)}/managers`, {
+    method: 'PUT',
+    body: JSON.stringify({ user_ids: userIds })
+  })
+}
+
+export function fetchDocuments(): Promise<{ items: DocumentItem[] }> {
+  return apiFetch<{ items: DocumentItem[] }>('documents', { method: 'GET' })
+}
+
+export function fetchDocument(id: string): Promise<DocumentItem> {
+  return apiFetch<DocumentItem>(`documents/${encodeURIComponent(id)}`, {
+    method: 'GET'
+  })
+}
+
+export function createDocument(payload: {
+  title: string
+  kind: DocumentKind
+  author?: string | null
+  date_text?: string | null
+  description?: string | null
+  visibility?: DocumentVisibility
+  sort_order?: number
+}): Promise<DocumentItem> {
+  return apiFetch<DocumentItem>('documents', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updateDocument(
+  id: string,
+  payload: Partial<{
+    title: string
+    kind: DocumentKind
+    author: string | null
+    date_text: string | null
+    description: string | null
+    visibility: DocumentVisibility
+    cover_page_id: string | null
+    sort_order: number
+  }>
+): Promise<DocumentItem> {
+  return apiFetch<DocumentItem>(`documents/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function deleteDocument(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch(`documents/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  })
+}
+
+export function uploadDocumentPages(
+  documentId: string,
+  files: File[],
+  pageLabels?: string[]
+): Promise<{ pages: DocumentPageItem[] }> {
+  const fd = new FormData()
+  for (const f of files) {
+    fd.append('files[]', f)
+  }
+  if (pageLabels && pageLabels.length > 0) {
+    fd.append('page_labels', JSON.stringify(pageLabels))
+  }
+  return apiFetch<{ pages: DocumentPageItem[] }>(
+    `documents/${encodeURIComponent(documentId)}/pages`,
+    {
+      method: 'POST',
+      body: fd
+    }
+  )
+}
+
+export function updateDocumentPage(
+  documentId: string,
+  pageId: string,
+  payload: Partial<{
+    page_label: string
+    transcript: string | null
+    sort_order: number
+  }>
+): Promise<DocumentPageItem> {
+  return apiFetch<DocumentPageItem>(
+    `documents/${encodeURIComponent(documentId)}/pages/${encodeURIComponent(
+      pageId
+    )}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    }
+  )
+}
+
+export function deleteDocumentPage(
+  documentId: string,
+  pageId: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch(
+    `documents/${encodeURIComponent(documentId)}/pages/${encodeURIComponent(
+      pageId
+    )}`,
+    {
+      method: 'DELETE'
+    }
+  )
+}
+
+export function reorderDocumentPages(
+  documentId: string,
+  pageIds: string[]
+): Promise<{ ok: boolean }> {
+  return apiFetch(`documents/${encodeURIComponent(documentId)}/pages/reorder`, {
+    method: 'POST',
+    body: JSON.stringify({ page_ids: pageIds })
+  })
+}
+
+export function attachPersonsToDocumentPage(
+  documentId: string,
+  pageId: string,
+  payload: {
+    person_ids: string[]
+    field?: PersonSourceField
+    quote?: string | null
+  }
+): Promise<{ sources: PersonSourceItem[] }> {
+  return apiFetch(
+    `documents/${encodeURIComponent(documentId)}/pages/${encodeURIComponent(
+      pageId
+    )}/persons`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }
+  )
+}
+
+export function fetchPersonSources(
+  personId: string
+): Promise<{ items: PersonSourceItem[] }> {
+  return apiFetch<{ items: PersonSourceItem[] }>(
+    `persons/${encodeURIComponent(personId)}/sources`,
+    { method: 'GET' }
+  )
+}
+
+export function createPersonSource(payload: {
+  person_id: string
+  document_id: string
+  page_id?: string | null
+  field?: PersonSourceField
+  quote?: string | null
+}): Promise<PersonSourceItem> {
+  return apiFetch<PersonSourceItem>('person-sources', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function updatePersonSource(
+  id: string,
+  payload: Partial<{
+    page_id: string | null
+    field: PersonSourceField
+    quote: string | null
+  }>
+): Promise<PersonSourceItem> {
+  return apiFetch<PersonSourceItem>(
+    `person-sources/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    }
+  )
+}
+
+export function deletePersonSource(
+  id: string
+): Promise<{ deleted: boolean; id: string }> {
+  return apiFetch(`person-sources/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  })
+}
+
+// === GP-11 F API ENDPOINTS: DVHC (Admin Only) ===
+
+export function fetchDvhcIndex(): Promise<{
+  status: DvhcSyncStatus
+  new_provinces: DvhcUnit[]
+  old_provinces: DvhcUnit[]
+}> {
+  return apiFetch('dvhc/index', { method: 'GET' })
+}
+
+export function fetchDvhcNewProvince(provinceCode: string): Promise<{
+  province: DvhcUnit
+  wards: DvhcUnit[]
+  legacy_by_new_ward: Record<string, DvhcOldWardResolved[]>
+}> {
+  return apiFetch(`dvhc/new/${encodeURIComponent(provinceCode)}`, {
+    method: 'GET'
+  })
+}
+
+export function fetchDvhcOldProvince(provinceCode: string): Promise<{
+  province: DvhcUnit
+  districts: DvhcOldDistrict[]
+  targets_by_old_ward: Record<string, DvhcNewWardResolved[]>
+}> {
+  return apiFetch(`dvhc/old/${encodeURIComponent(provinceCode)}`, {
+    method: 'GET'
+  })
+}
+
+export function resolveDvhcCodes(params: {
+  oldCode?: string | null
+  newCode?: string | null
+}): Promise<{
+  old: DvhcOldWardResolved | null
+  new: DvhcNewWardResolved | null
+}> {
+  const qs = new URLSearchParams()
+  if (params.oldCode) qs.set('old_code', params.oldCode)
+  if (params.newCode) qs.set('new_code', params.newCode)
+  const suffix = qs.toString() ? `?${qs.toString()}` : ''
+  return apiFetch(`dvhc/resolve${suffix}`, { method: 'GET' })
+}
+
+export function fetchDvhcStatus(): Promise<DvhcSyncStatus> {
+  return apiFetch<DvhcSyncStatus>('dvhc/status', { method: 'GET' })
+}
+
+export function postDvhcSync(): Promise<{
+  ok: boolean
+  unchanged: boolean
+  status: DvhcSyncStatus
+}> {
+  return apiFetch('dvhc/sync', { method: 'POST' })
+}

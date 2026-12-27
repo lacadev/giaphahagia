@@ -4,10 +4,23 @@ import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { createHoverCardController } from '@/hooks/useHoverCard'
+import type { QuickAddRelationKind } from '@/lib/api/endpoints'
+import type { Person } from '@/types'
 import { createKinshipModeStore } from '@/utils/kinshipModeStore'
+import {
+  readQuickEditMode,
+  writeQuickEditMode,
+  type QuickUndoDescriptor
+} from '@/utils/quickEditHelpers'
 import { parseViewMode, type ViewMode } from '@/utils/viewMode'
 
-import { MemberListContext } from './memberListViewContext'
+import {
+  MemberListContext,
+  type FocusPersonRequest,
+  type QuickActionMenuState,
+  type QuickAddModalState,
+  type UndoToastState
+} from './memberListViewContext'
 
 function setUrlParam(key: string, value: string | null) {
   if (typeof window === 'undefined') return
@@ -52,13 +65,56 @@ export function MemberListProvider({
   const [kinshipStore] = useState(createKinshipModeStore)
   const [hoverCard] = useState(() => createHoverCardController())
 
-  const modalOpenRef = useRef(Boolean(memberModalId || showCreateMember))
+  // GP-10: chế độ chỉnh sửa / đóng góp nhanh, menu hành động, highlight & undo toast
+  const [quickEditMode, setQuickEditModeState] = useState<boolean>(() =>
+    readQuickEditMode()
+  )
+  const [quickActionMenu, setQuickActionMenu] =
+    useState<QuickActionMenuState | null>(null)
+  const [quickAddModal, setQuickAddModal] = useState<QuickAddModalState | null>(
+    null
+  )
+  const [quickDeceasedPerson, setQuickDeceasedPerson] = useState<Person | null>(
+    null
+  )
+  const [highlightedPersonId, setHighlightedPersonId] = useState<string | null>(
+    null
+  )
+  const [focusRequest, setFocusRequest] = useState<FocusPersonRequest | null>(
+    null
+  )
+  const [undoToast, setUndoToast] = useState<UndoToastState | null>(null)
+  const highlightTimerRef = useRef<number | null>(null)
+  const undoTimerRef = useRef<number | null>(null)
+
+  const modalOpenRef = useRef(
+    Boolean(
+      memberModalId ||
+        showCreateMember ||
+        quickActionMenu ||
+        quickAddModal ||
+        quickDeceasedPerson
+    )
+  )
   useEffect(() => {
-    modalOpenRef.current = Boolean(memberModalId || showCreateMember)
+    modalOpenRef.current = Boolean(
+      memberModalId ||
+        showCreateMember ||
+        quickActionMenu ||
+        quickAddModal ||
+        quickDeceasedPerson
+    )
     if (modalOpenRef.current) {
       hoverCard.closeNow()
     }
-  }, [memberModalId, showCreateMember, hoverCard])
+  }, [
+    memberModalId,
+    showCreateMember,
+    quickActionMenu,
+    quickAddModal,
+    quickDeceasedPerson,
+    hoverCard
+  ])
 
   useEffect(() => {
     hoverCard.setSuppressedCheck(
@@ -192,6 +248,129 @@ export function MemberListProvider({
     [hoverCard, kinshipStore, updateModalId]
   )
 
+  const setQuickEditMode = useCallback((enabled: boolean) => {
+    setQuickEditModeState(enabled)
+    writeQuickEditMode(enabled)
+    if (!enabled) {
+      setQuickActionMenu(null)
+    }
+  }, [])
+
+  const openQuickActionMenu = useCallback(
+    (
+      person: Person,
+      anchorEl?: HTMLElement | null,
+      defaultSpouseId?: string | null
+    ) => {
+      hoverCard.closeNow()
+      const rect = anchorEl?.getBoundingClientRect()
+      setQuickActionMenu({
+        person,
+        anchorRect: rect
+          ? {
+              top: rect.top,
+              left: rect.left,
+              bottom: rect.bottom,
+              right: rect.right
+            }
+          : null,
+        defaultSpouseId: defaultSpouseId ?? null
+      })
+    },
+    [hoverCard]
+  )
+
+  const closeQuickActionMenu = useCallback(() => {
+    setQuickActionMenu(null)
+  }, [])
+
+  const openQuickAdd = useCallback(
+    (
+      kind: QuickAddRelationKind,
+      anchor: Person,
+      defaultOtherParentId?: string | null
+    ) => {
+      hoverCard.closeNow()
+      setQuickActionMenu(null)
+      setQuickAddModal({
+        kind,
+        anchor,
+        defaultOtherParentId: defaultOtherParentId ?? null
+      })
+    },
+    [hoverCard]
+  )
+
+  const closeQuickAdd = useCallback(() => {
+    setQuickAddModal(null)
+  }, [])
+
+  const openQuickDeceased = useCallback(
+    (person: Person) => {
+      hoverCard.closeNow()
+      setQuickActionMenu(null)
+      setQuickDeceasedPerson(person)
+    },
+    [hoverCard]
+  )
+
+  const closeQuickDeceased = useCallback(() => {
+    setQuickDeceasedPerson(null)
+  }, [])
+
+  const highlightPerson = useCallback((personId: string) => {
+    if (highlightTimerRef.current) {
+      window.clearTimeout(highlightTimerRef.current)
+    }
+    setHighlightedPersonId(personId)
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedPersonId(null)
+      highlightTimerRef.current = null
+    }, 2400)
+  }, [])
+
+  const focusPersonOnCanvas = useCallback(
+    (personId: string) => {
+      setFocusRequest({ personId, ts: Date.now() })
+      highlightPerson(personId)
+    },
+    [highlightPerson]
+  )
+
+  const dismissUndoToast = useCallback(() => {
+    if (undoTimerRef.current) {
+      window.clearTimeout(undoTimerRef.current)
+      undoTimerRef.current = null
+    }
+    setUndoToast(null)
+  }, [])
+
+  const showUndoToast = useCallback(
+    (message: string, undo?: QuickUndoDescriptor) => {
+      if (undoTimerRef.current) {
+        window.clearTimeout(undoTimerRef.current)
+      }
+      const id = Date.now()
+      setUndoToast({ id, message, undo })
+      undoTimerRef.current = window.setTimeout(() => {
+        setUndoToast((cur) => (cur?.id === id ? null : cur))
+        undoTimerRef.current = null
+      }, 10000)
+    },
+    []
+  )
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current)
+      }
+      if (undoTimerRef.current) {
+        window.clearTimeout(undoTimerRef.current)
+      }
+    }
+  }, [])
+
   const value = useMemo(
     () => ({
       memberModalId,
@@ -209,7 +388,25 @@ export function MemberListProvider({
       startKinship,
       pickKinshipTarget,
       stopKinship,
-      activatePerson
+      activatePerson,
+      quickEditMode,
+      setQuickEditMode,
+      quickActionMenu,
+      openQuickActionMenu,
+      closeQuickActionMenu,
+      quickAddModal,
+      openQuickAdd,
+      closeQuickAdd,
+      quickDeceasedPerson,
+      openQuickDeceased,
+      closeQuickDeceased,
+      highlightedPersonId,
+      highlightPerson,
+      focusRequest,
+      focusPersonOnCanvas,
+      undoToast,
+      showUndoToast,
+      dismissUndoToast
     }),
     [
       memberModalId,
@@ -226,7 +423,25 @@ export function MemberListProvider({
       startKinship,
       pickKinshipTarget,
       stopKinship,
-      activatePerson
+      activatePerson,
+      quickEditMode,
+      setQuickEditMode,
+      quickActionMenu,
+      openQuickActionMenu,
+      closeQuickActionMenu,
+      quickAddModal,
+      openQuickAdd,
+      closeQuickAdd,
+      quickDeceasedPerson,
+      openQuickDeceased,
+      closeQuickDeceased,
+      highlightedPersonId,
+      highlightPerson,
+      focusRequest,
+      focusPersonOnCanvas,
+      undoToast,
+      showUndoToast,
+      dismissUndoToast
     ]
   )
 

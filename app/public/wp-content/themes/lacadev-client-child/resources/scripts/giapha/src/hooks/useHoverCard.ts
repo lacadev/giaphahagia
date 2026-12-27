@@ -17,9 +17,9 @@ export type HoverCardController = ReturnType<typeof createHoverCardController>
 export const HOVER_CARD_POPUP_ID = 'gp-person-quick-card'
 
 const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-function supportsFineHover(): boolean {
+export function supportsFineHover(): boolean {
   if (
     typeof window === 'undefined' ||
     typeof window.matchMedia !== 'function'
@@ -55,6 +55,7 @@ export function createHoverCardController(
     openedByKeyboard: false
   }
   let popupEl: HTMLElement | null = null
+  let interactionLocked = false
   let openTimer: ReturnType<typeof setTimeout> | null = null
   let closeTimer: ReturnType<typeof setTimeout> | null = null
   const listeners = new Set<() => void>()
@@ -86,12 +87,14 @@ export function createHoverCardController(
 
   const closeNow = () => {
     clearTimers()
+    interactionLocked = false
     if (state.personId === null && state.anchorEl === null) return
     state = { personId: null, anchorEl: null, openedByKeyboard: false }
     emit()
   }
 
   const scheduleClose = () => {
+    if (interactionLocked) return
     if (openTimer !== null) {
       clearTimeout(openTimer)
       openTimer = null
@@ -99,6 +102,7 @@ export function createHoverCardController(
     if (closeTimer !== null) clearTimeout(closeTimer)
     closeTimer = setTimeout(() => {
       closeTimer = null
+      if (interactionLocked) return
       closeNow()
     }, closeDelayMs)
   }
@@ -109,6 +113,9 @@ export function createHoverCardController(
     openedByKeyboard: boolean
   ) => {
     if (suppressedCheck()) return
+    if (interactionLocked && state.personId && state.personId !== personId) {
+      return
+    }
     if (closeTimer !== null) {
       clearTimeout(closeTimer)
       closeTimer = null
@@ -119,6 +126,9 @@ export function createHoverCardController(
     if (openTimer !== null) clearTimeout(openTimer)
     openTimer = setTimeout(() => {
       openTimer = null
+      if (interactionLocked && state.personId && state.personId !== personId) {
+        return
+      }
       if (!anchorEl.isConnected || suppressedCheck()) return
       openNow(personId, anchorEl, openedByKeyboard)
     }, openDelayMs)
@@ -146,6 +156,25 @@ export function createHoverCardController(
 
     setPopupElement(el: HTMLElement | null) {
       popupEl = el
+    },
+
+    setLocked(locked: boolean) {
+      interactionLocked = locked
+      if (locked && closeTimer !== null) {
+        clearTimeout(closeTimer)
+        closeTimer = null
+      }
+    },
+
+    isLocked(): boolean {
+      return interactionLocked
+    },
+
+    openForTouch(personId: string, anchorEl: HTMLElement) {
+      if (suppressedCheck()) return
+      clearTimers()
+      interactionLocked = true
+      openNow(personId, anchorEl, false)
     },
 
     handlePointerEnter(

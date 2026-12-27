@@ -7,6 +7,7 @@ import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
+import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
 import { lifeYearsLabel } from '@/utils/memberSearch'
 import { getAvatarBg } from '@/utils/styleHelpers'
 
@@ -100,9 +101,7 @@ export function PersonBadges({
       )}
       {person.birth_order != null && !person.is_in_law && (
         <span className='vui-tag'>
-          {person.birth_order === 1
-            ? t('firstChild')
-            : t('nthChild', { count: person.birth_order })}
+          {formatHouseholdRankLabel(person.birth_order)}
         </span>
       )}
       {person.generation != null && (

@@ -5,6 +5,7 @@ import {
   formatLunarDate,
   type Translate
 } from '@/utils/dateHelpers'
+import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
 import { solarToLunar } from '@/utils/lunarCalendar'
 import { type AdjacencyLists, getNodeChildren } from '@/utils/treeHelpers'
 
@@ -111,27 +112,29 @@ export function buildPersonQuickInfo(
   )
 
   let birthDeathLabel: string | null = null
-  if (isDeceased) {
-    const bStr = formatDisplayDate(
-      person.birth_year,
-      person.birth_month,
-      person.birth_day,
-      t
-    )
-    const dStr = formatDisplayDate(
-      person.death_year,
-      person.death_month,
-      person.death_day,
-      t
-    )
-    birthDeathLabel = t('quickCardBirthDeath', { birth: bStr, death: dStr })
-  } else if (hasBirth || hasDeath) {
-    birthDeathLabel = formatDisplayDate(
-      person.birth_year,
-      person.birth_month,
-      person.birth_day,
-      t
-    )
+  if (hasBirth || hasDeath) {
+    if (isDeceased) {
+      const bStr = formatDisplayDate(
+        person.birth_year,
+        person.birth_month,
+        person.birth_day,
+        t
+      )
+      const dStr = formatDisplayDate(
+        person.death_year,
+        person.death_month,
+        person.death_day,
+        t
+      )
+      birthDeathLabel = t('quickCardBirthDeath', { birth: bStr, death: dStr })
+    } else {
+      birthDeathLabel = formatDisplayDate(
+        person.birth_year,
+        person.birth_month,
+        person.birth_day,
+        t
+      )
+    }
   }
 
   const lunarDeathLabel = buildLunarDeathLabel(
@@ -144,16 +147,9 @@ export function buildPersonQuickInfo(
       ? t('quickCardGeneration', { n: person.generation })
       : null
 
-  let birthOrderLabel: string | null = null
-  if (person.birth_order === 1) {
-    birthOrderLabel = t('quickCardFirstChild')
-  } else if (
-    person.birth_order !== null &&
-    person.birth_order !== undefined &&
-    person.birth_order > 1
-  ) {
-    birthOrderLabel = t('quickCardBirthOrder', { n: person.birth_order })
-  }
+  const birthOrderLabel = !person.is_in_law
+    ? formatHouseholdRankLabel(person.birth_order)
+    : null
 
   let inLawLabel: string | null = null
   if (person.is_in_law) {

@@ -1,21 +1,31 @@
 'use client'
 
 import { __, sprintf } from '@wordpress/i18n'
-import { SlidersHorizontal, UserPlus, X } from 'lucide-react'
+import {
+  ArrowRight,
+  ClipboardList,
+  SlidersHorizontal,
+  UserPlus,
+  X
+} from 'lucide-react'
+import Link from 'next/link'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 
 import MemberListToolbar from '@/components/MemberListToolbar'
 import MemberTableView from '@/components/MemberTableView'
 import DrumMotif from '@/components/motifs/DrumMotif'
 import PersonSelector from '@/components/PersonSelector'
+import { useUser } from '@/components/UserProvider'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { Person, Relationship } from '@/types'
 import {
   MEMBER_BATCH_SIZE,
   nextVisibleCount,
   takeBatch
 } from '@/utils/batchedList'
+import { computeCompleteness } from '@/utils/completeness'
 import { filterMembersDeep, type DeepMemberFilters } from '@/utils/deepSearch'
 import { listGenerations, matchesPersonFilter } from '@/utils/memberFilters'
 import { sortPersonsByGeneration, sortPersonsFlat } from '@/utils/memberSorting'
@@ -252,9 +262,51 @@ export default function MemberList({
   const { shown, remaining, nextCount } = takeBatch(sortedPersons, visibleCount)
 
   const maxGenerationCount = generations.length
+  const { settings } = useUser()
+  const { branches, personBranches } = useSnapshot()
+  const completeness = useMemo(
+    () =>
+      computeCompleteness(initialPersons, relationships, {
+        lifeStatusCheckFromGeneration:
+          settings.life_status_check_from_generation ?? 13,
+        branches,
+        personBranches
+      }),
+    [
+      initialPersons,
+      relationships,
+      settings.life_status_check_from_generation,
+      branches,
+      personBranches
+    ]
+  )
 
   return (
     <>
+      <Link
+        href='/dashboard/con-thieu'
+        data-testid='member-list-completeness-card'
+        className='vui-card mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:border-line-strong'>
+        <span className='flex items-center gap-2.5 text-sm font-semibold text-ink'>
+          <ClipboardList
+            className='size-4 shrink-0 text-primary'
+            aria-hidden='true'
+          />
+          <span>
+            {sprintf(
+              /* translators: 1: percent, 2: missing item count */
+              __('Gia phả hoàn thiện %1$d%% · %2$d mục cần bổ sung', 'laca'),
+              completeness.percent,
+              completeness.issues.length
+            )}
+          </span>
+        </span>
+        <span className='inline-flex items-center gap-1 text-sm font-semibold text-primary'>
+          <span>{__('Xem', 'laca')}</span>
+          <ArrowRight className='size-4' aria-hidden='true' />
+        </span>
+      </Link>
+
       <MemberListToolbar
         searchTerm={searchTerm}
         onSearchTermChange={setSearchTerm}
@@ -431,6 +483,7 @@ export default function MemberList({
             childrenOf={childrenOf}
             relationships={relationships}
             personMap={personMap}
+            canEdit={canEdit}
           />
         ) : initialPersons.length === 0 ? (
           <div className='vui-card flex flex-col items-center gap-3 px-6 py-14 text-center'>

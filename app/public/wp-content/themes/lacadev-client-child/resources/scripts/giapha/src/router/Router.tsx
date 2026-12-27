@@ -11,9 +11,13 @@ import { usePathname } from '@/shims/next/navigation'
 
 const AboutPage = lazy(() => import('@/pages/AboutPage'))
 const AuditLogPage = lazy(() => import('@/pages/AuditLogPage'))
+const BranchesPage = lazy(() => import('@/pages/BranchesPage'))
+const CompletenessPage = lazy(() => import('@/pages/CompletenessPage'))
 const ContributeMemberPage = lazy(() => import('@/pages/ContributeMemberPage'))
 const DashboardHomePage = lazy(() => import('@/pages/DashboardHomePage'))
 const DataPage = lazy(() => import('@/pages/DataPage'))
+const DocumentsPage = lazy(() => import('@/pages/DocumentsPage'))
+const DocumentViewerPage = lazy(() => import('@/pages/DocumentViewerPage'))
 const EventsPage = lazy(() => import('@/pages/EventsPage'))
 const FamilyPage = lazy(() => import('@/pages/FamilyPage'))
 const GalleryPage = lazy(() => import('@/pages/GalleryPage'))
@@ -21,6 +25,7 @@ const GravesPage = lazy(() => import('@/pages/GravesPage'))
 const KinshipPage = lazy(() => import('@/pages/KinshipPage'))
 const LineageBookPage = lazy(() => import('@/pages/LineageBookPage'))
 const LineagePage = lazy(() => import('@/pages/LineagePage'))
+const LongevityPage = lazy(() => import('@/pages/LongevityPage'))
 const MemberDetailPage = lazy(() => import('@/pages/MemberDetailPage'))
 const MemberEditPage = lazy(() => import('@/pages/MemberEditPage'))
 const MemberNewPage = lazy(() => import('@/pages/MemberNewPage'))
@@ -47,9 +52,10 @@ function matchDashboardContent(pathname: string): ReactNode {
 
   const editMatch = /^\/dashboard\/members\/([^/]+)\/edit$/.exec(pathname)
   if (editMatch) {
+    const targetId = decodeURIComponent(editMatch[1])
     return (
-      <RequireCap cap='edit'>
-        <MemberEditPage id={decodeURIComponent(editMatch[1])} />
+      <RequireCap cap='edit_person' personId={targetId}>
+        <MemberEditPage id={targetId} />
       </RequireCap>
     )
   }
@@ -100,7 +106,7 @@ function matchDashboardContent(pathname: string): ReactNode {
   }
   if (pathname === '/dashboard/cho-duyet') {
     return (
-      <RequireCap cap='manage'>
+      <RequireCap cap='review'>
         <ModerationPage />
       </RequireCap>
     )
@@ -111,6 +117,26 @@ function matchDashboardContent(pathname: string): ReactNode {
         <AuditLogPage />
       </RequireCap>
     )
+  }
+  if (pathname === '/dashboard/chi-ho') {
+    return (
+      <RequireCap cap='manage'>
+        <BranchesPage />
+      </RequireCap>
+    )
+  }
+  if (pathname === '/dashboard/tu-lieu') {
+    return <DocumentsPage />
+  }
+  const docMatch = /^\/dashboard\/tu-lieu\/([^/]+)$/.exec(pathname)
+  if (docMatch) {
+    return <DocumentViewerPage id={decodeURIComponent(docMatch[1])} />
+  }
+  if (pathname === '/dashboard/con-thieu') {
+    return <CompletenessPage />
+  }
+  if (pathname === '/dashboard/mung-tho') {
+    return <LongevityPage />
   }
   if (pathname === '/dashboard/dong-gop') {
     return <ContributeMemberPage />

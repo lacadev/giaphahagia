@@ -48,6 +48,25 @@ export function lifeYearsLabel(
   return `${birth} → ${deathYearOf(person) ?? unknown}`
 }
 
+/**
+ * Nhãn năm gọn cho thẻ sơ đồ/mindmap (GP-10 R1):
+ * - Có năm sinh & năm mất → "1934 – 2014"
+ * - Có năm sinh, đã mất không rõ năm mất → "1934 – ?"
+ * - Chỉ có năm sinh → "1934"
+ * - Chỉ có năm mất → "? – 2014"
+ * - Không có năm nào (kể cả đã mất — đã có huy hiệu bông sen) → null
+ */
+export function compactCardLifeLabel(person: LifeYearsPerson): string | null {
+  const birth = person.birth_year || null
+  const death = deathYearOf(person)
+  const dead = Boolean(person.is_deceased || death)
+  if (birth && death) return `${birth} – ${death}`
+  if (birth && dead) return `${birth} – ?`
+  if (birth) return `${birth}`
+  if (death) return `? – ${death}`
+  return null
+}
+
 /** Years shown beside a name so two people with the same name can be told apart. */
 export function formatLifeYears(member: SearchableMember): string {
   const birth = member.birth_year || null

@@ -1,10 +1,14 @@
 'use client'
 
-import { Fragment, useMemo } from 'react'
+import { __, sprintf } from '@wordpress/i18n'
+import { MoreHorizontal, UserPlus } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef } from 'react'
 
 import PersonAvatarCircle from '@/components/PersonAvatarCircle'
+import { useUser } from '@/components/UserProvider'
 import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import type { Person, Relationship } from '@/types'
 import {
   formatFamilyRelationSummary,
@@ -22,6 +26,7 @@ interface MemberTableViewProps {
   childrenOf: Map<string, string[]>
   relationships: Relationship[]
   personMap: Map<string, Person>
+  canEdit?: boolean
 }
 
 interface TableGroup {
@@ -43,10 +48,36 @@ export default function MemberTableView({
   spousesOf,
   childrenOf,
   relationships,
-  personMap
+  personMap,
+  canEdit = false
 }: MemberTableViewProps) {
   const { t } = useI18n()
-  const { setMemberModalId, hoverCard } = useMemberListView()
+  const { isGuest } = useUser()
+  const { canEditPerson } = useSnapshot()
+  const {
+    setMemberModalId,
+    hoverCard,
+    quickEditMode,
+    openQuickActionMenu,
+    openQuickAdd,
+    highlightedPersonId,
+    focusRequest
+  } = useMemberListView()
+  const showQuickControls = quickEditMode && !isGuest
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!focusRequest) return
+    const timer = window.setTimeout(() => {
+      const target = containerRef.current?.querySelector(
+        `[data-person-id="${CSS.escape(focusRequest.personId)}"]`
+      )
+      if (target instanceof HTMLElement) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [focusRequest])
 
   const groups = useMemo<TableGroup[]>(() => {
     if (!groupByGeneration) {
@@ -77,7 +108,7 @@ export default function MemberTableView({
   }
 
   return (
-    <div className='vui-card overflow-hidden'>
+    <div ref={containerRef} className='vui-card overflow-hidden'>
       {/* Desktop & Tablet (>= 640px): bảng gọn theo đời */}
       <div className='hidden sm:block'>
         <table className='gp-table'>
@@ -90,6 +121,11 @@ export default function MemberTableView({
                 {t('tableColRole')}
               </th>
               <th scope='col'>{t('tableColStatus')}</th>
+              {showQuickControls && (
+                <th scope='col' className='text-right'>
+                  {__('Thao tác', 'laca')}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -97,7 +133,7 @@ export default function MemberTableView({
               <Fragment key={group.gen ?? `flat-${gIdx}`}>
                 {group.gen !== null && (
                   <tr className='gp-table-gen'>
-                    <td colSpan={5}>
+                    <td colSpan={showQuickControls ? 6 : 5}>
                       {renderGroupTitle(group.gen, group.persons.length)}
                     </td>
                   </tr>
@@ -120,8 +156,31 @@ export default function MemberTableView({
                     relationships,
                     t
                   )
+                  const isHighlighted = highlightedPersonId === person.id
+                  const rowCanEdit = canEdit || canEditPerson(person.id)
+                  const rowBtnLabel = rowCanEdit
+                    ? __('Sửa', 'laca')
+                    : __('Đề xuất', 'laca')
+                  const quickAria = rowCanEdit
+                    ? sprintf(
+                        /* translators: %s: họ tên thành viên */
+                        __('Sửa nhanh %s', 'laca'),
+                        person.full_name
+                      )
+                    : sprintf(
+                        /* translators: %s: họ tên thành viên */
+                        __('Đề xuất cho %s', 'laca'),
+                        person.full_name
+                      )
                   return (
-                    <tr key={person.id}>
+                    <tr
+                      key={person.id}
+                      data-person-id={person.id}
+                      className={
+                        isHighlighted
+                          ? 'bg-primary-soft/40 ring-2 ring-primary/50 ring-inset'
+                          : undefined
+                      }>
                       <td>
                         <div className='flex items-center gap-2.5'>
                           <PersonAvatarCircle person={person} size='sm' />
@@ -180,6 +239,48 @@ export default function MemberTableView({
                             : t('tableStatusAlive')}
                         </span>
                       </td>
+                      {showQuickControls && (
+                        <td className='whitespace-nowrap'>
+                          <div className='flex items-center justify-end gap-1.5'>
+                            {rowCanEdit && (
+                              <button
+                                type='button'
+                                data-testid={`quick-add-child-${person.id}`}
+                                onClick={() => openQuickAdd('child', person)}
+                                aria-label={sprintf(
+                                  /* translators: %s: họ tên thành viên */
+                                  __('Thêm con cho %s', 'laca'),
+                                  person.full_name
+                                )}
+                                className='vui-btn min-h-11 px-2.5 text-xs'
+                                data-variant='secondary'>
+                                <UserPlus
+                                  className='size-3.5 text-primary'
+                                  aria-hidden='true'
+                                />
+                                <span className='hidden xl:inline'>
+                                  {__('Thêm con', 'laca')}
+                                </span>
+                              </button>
+                            )}
+                            <button
+                              type='button'
+                              data-testid={`quick-edit-btn-${person.id}`}
+                              aria-label={quickAria}
+                              onClick={(e) =>
+                                openQuickActionMenu(person, e.currentTarget)
+                              }
+                              className='vui-btn min-h-11 px-2.5 text-xs'
+                              data-variant='secondary'>
+                              <MoreHorizontal
+                                className='size-4'
+                                aria-hidden='true'
+                              />
+                              <span>{rowBtnLabel}</span>
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   )
                 })}
@@ -209,27 +310,59 @@ export default function MemberTableView({
                 personMap,
                 t
               )
+              const isHighlighted = highlightedPersonId === person.id
+              const rowCanEdit = canEdit || canEditPerson(person.id)
+              const quickAria = rowCanEdit
+                ? sprintf(
+                    /* translators: %s: họ tên thành viên */
+                    __('Sửa nhanh %s', 'laca'),
+                    person.full_name
+                  )
+                : sprintf(
+                    /* translators: %s: họ tên thành viên */
+                    __('Đề xuất cho %s', 'laca'),
+                    person.full_name
+                  )
               return (
-                <button
+                <div
                   key={person.id}
-                  type='button'
-                  onClick={() => openDetail(person.id)}
-                  className='gp-focus flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-canvas'>
-                  <PersonAvatarCircle person={person} size='sm' />
-                  <div className='min-w-0 flex-1'>
-                    <div className='flex items-baseline justify-between gap-2'>
-                      <span className='truncate font-semibold text-ink'>
-                        {person.full_name}
-                      </span>
-                      <span className='shrink-0 text-xs text-ink-muted'>
-                        {lifeSpan}
-                      </span>
+                  data-person-id={person.id}
+                  className={`flex items-center gap-2 pr-2 transition-colors hover:bg-canvas ${
+                    isHighlighted ? 'bg-primary-soft/40' : ''
+                  }`}>
+                  <button
+                    type='button'
+                    onClick={() => openDetail(person.id)}
+                    className='gp-focus flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left'>
+                    <PersonAvatarCircle person={person} size='sm' />
+                    <div className='min-w-0 flex-1'>
+                      <div className='flex items-baseline justify-between gap-2'>
+                        <span className='truncate font-semibold text-ink'>
+                          {person.full_name}
+                        </span>
+                        <span className='shrink-0 text-xs text-ink-muted'>
+                          {lifeSpan}
+                        </span>
+                      </div>
+                      <p className='mt-0.5 truncate text-xs text-ink-muted'>
+                        {relSummary}
+                      </p>
                     </div>
-                    <p className='mt-0.5 truncate text-xs text-ink-muted'>
-                      {relSummary}
-                    </p>
-                  </div>
-                </button>
+                  </button>
+                  {showQuickControls && (
+                    <button
+                      type='button'
+                      data-testid={`quick-edit-btn-m-${person.id}`}
+                      aria-label={quickAria}
+                      onClick={(e) =>
+                        openQuickActionMenu(person, e.currentTarget)
+                      }
+                      className='vui-btn min-h-11 min-w-11 shrink-0 px-2.5 text-xs'
+                      data-variant='secondary'>
+                      <MoreHorizontal className='size-4' aria-hidden='true' />
+                    </button>
+                  )}
+                </div>
               )
             })}
           </Fragment>

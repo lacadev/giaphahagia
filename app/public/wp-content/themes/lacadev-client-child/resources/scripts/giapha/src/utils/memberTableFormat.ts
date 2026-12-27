@@ -1,5 +1,6 @@
 import type { Translate } from '@/utils/dateHelpers'
 import { vnToday } from '@/utils/dateHelpers'
+import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
 import { isStoredLunarLeap } from '@/utils/lineageBook'
 import {
   lunarAnniversaryInYear,
@@ -44,14 +45,7 @@ export function formatLifeSpan(person: Person, t: Translate): string {
   return t('tableUnknownBirthYear')
 }
 
-/** Rút gọn tên gọi thân mật (2 từ cuối, vd "Hà Văn Tổ" -> "Văn Tổ"). */
-function shortDisplayName(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean)
-  if (parts.length <= 2) return parts.join(' ')
-  return parts.slice(-2).join(' ')
-}
-
-/** Xưng hô ngắn trước tên trong cột "Cha mẹ / vợ chồng": cụ (đời 1-2 hoặc đã mất đời <=3), ông/bà. */
+/** Xưng hô ngắn trước tên trong cột "Cha mẹ / vợ chồng": cụ (đời 1-2), ông/bà. */
 function honorificPrefix(person: Person): string {
   const gen = person.generation ?? 99
   if (gen <= 2) return 'cụ'
@@ -60,11 +54,9 @@ function honorificPrefix(person: Person): string {
   return ''
 }
 
-function namedWithHonorific(person: Person, preferFull = false): string {
+function namedWithHonorific(person: Person): string {
   const prefix = honorificPrefix(person)
-  const name = preferFull
-    ? person.full_name.trim()
-    : shortDisplayName(person.full_name)
+  const name = person.full_name.trim()
   return prefix ? `${prefix} ${name}` : name
 }
 
@@ -126,11 +118,7 @@ export function formatFamilyRelationSummary(
   if (spouses.length > 0) {
     // Nếu là dâu/rể hoặc không có cha mẹ thì mô tả qua người bạn đời đầu tiên
     const partner = spouses[0]
-    const partnerIsRoot = (parentsOf.get(partner.id)?.length ?? 0) === 0
-    const partnerLabel = namedWithHonorific(
-      partner,
-      partnerIsRoot && (partner.generation ?? 99) === 1
-    )
+    const partnerLabel = namedWithHonorific(partner)
     const note = findMarriageNote(person.id, partner.id, relationships)
     if (note && person.is_in_law) {
       return t('tableSpouseRankedOf', { rank: note, name: partnerLabel })
@@ -186,12 +174,12 @@ export function formatFamilyRoleBadge(
   }
 
   if (person.birth_order != null && person.birth_order >= 1) {
-    return {
-      label:
-        person.birth_order === 1
-          ? t('firstChild')
-          : t('nthChild', { count: person.birth_order }),
-      tone: 'gen'
+    const label = formatHouseholdRankLabel(person.birth_order)
+    if (label) {
+      return {
+        label,
+        tone: 'gen'
+      }
     }
   }
 

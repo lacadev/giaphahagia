@@ -1,8 +1,11 @@
 'use client'
 
 import { m } from 'framer-motion'
-import { Briefcase, Lock, MapPin, Phone } from 'lucide-react'
+import { Briefcase, Lock, Phone } from 'lucide-react'
 
+import AddressPicker, {
+  type AddressPickerValue
+} from '@/components/member/AddressPicker'
 import { DeceasedPhoneWarning } from '@/components/member/MemberDeathFields'
 import { formSectionVariants } from '@/components/member/memberFormStyles'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -17,7 +20,10 @@ interface MemberPrivateFieldsProps {
   occupation: string
   onOccupationChange: (value: string) => void
   currentResidence: string
-  onCurrentResidenceChange: (value: string) => void
+  residenceStreet: string
+  residenceOldWardCode: string
+  residenceNewWardCode: string
+  onResidenceChange: (next: AddressPickerValue) => void
 }
 
 export default function MemberPrivateFields({
@@ -28,7 +34,10 @@ export default function MemberPrivateFields({
   occupation,
   onOccupationChange,
   currentResidence,
-  onCurrentResidenceChange
+  residenceStreet,
+  residenceOldWardCode,
+  residenceNewWardCode,
+  onResidenceChange
 }: MemberPrivateFieldsProps) {
   const { t } = useI18n()
   return (
@@ -93,24 +102,16 @@ export default function MemberPrivateFields({
           />
         </div>
 
-        <div className='vui-field md:col-span-2'>
-          <label
-            htmlFor='member-residence'
-            className='vui-label flex items-center gap-1.5'>
-            <MapPin className='size-4 text-ink-muted' aria-hidden='true' />{' '}
-            {t('residence')}
-          </label>
-          <input
-            id='member-residence'
-            type='text'
-            maxLength={MAX_PRIVATE}
-            value={currentResidence}
-            onChange={(e) => onCurrentResidenceChange(e.target.value)}
-            disabled={locked}
-            placeholder={t('residencePlaceholder')}
-            className='vui-input w-full'
-          />
-        </div>
+        <AddressPicker
+          disabled={locked}
+          value={{
+            currentResidence,
+            residenceStreet,
+            residenceOldWardCode,
+            residenceNewWardCode
+          }}
+          onChange={onResidenceChange}
+        />
       </div>
     </m.div>
   )

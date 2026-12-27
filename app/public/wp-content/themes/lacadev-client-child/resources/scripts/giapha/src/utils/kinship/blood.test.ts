@@ -57,13 +57,14 @@ describe('siblings when who is older is unknown', () => {
 
   test('both have a birth year: as before', () => {
     const r = siblings({ birth_year: 1950 }, { birth_year: 1955 })
-    expect(r.aCallsB).toBe('Em trai')
+    expect(r.aCallsB).toBe('Em')
     expect(r.description.uncertain).toBeUndefined()
   })
 
-  test('both have a birth order: as before', () => {
+  test('both have a birth order: Central VN rank', () => {
     const r = siblings({ birth_order: 2 }, { birth_order: 1 })
-    expect(r.aCallsB).toBe('Anh trai')
+    expect(r.aCallsB).toBe('Anh Hai')
+    expect(r.bCallsA).toBe('Em')
     expect(r.description.uncertain).toBeUndefined()
   })
 
@@ -71,12 +72,12 @@ describe('siblings when who is older is unknown', () => {
     const an = { birth_year: 1990, birth_month: 3 }
     const binh = { birth_year: 1990, birth_month: 11 }
     const r = siblings(an, binh)
-    expect(r.aCallsB).toBe('Em trai')
+    expect(r.aCallsB).toBe('Em')
     expect(r.bCallsA).toBe('Anh trai')
     expect(r.description.uncertain).toBeUndefined()
     const back = siblings(binh, an)
     expect(back.aCallsB).toBe('Anh trai')
-    expect(back.bCallsA).toBe('Em trai')
+    expect(back.bCallsA).toBe('Em')
   })
 
   test('the same month: the day decides', () => {
@@ -121,7 +122,7 @@ describe('siblings when who is older is unknown', () => {
       { birth_order: 1, birth_year: 1990, birth_month: 11 },
       { birth_order: 2, birth_year: 1990, birth_month: 3 }
     )
-    expect(r.aCallsB).toBe('Em trai')
+    expect(r.aCallsB).toBe('Em')
   })
 })
 
@@ -212,8 +213,8 @@ describe('half siblings numbered per mother', () => {
 
   test('the birth year counts before the birth order', () => {
     const r = kinship('a2', 'b1')
-    expect(r.aCallsB).toBe('Em trai')
-    expect(r.bCallsA).toBe('Anh trai')
+    expect(r.aCallsB).toBe('Em')
+    expect(r.bCallsA).toBe('Anh Ba')
     expect(r.description.uncertain).toBeUndefined()
   })
 
@@ -221,14 +222,14 @@ describe('half siblings numbered per mother', () => {
     const list = persons.map((p) =>
       p.id === 'a2' ? { ...p, birth_year: 1949 } : p
     )
-    expect(kinship('a1', 'a2', list).aCallsB).toBe('Em trai')
+    expect(kinship('a1', 'a2', list).aCallsB).toBe('Em')
   })
 
   test('without both years the birth order decides', () => {
     const list = persons.map((p) =>
       p.id === 'b1' ? { ...p, birth_year: null } : p
     )
-    expect(kinship('a2', 'b1', list).aCallsB).toBe('Anh trai')
+    expect(kinship('a2', 'b1', list).aCallsB).toBe('Anh Hai')
   })
 
   test('without years or orders: uncertain', () => {
@@ -245,9 +246,9 @@ describe('half siblings numbered per mother', () => {
   test('their children: uncle and cousins follow the birth year', () => {
     const list = [...persons, person('ka2', 'male'), person('kb1', 'male')]
     const links = [...rels, child('a2', 'ka2'), child('b1', 'kb1')]
-    // b1 is younger than a2: Chú, not Bác
-    expect(kinship('ka2', 'b1', list, links).aCallsB).toBe('Chú')
-    expect(kinship('kb1', 'a2', list, links).aCallsB).toBe('Bác')
+    // b1 is younger than a2: Chú Hai, not Bác
+    expect(kinship('ka2', 'b1', list, links).aCallsB).toBe('Chú Hai')
+    expect(kinship('kb1', 'a2', list, links).aCallsB).toBe('Bác Ba')
     expect(kinship('kb1', 'ka2', list, links).aCallsB).toBe('Anh họ')
   })
 })

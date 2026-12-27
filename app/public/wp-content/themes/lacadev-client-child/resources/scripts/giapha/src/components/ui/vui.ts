@@ -85,7 +85,7 @@ export const THEME_STORAGE_KEY = 'vui-theme'
  * <html data-theme> from the saved choice, else from the system setting, so
  * the wrong theme never flashes.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})()`
+export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='light'&&t!=='dark'){t='light'}document.documentElement.dataset.theme=t}catch(e){}})()`
 
 export function getTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
@@ -120,14 +120,9 @@ const savedTheme = (): Theme | null => {
  * A page without THEME_INIT_SCRIPT gets its theme here, late but right.
  */
 export function followSystemTheme(): () => void {
-  const query = matchMedia('(prefers-color-scheme: dark)')
   const root = document.documentElement
-  if (!root.dataset.theme) root.dataset.theme = savedTheme() ?? systemTheme()
-  const onChange = () => {
-    if (!savedTheme()) root.dataset.theme = systemTheme()
-  }
-  query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
+  if (!root.dataset.theme) root.dataset.theme = savedTheme() ?? 'light'
+  return () => {}
 }
 
 /**

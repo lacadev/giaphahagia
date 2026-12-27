@@ -5,6 +5,7 @@ import { __ } from '@wordpress/i18n'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Gender } from '@/types'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
+import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
 import { MAX_NAME, MAX_NOTE } from '@/utils/limits'
 
 interface MemberGeneralFieldsProps {
@@ -143,7 +144,11 @@ export default function MemberGeneralFields({
           className='vui-input w-full'
         />
         <p id='member-birth-order-hint' className='vui-hint'>
-          {t('leaveBlank')}
+          {formatBirthOrderHint(birthOrder) ??
+            __(
+              'Nhập 1, 2, 3… (gọi theo miền Trung: 1 → Hai, 2 → Ba, 3 → Bốn). Để trống nếu chưa rõ.',
+              'laca'
+            )}
         </p>
       </div>
 

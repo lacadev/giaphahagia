@@ -27,7 +27,7 @@ export function MindmapExpandControls({
         aria-label={collapseLabel}
         title={collapseLabel}>
         <ChevronsDownUp className='size-4' aria-hidden='true' />
-        <span className='hidden sm:inline'>{t('collapse')}</span>
+        <span>{t('collapse')}</span>
       </button>
       <button
         type='button'
@@ -37,7 +37,7 @@ export function MindmapExpandControls({
         aria-label={expandLabel}
         title={expandLabel}>
         <ChevronsUpDown className='size-4' aria-hidden='true' />
-        <span className='hidden sm:inline'>{t('expand')}</span>
+        <span>{t('expand')}</span>
       </button>
     </div>
   )

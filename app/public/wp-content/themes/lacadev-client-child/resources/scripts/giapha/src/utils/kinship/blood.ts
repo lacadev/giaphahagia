@@ -1,4 +1,5 @@
 import { findLca, getAncestryData, type KinshipGraph } from './graph'
+import { householdRankName } from './householdRank'
 import {
   ancestorTitle,
   DESCENDANTS,
@@ -117,31 +118,51 @@ function lineSide(path: PersonNode[], lca: PersonNode): KinshipSide {
   return sideOf(path[1] ?? lca)
 }
 
-/** Siblings: Anh trai / Chị gái, Em trai / Em gái; gender 'other' Anh/Chị, Em. */
-function siblingTerm(gender: Gender, rank: 'older' | 'younger' | 'unknown') {
-  if (rank === 'older')
+/**
+ * Anh chị em ruột theo cách gọi miền Trung (GP-10 G):
+ * - Người lớn hơn có birth_order: "Anh Hai", "Chị Ba"… (không có birth_order: "Anh trai"/"Chị gái").
+ * - Người nhỏ hơn: "Em".
+ * - Không rõ lớn nhỏ: "Anh/Em trai", "Chị/Em gái", "Anh/Chị/Em".
+ */
+function siblingTerm(
+  gender: Gender,
+  rank: 'older' | 'younger' | 'unknown',
+  targetBirthOrder?: number | null
+) {
+  if (rank === 'older') {
+    const rankName = householdRankName(targetBirthOrder)
+    if (rankName) {
+      return `${byGenderOf(gender, 'Anh', 'Chị', 'Anh/Chị')} ${rankName}`
+    }
     return byGenderOf(gender, 'Anh trai', 'Chị gái', 'Anh/Chị')
-  if (rank === 'younger') return byGenderOf(gender, 'Em trai', 'Em gái', 'Em')
+  }
+  if (rank === 'younger') return 'Em'
   return byGenderOf(gender, 'Anh/Em trai', 'Chị/Em gái', 'Anh/Chị/Em')
 }
 
 /**
- * B, a sibling of A's parent (or of an ancestor of the same generation):
- * Bác/Chú/Cô on the Nội side by who is older, Cậu/Dì on the Ngoại side, both
- * lists when the side is not known.
+ * B là anh/chị/em ruột của cha hoặc mẹ (hoặc thế hệ trên):
+ * - Bên nội: lớn hơn cha → "Bác + thứ" (cả nam lẫn nữ), nhỏ hơn cha → "Chú + thứ" / "Cô + thứ".
+ *   Khi thiếu thứ tự (`seniority === 'unknown'`): "Bác/Chú", "Bác/Cô", không gắn số.
+ * - Bên ngoại: "Cậu + thứ" (nam) / "Dì + thứ" (nữ), không phân lớn nhỏ.
  */
 function uncleAuntTerm(
   side: KinshipSide,
   seniority: Seniority,
-  gender: Gender
+  gender: Gender,
+  targetBirthOrder?: number | null,
+  attachRank = true
 ): string {
+  const rankName = attachRank ? householdRankName(targetBirthOrder) : null
+  const withRank = (base: string) => (rankName ? `${base} ${rankName}` : base)
+
   const paternal =
     seniority === 'unknown'
       ? byGenderOf(gender, 'Bác/Chú', 'Bác/Cô', 'Bác/Chú/Cô')
       : seniority === 'junior'
-      ? 'Bác'
-      : byGenderOf(gender, 'Chú', 'Cô', 'Chú/Cô')
-  const maternal = byGenderOf(gender, 'Cậu', 'Dì', 'Cậu/Dì')
+      ? withRank('Bác')
+      : withRank(byGenderOf(gender, 'Chú', 'Cô', 'Chú/Cô'))
+  const maternal = withRank(byGenderOf(gender, 'Cậu', 'Dì', 'Cậu/Dì'))
   if (side === 'paternal') return paternal
   if (side === 'maternal') return maternal
   return joinAlternatives(paternal, maternal)
@@ -220,14 +241,14 @@ export function resolveBloodTerms(
     }
     if (seniority === 'senior') {
       return [
-        siblingTerm(genderB, 'younger'),
-        siblingTerm(genderA, 'older'),
+        siblingTerm(genderB, 'younger', personB.birth_order),
+        siblingTerm(genderA, 'older', personA.birth_order),
         { kind: 'siblings' }
       ]
     }
     return [
-      siblingTerm(genderB, 'older'),
-      siblingTerm(genderA, 'younger'),
+      siblingTerm(genderB, 'older', personB.birth_order),
+      siblingTerm(genderA, 'younger', personA.birth_order),
       { kind: 'siblings' }
     ]
   }
@@ -238,7 +259,13 @@ export function resolveBloodTerms(
     // Danh xưng theo người cùng đời với B trên nhánh A (ông nội/bà nội → Chú/Cô
     // hay Cậu/Dì); bên Nội/Ngoại theo cha/mẹ của A.
     const branchSide = sideOf(branchA)
-    const termForB = uncleAuntTerm(branchSide, seniority, genderB)
+    const termForB = uncleAuntTerm(
+      branchSide,
+      seniority,
+      genderB,
+      personB.birth_order,
+      depthA === 2
+    )
 
     // Nếu cách nhiều đời (ví dụ B là anh của ông nội)
     let prefix = ''
@@ -299,10 +326,10 @@ export function resolveBloodTerms(
     const genDiff = depthA - depthB
     if (genDiff > 0) {
       // B ở vế trên
-      // B cùng đời với cha/mẹ của A: Bác/Chú/Cô họ hay Cậu/Dì họ
+      // B cùng đời với cha/mẹ của A: Bác/Chú/Cô họ hay Cậu/Dì họ (không gắn số)
       const termForB =
         genDiff === 1
-          ? `${uncleAuntTerm(side, seniority, genderB)} họ`
+          ? `${uncleAuntTerm(side, seniority, genderB, null, false)} họ`
           : byGenderOf(genderB, 'Ông họ', 'Bà họ', 'Ông/Bà họ')
       return [
         termForB,

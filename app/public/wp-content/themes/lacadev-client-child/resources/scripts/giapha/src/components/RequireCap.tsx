@@ -5,17 +5,28 @@ import { type ReactNode, useEffect } from 'react'
 import { useUser } from '@/components/UserProvider'
 import { buildLoginUrl } from '@/lib/config'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
 
 export default function RequireCap({
   cap,
+  personId,
   children
 }: {
-  cap: 'edit' | 'manage'
+  cap: 'edit' | 'manage' | 'review' | 'edit_person'
+  personId?: string
   children: ReactNode
 }) {
-  const { isGuest, isEditor, isAdmin } = useUser()
+  const { isGuest, isEditor, isAdmin, canReviewSubmissions } = useUser()
+  const { canEditPerson, loaded } = useSnapshot()
   const { t } = useI18n()
-  const allowed = cap === 'manage' ? isAdmin : isEditor
+  const allowed =
+    cap === 'manage'
+      ? isAdmin
+      : cap === 'review'
+      ? canReviewSubmissions
+      : cap === 'edit_person'
+      ? isEditor || (Boolean(personId) && (!loaded || canEditPerson(personId!)))
+      : isEditor
 
   useEffect(() => {
     if (isGuest && typeof window !== 'undefined') {

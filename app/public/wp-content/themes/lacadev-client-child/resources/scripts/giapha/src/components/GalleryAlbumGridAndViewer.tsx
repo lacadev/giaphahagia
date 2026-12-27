@@ -7,20 +7,26 @@ import {
   Grid2x2,
   Images,
   Trash2,
+  Users,
   X
 } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import AlbumPersonsPicker from '@/components/AlbumPersonsPicker'
 import {
   deleteGalleryAlbumApi,
   fetchGalleryAlbum,
-  type GalleryAlbumApiItem
+  type GalleryAlbumApiItem,
+  updateGalleryAlbumApi
 } from '@/lib/api/endpoints'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
 
 interface Props {
   albums: GalleryAlbumApiItem[]
   isAdmin: boolean
   onAlbumDeleted: (albumId: string) => void
+  onAlbumUpdated?: (album: GalleryAlbumApiItem) => void
 }
 
 type ViewerMode = 'grid' | 'slide'
@@ -28,14 +34,24 @@ type ViewerMode = 'grid' | 'slide'
 export default function GalleryAlbumGridAndViewer({
   albums,
   isAdmin,
-  onAlbumDeleted
+  onAlbumDeleted,
+  onAlbumUpdated
 }: Props) {
+  const { persons: allPersons, relationships, refresh } = useSnapshot()
   const [activeAlbum, setActiveAlbum] = useState<GalleryAlbumApiItem | null>(
     null
   )
   const [viewerMode, setViewerMode] = useState<ViewerMode>('grid')
   const [slideIndex, setSlideIndex] = useState(0)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [editingPersonsAlbum, setEditingPersonsAlbum] =
+    useState<GalleryAlbumApiItem | null>(null)
+  const [draftPersonIds, setDraftPersonIds] = useState<string[]>([])
+  const [savingPersons, setSavingPersons] = useState(false)
+  const [savePersonsError, setSavePersonsError] = useState<string | null>(null)
+  const [updatedMap, setUpdatedMap] = useState<
+    Record<string, GalleryAlbumApiItem>
+  >({})
   const containerRef = useRef<HTMLDivElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
@@ -77,7 +93,8 @@ export default function GalleryAlbumGridAndViewer({
       triggerRef.current =
         ((containerRef.current?.ownerDocument.activeElement ??
           null) as HTMLElement | null) || null
-      let found = albums.find((a) => a.id === albumId) ?? null
+      const list = albums.map((a) => updatedMap[a.id] ?? a)
+      let found = list.find((a) => a.id === albumId) ?? null
       if (!found) {
         try {
           found = await fetchGalleryAlbum(albumId)
@@ -93,7 +110,7 @@ export default function GalleryAlbumGridAndViewer({
       )
       syncUrl(found.id, mode, index, pushHistory)
     },
-    [albums, syncUrl]
+    [albums, updatedMap, syncUrl]
   )
 
   const closeAlbum = useCallback(
@@ -229,6 +246,44 @@ export default function GalleryAlbumGridAndViewer({
     }
   }
 
+  const openEditPersons = (album: GalleryAlbumApiItem) => {
+    setEditingPersonsAlbum(album)
+    setDraftPersonIds(
+      Array.isArray(album.person_ids)
+        ? album.person_ids
+        : (album.persons ?? []).map((p) => p.id)
+    )
+    setSavePersonsError(null)
+  }
+
+  const handleSaveAlbumPersons = async () => {
+    if (!editingPersonsAlbum || savingPersons) return
+    setSavingPersons(true)
+    setSavePersonsError(null)
+    try {
+      const fresh = await updateGalleryAlbumApi(editingPersonsAlbum.id, {
+        person_ids: draftPersonIds
+      })
+      setUpdatedMap((prev) => ({ ...prev, [fresh.id]: fresh }))
+      if (activeAlbum?.id === fresh.id) {
+        setActiveAlbum(fresh)
+      }
+      onAlbumUpdated?.(fresh)
+      await refresh()
+      setEditingPersonsAlbum(null)
+    } catch (err) {
+      setSavePersonsError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể lưu người liên quan của album.', 'laca')
+      )
+    } finally {
+      setSavingPersons(false)
+    }
+  }
+
+  const resolvedAlbums = albums.map((a) => updatedMap[a.id] ?? a)
+
   const currentPhoto =
     activeAlbum && activeAlbum.images.length > 0
       ? activeAlbum.images[Math.min(slideIndex, activeAlbum.images.length - 1)]
@@ -237,7 +292,7 @@ export default function GalleryAlbumGridAndViewer({
   return (
     <div ref={containerRef}>
       <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
-        {albums.map((album) => {
+        {resolvedAlbums.map((album) => {
           const shown = album.images.slice(0, 4)
           const count = album.image_count || album.images.length
           const extra = Math.max(0, count - 4)
@@ -326,21 +381,34 @@ export default function GalleryAlbumGridAndViewer({
                       <span>{__('Lưới', 'laca')}</span>
                     </button>
                     {isAdmin && (
-                      <button
-                        type='button'
-                        disabled={deletingId === album.id}
-                        onClick={() => void handleDeleteAlbum(album.id)}
-                        className='vui-btn'
-                        data-variant='quiet'
-                        data-size='sm'
-                        data-icon
-                        aria-label={__('Xoá album', 'laca')}
-                        title={__('Xoá album', 'laca')}>
-                        <Trash2
-                          className='size-4 text-danger'
-                          aria-hidden='true'
-                        />
-                      </button>
+                      <>
+                        <button
+                          type='button'
+                          onClick={() => openEditPersons(album)}
+                          className='vui-btn'
+                          data-variant='quiet'
+                          data-size='sm'
+                          data-icon
+                          aria-label={__('Người liên quan', 'laca')}
+                          title={__('Gắn người liên quan', 'laca')}>
+                          <Users className='size-4' aria-hidden='true' />
+                        </button>
+                        <button
+                          type='button'
+                          disabled={deletingId === album.id}
+                          onClick={() => void handleDeleteAlbum(album.id)}
+                          className='vui-btn'
+                          data-variant='quiet'
+                          data-size='sm'
+                          data-icon
+                          aria-label={__('Xoá album', 'laca')}
+                          title={__('Xoá album', 'laca')}>
+                          <Trash2
+                            className='size-4 text-danger'
+                            aria-hidden='true'
+                          />
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -389,6 +457,24 @@ export default function GalleryAlbumGridAndViewer({
                   .filter(Boolean)
                   .join(' · ')}
               </p>
+              {activeAlbum.persons && activeAlbum.persons.length > 0 && (
+                <div
+                  data-testid='spa-album-viewer-persons'
+                  className='mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-[#e2d8ca]'>
+                  <span className='font-medium text-[#d6c8b2]'>
+                    {__('Người liên quan:', 'laca')}
+                  </span>
+                  {activeAlbum.persons.map((p) => (
+                    <Link
+                      key={p.id}
+                      href={`/dashboard/members/${p.id}`}
+                      onClick={() => closeAlbum(false)}
+                      className='rounded-full bg-white/15 px-2.5 py-0.5 font-medium text-[#fffaf0] transition-colors hover:bg-white/25'>
+                      {p.full_name}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
             <div className='flex items-center gap-2'>
               <div
@@ -543,6 +629,83 @@ export default function GalleryAlbumGridAndViewer({
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+      {editingPersonsAlbum && (
+        <div className='fixed inset-0 z-60 flex items-center justify-center p-4'>
+          <button
+            type='button'
+            tabIndex={-1}
+            aria-label={__('Đóng', 'laca')}
+            onClick={() => !savingPersons && setEditingPersonsAlbum(null)}
+            className='fixed inset-0 cursor-default border-0 bg-black/50'
+          />
+          <div
+            role='dialog'
+            aria-modal='true'
+            aria-labelledby='gp-album-persons-title'
+            data-testid='spa-album-persons-modal'
+            className='vui-card relative z-10 w-full max-w-lg bg-raised p-5 shadow-2xl'>
+            <div className='mb-3 flex items-center justify-between gap-2'>
+              <h3
+                id='gp-album-persons-title'
+                className='font-display text-base font-bold text-ink'>
+                {sprintf(
+                  /* translators: %s: tên album */
+                  __('Người liên quan — %s', 'laca'),
+                  editingPersonsAlbum.title
+                )}
+              </h3>
+              <button
+                type='button'
+                disabled={savingPersons}
+                onClick={() => setEditingPersonsAlbum(null)}
+                aria-label={__('Đóng', 'laca')}
+                className='vui-btn'
+                data-variant='quiet'
+                data-size='sm'
+                data-icon>
+                <X className='size-4' aria-hidden='true' />
+              </button>
+            </div>
+
+            <AlbumPersonsPicker
+              persons={allPersons}
+              relationships={relationships}
+              selectedIds={draftPersonIds}
+              onChange={setDraftPersonIds}
+              label={__('Người liên quan', 'laca')}
+            />
+
+            {savePersonsError && (
+              <p
+                role='alert'
+                className='mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger'>
+                {savePersonsError}
+              </p>
+            )}
+
+            <div className='mt-4 flex justify-end gap-2 border-t border-line pt-3'>
+              <button
+                type='button'
+                disabled={savingPersons}
+                onClick={() => setEditingPersonsAlbum(null)}
+                className='vui-btn'
+                data-variant='secondary'>
+                {__('Huỷ', 'laca')}
+              </button>
+              <button
+                type='button'
+                disabled={savingPersons}
+                onClick={() => void handleSaveAlbumPersons()}
+                className='vui-btn'
+                data-variant='primary'>
+                {savingPersons
+                  ? __('Đang lưu…', 'laca')
+                  : __('Lưu người liên quan', 'laca')}
+              </button>
+            </div>
           </div>
         </div>
       )}

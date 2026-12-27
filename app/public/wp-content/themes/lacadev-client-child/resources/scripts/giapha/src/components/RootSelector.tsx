@@ -9,10 +9,14 @@ import PersonSelector from './PersonSelector'
 
 export default function RootSelector({
   persons,
-  currentRootId
+  currentRootId,
+  compact = false,
+  className = 'w-full sm:w-72'
 }: {
   persons: Person[]
   currentRootId: string
+  compact?: boolean
+  className?: string
 }) {
   const { t } = useI18n()
   const { setRootId } = useMemberListView()
@@ -28,7 +32,8 @@ export default function RootSelector({
       }}
       placeholder={t('choosePerson')}
       label={t('displayRoot')}
-      className='w-full sm:w-72'
+      compact={compact}
+      className={className}
     />
   )
 }

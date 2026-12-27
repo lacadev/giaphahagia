@@ -414,7 +414,7 @@ export default function ExportButton({
         ) : (
           <Download className='size-4 shrink-0' aria-hidden='true' />
         )}
-        <span className='hidden min-w-max sm:inline'>
+        <span className='min-w-max'>
           {isExporting ? progressText || t('exporting') : t('exportFile')}
         </span>
       </button>

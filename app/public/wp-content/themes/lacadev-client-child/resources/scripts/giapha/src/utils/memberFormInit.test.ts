@@ -61,7 +61,10 @@ describe('getMemberFormInitialValues', () => {
       note: '',
       phoneNumber: '',
       occupation: '',
-      currentResidence: ''
+      currentResidence: '',
+      residenceStreet: '',
+      residenceOldWardCode: '',
+      residenceNewWardCode: ''
     })
   })
 
@@ -93,7 +96,10 @@ describe('getMemberFormInitialValues', () => {
       note: 'Ghi chú',
       phoneNumber: '0900000000',
       occupation: 'Giáo viên',
-      currentResidence: 'Huế'
+      currentResidence: 'Huế',
+      residenceStreet: '',
+      residenceOldWardCode: '',
+      residenceNewWardCode: ''
     })
   })
 

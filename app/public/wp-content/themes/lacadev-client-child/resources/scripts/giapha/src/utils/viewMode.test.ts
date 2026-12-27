@@ -9,14 +9,14 @@ describe('parseViewMode', () => {
     }
   })
 
-  it('falls back to the list for bubble, missing or unknown values', () => {
-    expect(parseViewMode('bubble')).toBe('list')
-    expect(parseViewMode(undefined)).toBe('list')
-    expect(parseViewMode(null)).toBe('list')
-    expect(parseViewMode('')).toBe('list')
-    expect(parseViewMode('trees')).toBe('list')
-    expect(parseViewMode('TREE')).toBe('list')
-    expect(parseViewMode('constructor')).toBe('list')
+  it('falls back to the mindmap for bubble, missing or unknown values', () => {
+    expect(parseViewMode('bubble')).toBe('mindmap')
+    expect(parseViewMode(undefined)).toBe('mindmap')
+    expect(parseViewMode(null)).toBe('mindmap')
+    expect(parseViewMode('')).toBe('mindmap')
+    expect(parseViewMode('trees')).toBe('mindmap')
+    expect(parseViewMode('TREE')).toBe('mindmap')
+    expect(parseViewMode('constructor')).toBe('mindmap')
   })
 })
 

@@ -1,3 +1,4 @@
+import { splitRankSuffix } from './householdRank'
 import { byGenderOf, type Gender, type KinshipSide } from './types'
 
 // ── Direct line (trực hệ) ───────────────────────────────────────────────────
@@ -146,6 +147,10 @@ export function callSpouseRelative(term: string, suffix: string): string {
   if (term === 'Bố' || term === 'Mẹ' || term === 'Bố/Mẹ') return term + suffix
   const sibling = SIBLING_STEMS.get(term)
   if (sibling) return sibling + suffix
+  const { base, rank } = splitRankSuffix(term)
+  if (rank && (base === 'Anh' || base === 'Chị' || base === 'Anh/Chị')) {
+    return `${base}${suffix}`
+  }
   const cousin = COUSIN_STEMS.get(term)
   if (cousin) return `${cousin}${suffix} (họ)`
   return term
@@ -258,6 +263,32 @@ function lookupInLaw(
 ): string {
   const entry = table.get(relativeTerm)
   if (entry) return entry[gender]
+
+  // Tách số thứ tự miền Trung ở cuối danh xưng (vd "Chú Ba" → "Thím Ba", "Bác Hai" → "Bác Hai (gái)"/"Bác Hai (trai)")
+  const { base, rank } = splitRankSuffix(relativeTerm)
+  if (rank) {
+    if (base === 'Bác') {
+      return byGenderOf(
+        gender,
+        `Bác ${rank} (trai)`,
+        `Bác ${rank} (gái)`,
+        `Bác ${rank} (gái/trai)`
+      )
+    }
+    if (base === 'Anh') {
+      const siblingEntry = table.get('Anh trai')
+      if (siblingEntry) return siblingEntry[gender]
+    }
+    if (base === 'Chị') {
+      const siblingEntry = table.get('Chị gái')
+      if (siblingEntry) return siblingEntry[gender]
+    }
+    const baseEntry = table.get(base)
+    if (baseEntry) {
+      return `${baseEntry[gender]} ${rank}`
+    }
+  }
+
   return `${byGenderOf(gender, 'Chồng', 'Vợ', 'Vợ/Chồng')} của ${relativeTerm}`
 }
 

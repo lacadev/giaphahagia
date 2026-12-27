@@ -45,6 +45,9 @@ export interface Person {
   phone_number?: string | null
   occupation?: string | null
   current_residence?: string | null
+  residence_street?: string | null
+  residence_old_ward_code?: string | null
+  residence_new_ward_code?: string | null
 
   // Lunar Date
   death_lunar_year: number | null
@@ -53,6 +56,7 @@ export interface Person {
 
   // New fields
   is_deceased: boolean
+  status_confirmed?: boolean
   is_in_law: boolean
   birth_order: number | null
   generation: number | null
@@ -145,4 +149,173 @@ export interface BackupItem {
   filename: string
   size: number
   created_at: string
+}
+
+// === GP-11 Types: Branches, Documents & Sources ===
+
+export interface BranchManagerUser {
+  id: number
+  display_name: string
+  email: string
+}
+
+export interface BranchItem {
+  id: string
+  name: string
+  founder_person_id: string
+  parent_branch_id: string | null
+  description: string | null
+  sort_order: number
+  member_count?: number
+  managers?: BranchManagerUser[]
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export type DocumentKind =
+  | 'gia_pha'
+  | 'to_tau'
+  | 'sac_phong'
+  | 'van_bia'
+  | 'khac'
+
+export type DocumentVisibility = 'public' | 'members'
+
+export type PersonSourceField =
+  | 'all'
+  | 'name'
+  | 'birth'
+  | 'death'
+  | 'relations'
+  | 'note'
+
+export interface DocumentPagePerson {
+  source_id: string
+  person_id: string
+  full_name: string
+  generation: number | null
+  gender: Gender
+  field: PersonSourceField
+  quote: string | null
+}
+
+export interface DocumentPageItem {
+  id: string
+  document_id: string
+  page_label: string
+  sort_order: number
+  image_url: string | null
+  thumb_url: string | null
+  width: number | null
+  height: number | null
+  transcript: string | null
+  persons: DocumentPagePerson[]
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export interface DocumentItem {
+  id: string
+  title: string
+  kind: DocumentKind
+  author: string | null
+  date_text: string | null
+  description: string | null
+  visibility: DocumentVisibility
+  cover_page_id: string | null
+  cover_url: string | null
+  page_count: number
+  sort_order: number
+  pages?: DocumentPageItem[]
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export interface PersonSourceItem {
+  id: string
+  person_id: string
+  document_id: string
+  document_title: string
+  document_kind: DocumentKind
+  document_date_text: string | null
+  document_visibility: DocumentVisibility
+  page_id: string | null
+  page_label: string | null
+  field: PersonSourceField
+  quote: string | null
+  created_at?: string | null
+  updated_at?: string | null
+}
+
+export interface PersonSourceSummary {
+  document_id: string
+  document_title: string
+  page_label: string | null
+  count: number
+}
+
+export interface AlbumLinkedPerson {
+  id: string
+  full_name: string
+  generation: number | null
+}
+
+export interface PersonAlbumItem {
+  id: string
+  title: string
+  event_date: string | null
+  image_count: number
+  cover_thumb_url: string | null
+}
+
+export interface PersonAlbumSummary {
+  count: number
+  albums: PersonAlbumItem[]
+}
+
+// === GP-11 F Types: DVHC (Đơn vị hành chính cũ/mới) ===
+
+export interface DvhcUnit {
+  c: string
+  n: string
+}
+
+export interface DvhcOldDistrict {
+  c: string
+  n: string
+  w: DvhcUnit[]
+}
+
+export interface DvhcNewWardResolved {
+  province_code: string
+  province_name: string
+  ward_code: string
+  ward_name: string
+  legacies?: DvhcOldWardResolved[]
+}
+
+export interface DvhcOldWardResolved {
+  province_code: string
+  province_name: string
+  district_code: string
+  district_name: string
+  ward_code: string
+  ward_name: string
+  targets?: DvhcNewWardResolved[]
+}
+
+export interface DvhcSyncStatus {
+  active_source: 'synced' | 'bundled'
+  source_label: string
+  converter_source: string
+  updated_at: string
+  new_provinces: number
+  new_wards: number
+  old_provinces: number
+  old_districts: number
+  old_wards: number
+  last_checked_at: string | null
+  last_success_at: string | null
+  last_error_at: string | null
+  last_error: string | null
 }

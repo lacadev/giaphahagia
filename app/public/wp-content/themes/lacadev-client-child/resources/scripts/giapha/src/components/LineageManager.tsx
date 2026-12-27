@@ -5,6 +5,7 @@ import { RefreshCw, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 
 import LineagePreviewTable from '@/components/lineage/LineagePreviewTable'
+import { useUser } from '@/components/UserProvider'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person, Relationship } from '@/types'
 import {
@@ -42,6 +43,8 @@ function LineageActionButtons({
   onApply: () => void
 }) {
   const { t } = useI18n()
+  const { settings } = useUser()
+  const generationStart = settings.generation_start ?? 1
   return (
     <div className='flex flex-col gap-3 sm:flex-row'>
       <button
@@ -84,6 +87,8 @@ export default function LineageManager({
   relationships
 }: LineageManagerProps) {
   const { t } = useI18n()
+  const { settings } = useUser()
+  const generationStart = settings.generation_start ?? 1
 
   const [updates, setUpdates] = useState<ComputedUpdate[] | null>(null)
   const [computing, setComputing] = useState(false)
@@ -99,7 +104,7 @@ export default function LineageManager({
     setWarning(null)
 
     try {
-      const genMap = computeGenerations(persons, relationships)
+      const genMap = computeGenerations(persons, relationships, generationStart)
       const orderMap = computeBirthOrders(persons, relationships)
       const inLawMap = computeInLaws(persons, relationships)
 
@@ -215,6 +220,8 @@ function LineageStatusBanners({
   changedCount: number
 }) {
   const { t } = useI18n()
+  const { settings } = useUser()
+  const generationStart = settings.generation_start ?? 1
   return (
     <>
       {/* Error */}

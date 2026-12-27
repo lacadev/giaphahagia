@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
+import AlbumPersonsPicker from '@/components/AlbumPersonsPicker'
 import { useUser } from '@/components/UserProvider'
 import {
   type GalleryAlbumApiItem,
@@ -48,8 +49,8 @@ const FIELD_LABELS: Record<string, string> = {
 }
 
 export default function ModerationPage() {
-  const { recaptchaConfigured, refresh: refreshUser } = useUser()
-  const { refresh: refreshSnapshot } = useSnapshot()
+  const { isAdmin, recaptchaConfigured, refresh: refreshUser } = useUser()
+  const { persons, relationships, refresh: refreshSnapshot } = useSnapshot()
   const [tab, setTab] = useState<TabKey>('new_person')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -65,7 +66,15 @@ export default function ModerationPage() {
   const [pendingAlbums, setPendingAlbums] = useState<GalleryAlbumApiItem[]>([])
   const [categories, setCategories] = useState<string[]>([])
   const [albumEdits, setAlbumEdits] = useState<
-    Record<string, { title: string; category: string; event_date: string }>
+    Record<
+      string,
+      {
+        title: string
+        category: string
+        event_date: string
+        person_ids: string[]
+      }
+    >
   >({})
   const [droppedByAlbum, setDroppedByAlbum] = useState<
     Record<string, string[]>
@@ -81,28 +90,39 @@ export default function ModerationPage() {
           status: 'pending',
           type: tab === 'photos' ? '' : tab
         }),
-        fetchPendingGallery(1)
+        isAdmin ? fetchPendingGallery(1) : Promise.resolve(null)
       ])
       setSubmissions(subRes.items)
       setCounts(subRes.counts)
-      setPendingAlbums(galRes.items)
-      setCategories(galRes.categories || [])
-      setPrivateDirExposed(
-        Boolean(subRes.private_dir_exposed || galRes.private_dir_exposed)
-      )
-      const nextEdits: Record<
-        string,
-        { title: string; category: string; event_date: string }
-      > = {}
-      galRes.items.forEach((album) => {
-        nextEdits[album.id] = {
-          title: album.title || '',
-          category: album.category || '',
-          event_date: album.event_date || ''
-        }
-      })
-      setAlbumEdits(nextEdits)
-      setDroppedByAlbum({})
+      if (galRes) {
+        setPendingAlbums(galRes.items)
+        setCategories(galRes.categories || [])
+        setPrivateDirExposed(
+          Boolean(subRes.private_dir_exposed || galRes.private_dir_exposed)
+        )
+        const nextEdits: Record<
+          string,
+          {
+            title: string
+            category: string
+            event_date: string
+            person_ids: string[]
+          }
+        > = {}
+        galRes.items.forEach((album) => {
+          nextEdits[album.id] = {
+            title: album.title || '',
+            category: album.category || '',
+            event_date: album.event_date || '',
+            person_ids: Array.isArray(album.person_ids) ? album.person_ids : []
+          }
+        })
+        setAlbumEdits(nextEdits)
+        setDroppedByAlbum({})
+      } else {
+        setPendingAlbums([])
+        setPrivateDirExposed(Boolean(subRes.private_dir_exposed))
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -112,7 +132,7 @@ export default function ModerationPage() {
     } finally {
       setLoading(false)
     }
-  }, [tab])
+  }, [tab, isAdmin])
 
   useEffect(() => {
     void loadData()
@@ -162,7 +182,7 @@ export default function ModerationPage() {
     try {
       await postRejectSubmission(item.id, reason)
       setNotice(__('Đã từ chối mục đóng góp.', 'laca'))
-      await Promise.all([loadData(), refreshUser()])
+      await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
         err instanceof Error ? err.message : __('Từ chối thất bại.', 'laca')
@@ -229,7 +249,7 @@ export default function ModerationPage() {
             )
           : __('Đã duyệt album và hiển thị lên thư viện công khai.', 'laca')
       )
-      await Promise.all([loadData(), refreshUser()])
+      await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
         err instanceof Error
@@ -261,7 +281,7 @@ export default function ModerationPage() {
         album_id: album.id
       })
       setNotice(__('Đã từ chối và xoá toàn bộ tệp ảnh của album.', 'laca'))
-      await Promise.all([loadData(), refreshUser()])
+      await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
         err instanceof Error
@@ -369,7 +389,11 @@ export default function ModerationPage() {
               UserCheck,
               counts.edit_person
             ],
-            ['photos', __('Album ảnh', 'laca'), ImageIcon, counts.photos]
+            ...(isAdmin
+              ? ([
+                  ['photos', __('Album ảnh', 'laca'), ImageIcon, counts.photos]
+                ] as const)
+              : [])
           ] as const
         ).map(([key, label, Icon, badge]) => (
           <button
@@ -405,7 +429,10 @@ export default function ModerationPage() {
               const edit = albumEdits[album.id] || {
                 title: album.title,
                 category: album.category || '',
-                event_date: album.event_date || ''
+                event_date: album.event_date || '',
+                person_ids: Array.isArray(album.person_ids)
+                  ? album.person_ids
+                  : []
               }
               const droppedIds = droppedByAlbum[album.id] || []
               const remaining = Math.max(
@@ -482,6 +509,19 @@ export default function ModerationPage() {
                           }
                         />
                       </div>
+
+                      <AlbumPersonsPicker
+                        persons={persons}
+                        relationships={relationships}
+                        selectedIds={edit.person_ids}
+                        onChange={(nextIds) =>
+                          setAlbumEdits((prev) => ({
+                            ...prev,
+                            [album.id]: { ...edit, person_ids: nextIds }
+                          }))
+                        }
+                        label={__('Người liên quan', 'laca')}
+                      />
 
                       <p className='text-xs text-ink-muted'>
                         {__('Người gửi:', 'laca')}{' '}
@@ -669,6 +709,22 @@ export default function ModerationPage() {
                   <p className='mt-3 rounded-lg bg-fill px-3 py-2 text-sm text-ink'>
                     <strong>{__('Lời nhắn:', 'laca')}</strong>{' '}
                     {item.submitter_note}
+                  </p>
+                )}
+
+                {Boolean(item.payload?.source_note) && (
+                  <p className='mt-2 rounded-lg bg-primary-soft/60 px-3 py-2 text-sm text-ink'>
+                    <strong>{__('Nguồn thông tin:', 'laca')}</strong>{' '}
+                    {String(item.payload.source_note)}
+                  </p>
+                )}
+
+                {Boolean(item.payload?.proposed_parent_id) && (
+                  <p className='mt-2 rounded-lg bg-surface px-3 py-2 text-sm text-ink'>
+                    <strong>{__('Đề xuất bổ sung cha/mẹ:', 'laca')}</strong>{' '}
+                    {persons.find(
+                      (p) => p.id === String(item.payload.proposed_parent_id)
+                    )?.full_name ?? String(item.payload.proposed_parent_id)}
                   </p>
                 )}
 

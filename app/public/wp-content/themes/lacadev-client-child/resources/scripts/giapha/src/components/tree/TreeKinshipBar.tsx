@@ -11,7 +11,6 @@ import type { Person, Relationship } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
 import { withCustomTerms } from '@/utils/kinshipCustomTerms'
 import { computeKinship } from '@/utils/kinshipHelpers'
-import { shortDisplayName } from '@/utils/kinshipModeStore'
 import { describeKinship } from '@/utils/kinshipText'
 
 interface TreeKinshipBarProps {
@@ -53,13 +52,15 @@ export default function TreeKinshipBar({
         }
         const computed = computeKinship(pA, pB, persons, relationships)
         const resolved = computed && withCustomTerms(computed, customTerms)
-        const shortA = shortDisplayName(pA.full_name)
         const term =
           !resolved || resolved.description.kind === 'none'
             ? t('kinshipUnknownTerm')
             : resolved.aCallsB || t('kinshipNoTerm')
         cachedKey = key
-        cachedChip = t('kinshipModeChipLabel', { shortName: shortA, term })
+        cachedChip = t('kinshipModeChipLabel', {
+          shortName: pA.full_name,
+          term
+        })
         return cachedChip
       }
     })
@@ -89,7 +90,7 @@ export default function TreeKinshipBar({
       role='status'
       aria-live='polite'
       {...EXPORT_IGNORE_PROPS}
-      className='sticky top-16 z-25 mx-auto w-full max-w-7xl px-4 py-2 sm:px-6 lg:px-8'>
+      className='sticky top-28 z-20 mx-auto w-full max-w-7xl px-4 py-2 sm:top-32 sm:px-6 lg:px-8'>
       <div className='vui-card border-primary/40 bg-raised px-4 py-3 shadow-sm'>
         {!personB ? (
           <div className='flex flex-wrap items-center justify-between gap-3'>

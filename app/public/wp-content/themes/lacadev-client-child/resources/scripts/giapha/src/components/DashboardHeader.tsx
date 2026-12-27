@@ -45,9 +45,11 @@ export default function DashboardHeader() {
           />
           <Link
             href='/dashboard'
+            aria-label={config.siteName}
+            title={config.siteName}
             className='gp-focus group flex min-w-0 items-center gap-2.5 rounded-lg py-1'>
             <SealMark size={34} className='shrink-0' />
-            <span className='truncate font-display text-[17px] font-bold text-ink transition-colors group-hover:text-primary sm:text-xl'>
+            <span className='hidden truncate font-display text-xl font-bold text-ink transition-colors group-hover:text-primary sm:inline'>
               {config.siteName}
             </span>
           </Link>

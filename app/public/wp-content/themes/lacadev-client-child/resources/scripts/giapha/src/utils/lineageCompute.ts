@@ -17,8 +17,10 @@ export interface ComputedUpdate {
 
 export function computeGenerations(
   persons: Person[],
-  relationships: Relationship[]
+  relationships: Relationship[],
+  generationStart = 1
 ): Map<string, number> {
+  const startGen = Math.max(1, Math.min(99, Math.trunc(generationStart) || 1))
   // Build child→parents map (only biological/adopted relationships)
   const childParents = new Map<string, string[]>()
   // Build parent→children map
@@ -76,12 +78,12 @@ export function computeGenerations(
   // BFS from roots
   const queue: Array<{ id: string; gen: number }> = trueRoots.map((r) => ({
     id: r.id,
-    gen: 1
+    gen: startGen
   }))
 
   // A real tree has at most one generation per person. Deeper paths only come
   // from a parent-child loop in the data, which would otherwise never stop.
-  const maxGeneration = persons.length
+  const maxGeneration = startGen + persons.length - 1
 
   while (queue.length > 0) {
     const { id, gen } = queue.shift()!

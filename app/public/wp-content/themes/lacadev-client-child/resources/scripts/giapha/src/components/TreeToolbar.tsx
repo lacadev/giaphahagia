@@ -1,5 +1,6 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { Crosshair, ZoomIn, ZoomOut } from 'lucide-react'
 
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -41,11 +42,11 @@ export function TreeToolbarControls({
           onClick={handleZoomOut}
           className='vui-btn'
           data-variant='secondary'
-          data-icon
           aria-label={t('zoomOut')}
           title={t('zoomOut')}
           disabled={scale <= 0.3}>
           <ZoomOut className='size-4' aria-hidden='true' />
+          <span className='hidden md:inline'>{__('Thu nhỏ', 'laca')}</span>
         </button>
         <button
           type='button'
@@ -60,11 +61,11 @@ export function TreeToolbarControls({
           onClick={handleZoomIn}
           className='vui-btn'
           data-variant='secondary'
-          data-icon
           aria-label={t('zoomIn')}
           title={t('zoomIn')}
           disabled={scale >= 2}>
           <ZoomIn className='size-4' aria-hidden='true' />
+          <span className='hidden md:inline'>{__('Phóng to', 'laca')}</span>
         </button>
       </div>
 
@@ -74,10 +75,10 @@ export function TreeToolbarControls({
         onClick={handleCenter}
         className='vui-btn'
         data-variant='secondary'
-        data-icon
         aria-label={t('centerTree')}
         title={t('centerTree')}>
         <Crosshair className='size-4' aria-hidden='true' />
+        <span>{__('Về giữa', 'laca')}</span>
       </button>
     </>
   )

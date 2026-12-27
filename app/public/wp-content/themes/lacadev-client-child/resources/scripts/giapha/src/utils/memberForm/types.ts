@@ -33,6 +33,9 @@ export interface SaveMemberOptions {
     phoneNumber: string
     occupation: string
     currentResidence: string
+    residenceStreet?: string
+    residenceOldWardCode?: string
+    residenceNewWardCode?: string
   }
 }
 
@@ -86,6 +89,9 @@ export interface MemberFormSubmitContext {
     phoneNumber: string
     occupation: string
     currentResidence: string
+    residenceStreet?: string
+    residenceOldWardCode?: string
+    residenceNewWardCode?: string
   }
   setLoading: (value: boolean) => void
   setError: (value: string | null) => void

@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { fetchGuestToken, postGuestSubmission } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { useSearchParams } from '@/shims/next/navigation'
-import type { Gender } from '@/types'
+import type { Gender, Person } from '@/types'
+import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
 
 interface DraftRel {
   relation: 'child' | 'parent' | 'spouse'
@@ -17,8 +18,13 @@ interface DraftRel {
 export default function ContributeMemberPage() {
   const searchParams = useSearchParams()
   const editTargetId = searchParams?.get('edit') || ''
+  const prefillField = searchParams?.get('field') || ''
   const prefillRelatedId = searchParams?.get('related') || ''
-  const { persons } = useSnapshot()
+  const prefillKind = searchParams?.get('kind') || ''
+  const prefillDeceased =
+    searchParams?.get('deceased') === '1' ||
+    prefillField === 'deceased_missing_death_date'
+  const { persons, relationships } = useSnapshot()
 
   const targetPerson = useMemo(
     () =>
@@ -34,6 +40,8 @@ export default function ContributeMemberPage() {
   const [birthMonth, setBirthMonth] = useState('')
   const [birthDay, setBirthDay] = useState('')
   const [birthTime, setBirthTime] = useState('')
+  const [birthOrder, setBirthOrder] = useState('')
+  const [proposedParentId, setProposedParentId] = useState('')
   const [isDeceased, setIsDeceased] = useState(false)
   const [deathYear, setDeathYear] = useState('')
   const [deathMonth, setDeathMonth] = useState('')
@@ -44,20 +52,34 @@ export default function ContributeMemberPage() {
   const [graveRow, setGraveRow] = useState('')
   const [graveNumber, setGraveNumber] = useState('')
   const [note, setNote] = useState('')
-  const [relations, setRelations] = useState<DraftRel[]>(() =>
-    prefillRelatedId
-      ? [
-          {
-            relation: 'child',
-            related_person_id: prefillRelatedId,
-            subtype: 'biological_child'
-          }
-        ]
-      : []
-  )
+  const [relations, setRelations] = useState<DraftRel[]>(() => {
+    if (!prefillRelatedId) return []
+    if (
+      prefillKind === 'spouse' ||
+      prefillKind === 'parent' ||
+      prefillKind === 'child'
+    ) {
+      return [
+        {
+          relation: prefillKind,
+          related_person_id: prefillRelatedId,
+          subtype: 'biological_child'
+        }
+      ]
+    }
+    return [
+      {
+        relation: 'child',
+        related_person_id: prefillRelatedId,
+        subtype: 'biological_child'
+      }
+    ]
+  })
+  const [siblingPrefilled, setSiblingPrefilled] = useState(false)
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [submitterName, setSubmitterName] = useState('')
   const [submitterContact, setSubmitterContact] = useState('')
+  const [sourceNote, setSourceNote] = useState('')
   const [submitterNote, setSubmitterNote] = useState('')
   const [hpWebsite, setHpWebsite] = useState('')
   const [formToken, setFormToken] = useState('')
@@ -78,7 +100,10 @@ export default function ContributeMemberPage() {
       )
       setBirthDay(targetPerson.birth_day ? String(targetPerson.birth_day) : '')
       setBirthTime(targetPerson.birth_time || '')
-      setIsDeceased(Boolean(targetPerson.is_deceased))
+      setBirthOrder(
+        targetPerson.birth_order ? String(targetPerson.birth_order) : ''
+      )
+      setIsDeceased(Boolean(targetPerson.is_deceased) || prefillDeceased)
       setDeathYear(
         targetPerson.death_year ? String(targetPerson.death_year) : ''
       )
@@ -93,7 +118,46 @@ export default function ContributeMemberPage() {
       setGraveNumber(targetPerson.grave_number || '')
       setNote(targetPerson.note || '')
     }
-  }, [targetPerson])
+  }, [targetPerson, prefillDeceased])
+
+  useEffect(() => {
+    if (
+      isEditMode ||
+      siblingPrefilled ||
+      prefillKind !== 'sibling' ||
+      !prefillRelatedId ||
+      relationships.length === 0
+    ) {
+      return
+    }
+    const parentIds = Array.from(
+      new Set(
+        relationships
+          .filter(
+            (r) =>
+              (r.type === 'biological_child' || r.type === 'adopted_child') &&
+              r.person_b === prefillRelatedId
+          )
+          .map((r) => r.person_a)
+      )
+    )
+    if (parentIds.length > 0) {
+      setRelations(
+        parentIds.map((pid) => ({
+          relation: 'child' as const,
+          related_person_id: pid,
+          subtype: 'biological_child' as const
+        }))
+      )
+      setSiblingPrefilled(true)
+    }
+  }, [
+    isEditMode,
+    siblingPrefilled,
+    prefillKind,
+    prefillRelatedId,
+    relationships
+  ])
 
   useEffect(() => {
     const action = isEditMode ? 'edit_person' : 'new_person'
@@ -106,6 +170,32 @@ export default function ContributeMemberPage() {
     () =>
       [...persons].sort((a, b) => a.full_name.localeCompare(b.full_name, 'vi')),
     [persons]
+  )
+
+  // Khi đề xuất bổ sung "chưa rõ mẹ / cha" (?field=missing_second_parent), dựng danh sách các bà vợ/ông chồng của cha/mẹ đã biết
+  const candidateSecondParents = useMemo(() => {
+    if (!targetPerson) return [] as Person[]
+    const pIds = relationships
+      .filter(
+        (r) =>
+          (r.type === 'biological_child' || r.type === 'adopted_child') &&
+          r.person_b === targetPerson.id
+      )
+      .map((r) => r.person_a)
+    if (pIds.length !== 1) return [] as Person[]
+    const knownParentId = pIds[0]
+    const spouseIds = new Set<string>()
+    for (const r of relationships) {
+      if (r.type === 'marriage') {
+        if (r.person_a === knownParentId) spouseIds.add(r.person_b)
+        if (r.person_b === knownParentId) spouseIds.add(r.person_a)
+      }
+    }
+    return persons.filter((p) => spouseIds.has(p.id))
+  }, [targetPerson, relationships, persons])
+
+  const birthOrderHint = formatBirthOrderHint(
+    birthOrder ? Number(birthOrder) : null
   )
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -133,6 +223,7 @@ export default function ContributeMemberPage() {
         birth_day: birthDay ? Number(birthDay) : null,
         birth_time:
           birthYear || birthMonth || birthDay ? birthTime || null : null,
+        birth_order: birthOrder ? Number(birthOrder) : null,
         is_deceased: isDeceased,
         death_year: isDeceased && deathYear ? Number(deathYear) : null,
         death_month: isDeceased && deathMonth ? Number(deathMonth) : null,
@@ -153,6 +244,8 @@ export default function ContributeMemberPage() {
           type: 'edit_person',
           target_id: targetPerson.id,
           fields: personPayload,
+          proposed_parent_id: proposedParentId || null,
+          source_note: sourceNote.trim() || null,
           submitter_name: submitterName.trim(),
           submitter_contact: submitterContact.trim(),
           submitter_note: submitterNote.trim() || null,
@@ -168,6 +261,7 @@ export default function ContributeMemberPage() {
           fd.append('type', 'new_person')
           fd.append('person', JSON.stringify(personPayload))
           fd.append('relations', JSON.stringify(cleanRels))
+          fd.append('source_note', sourceNote.trim())
           fd.append('submitter_name', submitterName.trim())
           fd.append('submitter_contact', submitterContact.trim())
           fd.append('submitter_note', submitterNote.trim())
@@ -182,6 +276,7 @@ export default function ContributeMemberPage() {
             type: 'new_person',
             person: personPayload,
             relations: cleanRels,
+            source_note: sourceNote.trim() || null,
             submitter_name: submitterName.trim(),
             submitter_contact: submitterContact.trim(),
             submitter_note: submitterNote.trim() || null,
@@ -294,6 +389,62 @@ export default function ContributeMemberPage() {
         />
 
         <div className='space-y-3'>
+          {isEditMode &&
+            prefillField === 'missing_second_parent' &&
+            candidateSecondParents.length > 0 && (
+              <div
+                data-testid='contrib-proposed-parent-box'
+                className='rounded-xl border border-primary/40 bg-primary-soft/60 p-4'>
+                <label
+                  htmlFor='gp-contrib-proposed-parent'
+                  className='mb-1.5 block text-sm font-semibold text-ink'>
+                  {__('Chọn mẹ / cha ruột của thành viên này', 'laca')}
+                </label>
+                <select
+                  id='gp-contrib-proposed-parent'
+                  value={proposedParentId}
+                  onChange={(e) => setProposedParentId(e.target.value)}
+                  className='vui-input min-h-11 w-full text-[15px]'>
+                  <option value=''>{__('— Chọn bà —', 'laca')}</option>
+                  {candidateSecondParents.map((sp) => (
+                    <option key={sp.id} value={sp.id}>
+                      {sp.full_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+          {isEditMode && prefillField === 'missing_birth_order' && (
+            <div
+              data-testid='contrib-birth-order-box'
+              className='rounded-xl border border-primary/40 bg-primary-soft/60 p-4'>
+              <label
+                htmlFor='gp-contrib-birth-order'
+                className='mb-1.5 block text-sm font-semibold text-ink'>
+                {__(
+                  'Thứ tự con trong gia đình (1 = con đầu, 2 = con thứ…)',
+                  'laca'
+                )}
+              </label>
+              <div className='flex flex-wrap items-center gap-3'>
+                <input
+                  id='gp-contrib-birth-order'
+                  type='number'
+                  min={1}
+                  max={30}
+                  value={birthOrder}
+                  onChange={(e) => setBirthOrder(e.target.value)}
+                  className='vui-input min-h-11 w-32 text-[15px]'
+                />
+                {birthOrderHint && (
+                  <span className='text-sm font-semibold text-primary'>
+                    {birthOrderHint}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
           <h2 className='font-display text-base font-bold text-primary'>
             {__('1. Thông tin thành viên', 'laca')}
           </h2>
@@ -651,6 +802,24 @@ export default function ContributeMemberPage() {
                 {__('Để lại nếu muốn Ban quản trị liên hệ lại.', 'laca')}
               </p>
             </div>
+          </div>
+          <div>
+            <label
+              htmlFor='gp-contrib-source-note'
+              className='mb-1 block text-sm font-medium text-ink'>
+              {__('Thông tin này bạn biết từ đâu? (tuỳ chọn)', 'laca')}
+            </label>
+            <input
+              id='gp-contrib-source-note'
+              type='text'
+              className='vui-input min-h-11 w-full text-[15px]'
+              value={sourceNote}
+              onChange={(e) => setSourceNote(e.target.value)}
+              placeholder={__(
+                'Ví dụ: Lời kể của bác Hà Văn X, hoặc Sổ gia phả trang 42',
+                'laca'
+              )}
+            />
           </div>
           <div>
             <label className='mb-1 block text-sm font-medium text-ink'>

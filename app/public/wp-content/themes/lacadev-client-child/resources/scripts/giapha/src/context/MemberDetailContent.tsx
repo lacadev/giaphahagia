@@ -4,21 +4,27 @@ import { __ } from '@wordpress/i18n'
 import { m } from 'framer-motion'
 import {
   Calendar,
+  Check,
+  ChevronRight,
   ExternalLink,
+  Images,
   MapPin,
   MessageSquare,
   Network,
   Pencil,
   ScrollText,
+  Share2,
   UserPlus,
   Users
 } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useContext, useMemo, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
+import GalleryAlbumGridAndViewer from '@/components/GalleryAlbumGridAndViewer'
 import DrumMotif from '@/components/motifs/DrumMotif'
 import LotusMark from '@/components/motifs/LotusMark'
 import PersonAvatarCircle from '@/components/PersonAvatarCircle'
+import PersonSourcesSection from '@/components/PersonSourcesSection'
 import RelationshipManager from '@/components/RelationshipManager'
 import ViewOnTreeLink from '@/components/ViewOnTreeLink'
 import {
@@ -28,11 +34,14 @@ import {
 } from '@/context/memberDetail/memberDetailShared'
 import MemberPrivateInfo from '@/context/memberDetail/MemberPrivateInfo'
 import { MemberListContext } from '@/context/memberListViewContext'
+import { fetchGallery, type GalleryAlbumApiItem } from '@/lib/api/endpoints'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { PersonAuditHistory } from '@/pages/AuditLogPage'
 import type { Person } from '@/types'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
+import { buildLineageBreadcrumbs } from '@/utils/quickEditHelpers'
+import { compareSpouses } from '@/utils/treeHelpers'
 import {
   calculateAge,
   formatDisplayDate,
@@ -125,6 +134,24 @@ export default function MemberDetailContent({
   const { persons, relationships } = useSnapshot()
   const [relStats, setRelStats] = useState<RelationshipStats | null>(null)
   const [showAllChildren, setShowAllChildren] = useState(false)
+  const [shareCopied, setShareCopied] = useState(false)
+  const [relatedAlbums, setRelatedAlbums] = useState<GalleryAlbumApiItem[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    fetchGallery({ member: person.id, perPage: 12 })
+      .then((res) => {
+        if (!cancelled) {
+          setRelatedAlbums(Array.isArray(res.items) ? res.items : [])
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setRelatedAlbums([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [person.id])
 
   const handleStatsLoaded = useCallback((stats: RelationshipStats) => {
     setRelStats(stats)
@@ -135,11 +162,16 @@ export default function MemberDetailContent({
   const isDeceased = isPersonDeceased(person)
 
   // Dựng cây quan hệ nhỏ 3 tầng từ snapshot
-  const { parents, spouses, children, spousesOf } = useMemo(() => {
+  const { parents, spouses, children, spousesOf, breadcrumbs } = useMemo(() => {
     const map = new Map<string, Person>()
     persons.forEach((p) => map.set(p.id, p))
     const pList: Person[] = []
-    const sList: Person[] = []
+    const sEntries: Array<{
+      person: Person
+      note?: string | null
+      createdAt: string
+      relId: string
+    }> = []
     const cList: Person[] = []
     const sMap = new Map<string, string[]>()
 
@@ -151,10 +183,24 @@ export default function MemberDetailContent({
         sMap.get(r.person_b)!.push(r.person_a)
         if (r.person_a === person.id) {
           const other = map.get(r.person_b)
-          if (other) sList.push(other)
+          if (other) {
+            sEntries.push({
+              person: other,
+              note: r.note ?? null,
+              createdAt: r.created_at ?? '',
+              relId: r.id
+            })
+          }
         } else if (r.person_b === person.id) {
           const other = map.get(r.person_a)
-          if (other) sList.push(other)
+          if (other) {
+            sEntries.push({
+              person: other,
+              note: r.note ?? null,
+              createdAt: r.created_at ?? '',
+              relId: r.id
+            })
+          }
         }
       } else if (r.type === 'biological_child' || r.type === 'adopted_child') {
         if (r.person_b === person.id) {
@@ -166,6 +212,9 @@ export default function MemberDetailContent({
         }
       }
     }
+
+    sEntries.sort(compareSpouses)
+    const sList = sEntries.map((e) => e.person)
 
     pList.sort((a, b) =>
       a.gender === 'male' && b.gender !== 'male'
@@ -184,7 +233,8 @@ export default function MemberDetailContent({
       parents: pList,
       spouses: sList,
       children: cList,
-      spousesOf: sMap
+      spousesOf: sMap,
+      breadcrumbs: buildLineageBreadcrumbs(person.id, map, relationships)
     }
   }, [persons, relationships, person.id])
 
@@ -293,6 +343,38 @@ export default function MemberDetailContent({
     listCtx?.setMemberModalId(id)
   }
 
+  const handleShare = async () => {
+    if (typeof window === 'undefined') return
+    const base = window.location.origin
+    const pathPrefix = window.location.pathname.startsWith('/gia-pha')
+      ? '/gia-pha'
+      : '/dashboard'
+    const shareUrl = `${base}${pathPrefix}/members/${encodeURIComponent(
+      person.id
+    )}`
+    const shareTitle = `${person.full_name} — ${__(
+      'Gia phả dòng họ Hà',
+      'laca'
+    )}`
+    try {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({
+          title: shareTitle,
+          text: shareTitle,
+          url: shareUrl
+        })
+        return
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl)
+      }
+      setShareCopied(true)
+      window.setTimeout(() => setShareCopied(false), 2500)
+    } catch {
+      // User cancelled native share sheet or clipboard denied
+    }
+  }
+
   return (
     <m.div
       variants={containerVariants}
@@ -369,6 +451,44 @@ export default function MemberDetailContent({
               </h1>
             )}
 
+            {breadcrumbs.length > 1 && (
+              <nav
+                aria-label={__('Dòng dõi trực hệ', 'laca')}
+                data-testid='lineage-breadcrumbs'
+                className='mt-2 flex flex-wrap items-center justify-center gap-1 text-sm text-ink-muted sm:justify-start'>
+                {breadcrumbs.map((crumb, idx) => (
+                  <span
+                    key={crumb.id}
+                    className='inline-flex items-center gap-1'>
+                    {idx > 0 && (
+                      <ChevronRight
+                        className='size-3.5 shrink-0 opacity-60'
+                        aria-hidden='true'
+                      />
+                    )}
+                    {idx === breadcrumbs.length - 1 ? (
+                      <span className='font-semibold text-ink'>
+                        {crumb.full_name}
+                      </span>
+                    ) : inModal ? (
+                      <button
+                        type='button'
+                        onClick={() => handleSelectRelative(crumb.id)}
+                        className='rounded text-ink-muted underline-offset-2 hover:text-primary hover:underline'>
+                        {crumb.full_name}
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/dashboard/members/${crumb.id}`}
+                        className='rounded text-ink-muted no-underline underline-offset-2 hover:text-primary hover:underline'>
+                        {crumb.full_name}
+                      </Link>
+                    )}
+                  </span>
+                ))}
+              </nav>
+            )}
+
             <div className='mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm text-ink-muted sm:justify-start sm:text-[15px]'>
               <span className='inline-flex items-center gap-1.5'>
                 <Calendar className='size-4 shrink-0' aria-hidden='true' />
@@ -406,6 +526,27 @@ export default function MemberDetailContent({
                 data-variant='secondary'
                 data-size='sm'
               />
+              <button
+                type='button'
+                onClick={() => void handleShare()}
+                data-testid='share-member-btn'
+                className='vui-btn'
+                data-variant='secondary'
+                data-size='sm'>
+                {shareCopied ? (
+                  <Check
+                    className='size-4 text-emerald-700'
+                    aria-hidden='true'
+                  />
+                ) : (
+                  <Share2 className='size-4' aria-hidden='true' />
+                )}
+                <span>
+                  {shareCopied
+                    ? __('Đã sao chép liên kết', 'laca')
+                    : __('Chia sẻ', 'laca')}
+                </span>
+              </button>
               {!canEdit && (
                 <>
                   <Link
@@ -684,6 +825,42 @@ export default function MemberDetailContent({
           <MemberPrivateInfo isAdmin={isAdmin} fullPerson={fullPerson} />
         </div>
       </div>
+
+      {/* 3.5. Nguồn tư liệu gốc (GP-11 A) */}
+      <m.section variants={itemVariants}>
+        <PersonSourcesSection personId={person.id} canEdit={canEdit} />
+      </m.section>
+
+      {/* 3.6. Album ảnh liên quan (GP-11 R4) */}
+      {relatedAlbums.length > 0 && (
+        <m.section data-testid='member-related-albums' variants={itemVariants}>
+          <div className='mb-3 flex items-center justify-between gap-2'>
+            <h2 className='flex items-center gap-2 font-display text-base font-bold text-ink sm:text-lg'>
+              <Images className='size-5 text-primary' aria-hidden='true' />
+              {__('Album liên quan', 'laca')}
+            </h2>
+            <Link
+              href={`/dashboard/gallery?member=${encodeURIComponent(
+                person.id
+              )}`}
+              className='text-sm font-semibold text-primary hover:underline'>
+              {__('Xem trong thư viện', 'laca')}
+            </Link>
+          </div>
+          <GalleryAlbumGridAndViewer
+            albums={relatedAlbums}
+            isAdmin={isAdmin}
+            onAlbumDeleted={(albumId) =>
+              setRelatedAlbums((prev) => prev.filter((a) => a.id !== albumId))
+            }
+            onAlbumUpdated={(fresh) =>
+              setRelatedAlbums((prev) =>
+                prev.map((a) => (a.id === fresh.id ? fresh : a))
+              )
+            }
+          />
+        </m.section>
+      )}
 
       {/* 4. Quản lý quan hệ chi tiết (giữ nguyên anchor #relationships và chức năng thêm/xoá quan hệ) */}
       <m.section id='relationships' variants={itemVariants}>

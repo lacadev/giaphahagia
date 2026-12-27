@@ -238,7 +238,8 @@ export function usePanZoom(
       handleKeyDown,
       handleZoomIn,
       handleZoomOut,
-      handleResetZoom
+      handleResetZoom,
+      zoomTo
     }
   }
 }

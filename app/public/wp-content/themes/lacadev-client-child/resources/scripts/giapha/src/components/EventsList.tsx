@@ -1,8 +1,9 @@
 'use client'
 
-import { __ } from '@wordpress/i18n'
+import { __, sprintf } from '@wordpress/i18n'
 import { m } from 'framer-motion'
 import {
+  Award,
   Bell,
   CalendarDays,
   CalendarPlus,
@@ -10,6 +11,7 @@ import {
   Plus,
   Smartphone
 } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
@@ -17,10 +19,13 @@ import config from '@/app/config'
 import EventCard from '@/components/events/EventCard'
 import CustomEventModal from '@/components/modal/CustomEventModal'
 import { EmptyState } from '@/components/ui/empty-state'
+import { useUser } from '@/components/UserProvider'
 import { getIcsFeedUrl } from '@/lib/api/endpoints'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { toggleButtonProps } from '@/utils/a11y'
 import { canEditCustomEvent } from '@/utils/customEventMutations'
+import { getCurrentLunarYearVn } from '@/utils/completeness'
 import { vnToday } from '@/utils/dateHelpers'
 import {
   computeEvents,
@@ -37,6 +42,7 @@ import {
   readIcsRemind,
   writeIcsRemind
 } from '@/utils/icsExport'
+import { buildLongevityEventsForLunarYear } from '@/utils/longevity'
 import { solarToLunar } from '@/utils/lunarCalendar'
 
 const noopSubscribe = () => () => {}
@@ -73,8 +79,15 @@ export default function EventsList({
 }: EventsListProps) {
   const router = useRouter()
   const { t } = useI18n()
+  const { isGuest, settings } = useUser()
+  const { persons: fullPersons } = useSnapshot()
   const [filter, setFilter] = useState<
-    'all' | 'birthday' | 'death_anniversary' | 'custom_event' | 'past'
+    | 'all'
+    | 'birthday'
+    | 'death_anniversary'
+    | 'longevity'
+    | 'custom_event'
+    | 'past'
   >('all')
   const [showCount, setShowCount] = useState(20)
   const [showDeceasedBirthdays, setShowDeceasedBirthdays] = useState(false)
@@ -196,6 +209,22 @@ export default function EventsList({
   }, [visibleEvents, filter])
 
   const visible = filtered.slice(0, showCount)
+
+  const longevityEvents = useMemo(() => {
+    if (isGuest && settings.privacy_hide_living_for_guests) return []
+    const curYear = getCurrentLunarYearVn()
+    return buildLongevityEventsForLunarYear(
+      fullPersons,
+      curYear,
+      settings.longevity_milestones,
+      curYear
+    )
+  }, [
+    isGuest,
+    settings.privacy_hide_living_for_guests,
+    settings.longevity_milestones,
+    fullPersons
+  ])
 
   const todayCount = visibleEvents.filter((e) => e.daysUntil === 0).length
   const soonCount = visibleEvents.filter(
@@ -339,6 +368,14 @@ export default function EventsList({
               { key: 'all', label: t('eventAll') },
               { key: 'birthday', label: t('eventBirthdays') },
               { key: 'death_anniversary', label: t('eventDeaths') },
+              {
+                key: 'longevity',
+                label: sprintf(
+                  /* translators: %d: longevity events count */
+                  __('Mừng thọ (%d)', 'laca'),
+                  longevityEvents.length
+                )
+              },
               { key: 'custom_event', label: t('eventCustom') },
               { key: 'past', label: t('eventPast') }
             ] as const
@@ -384,7 +421,63 @@ export default function EventsList({
       </div>
 
       {/* Event list */}
-      {visible.length === 0 ? (
+      {filter === 'longevity' ? (
+        longevityEvents.length === 0 ? (
+          <EmptyState
+            headingLevel={2}
+            title={__(
+              'Chưa có ngày mừng thọ âm lịch nào trong năm nay',
+              'laca'
+            )}
+            description={__(
+              'Chỉ hiển thị các cụ tròn mốc mừng thọ có ghi đủ ngày tháng sinh.',
+              'laca'
+            )}
+          />
+        ) : (
+          <div className='space-y-2.5' data-testid='events-longevity-list'>
+            {longevityEvents.map((ev) => (
+              <Link
+                key={`longevity-${ev.personId}`}
+                href={`/dashboard/members/${encodeURIComponent(ev.personId)}`}
+                className='vui-card flex items-center justify-between gap-4 p-4 transition hover:border-line-strong'>
+                <div className='flex min-w-0 items-center gap-3'>
+                  <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary'>
+                    <Award className='size-5' aria-hidden='true' />
+                  </span>
+                  <div className='min-w-0'>
+                    <p className='truncate font-semibold text-ink'>
+                      {sprintf(
+                        /* translators: 1: person name, 2: lunar age */
+                        __('Mừng thọ %1$s — %2$d tuổi (tuổi âm)', 'laca'),
+                        ev.personName,
+                        ev.lunarAge
+                      )}
+                    </p>
+                    <p className='mt-0.5 text-sm text-ink-muted'>
+                      {sprintf(
+                        /* translators: 1: lunar day, 2: lunar month, 3: solar day, 4: solar month, 5: solar year */
+                        __(
+                          'Ngày %1$d/%2$d âm lịch (dương lịch: %3$d/%4$d/%5$d)',
+                          'laca'
+                        ),
+                        ev.lunarDay,
+                        ev.lunarMonth,
+                        ev.solarDay,
+                        ev.solarMonth,
+                        ev.solarYear
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <span className='shrink-0 text-sm font-medium text-primary'>
+                  {__('Chi tiết', 'laca')}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )
+      ) : visible.length === 0 ? (
         <EmptyState
           headingLevel={2}
           title={t('noEvents')}

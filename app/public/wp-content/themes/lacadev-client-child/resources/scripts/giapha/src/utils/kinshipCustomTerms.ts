@@ -1,3 +1,4 @@
+import { splitRankSuffix } from './kinship/householdRank'
 import type { KinshipResult } from './kinship/types'
 
 /** Default term → the term this family uses. */
@@ -96,7 +97,13 @@ export function customKinshipTerm(term: string, terms: KinshipTermMap): string {
   if (Object.hasOwn(terms, term)) return terms[term]
   const spouse = SPOUSE_OF.exec(term)
   if (spouse) return `${spouse[1]} của ${customKinshipTerm(spouse[2], terms)}`
-  if (!term.includes('/')) return term
+  if (!term.includes('/')) {
+    const { base, rank } = splitRankSuffix(term)
+    if (rank && Object.hasOwn(terms, base)) {
+      return `${terms[base]} ${rank}`
+    }
+    return term
+  }
   const parts = term
     .split('/')
     .map((part) => (Object.hasOwn(terms, part) ? terms[part] : part))

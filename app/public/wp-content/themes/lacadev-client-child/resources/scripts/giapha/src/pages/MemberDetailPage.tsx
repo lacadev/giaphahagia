@@ -26,8 +26,10 @@ interface MemberDetailPageProps {
 
 export default function MemberDetailPage({ id }: MemberDetailPageProps) {
   const { t } = useI18n()
-  const { isAdmin, isEditor } = useUser()
-  const { version } = useSnapshot()
+  const { isAdmin } = useUser()
+  const { version, canEditPerson, canDeletePerson } = useSnapshot()
+  const canEditThisPerson = canEditPerson(id)
+  const canDeleteThisPerson = canDeletePerson(id)
   const [person, setPerson] = useState<Person | null>(null)
   const [photos, setPhotos] = useState<{ items: GalleryItem[]; total: number }>(
     { items: [], total: 0 }
@@ -143,18 +145,16 @@ export default function MemberDetailPage({ id }: MemberDetailPageProps) {
           </div>
           <div className='flex flex-wrap items-center gap-2 sm:flex-nowrap'>
             <PrintButton title={memberPrintTitle(person)} />
-            {isEditor && (
-              <>
-                <Link
-                  href={`/dashboard/members/${id}/edit`}
-                  className='vui-btn'
-                  data-variant='secondary'
-                  data-size='sm'>
-                  {t('editMember')}
-                </Link>
-                <DeleteMemberButton memberId={id} />
-              </>
+            {canEditThisPerson && (
+              <Link
+                href={`/dashboard/members/${id}/edit`}
+                className='vui-btn'
+                data-variant='secondary'
+                data-size='sm'>
+                {t('editMember')}
+              </Link>
             )}
+            {canDeleteThisPerson && <DeleteMemberButton memberId={id} />}
           </div>
         </div>
 
@@ -163,7 +163,7 @@ export default function MemberDetailPage({ id }: MemberDetailPageProps) {
             person={person}
             privateData={privateData}
             isAdmin={isAdmin}
-            canEdit={isEditor}
+            canEdit={canEditThisPerson}
           />
           <div className='px-4 sm:px-6'>
             <MemberPhotoStrip

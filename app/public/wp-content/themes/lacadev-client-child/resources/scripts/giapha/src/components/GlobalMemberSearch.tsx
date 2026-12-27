@@ -28,8 +28,13 @@ export default function GlobalMemberSearch() {
         setOpen((value) => !value)
       }
     }
+    const onOpenEvent = () => setOpen(true)
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('gp:open-global-search', onOpenEvent)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('gp:open-global-search', onOpenEvent)
+    }
   }, [])
 
   return (

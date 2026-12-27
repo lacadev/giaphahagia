@@ -26,6 +26,7 @@ export function sortRelationshipGroup(
   if (direction === 'spouse') {
     const key = (r: EnrichedRelationship) => ({
       person: r.targetPerson,
+      note: r.note ?? null,
       createdAt: r.createdAt ?? '',
       relId: r.id
     })

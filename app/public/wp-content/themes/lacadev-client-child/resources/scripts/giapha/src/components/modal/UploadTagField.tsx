@@ -1,10 +1,8 @@
 'use client'
 
-import { X } from 'lucide-react'
-import { useId } from 'react'
-
-import PersonSelector from '@/components/PersonSelector'
+import AlbumPersonsPicker from '@/components/AlbumPersonsPicker'
 import { useI18n } from '@/lib/i18n/useI18n'
+import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import type { Person } from '@/types'
 
 interface UploadTagFieldProps {
@@ -13,55 +11,25 @@ interface UploadTagFieldProps {
   onChange: (ids: string[]) => void
 }
 
-// Members shown in the photo: pick one at a time, each stays as a chip that
-// can be removed.
 export default function UploadTagField({
   persons,
   selectedIds,
   onChange
 }: UploadTagFieldProps) {
   const { t } = useI18n()
-  const labelId = useId()
-  const byId = new Map(persons.map((person) => [person.id, person]))
-  const selected = selectedIds.flatMap((id) => byId.get(id) ?? [])
-  const available = persons.filter((person) => !selectedIds.includes(person.id))
+  const { relationships } = useSnapshot()
 
   if (persons.length === 0) return null
 
   return (
-    <div role='group' aria-labelledby={labelId} className='vui-field'>
-      <p id={labelId} className='vui-label'>
-        {t('galleryTagMembers')}
-      </p>
-      {selected.length > 0 && (
-        <ul className='mb-1 flex flex-wrap gap-2'>
-          {selected.map((person) => (
-            <li
-              key={person.id}
-              className='vui-tag gap-1 pr-0.5 text-sm'
-              data-tone='primary'>
-              <span>{person.full_name}</span>
-              <button
-                type='button'
-                onClick={() =>
-                  onChange(selectedIds.filter((id) => id !== person.id))
-                }
-                aria-label={t('galleryTagRemove', { name: person.full_name })}
-                className='flex size-6 items-center justify-center rounded-sm transition-colors hover:bg-raised'>
-                <X className='size-3.5' aria-hidden='true' />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <PersonSelector
-        persons={available}
-        selectedId={null}
-        onSelect={(id) => {
-          if (id && !selectedIds.includes(id)) onChange([...selectedIds, id])
-        }}
+    <div className='vui-field'>
+      <AlbumPersonsPicker
+        persons={persons}
+        relationships={relationships}
+        selectedIds={selectedIds}
+        onChange={onChange}
+        label={t('galleryTagMembers')}
         placeholder={t('galleryTagAdd')}
-        className='w-full'
       />
     </div>
   )

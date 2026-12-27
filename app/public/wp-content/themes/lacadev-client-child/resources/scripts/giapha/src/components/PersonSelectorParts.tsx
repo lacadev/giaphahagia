@@ -134,6 +134,7 @@ export function SelectorTrigger({
   allOptionIcon: AllIcon = Database,
   resolvedPlaceholder,
   label,
+  compact = false,
   isOpen,
   listId,
   buttonRef,
@@ -147,6 +148,7 @@ export function SelectorTrigger({
   allOptionIcon?: LucideIcon
   resolvedPlaceholder: string
   label?: string
+  compact?: boolean
   isOpen: boolean
   listId: string
   buttonRef?: React.Ref<HTMLButtonElement>
@@ -160,39 +162,48 @@ export function SelectorTrigger({
       aria-haspopup='listbox'
       aria-expanded={isOpen}
       aria-controls={isOpen ? listId : undefined}
+      aria-label={compact ? resolvedLabel : undefined}
+      title={compact ? resolvedLabel : undefined}
       onClick={onToggle}
-      className='vui-input flex w-full items-center gap-3 py-1.5 text-left text-sm'>
-      {currentPerson ? (
-        <PersonAvatarBadge
-          person={currentPerson}
-          bgClassName={`${getAvatarBg(currentPerson.gender)} text-canvas`}
-          fallback={<DefaultAvatar gender={currentPerson.gender} size={32} />}
-        />
-      ) : (
-        <div className='relative shrink-0'>
-          <div
-            className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium ring-1 ring-line ${
-              isAllSelected ? 'bg-fill text-ink' : 'bg-fill text-ink-muted'
-            }`}>
-            {isAllSelected ? (
-              <AllIcon className='size-4' aria-hidden='true' />
-            ) : (
-              '?'
-            )}
+      className={
+        compact
+          ? 'vui-input flex min-h-10 w-full items-center gap-2 px-2.5 py-1 text-left text-sm'
+          : 'vui-input flex w-full items-center gap-3 py-1.5 text-left text-sm'
+      }>
+      {!compact &&
+        (currentPerson ? (
+          <PersonAvatarBadge
+            person={currentPerson}
+            bgClassName={`${getAvatarBg(currentPerson.gender)} text-canvas`}
+            fallback={<DefaultAvatar gender={currentPerson.gender} size={32} />}
+          />
+        ) : (
+          <div className='relative shrink-0'>
+            <div
+              className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm font-medium ring-1 ring-line ${
+                isAllSelected ? 'bg-fill text-ink' : 'bg-fill text-ink-muted'
+              }`}>
+              {isAllSelected ? (
+                <AllIcon className='size-4' aria-hidden='true' />
+              ) : (
+                '?'
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        ))}
 
       <div className='min-w-0 flex-1 text-left'>
-        {label && (
+        {!compact && label && (
           <p className='mb-0.5 text-sm leading-tight text-ink-muted'>
             {resolvedLabel}
           </p>
         )}
         <p className='truncate leading-tight font-medium text-ink select-none'>
           {currentPerson
-            ? `${currentPerson.full_name} ${
-                currentPerson.birth_year ? `(${currentPerson.birth_year})` : ''
+            ? `${currentPerson.full_name}${
+                !compact && currentPerson.birth_year
+                  ? ` (${currentPerson.birth_year})`
+                  : ''
               }`
             : isAllSelected
             ? resolvedAllOptionLabel
@@ -268,7 +279,7 @@ export function SelectorDropdown({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 8, scale: 0.98 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className='vui-menu absolute z-50 mt-2 flex max-h-80 w-full flex-col overflow-hidden p-0'>
+      className='vui-menu absolute z-50 mt-2 flex max-h-80 w-full min-w-72 flex-col overflow-hidden p-0'>
       <div className='sticky top-0 z-10 border-b border-line bg-raised p-2'>
         <div className='relative'>
           <Search

@@ -1,8 +1,8 @@
 'use client'
 
-import { ArrowUpDown, Filter, Plus, Search, X } from 'lucide-react'
+import { __ } from '@wordpress/i18n'
+import { ArrowUpDown, Filter, Search, X } from 'lucide-react'
 
-import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { generationFilterOption } from '@/utils/memberFilters'
 import { isImeComposing } from '@/utils/pickerNavigation'
@@ -15,7 +15,7 @@ interface MemberListToolbarProps {
   onFilterOptionChange: (value: string) => void
   sortOption: string
   onSortOptionChange: (value: string) => void
-  canEdit: boolean
+  canEdit?: boolean
 }
 
 export default function MemberListToolbar({
@@ -25,11 +25,9 @@ export default function MemberListToolbar({
   generations,
   onFilterOptionChange,
   sortOption,
-  onSortOptionChange,
-  canEdit
+  onSortOptionChange
 }: MemberListToolbarProps) {
   const { t } = useI18n()
-  const { setShowCreateMember } = useMemberListView()
 
   return (
     <div className='mb-8'>
@@ -107,7 +105,7 @@ export default function MemberListToolbar({
               />
               <select
                 aria-label={t('sortLabel')}
-                className='vui-select w-full pl-9 sm:w-52'
+                className='vui-select w-full pl-9 sm:w-60'
                 value={sortOption}
                 onChange={(e) => onSortOptionChange(e.target.value)}>
                 <option value='birth_asc'>{t('birthAsc')}</option>
@@ -116,22 +114,16 @@ export default function MemberListToolbar({
                 <option value='name_desc'>{t('nameDesc')}</option>
                 <option value='updated_desc'>{t('updatedDesc')}</option>
                 <option value='updated_asc'>{t('updatedAsc')}</option>
-                <option value='generation_asc'>{t('generationAsc')}</option>
-                <option value='generation_desc'>{t('generationDesc')}</option>
+                <option value='generation_asc'>
+                  {__('Theo đời (Tăng dần)', 'laca')}
+                </option>
+                <option value='generation_desc'>
+                  {__('Theo đời (Giảm dần)', 'laca')}
+                </option>
               </select>
             </div>
           </div>
         </div>
-        {canEdit && (
-          <button
-            type='button'
-            onClick={() => setShowCreateMember(true)}
-            className='vui-btn'
-            data-variant='primary'>
-            <Plus className='size-4' strokeWidth={2.5} aria-hidden='true' />
-            {t('addMember')}
-          </button>
-        )}
       </div>
     </div>
   )

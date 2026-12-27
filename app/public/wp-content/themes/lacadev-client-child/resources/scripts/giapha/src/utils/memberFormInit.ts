@@ -28,6 +28,9 @@ export interface MemberFormInitialValues {
   phoneNumber: string
   occupation: string
   currentResidence: string
+  residenceStreet: string
+  residenceOldWardCode: string
+  residenceNewWardCode: string
 }
 
 // Single source for every default/lookup when seeding the member form state.
@@ -71,7 +74,10 @@ export function getMemberFormInitialValues(
     note: initialData?.note || '',
     phoneNumber: initialData?.phone_number ?? '',
     occupation: initialData?.occupation ?? '',
-    currentResidence: initialData?.current_residence ?? ''
+    currentResidence: initialData?.current_residence ?? '',
+    residenceStreet: initialData?.residence_street ?? '',
+    residenceOldWardCode: initialData?.residence_old_ward_code ?? '',
+    residenceNewWardCode: initialData?.residence_new_ward_code ?? ''
   }
 }
 

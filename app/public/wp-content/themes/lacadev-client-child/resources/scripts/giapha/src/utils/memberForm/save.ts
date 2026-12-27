@@ -74,6 +74,18 @@ export async function saveMember(
     basePayload.occupation = privateFields.occupation?.trim() || null
     basePayload.current_residence =
       privateFields.currentResidence?.trim() || null
+    if (privateFields.residenceStreet !== undefined) {
+      basePayload.residence_street =
+        privateFields.residenceStreet?.trim() || null
+    }
+    if (privateFields.residenceOldWardCode !== undefined) {
+      basePayload.residence_old_ward_code =
+        privateFields.residenceOldWardCode?.trim() || null
+    }
+    if (privateFields.residenceNewWardCode !== undefined) {
+      basePayload.residence_new_ward_code =
+        privateFields.residenceNewWardCode?.trim() || null
+    }
   }
 
   let currentPersonId = initialData?.id

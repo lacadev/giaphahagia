@@ -6,6 +6,7 @@ import { Seal } from '@/components/ui/seal'
 import { itemVariants } from '@/context/memberDetail/memberDetailShared'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
+import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
 
 interface MemberNameHeaderProps {
   person: Person
@@ -50,9 +51,7 @@ export default function MemberNameHeader({
           )}
           {person.birth_order != null && !person.is_in_law && (
             <span className='vui-tag font-sans whitespace-nowrap'>
-              {person.birth_order === 1
-                ? t('firstChild')
-                : t('nthChild', { count: person.birth_order })}
+              {formatHouseholdRankLabel(person.birth_order)}
             </span>
           )}
           {person.generation != null && (

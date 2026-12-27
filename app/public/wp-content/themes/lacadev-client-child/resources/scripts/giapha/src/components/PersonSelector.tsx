@@ -21,7 +21,8 @@ export default function PersonSelector({
   className = 'w-full sm:w-72',
   showAllOption = false,
   allOptionLabel,
-  allOptionIcon
+  allOptionIcon,
+  compact = false
 }: {
   persons: Person[]
   selectedId?: string | null
@@ -33,6 +34,7 @@ export default function PersonSelector({
   allOptionLabel?: string
   /** Icon of the "all" option (default: a database, for all data). */
   allOptionIcon?: LucideIcon
+  compact?: boolean
 }) {
   const { t } = useI18n()
   const resolvedPlaceholder = placeholder ?? t('choosePerson')
@@ -80,6 +82,7 @@ export default function PersonSelector({
         allOptionIcon={allOptionIcon}
         resolvedPlaceholder={resolvedPlaceholder}
         label={label}
+        compact={compact}
         isOpen={isOpen}
         listId={listId}
         buttonRef={buttonRef}

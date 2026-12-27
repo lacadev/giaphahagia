@@ -22,6 +22,7 @@ export interface HoverCardPosition {
 
 export interface HoverCardPositionOptions {
   margin?: number
+  bottomMargin?: number
   gap?: number
 }
 
@@ -33,7 +34,7 @@ function clamp(val: number, min: number, max: number): number {
 /**
  * Tính toạ độ `position: fixed` cho popup xem nhanh từ `getBoundingClientRect()` của thẻ.
  * Thứ tự ưu tiên: bên phải → bên trái → phía dưới (hoặc phía trên nếu dưới thiếu chỗ).
- * Luôn kẹp trong viewport với lề `margin` (mặc định 8px).
+ * Luôn kẹp trong viewport với lề `margin` (mặc định 8px) và `bottomMargin` (mặc định = margin).
  */
 export function computeHoverCardPosition(
   anchorRect: RectLike,
@@ -42,9 +43,13 @@ export function computeHoverCardPosition(
   options: HoverCardPositionOptions = {}
 ): HoverCardPosition {
   const margin = options.margin ?? 8
+  const bottomMargin = options.bottomMargin ?? margin
   const gap = options.gap ?? 10
 
-  const maxTop = Math.max(margin, viewport.height - cardSize.height - margin)
+  const maxTop = Math.max(
+    margin,
+    viewport.height - cardSize.height - bottomMargin
+  )
 
   // 1. Ưu tiên bên phải thẻ
   const rightLeft = anchorRect.right + gap
@@ -77,7 +82,7 @@ export function computeHoverCardPosition(
   const aboveTop = anchorRect.top - gap - cardSize.height
 
   if (
-    belowTop + cardSize.height <= viewport.height - margin ||
+    belowTop + cardSize.height <= viewport.height - bottomMargin ||
     aboveTop < margin
   ) {
     return {

@@ -3,8 +3,12 @@
 import { __ } from '@wordpress/i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import {
+  Award,
+  BookMarked,
   ChevronDown,
   ClipboardCheck,
+  ClipboardList,
+  GitBranch,
   History,
   Home,
   Info,
@@ -30,7 +34,8 @@ import LogoutButton from './LogoutButton'
 import { useUser } from './UserProvider'
 
 export default function HeaderMenu() {
-  const { user, isGuest, isAdmin, pendingCounts } = useUser()
+  const { user, isGuest, isAdmin, canReviewSubmissions, pendingCounts } =
+    useUser()
   const { t } = useI18n()
   const appConfig = getAppConfig()
   const userEmail = user?.email
@@ -117,6 +122,27 @@ export default function HeaderMenu() {
                 </Link>
               ))}
               <Link
+                href='/dashboard/tu-lieu'
+                onClick={close}
+                className='vui-menu-item'>
+                <BookMarked className='size-4' aria-hidden='true' />
+                {__('Tư liệu gốc', 'laca')}
+              </Link>
+              <Link
+                href='/dashboard/con-thieu'
+                onClick={close}
+                className='vui-menu-item'>
+                <ClipboardList className='size-4' aria-hidden='true' />
+                {__('Thông tin còn thiếu', 'laca')}
+              </Link>
+              <Link
+                href='/dashboard/mung-tho'
+                onClick={close}
+                className='vui-menu-item'>
+                <Award className='size-4' aria-hidden='true' />
+                {__('Mừng thọ', 'laca')}
+              </Link>
+              <Link
                 href='/dashboard/mo-phan'
                 onClick={close}
                 className='vui-menu-item'>
@@ -130,6 +156,26 @@ export default function HeaderMenu() {
                 <UserPlus className='size-4' aria-hidden='true' />
                 {__('Đóng góp thành viên', 'laca')}
               </Link>
+
+              {canReviewSubmissions && !isAdmin && (
+                <>
+                  <p className='vui-menu-label'>{__('Quản lý chi', 'laca')}</p>
+                  <Link
+                    href='/dashboard/cho-duyet'
+                    onClick={close}
+                    className='vui-menu-item justify-between'>
+                    <span className='inline-flex items-center gap-2'>
+                      <ClipboardCheck className='size-4' aria-hidden='true' />
+                      {__('Chờ duyệt', 'laca')}
+                    </span>
+                    {pendingTotal > 0 && (
+                      <span className='gp-badge gp-badge--warn'>
+                        {pendingTotal}
+                      </span>
+                    )}
+                  </Link>
+                </>
+              )}
 
               {isAdmin && (
                 <>
@@ -147,6 +193,13 @@ export default function HeaderMenu() {
                         {pendingTotal}
                       </span>
                     )}
+                  </Link>
+                  <Link
+                    href='/dashboard/chi-ho'
+                    onClick={close}
+                    className='vui-menu-item'>
+                    <GitBranch className='size-4' aria-hidden='true' />
+                    {__('Chi họ', 'laca')}
                   </Link>
                   <Link
                     href='/dashboard/lich-su'

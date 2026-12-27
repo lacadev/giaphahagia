@@ -218,4 +218,55 @@ describe('computeGenerationUpdates', () => {
       )
     ).toBe(3)
   })
+
+  test('respects custom generationStart (e.g. 11) for root, spouses, descendants and preview', () => {
+    const tang = makePerson('tang', { generation: 1 })
+    const hanh = makePerson('hanh', { generation: 2 })
+    const khai = makePerson('khai', {
+      gender: 'female',
+      is_in_law: true,
+      generation: 2
+    })
+    const cam = makePerson('cam', { generation: 3 })
+    const persons = [tang, hanh, khai, cam]
+    const rels = [
+      makeRel('r1', 'biological_child', 'tang', 'hanh'),
+      makeRel('r2', 'marriage', 'hanh', 'khai'),
+      makeRel('r3', 'biological_child', 'hanh', 'cam'),
+      makeRel('r4', 'biological_child', 'khai', 'cam')
+    ]
+
+    const updates = computeGenerationUpdates(persons, rels, 11)
+    const byId = new Map(updates.map((u) => [u.id, u.generation]))
+    expect(byId.get('tang')).toBe(11)
+    expect(byId.get('hanh')).toBe(12)
+    expect(byId.get('khai')).toBe(12)
+    expect(byId.get('cam')).toBe(13)
+
+    // Preview disconnected member -> 11; child of cam (13) -> 14
+    expect(
+      predictNewMemberGeneration(
+        { id: '__draft__', gender: 'male', is_in_law: false },
+        [],
+        persons,
+        rels,
+        11
+      )
+    ).toBe(11)
+    expect(
+      predictNewMemberGeneration(
+        { id: '__draft__', gender: 'male', is_in_law: false },
+        [
+          {
+            person_a: 'cam',
+            person_b: '__draft__',
+            type: 'biological_child'
+          }
+        ],
+        persons,
+        rels,
+        11
+      )
+    ).toBe(14)
+  })
 })

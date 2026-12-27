@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -14,12 +15,14 @@ import {
 import FamilyTreeNodeRenderer, {
   TreeRenderContext
 } from '@/components/FamilyTreeNodeRenderer'
+import FloatingZoomControls from '@/components/tree/FloatingZoomControls'
 import TreeLinesStyle from '@/components/TreeLinesStyle'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useMemberListView } from '@/context/useMemberListView'
 import { usePanZoom } from '@/hooks/usePanZoom'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person, Relationship } from '@/types'
+import { clampScale } from '@/utils/pinchZoom'
 import { createCollapseStore } from '@/utils/treeCollapseStore'
 import {
   buildAdjacencyLists,
@@ -37,12 +40,14 @@ export default function FamilyTree({
   personsMap,
   relationships,
   roots,
-  canEdit
+  canEdit,
+  mobileExtraControls
 }: {
   personsMap: Map<string, Person>
   relationships: Relationship[]
   roots: Person[]
   canEdit?: boolean
+  mobileExtraControls?: ReactNode
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const keyboardHintId = useId()
@@ -65,7 +70,7 @@ export default function FamilyTree({
     height: number
   } | null>(null)
 
-  const { showAvatar, hoverCard } = useMemberListView()
+  const { showAvatar, hoverCard, focusRequest } = useMemberListView()
   const { t } = useI18n()
 
   const {
@@ -80,7 +85,8 @@ export default function FamilyTree({
       handleKeyDown,
       handleZoomIn,
       handleZoomOut,
-      handleResetZoom
+      handleResetZoom,
+      zoomTo
     }
   } = usePanZoom(containerRef)
 
@@ -168,11 +174,91 @@ export default function FamilyTree({
     hoverCard.closeNow()
   }, [scale, hoverCard])
 
-  // Center once the new layout has been committed
+  const rootKey = roots.map((r) => r.id).join(',')
+
+  // Reset manual collapse overrides ONLY when root or autoCollapseLevel changes
+  // (NOT on snapshot refresh after quick-add/edit — preserves user's open branches!).
+  useEffect(() => {
+    collapseStore.resetOverrides()
+  }, [collapseStore, rootKey, autoCollapseLevel])
+
+  // Center on initial mount and whenever root changes (not on every quick-add refresh)
   useEffect(() => {
     const raf = requestAnimationFrame(centerTree)
     return () => cancelAnimationFrame(raf)
-  }, [autoCollapsed, centerTree])
+  }, [rootKey, centerTree])
+
+  // Auto-expand ancestor path & scroll into view when searching or after quick-add (GP-10 E.5)
+  useEffect(() => {
+    if (!focusRequest) return
+    const targetId = focusRequest.personId
+    const keysToExpand: string[] = []
+    const queue: string[] = [targetId]
+    // If target is a spouse, also expand their partner's chain and partner:spouse branch
+    for (const sp of adj.spousesByPersonId.get(targetId) ?? []) {
+      queue.push(sp.person.id)
+      keysToExpand.push(sp.person.id, `${sp.person.id}:${targetId}`)
+    }
+    const visited = new Set<string>(queue)
+    while (queue.length > 0) {
+      const cur = queue.shift()!
+      const pars = adj.parentsByPersonId.get(cur) ?? []
+      for (const p of pars) {
+        keysToExpand.push(p.id)
+        // Also expand multi-spouse branch key if parent has >=2 spouses
+        for (const otherP of pars) {
+          if (otherP.id !== p.id) {
+            keysToExpand.push(`${p.id}:${otherP.id}`)
+          }
+        }
+        keysToExpand.push(`${p.id}:__unknown__`)
+        if (!visited.has(p.id)) {
+          visited.add(p.id)
+          queue.push(p.id)
+        }
+      }
+    }
+    if (keysToExpand.length > 0) {
+      collapseStore.expandMany(keysToExpand)
+    }
+    const timer = window.setTimeout(() => {
+      const target = containerRef.current?.querySelector(
+        `[data-person-id="${CSS.escape(targetId)}"]`
+      )
+      if (target instanceof HTMLElement) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+          inline: 'center'
+        })
+      }
+    }, 90)
+    return () => window.clearTimeout(timer)
+  }, [focusRequest, adj, collapseStore])
+
+  const handleFitToScreen = useCallback(() => {
+    const el = containerRef.current
+    if (
+      !el ||
+      !naturalSize ||
+      naturalSize.width <= 0 ||
+      naturalSize.height <= 0
+    ) {
+      handleResetZoom()
+      centerTree()
+      return
+    }
+    const fitW = (el.clientWidth - 48) / naturalSize.width
+    const fitH = (el.clientHeight - 48) / naturalSize.height
+    const nextScale = clampScale(Math.min(fitW, fitH, 1))
+    zoomTo(nextScale)
+    requestAnimationFrame(() => {
+      centerTree()
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0
+      }
+    })
+  }, [naturalSize, zoomTo, handleResetZoom, centerTree])
 
   // Before paint, so new rows never show at their own height first and the
   // scaled box already has the new size when the toggle anchor is applied.
@@ -288,6 +374,7 @@ export default function FamilyTree({
         hideFemales={hideFemales}
         setHideFemales={setHideFemales}
         canEdit={canEdit}
+        mobileExtraControls={mobileExtraControls}
       />
 
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- canvas pan/zoom hỗ trợ phím mũi tên và Escape trên role="group" */}
@@ -307,10 +394,12 @@ export default function FamilyTree({
           handleKeyDown(e)
         }}
         onPointerDown={(e) => {
-          hoverCard.closeNow()
+          if (!hoverCard.isLocked()) hoverCard.closeNow()
           handlePointerDown(e)
         }}
-        onScroll={() => hoverCard.closeNow()}
+        onScroll={() => {
+          if (!hoverCard.isLocked()) hoverCard.closeNow()
+        }}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrLeave}
         onPointerCancel={handlePointerUpOrLeave}
@@ -342,7 +431,7 @@ export default function FamilyTree({
           <div
             ref={treeRef}
             id='export-container'
-            className={`css-tree w-max p-4 transition-opacity duration-200 ${
+            className={`css-tree w-max p-3 pb-36 transition-opacity duration-200 md:p-4 md:pb-24 ${
               isDragging ? 'opacity-90' : ''
             }`}
             style={{
@@ -357,12 +446,20 @@ export default function FamilyTree({
                 autoCollapsed={autoCollapsed}
                 showAvatar={showAvatar}
                 hideExpandButtons={hideExpandButtons}
+                canEdit={Boolean(canEdit)}
                 toggleCollapse={toggleCollapse}
               />
             </ul>
           </div>
         </div>
       </div>
+
+      <FloatingZoomControls
+        scale={scale}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+        onFit={handleFitToScreen}
+      />
     </div>
   )
 }
@@ -379,6 +476,7 @@ function MemoizedNodeTree({
   autoCollapsed,
   showAvatar,
   hideExpandButtons,
+  canEdit,
   toggleCollapse
 }: { roots: Person[] } & TreeRenderContext) {
   const ctx = useMemo(
@@ -388,6 +486,7 @@ function MemoizedNodeTree({
       autoCollapsed,
       showAvatar,
       hideExpandButtons,
+      canEdit,
       toggleCollapse
     }),
     [
@@ -396,6 +495,7 @@ function MemoizedNodeTree({
       autoCollapsed,
       showAvatar,
       hideExpandButtons,
+      canEdit,
       toggleCollapse
     ]
   )

@@ -151,17 +151,17 @@ describe('buildPersonQuickInfo', () => {
     expect(info.privateInfo).toBeNull()
   })
 
-  test('person missing birth and death dates handles unknown dates cleanly', () => {
+  test('person missing birth and death dates hides redundant unknown-unknown line (GP-10 E.2)', () => {
     const info = buildPersonQuickInfo(map.get('p44')!, adj)
     expect(info.isDeceased).toBe(true)
-    expect(info.birthDeathLabel).toBe('Chưa rõ – Chưa rõ')
+    expect(info.birthDeathLabel).toBeNull()
     expect(info.lunarDeathLabel).toBeNull()
   })
 
-  test('includes parents list in Cha – Mẹ order and birth order label', () => {
+  test('includes parents list in Cha – Mẹ order and Central VN birth order label', () => {
     const info = buildPersonQuickInfo(map.get('p4')!, adj)
     expect(info.parents).toEqual(['Hà Văn Tổ', 'Nguyễn Thị Hiền'])
-    expect(info.birthOrderLabel).toBe('Con trưởng')
+    expect(info.birthOrderLabel).toBe('Thứ Hai (con đầu)')
     expect(info.privateInfo).toBeNull()
   })
 

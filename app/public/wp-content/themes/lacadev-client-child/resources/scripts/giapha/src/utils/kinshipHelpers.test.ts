@@ -131,22 +131,22 @@ describe('computeKinship', () => {
     expect(r.bCallsA).toBe('Chắt')
   })
 
-  test('siblings use birth order', () => {
+  test('siblings use birth order (Central VN)', () => {
     const r = kin('anh', 'emGai')!
-    expect(r.aCallsB).toBe('Em gái')
-    expect(r.bCallsA).toBe('Anh trai')
+    expect(r.aCallsB).toBe('Em')
+    expect(r.bCallsA).toBe('Anh Hai')
     expect(r.description.kind).toBe('siblings')
   })
 
-  test("father's older brother is Bác, younger sister is Cô", () => {
-    expect(kin('anh', 'bac')!.aCallsB).toBe('Bác')
-    expect(kin('anh', 'co')!.aCallsB).toBe('Cô')
+  test("father's older brother is Bác Hai, younger sister is Cô Bốn", () => {
+    expect(kin('anh', 'bac')!.aCallsB).toBe('Bác Hai')
+    expect(kin('anh', 'co')!.aCallsB).toBe('Cô Bốn')
     expect(kin('anh', 'co')!.bCallsA).toBe('Cháu')
   })
 
-  test("mother's brother is Cậu", () => {
+  test("mother's brother is Cậu Ba", () => {
     const r = kin('anh', 'cau')!
-    expect(r.aCallsB).toBe('Cậu')
+    expect(r.aCallsB).toBe('Cậu Ba')
     expect(r.description).toMatchObject({
       kind: 'upperBranch',
       side: 'maternal'

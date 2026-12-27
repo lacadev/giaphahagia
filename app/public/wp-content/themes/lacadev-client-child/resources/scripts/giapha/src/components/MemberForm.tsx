@@ -14,6 +14,8 @@ import { formSectionVariants } from '@/components/member/memberFormStyles'
 import MemberGeneralFields from '@/components/member/MemberGeneralFields'
 import MemberPrivateFields from '@/components/member/MemberPrivateFields'
 import MemberRelationshipsField from '@/components/member/MemberRelationshipsField'
+import PersonSourcesSection from '@/components/PersonSourcesSection'
+import { useUser } from '@/components/UserProvider'
 import { useDeathDates } from '@/hooks/useDeathDates'
 import { useMemberAvatar } from '@/hooks/useMemberAvatar'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -116,9 +118,12 @@ export default function MemberForm({
     [isEditing, draftRelationshipRows]
   )
 
+  const { settings } = useUser()
+  const generationStart = settings.generation_start ?? 1
+
   const computedGeneration = useMemo(() => {
     if (isEditing) {
-      return initialData?.generation ?? 1
+      return initialData?.generation ?? generationStart
     }
     const tempId = '__draft_new__'
     const draftLinks = resolvedDraftRelationships.map((item) =>
@@ -128,7 +133,8 @@ export default function MemberForm({
       { id: tempId, gender, is_in_law: isInLaw },
       draftLinks,
       persons,
-      relationships
+      relationships,
+      generationStart
     )
   }, [
     isEditing,
@@ -137,7 +143,8 @@ export default function MemberForm({
     gender,
     isInLaw,
     persons,
-    relationships
+    relationships,
+    generationStart
   ])
 
   const {
@@ -164,6 +171,13 @@ export default function MemberForm({
   const [occupation, setOccupation] = useState(init.occupation)
   const [currentResidence, setCurrentResidence] = useState(
     init.currentResidence
+  )
+  const [residenceStreet, setResidenceStreet] = useState(init.residenceStreet)
+  const [residenceOldWardCode, setResidenceOldWardCode] = useState(
+    init.residenceOldWardCode
+  )
+  const [residenceNewWardCode, setResidenceNewWardCode] = useState(
+    init.residenceNewWardCode
   )
 
   const dirty = isFormDirty(
@@ -195,7 +209,10 @@ export default function MemberForm({
       note,
       phoneNumber,
       occupation,
-      currentResidence
+      currentResidence,
+      residenceStreet,
+      residenceOldWardCode,
+      residenceNewWardCode
     },
     avatarFile !== null ||
       removeExistingAvatar ||
@@ -276,7 +293,14 @@ export default function MemberForm({
       removeGravePhoto,
       isAdmin,
       privateLoaded,
-      privateFields: { phoneNumber, occupation, currentResidence },
+      privateFields: {
+        phoneNumber,
+        occupation,
+        currentResidence,
+        residenceStreet,
+        residenceOldWardCode,
+        residenceNewWardCode
+      },
       setLoading,
       setError,
       setWarning,
@@ -426,6 +450,10 @@ export default function MemberForm({
         </m.div>
       )}
 
+      {isEditing && initialData?.id && (
+        <PersonSourcesSection personId={initialData.id} canEdit />
+      )}
+
       {isAdmin && (
         <MemberPrivateFields
           isDeceased={isDeceased}
@@ -435,7 +463,15 @@ export default function MemberForm({
           occupation={occupation}
           onOccupationChange={setOccupation}
           currentResidence={currentResidence}
-          onCurrentResidenceChange={setCurrentResidence}
+          residenceStreet={residenceStreet}
+          residenceOldWardCode={residenceOldWardCode}
+          residenceNewWardCode={residenceNewWardCode}
+          onResidenceChange={(next) => {
+            setCurrentResidence(next.currentResidence)
+            setResidenceStreet(next.residenceStreet)
+            setResidenceOldWardCode(next.residenceOldWardCode)
+            setResidenceNewWardCode(next.residenceNewWardCode)
+          }}
         />
       )}
 

@@ -4,7 +4,6 @@ import { Suspense, useMemo } from 'react'
 import MembersViews from '@/components/MembersViews'
 import MemberDetailModal from '@/components/modal/MemberDetailModal'
 import { useUser } from '@/components/UserProvider'
-import ViewToggle from '@/components/ViewToggle'
 import { AvatarUrlProvider } from '@/context/AvatarUrlContext'
 import { MemberListProvider } from '@/context/MemberListContext'
 import { useI18n } from '@/lib/i18n/useI18n'
@@ -102,7 +101,6 @@ export default function MembersPage() {
           initialView={initialView}
           initialRootId={finalRootId}
           initialShowAvatar={initialShowAvatar}>
-          <ViewToggle />
           <MembersViews
             persons={persons}
             relationships={relationships}

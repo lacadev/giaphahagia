@@ -1,8 +1,10 @@
 'use client'
 
-import { Minus, Plus } from 'lucide-react'
+import { __ } from '@wordpress/i18n'
+import { Minus, Plus, UserPlus } from 'lucide-react'
 import { memo, useMemo, useSyncExternalStore } from 'react'
 
+import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
@@ -25,6 +27,7 @@ export interface TreeRenderContext {
   autoCollapsed: ReadonlySet<string>
   showAvatar: boolean
   hideExpandButtons: boolean
+  canEdit: boolean
   /** The button is passed so the tree can keep it under the pointer. */
   toggleCollapse: (personId: string, button: HTMLElement) => void
 }
@@ -52,14 +55,14 @@ export function TreeExpandToggle({
         e.preventDefault()
         onToggle(e.currentTarget)
       }}
-      className='absolute -bottom-3 left-1/2 z-100 flex size-6 -translate-x-1/2 items-center justify-center rounded-full border border-line-strong bg-raised text-ink-muted transition-colors hover:border-primary hover:text-primary'
+      className="absolute -bottom-4 left-1/2 z-100 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-line-strong bg-raised text-ink-muted shadow-xs transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:border-primary hover:bg-primary-soft hover:text-primary"
       title={isCollapsed ? t('expand') : t('collapse')}
       aria-label={t('branchOf', { name })}
       aria-expanded={!isCollapsed}>
       {isCollapsed ? (
-        <Plus className='size-3.5' aria-hidden='true' />
+        <Plus className='size-4' aria-hidden='true' />
       ) : (
-        <Minus className='size-3.5' aria-hidden='true' />
+        <Minus className='size-4' aria-hidden='true' />
       )}
     </button>
   )
@@ -72,17 +75,20 @@ export function TreeExpandToggle({
  */
 const SpouseBranchNode = memo(function SpouseBranchNode({
   personId,
+  parentPerson,
   group,
   level,
   path,
   ctx
 }: {
   personId: string
+  parentPerson: Person
   group: SpouseBranchGroup
   level: number
   path: ReadonlySet<string>
   ctx: TreeRenderContext
 }) {
+  const { quickEditMode, openQuickAdd } = useMemberListView()
   const { collapseStore, autoCollapsed } = ctx
   const branchKey = group.spouse
     ? `${personId}:${group.spouse.person.id}`
@@ -114,6 +120,7 @@ const SpouseBranchNode = memo(function SpouseBranchNode({
               person={group.spouse.person}
               badgeLabel={group.label}
               level={level}
+              canEdit={ctx.canEdit}
             />
             {!ctx.hideExpandButtons && hasChildren && (
               <TreeExpandToggle
@@ -136,6 +143,24 @@ const SpouseBranchNode = memo(function SpouseBranchNode({
               />
             )}
           </div>
+        )}
+        {quickEditMode && ctx.canEdit && (
+          <button
+            type='button'
+            {...EXPORT_IGNORE_PROPS}
+            onClick={(e) => {
+              e.stopPropagation()
+              openQuickAdd(
+                'child',
+                parentPerson,
+                group.spouse?.person.id ?? null
+              )
+            }}
+            className='vui-btn mt-5 min-h-10 px-2.5 text-xs'
+            data-variant='secondary'>
+            <UserPlus className='size-3.5 text-primary' aria-hidden='true' />
+            <span>{__('Thêm con', 'laca')}</span>
+          </button>
         )}
       </div>
 
@@ -172,6 +197,7 @@ const TreeNode = memo(function TreeNode({
   ancestors: ReadonlySet<string>
   ctx: TreeRenderContext
 }) {
+  const { quickEditMode, openQuickAdd } = useMemberListView()
   const { collapseStore, autoCollapsed } = ctx
   const branch = useSyncExternalStore(
     collapseStore.subscribe,
@@ -205,7 +231,16 @@ const TreeNode = memo(function TreeNode({
           className={`relative z-10 flex h-full items-stretch ${
             ctx.showAvatar ? 'rounded-lg border border-line bg-raised' : ''
           }`}>
-          <FamilyNodeCard person={data.person} level={level} />
+          <FamilyNodeCard
+            person={data.person}
+            level={level}
+            canEdit={ctx.canEdit}
+            defaultSpouseId={
+              !isMultiSpouse && data.spouses.length === 1
+                ? data.spouses[0].person.id
+                : null
+            }
+          />
 
           {/* 0–1 vợ/chồng: giữ nguyên bố cục thẻ ghép ngang.
               ≥ 2 vợ/chồng: tách mỗi vợ/chồng thành nhánh riêng bên dưới. */}
@@ -216,6 +251,7 @@ const TreeNode = memo(function TreeNode({
                   isRingVisible
                   person={spouseData.person}
                   level={level}
+                  canEdit={ctx.canEdit}
                 />
               </div>
             ))}
@@ -229,6 +265,26 @@ const TreeNode = memo(function TreeNode({
             />
           )}
         </div>
+
+        {quickEditMode && ctx.canEdit && !isMultiSpouse && (
+          <button
+            type='button'
+            {...EXPORT_IGNORE_PROPS}
+            data-testid={`quick-add-child-${data.person.id}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              openQuickAdd(
+                'child',
+                data.person!,
+                data.spouses.length === 1 ? data.spouses[0].person.id : null
+              )
+            }}
+            className='vui-btn mt-5 min-h-10 px-2.5 text-xs'
+            data-variant='secondary'>
+            <UserPlus className='size-3.5 text-primary' aria-hidden='true' />
+            <span>{__('Thêm con', 'laca')}</span>
+          </button>
+        )}
       </div>
 
       {/* Multi-spouse intermediate branches */}
@@ -238,6 +294,7 @@ const TreeNode = memo(function TreeNode({
             <SpouseBranchNode
               key={group.spouse ? group.spouse.person.id : '__unknown__'}
               personId={personId}
+              parentPerson={data.person!}
               group={group}
               level={level}
               path={path}

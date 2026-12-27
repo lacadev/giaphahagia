@@ -1,5 +1,7 @@
 # Quy trình gỡ dữ liệu mẫu khi đưa Gia phả lên production
 
+> **CẢNH BÁO:** Trang này đã chuyển sang **dữ liệu gia phả thật họ Hà** (GP-09, tệp nguồn đặt ngoài web root tại `.ai-workflow/data/ha-gia-phai-hanh.json`) và đã xoá option `giapha_demo_manifest`. **KHÔNG chạy `wp giapha demo seed` hay `wp giapha demo remove` trên site đã có dữ liệu thật.**
+
 Bộ dữ liệu mẫu được theo dõi qua option `giapha_demo_manifest`, nhờ đó có thể gỡ **riêng phần dữ liệu gia phả mẫu** mà vẫn giữ nguyên bố cục trang công khai, bài viết, menu và Theme Options đã tinh chỉnh.
 
 ## 1. Sao lưu trước khi thao tác

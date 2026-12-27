@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-26T01:17:40+0000\n"
+"POT-Creation-Date: 2026-12-27T12:21:30+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -4317,6 +4317,18 @@ msgid_plural "{count} năm"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%1$d/%2$d người"
+msgstr ""
+
+msgid "Đ%d"
+msgstr ""
+
+msgid "Gỡ %s"
+msgstr ""
+
+msgid "Gõ tên (có hoặc không dấu) để gắn người liên quan…"
+msgstr ""
+
 msgid "Cỡ chữ và tương phản cao"
 msgstr ""
 
@@ -4335,6 +4347,15 @@ msgstr ""
 msgid "Đang xem bản lưu ngày %s, không sửa được khi mất mạng."
 msgstr ""
 
+msgid "Danh mục địa chỉ hiện tại đã là bản mới nhất, không có thay đổi."
+msgstr ""
+
+msgid "Đã cập nhật danh mục địa chỉ hành chính mới nhất từ provinces.open-api.vn."
+msgstr ""
+
+msgid "Không thể đồng bộ danh mục địa chỉ. Đã giữ nguyên bản cũ."
+msgstr ""
+
 msgid "Không tải được danh sách sao lưu."
 msgstr ""
 
@@ -4344,7 +4365,7 @@ msgstr ""
 msgid "Không thể sao lưu ngay lúc này."
 msgstr ""
 
-msgid "Đã lưu cài đặt quyền riêng tư và thư viện ảnh."
+msgid "Đã lưu cài đặt dòng họ và đồng bộ lại số đời."
 msgstr ""
 
 msgid "Không thể lưu cài đặt."
@@ -4407,6 +4428,12 @@ msgstr ""
 msgid "Khi bật: khách chưa đăng nhập chỉ thấy họ tên, giới tính, đời và nhánh trên phả đồ; ngày tháng năm sinh, điện thoại, nơi ở, nghề nghiệp và ghi chú của người còn sống sẽ được ẩn hoàn toàn ngay từ máy chủ."
 msgstr ""
 
+msgid "Đời của người đứng đầu cây"
+msgstr ""
+
+msgid "Ví dụ gia phả giấy bắt đầu từ đời thứ 11 thì nhập 11."
+msgstr ""
+
 msgid "Danh mục thư viện ảnh (mỗi dòng 1 danh mục)"
 msgstr ""
 
@@ -4419,10 +4446,67 @@ msgstr ""
 msgid "Ảnh khách gửi không được duyệt quá số ngày này sẽ tự động xóa sạch khỏi máy chủ để tránh đầy bộ nhớ."
 msgstr ""
 
+msgid "Kiểm tra còn sống từ đời"
+msgstr ""
+
+msgid "Dùng trong bảng Thông tin còn thiếu (mặc định từ đời 13)."
+msgstr ""
+
+msgid "Mốc mừng thọ (tuổi âm)"
+msgstr ""
+
+msgid "Ngăn cách bằng dấu phẩy, ví dụ: 70, 80, 90, 100."
+msgstr ""
+
+msgid "Ngưỡng các cụ cao niên (tuổi âm)"
+msgstr ""
+
+msgid "Mặc định từ 70 tuổi âm trở lên."
+msgstr ""
+
 msgid "Đang lưu…"
 msgstr ""
 
 msgid "Lưu cài đặt"
+msgstr ""
+
+msgid "Danh mục địa chỉ hành chính (ĐVHC cũ / mới)"
+msgstr ""
+
+msgid "Tự động đồng bộ mỗi tháng từ provinces.open-api.vn (chỉ tải danh mục công khai, không gửi địa chỉ thành viên ra ngoài). Lỗi hoặc dữ liệu bất thường sẽ giữ nguyên bản đang dùng."
+msgstr ""
+
+msgid "Đang cập nhật…"
+msgstr ""
+
+msgid "Cập nhật danh mục địa chỉ ngay"
+msgstr ""
+
+msgid "Danh mục địa chỉ cập nhật lần cuối: %1$s · %2$d tỉnh · %3$s xã · nguồn %4$s"
+msgstr ""
+
+msgid "Đang dùng: %1$s · Danh mục cũ: %2$d tỉnh, %3$d quận/huyện, %4$s xã/phường."
+msgstr ""
+
+msgid "Bản đồng bộ trên máy chủ"
+msgstr ""
+
+msgid "Bản gói sẵn trong theme"
+msgstr ""
+
+msgid "Lần đồng bộ lỗi gần nhất (%1$s): %2$s"
+msgstr ""
+
+msgid "Đang tải trạng thái danh mục địa chỉ…"
+msgstr ""
+
+msgid "Công cụ"
+msgstr ""
+
+msgid "Đóng bảng công cụ"
+msgstr ""
+
+msgid "Công cụ sơ đồ"
 msgstr ""
 
 msgid "Đóng góp thành viên"
@@ -4435,6 +4519,24 @@ msgid "Thêm vào Google Lịch"
 msgstr ""
 
 msgid "Nhận nhắc giỗ qua email"
+msgstr ""
+
+msgid "Mừng thọ (%d)"
+msgstr ""
+
+msgid "Chưa có ngày mừng thọ âm lịch nào trong năm nay"
+msgstr ""
+
+msgid "Chỉ hiển thị các cụ tròn mốc mừng thọ có ghi đủ ngày tháng sinh."
+msgstr ""
+
+msgid "Mừng thọ %1$s — %2$d tuổi (tuổi âm)"
+msgstr ""
+
+msgid "Ngày %1$d/%2$d âm lịch (dương lịch: %3$d/%4$d/%5$d)"
+msgstr ""
+
+msgid "Chi tiết"
 msgstr ""
 
 msgid "Lưu PDF khổ A2 (dán tường)"
@@ -4461,7 +4563,25 @@ msgstr ""
 msgid "Dọc"
 msgstr ""
 
+msgid "Đề xuất"
+msgstr ""
+
+msgid "Sửa nhanh %s"
+msgstr ""
+
+msgid "Đề xuất cho %s"
+msgstr ""
+
+msgid "Đời %d"
+msgstr ""
+
+msgid "Khởi chi: %s"
+msgstr ""
+
 msgid "Xoá toàn bộ album và mọi ảnh bên trong? Thao tác không thể hoàn tác."
+msgstr ""
+
+msgid "Không thể lưu người liên quan của album."
 msgstr ""
 
 msgid "%d ảnh"
@@ -4470,7 +4590,16 @@ msgstr ""
 msgid "%1$s — ảnh %2$d"
 msgstr ""
 
+msgid "Người liên quan"
+msgstr ""
+
+msgid "Gắn người liên quan"
+msgstr ""
+
 msgid "Xoá album"
+msgstr ""
+
+msgid "Người liên quan:"
 msgstr ""
 
 msgid "Chế độ xem album"
@@ -4480,6 +4609,15 @@ msgid "Trình chiếu"
 msgstr ""
 
 msgid "Ảnh tiếp theo"
+msgstr ""
+
+msgid "Người liên quan — %s"
+msgstr ""
+
+msgid "Huỷ"
+msgstr ""
+
+msgid "Lưu người liên quan"
 msgstr ""
 
 msgid "Gửi ảnh đóng góp"
@@ -4500,19 +4638,34 @@ msgstr ""
 msgid "Chưa có album ảnh nào phù hợp bộ lọc."
 msgstr ""
 
+msgid "Tư liệu gốc"
+msgstr ""
+
+msgid "Thông tin còn thiếu"
+msgstr ""
+
+msgid "Mừng thọ"
+msgstr ""
+
 msgid "Mộ phần"
 msgstr ""
 
+msgid "Quản lý chi"
+msgstr ""
+
+msgid "Chi họ"
+msgstr ""
+
 msgid "Lịch sử thay đổi"
+msgstr ""
+
+msgid "Gia phả hoàn thiện %1$d%% · %2$d mục cần bổ sung"
 msgstr ""
 
 msgid "Bộ lọc nâng cao"
 msgstr ""
 
 msgid "Chọn nhiều đời"
-msgstr ""
-
-msgid "Đời %d"
 msgstr ""
 
 msgid "Thuộc nhánh của"
@@ -4536,6 +4689,48 @@ msgstr ""
 msgid "Con cháu & dâu rể"
 msgstr ""
 
+msgid "Theo đời (Tăng dần)"
+msgstr ""
+
+msgid "Theo đời (Giảm dần)"
+msgstr ""
+
+msgid "Thêm con cho %s"
+msgstr ""
+
+msgid "Chỉ xem chi"
+msgstr ""
+
+msgid "Tất cả các chi"
+msgstr ""
+
+msgid "Chỉ xem:"
+msgstr ""
+
+msgid "Thêm thành viên"
+msgstr ""
+
+msgid "Đề xuất thêm thành viên"
+msgstr ""
+
+msgid "Thêm"
+msgstr ""
+
+msgid "Mở nhánh của %1$s (%2$d người con)"
+msgstr ""
+
+msgid "Điều hướng nhanh trên điện thoại"
+msgstr ""
+
+msgid "Sơ đồ"
+msgstr ""
+
+msgid "Tìm người"
+msgstr ""
+
+msgid "Lịch giỗ"
+msgstr ""
+
 msgid "Tài khoản đã bị khoá"
 msgstr ""
 
@@ -4543,6 +4738,69 @@ msgid "Tài khoản của bạn hiện đang bị khoá bởi quản trị viên
 msgstr ""
 
 msgid "Nếu cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên dòng họ."
+msgstr ""
+
+msgid "Không thể tải nguồn tư liệu."
+msgstr ""
+
+msgid "Không thể tải danh sách tư liệu."
+msgstr ""
+
+msgid "Không thể lưu nguồn tư liệu."
+msgstr ""
+
+msgid "Không thể xoá nguồn tư liệu."
+msgstr ""
+
+msgid "Nguồn tư liệu"
+msgstr ""
+
+msgid "Thêm nguồn"
+msgstr ""
+
+msgid "Đang tải nguồn tư liệu…"
+msgstr ""
+
+msgid "Chưa có nguồn tư liệu nào được ghi nhận cho thành viên này."
+msgstr ""
+
+msgid "Xoá nguồn tư liệu"
+msgstr ""
+
+msgid "Gắn nguồn tư liệu mới"
+msgstr ""
+
+msgid "Chưa có tài liệu nào trong mục Tư liệu gốc."
+msgstr ""
+
+msgid "Mở trang Tư liệu gốc"
+msgstr ""
+
+msgid "Tài liệu"
+msgstr ""
+
+msgid "Đang tải trang…"
+msgstr ""
+
+msgid "Toàn bộ tài liệu (không chọn trang)"
+msgstr ""
+
+msgid "Mục thông tin"
+msgstr ""
+
+msgid "Trích dẫn / ghi chú ngắn (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Ghi rõ ngày giỗ 14 tháng 9 âm lịch"
+msgstr ""
+
+msgid "Lưu nguồn tư liệu"
+msgstr ""
+
+msgid "Về giữa"
+msgstr ""
+
+msgid "Cây"
 msgstr ""
 
 msgid "Khu %s"
@@ -4558,6 +4816,87 @@ msgid "Chi nhánh: %s"
 msgstr ""
 
 msgid "Chỉ mục tên thành viên"
+msgstr ""
+
+msgid "Gõ tìm (có dấu hoặc không dấu)…"
+msgstr ""
+
+msgid "Bỏ chọn"
+msgstr ""
+
+msgid "Không tìm thấy đơn vị phù hợp."
+msgstr ""
+
+msgid "Đang tải…"
+msgstr ""
+
+msgid "Đóng bảng chọn"
+msgstr ""
+
+msgid "Không tải được danh mục địa chỉ."
+msgstr ""
+
+msgid "Dùng bộ chọn địa chỉ cũ / mới"
+msgstr ""
+
+msgid "Nhập tay"
+msgstr ""
+
+msgid "Ví dụ: Thôn 3, Xã Duy Xuyên, Đà Nẵng"
+msgstr ""
+
+msgid "Đang ở chế độ nhập tay tự do. Bấm \"Dùng bộ chọn địa chỉ cũ / mới\" để tra cứu nhanh theo danh mục 63/34 tỉnh."
+msgstr ""
+
+msgid "Địa chỉ cũ (trước sáp nhập 1/7/2025 — 63 tỉnh, 3 cấp)"
+msgstr ""
+
+msgid "Tỉnh / Thành cũ"
+msgstr ""
+
+msgid "Chọn tỉnh cũ…"
+msgstr ""
+
+msgid "Quận / Huyện cũ"
+msgstr ""
+
+msgid "Chọn quận/huyện…"
+msgstr ""
+
+msgid "Xã / Phường / Thị trấn cũ"
+msgstr ""
+
+msgid "Chọn xã/phường cũ…"
+msgstr ""
+
+msgid "Xã này đã chia vào: %s — chọn nơi đúng:"
+msgstr ""
+
+msgid "Địa chỉ mới (sau sáp nhập 1/7/2025 — 34 tỉnh, 2 cấp)"
+msgstr ""
+
+msgid "Tỉnh / Thành mới"
+msgstr ""
+
+msgid "Chọn tỉnh/thành mới…"
+msgstr ""
+
+msgid "Xã / Phường / Đặc khu mới"
+msgstr ""
+
+msgid "Chọn xã/phường mới…"
+msgstr ""
+
+msgid "Trước đây gồm: %s"
+msgstr ""
+
+msgid "Số nhà, thôn / xóm, đường (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Thôn 3 hoặc 12 Lê Duẩn"
+msgstr ""
+
+msgid "Địa chỉ hiển thị khi lưu:"
 msgstr ""
 
 msgid "Giờ mất (tùy chọn)"
@@ -4611,7 +4950,295 @@ msgstr ""
 msgid "Gỡ ảnh mộ"
 msgstr ""
 
+msgid "Nhập 1, 2, 3… (gọi theo miền Trung: 1 → Hai, 2 → Ba, 3 → Bốn). Để trống nếu chưa rõ."
+msgstr ""
+
 msgid "Giờ sinh (tùy chọn)"
+msgstr ""
+
+msgid "Đã đánh dấu \"%s\" còn sống."
+msgstr ""
+
+msgid "Không thể cập nhật trạng thái."
+msgstr ""
+
+msgid "Đã xoá \"%s\" khỏi gia phả."
+msgstr ""
+
+msgid "Không thể xoá thành viên này."
+msgstr ""
+
+msgid "Sửa nhanh: %s"
+msgstr ""
+
+msgid "Đề xuất cho: %s"
+msgstr ""
+
+msgid "Đóng bảng thao tác nhanh"
+msgstr ""
+
+msgid "Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Thao tác này không thể hoàn tác."
+msgstr ""
+
+msgid "Đang xoá…"
+msgstr ""
+
+msgid "Xoá vĩnh viễn"
+msgstr ""
+
+msgid "Thêm cha/mẹ"
+msgstr ""
+
+msgid "Thêm anh/chị/em"
+msgstr ""
+
+msgid "Đánh dấu còn sống"
+msgstr ""
+
+msgid "Đánh dấu đã mất"
+msgstr ""
+
+msgid "Sửa đầy đủ"
+msgstr ""
+
+msgid "Xoá thành viên"
+msgstr ""
+
+msgid "Đề xuất thêm con"
+msgstr ""
+
+msgid "Đề xuất thêm vợ/chồng"
+msgstr ""
+
+msgid "Đề xuất thêm cha/mẹ"
+msgstr ""
+
+msgid "Đề xuất thêm anh/chị/em"
+msgstr ""
+
+msgid "Báo người này đã mất"
+msgstr ""
+
+msgid "Đề xuất sửa thông tin"
+msgstr ""
+
+msgid "Con"
+msgstr ""
+
+msgid "Vợ / chồng"
+msgstr ""
+
+msgid "Cha / mẹ"
+msgstr ""
+
+msgid "Anh / chị / em"
+msgstr ""
+
+msgid "Vui lòng chọn thành viên liên quan trước khi tiếp tục."
+msgstr ""
+
+msgid "Đóng hộp thoại chọn quan hệ"
+msgstr ""
+
+msgid "Thêm người này là … của …"
+msgstr ""
+
+msgid "1. Người mới là gì?"
+msgstr ""
+
+msgid "Chọn quan hệ gia đình"
+msgstr ""
+
+msgid "2. Của thành viên nào?"
+msgstr ""
+
+msgid "Chọn thành viên liên quan…"
+msgstr ""
+
+msgid "Thành viên liên quan"
+msgstr ""
+
+msgid "Người này ở ngoài chi bạn quản lý (hoặc đang thêm cha/mẹ cho người khởi chi). Tiếp tục sẽ mở biểu mẫu đề xuất để quản trị duyệt."
+msgstr ""
+
+msgid "Chưa rõ quan hệ — mở form đầy đủ"
+msgstr ""
+
+msgid "Chuyển sang đề xuất"
+msgstr ""
+
+msgid "Thêm vợ/chồng cho %s"
+msgstr ""
+
+msgid "Thêm cha/mẹ cho %s"
+msgstr ""
+
+msgid "Thêm anh/chị/em cùng cha mẹ với %s"
+msgstr ""
+
+msgid "Vui lòng nhập đầy đủ họ và tên."
+msgstr ""
+
+msgid "Vui lòng chọn mẹ/cha của người con (hoặc chọn \"Chưa rõ mẹ/cha\")."
+msgstr ""
+
+msgid "Đã thêm \"%s\" vào gia phả."
+msgstr ""
+
+msgid "Không thể thêm thành viên. Vui lòng thử lại."
+msgstr ""
+
+msgid "Đóng hộp thoại thêm nhanh"
+msgstr ""
+
+msgid "Đã thêm %d người — tiếp tục nhập người kế tiếp."
+msgstr ""
+
+msgid "Cha của người con"
+msgstr ""
+
+msgid "Mẹ của người con"
+msgstr ""
+
+msgid "— Chọn mẹ/cha của người con —"
+msgstr ""
+
+msgid "Chưa rõ (chỉ gắn với người này)"
+msgstr ""
+
+msgid "Thứ bậc hôn nhân"
+msgstr ""
+
+msgid "Vợ cả"
+msgstr ""
+
+msgid "Vợ kế"
+msgstr ""
+
+msgid "Không ghi"
+msgstr ""
+
+msgid "Là dâu/rể (không cùng huyết thống)"
+msgstr ""
+
+msgid "Ví dụ: Hà Văn Minh"
+msgstr ""
+
+msgid "Năm sinh (tuỳ chọn)"
+msgstr ""
+
+msgid "Lưu & thêm người nữa"
+msgstr ""
+
+msgid "Đã đánh dấu \"%s\" đã mất."
+msgstr ""
+
+msgid "Không thể cập nhật ngày mất. Vui lòng kiểm tra lại."
+msgstr ""
+
+msgid "Đóng hộp thoại đánh dấu đã mất"
+msgstr ""
+
+msgid "Đánh dấu đã mất: %s"
+msgstr ""
+
+msgid "Có thể bỏ trống ngày mất và bấm Lưu ngay; nếu nhập ngày dương lịch, hệ thống tự quy đổi sang ngày giỗ âm lịch."
+msgstr ""
+
+msgid "Ngày mất (DL)"
+msgstr ""
+
+msgid "Tháng mất (DL)"
+msgstr ""
+
+msgid "Năm mất (DL)"
+msgstr ""
+
+msgid "Giờ mất (tuỳ chọn)"
+msgstr ""
+
+msgid "Âm lịch tương ứng: %1$d/%2$d/%3$d"
+msgstr ""
+
+msgid "Lưu đã mất"
+msgstr ""
+
+msgid "Chỉnh sửa nhanh"
+msgstr ""
+
+msgid "Đóng góp nhanh"
+msgstr ""
+
+msgid "Sửa nhanh"
+msgstr ""
+
+msgid "Đóng góp"
+msgstr ""
+
+msgid "Đã hoàn tác thao tác vừa rồi."
+msgstr ""
+
+msgid "Không thể hoàn tác. Vui lòng thử lại."
+msgstr ""
+
+msgid "Đang hoàn tác…"
+msgstr ""
+
+msgid "Hoàn tác"
+msgstr ""
+
+msgid "Đóng thông báo"
+msgstr ""
+
+msgid "Điều khiển thu phóng sơ đồ"
+msgstr ""
+
+msgid "Thu nhỏ sơ đồ"
+msgstr ""
+
+msgid "Phóng to sơ đồ"
+msgstr ""
+
+msgid "Vừa màn hình"
+msgstr ""
+
+msgid "Đã lưu ngày mất cho \"%s\"."
+msgstr ""
+
+msgid "Không thể lưu ngày mất. Vui lòng kiểm tra lại."
+msgstr ""
+
+msgid "Dòng dõi trực hệ"
+msgstr ""
+
+msgid "Album ảnh"
+msgstr ""
+
+msgid "+%d album"
+msgstr ""
+
+msgid "Âm lịch: %1$d/%2$d/%3$d"
+msgstr ""
+
+msgid "Bỏ qua"
+msgstr ""
+
+msgid "Báo đã mất"
+msgstr ""
+
+msgid "Tìm trên sơ đồ…"
+msgstr ""
+
+msgid "Tìm thành viên trên sơ đồ"
+msgstr ""
+
+msgid "Gia phả dòng họ Hà"
+msgstr ""
+
+msgid "Đã sao chép liên kết"
+msgstr ""
+
+msgid "Chia sẻ"
 msgstr ""
 
 msgid "Đề xuất sửa"
@@ -4633,6 +5260,12 @@ msgid "Tọa độ"
 msgstr ""
 
 msgid "Ảnh phần mộ"
+msgstr ""
+
+msgid "Album liên quan"
+msgstr ""
+
+msgid "Xem trong thư viện"
 msgstr ""
 
 msgid "Tạo mới"
@@ -4657,9 +5290,6 @@ msgid "Sự kiện"
 msgstr ""
 
 msgid "Thư viện ảnh"
-msgstr ""
-
-msgid "Đóng góp"
 msgstr ""
 
 msgid "Toàn cây"
@@ -4707,6 +5337,222 @@ msgstr ""
 msgid "Chưa có bản ghi lịch sử nào."
 msgstr ""
 
+msgid "Không thể tải danh sách chi họ."
+msgstr ""
+
+msgid "Đã cập nhật thông tin chi họ."
+msgstr ""
+
+msgid "Đã tạo chi họ mới."
+msgstr ""
+
+msgid "Không thể lưu chi họ."
+msgstr ""
+
+msgid "Xoá \"%s\"? Xoá chi KHÔNG xoá bất kỳ thành viên nào trong gia phả."
+msgstr ""
+
+msgid "Đã xoá chi họ (dữ liệu thành viên vẫn nguyên vẹn)."
+msgstr ""
+
+msgid "Không thể xoá chi họ."
+msgstr ""
+
+msgid "Đã cập nhật danh sách trưởng chi."
+msgstr ""
+
+msgid "Không thể cập nhật trưởng chi."
+msgstr ""
+
+msgid "Chi họ & Phân quyền trưởng chi"
+msgstr ""
+
+msgid "Thành viên thuộc chi được tự động suy diễn từ người khởi chi xuống hậu duệ và vợ/chồng. Trưởng chi chỉ sửa được người thuộc chi mình (và các nhánh con)."
+msgstr ""
+
+msgid "Thêm chi mới"
+msgstr ""
+
+msgid "Đang tải danh sách chi họ…"
+msgstr ""
+
+msgid "Chưa có chi họ nào"
+msgstr ""
+
+msgid "Tạo chi họ và chọn người khởi chi để phân quyền quản lý theo từng nhánh."
+msgstr ""
+
+msgid "Thuộc %s"
+msgstr ""
+
+msgid "Khởi chi:"
+msgstr ""
+
+msgid "Sửa chi"
+msgstr ""
+
+msgid "Xoá chi"
+msgstr ""
+
+msgid "Hoàn thiện thông tin"
+msgstr ""
+
+msgid "Trưởng chi được phân công"
+msgstr ""
+
+msgid "Chưa gán trưởng chi (quản trị chung phụ trách)."
+msgstr ""
+
+msgid "Gán trưởng chi"
+msgstr ""
+
+msgid "Sửa thông tin chi họ"
+msgstr ""
+
+msgid "Thêm chi họ mới"
+msgstr ""
+
+msgid "Tên chi họ *"
+msgstr ""
+
+msgid "Ví dụ: Chi ông Hà Văn Hanh"
+msgstr ""
+
+msgid "Người khởi chi *"
+msgstr ""
+
+msgid "Chọn người khởi chi…"
+msgstr ""
+
+msgid "Thuộc chi cha (tuỳ chọn)"
+msgstr ""
+
+msgid "Không có (là chi gốc độc lập)"
+msgstr ""
+
+msgid "Ghi chú (tuỳ chọn)"
+msgstr ""
+
+msgid "Lưu chi họ"
+msgstr ""
+
+msgid "Trưởng chi: %s"
+msgstr ""
+
+msgid "Chọn các tài khoản thành viên đã được duyệt để phụ trách sửa thông tin và duyệt đóng góp trong chi này."
+msgstr ""
+
+msgid "Chưa có tài khoản thành viên nào đang hoạt động."
+msgstr ""
+
+msgid "Lưu danh sách trưởng chi"
+msgstr ""
+
+msgid "Không thể hoàn tác."
+msgstr ""
+
+msgid "Đã bổ sung quan hệ cha/mẹ cho %1$s (%2$s)."
+msgstr ""
+
+msgid "Không thể bổ sung quan hệ cha/mẹ."
+msgstr ""
+
+msgid "Đã cập nhật thứ tự con %2$d cho %1$s."
+msgstr ""
+
+msgid "Không thể lưu thứ tự con."
+msgstr ""
+
+msgid "Đã cập nhật năm sinh %2$d cho %1$s."
+msgstr ""
+
+msgid "Không thể lưu năm sinh."
+msgstr ""
+
+msgid "Đã ghi nhận %s đã mất."
+msgstr ""
+
+msgid "Đã xác nhận %s còn sống."
+msgstr ""
+
+msgid "Đã ghi ngày giỗ %2$d/%3$d âm lịch cho %1$s."
+msgstr ""
+
+msgid "Không thể lưu ngày giỗ."
+msgstr ""
+
+msgid "Danh sách các mục cần bổ sung để gia phả dòng họ ngày càng đầy đủ và chính xác."
+msgstr ""
+
+msgid "%1$s hoàn thiện %2$d%%"
+msgstr ""
+
+msgid "Gia phả hoàn thiện %s"
+msgstr ""
+
+msgid "%d mục cần bổ sung"
+msgstr ""
+
+msgid "Toàn dòng họ (%s)"
+msgstr ""
+
+msgid "Một số mục thuộc thành viên còn sống đang được ẩn đối với khách. Đăng nhập để xem đầy đủ."
+msgstr ""
+
+msgid "Tất cả loại thiếu"
+msgstr ""
+
+msgid "Đang phân tích dữ liệu gia phả…"
+msgstr ""
+
+msgid "Không có mục nào còn thiếu trong phạm vi đang chọn"
+msgstr ""
+
+msgid "Thông tin gia phả ở nhóm này đã rất đầy đủ."
+msgstr ""
+
+msgid "Tôi biết, đề xuất bổ sung"
+msgstr ""
+
+msgid "Chọn mẹ / cha"
+msgstr ""
+
+msgid "— Chọn bà —"
+msgstr ""
+
+msgid "— Chọn ông —"
+msgstr ""
+
+msgid "— Chọn cha / mẹ —"
+msgstr ""
+
+msgid "Chọn mẹ này"
+msgstr ""
+
+msgid "Thứ tự (1, 2…)"
+msgstr ""
+
+msgid "Xác nhận còn sống"
+msgstr ""
+
+msgid "Ngày ÂL"
+msgstr ""
+
+msgid "Tháng ÂL"
+msgstr ""
+
+msgid "Lưu ngày giỗ"
+msgstr ""
+
+msgid "Nhập ngày giỗ"
+msgstr ""
+
+msgid "Sửa đủ"
+msgstr ""
+
+msgid "Mở trang chi tiết"
+msgstr ""
+
 msgid "Gửi đóng góp thất bại. Vui lòng thử lại."
 msgstr ""
 
@@ -4734,10 +5580,13 @@ msgstr ""
 msgid "Không cần đăng ký tài khoản. Thông tin sẽ hiển thị sau khi Ban quản trị duyệt."
 msgstr ""
 
-msgid "1. Thông tin thành viên"
+msgid "Chọn mẹ / cha ruột của thành viên này"
 msgstr ""
 
-msgid "Ví dụ: Hà Văn Minh"
+msgid "Thứ tự con trong gia đình (1 = con đầu, 2 = con thứ…)"
+msgstr ""
+
+msgid "1. Thông tin thành viên"
 msgstr ""
 
 msgid "Tên khác (tên tự, huý, thường gọi)"
@@ -4803,16 +5652,25 @@ msgstr ""
 msgid "Để lại nếu muốn Ban quản trị liên hệ lại."
 msgstr ""
 
-msgid "Lời nhắn cho Ban quản trị (tuỳ chọn)"
+msgid "Thông tin này bạn biết từ đâu? (tuỳ chọn)"
 msgstr ""
 
-msgid "Huỷ"
+msgid "Ví dụ: Lời kể của bác Hà Văn X, hoặc Sổ gia phả trang 42"
+msgstr ""
+
+msgid "Lời nhắn cho Ban quản trị (tuỳ chọn)"
 msgstr ""
 
 msgid "Đang gửi…"
 msgstr ""
 
 msgid "Gửi chờ duyệt"
+msgstr ""
+
+msgid "Xem bản chụp sổ gia phả, tờ tấu, sắc phong và nguồn gốc thông tin"
+msgstr ""
+
+msgid "Danh sách các cụ tròn mốc mừng thọ 70, 80, 90, 100 tuổi âm và các cụ cao niên"
 msgstr ""
 
 msgid "Tra cứu vị trí phần mộ tổ tiên và chỉ đường"
@@ -4827,7 +5685,280 @@ msgstr ""
 msgid "Duyệt thành viên mới, đề xuất sửa và ảnh con cháu gửi lên"
 msgstr ""
 
+msgid "Quản lý các chi họ, người khởi chi và phân công trưởng chi"
+msgstr ""
+
 msgid "Xem nhật ký chỉnh sửa và khôi phục bản ghi khi cần"
+msgstr ""
+
+msgid "Năm tới có %d cụ mừng thọ"
+msgstr ""
+
+msgid "%1$s · Năm nay: %2$d cụ"
+msgstr ""
+
+msgid "Không thể tải tài liệu này."
+msgstr ""
+
+msgid "Không tìm thấy trang \"%s\" trong tài liệu này."
+msgstr ""
+
+msgid "Không nhận file PDF. Hãy tải ảnh từng trang (JPG, PNG hoặc WebP)."
+msgstr ""
+
+msgid "Đã tải lên %d trang mới."
+msgstr ""
+
+msgid "Không thể tải ảnh trang lên."
+msgstr ""
+
+msgid "Đã cập nhật thông tin tài liệu."
+msgstr ""
+
+msgid "Không thể cập nhật tài liệu."
+msgstr ""
+
+msgid "Xoá tài liệu \"%s\"? Toàn bộ ảnh trang và các nguồn tư liệu gắn với tài liệu này cũng sẽ bị xoá."
+msgstr ""
+
+msgid "Không thể xoá tài liệu."
+msgstr ""
+
+msgid "Đã lưu thông tin trang."
+msgstr ""
+
+msgid "Không thể lưu thông tin trang."
+msgstr ""
+
+msgid "Đã đặt trang hiện tại làm ảnh bìa."
+msgstr ""
+
+msgid "Không thể đặt ảnh bìa."
+msgstr ""
+
+msgid "Xoá trang \"%s\"? Các nguồn tư liệu gắn riêng vào trang này cũng sẽ bị xoá."
+msgstr ""
+
+msgid "Đã xoá trang."
+msgstr ""
+
+msgid "Không thể xoá trang."
+msgstr ""
+
+msgid "Không thể sắp xếp lại thứ tự trang."
+msgstr ""
+
+msgid "Đã gắn người vào trang này."
+msgstr ""
+
+msgid "Không thể gắn người vào trang."
+msgstr ""
+
+msgid "Không thể gỡ liên kết."
+msgstr ""
+
+msgid "Đang tải tư liệu…"
+msgstr ""
+
+msgid "Quay lại Tư liệu gốc"
+msgstr ""
+
+msgid "Nội bộ"
+msgstr ""
+
+msgid "Tải thêm trang (JPG/PNG)"
+msgstr ""
+
+msgid "Sửa tài liệu"
+msgstr ""
+
+msgid "Tài liệu này chưa có trang ảnh nào"
+msgstr ""
+
+msgid "Hãy tải ảnh từng trang (JPG, PNG hoặc WebP). Bạn có thể chọn nhiều ảnh cùng lúc."
+msgstr ""
+
+msgid "Chọn ảnh tải lên"
+msgstr ""
+
+msgid "Nhảy tới số trang"
+msgstr ""
+
+msgid "%1$s — trang %2$s"
+msgstr ""
+
+msgid "Không thể hiển thị ảnh trang này."
+msgstr ""
+
+msgid "Danh sách %d trang"
+msgstr ""
+
+msgid "Kéo thả ảnh nhỏ để đổi thứ tự"
+msgstr ""
+
+msgid "Tr."
+msgstr ""
+
+msgid "Quản trị trang %s"
+msgstr ""
+
+msgid "Đưa trang lên trước"
+msgstr ""
+
+msgid "Đưa trang ra sau"
+msgstr ""
+
+msgid "Sửa số trang / chép lại"
+msgstr ""
+
+msgid "Đặt làm ảnh bìa"
+msgstr ""
+
+msgid "Đặt bìa"
+msgstr ""
+
+msgid "Xoá trang này"
+msgstr ""
+
+msgid "Số trang in trên sổ"
+msgstr ""
+
+msgid "Chép lại nội dung (tuỳ chọn)"
+msgstr ""
+
+msgid "Gõ lại nội dung chữ Hán/Việt trên trang để dễ tìm đọc…"
+msgstr ""
+
+msgid "Lưu trang"
+msgstr ""
+
+msgid "Chép lại nội dung"
+msgstr ""
+
+msgid "Người được ghi trong trang này"
+msgstr ""
+
+msgid "Gắn người"
+msgstr ""
+
+msgid "Gỡ khỏi trang này"
+msgstr ""
+
+msgid "Chưa gắn thành viên nào vào trang này."
+msgstr ""
+
+msgid "Gắn người vào trang này"
+msgstr ""
+
+msgid "Chọn thêm thành viên"
+msgstr ""
+
+msgid "Tìm tên thành viên để thêm…"
+msgstr ""
+
+msgid "Mục được dẫn nguồn"
+msgstr ""
+
+msgid "Trích dẫn ngắn (tuỳ chọn)"
+msgstr ""
+
+msgid "Gắn %d người"
+msgstr ""
+
+msgid "Sửa thông tin tài liệu"
+msgstr ""
+
+msgid "Tên tư liệu *"
+msgstr ""
+
+msgid "Loại tư liệu"
+msgstr ""
+
+msgid "Quyền xem"
+msgstr ""
+
+msgid "Công khai"
+msgstr ""
+
+msgid "Chỉ thành viên đăng nhập"
+msgstr ""
+
+msgid "Thời gian lập"
+msgstr ""
+
+msgid "Người biên soạn"
+msgstr ""
+
+msgid "Mô tả ngắn"
+msgstr ""
+
+msgid "Xoá tài liệu"
+msgstr ""
+
+msgid "Không thể tải danh sách tư liệu gốc."
+msgstr ""
+
+msgid "Không thể tạo tài liệu mới."
+msgstr ""
+
+msgid "Lưu trữ bản chụp sổ gia phả, tờ tấu, sắc phong và văn bia để đối chiếu nguồn gốc thông tin."
+msgstr ""
+
+msgid "Thêm tư liệu mới"
+msgstr ""
+
+msgid "Lọc theo loại tư liệu"
+msgstr ""
+
+msgid "Tất cả (%d)"
+msgstr ""
+
+msgid "Chưa có tư liệu gốc nào"
+msgstr ""
+
+msgid "Bấm \"Thêm tư liệu mới\" để tạo mục sổ gia phả, sắc phong hoặc tờ tấu rồi tải ảnh từng trang lên."
+msgstr ""
+
+msgid "Ban quản trị dòng họ sẽ sớm cập nhật bản chụp sổ gia phả và tư liệu cổ tại đây."
+msgstr ""
+
+msgid "Chưa có ảnh trang"
+msgstr ""
+
+msgid "%d trang"
+msgstr ""
+
+msgid "Thêm tư liệu gốc mới"
+msgstr ""
+
+msgid "Sau khi tạo tài liệu, bạn sẽ tải ảnh từng trang (JPG, PNG hoặc WebP). Không tải file PDF."
+msgstr ""
+
+msgid "Ví dụ: Sổ gia phả Hà Tuấn 1986"
+msgstr ""
+
+msgid "Công khai (mọi người xem được)"
+msgstr ""
+
+msgid "Thời gian lập (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: 22/4/1986"
+msgstr ""
+
+msgid "Người biên soạn (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Cụ Hà Văn …"
+msgstr ""
+
+msgid "Mô tả ngắn (tuỳ chọn)"
+msgstr ""
+
+msgid "Đang tạo…"
+msgstr ""
+
+msgid "Tạo & mở tải trang"
 msgstr ""
 
 msgid "Danh sách mộ phần dòng họ"
@@ -4864,6 +5995,60 @@ msgid "Phạm vi chi nhánh"
 msgstr ""
 
 msgid "Cả dòng họ"
+msgstr ""
+
+msgid "Sinh âm lịch: %1$d/%2$d"
+msgstr ""
+
+msgid "Mừng thọ %d tuổi (tuổi âm)"
+msgstr ""
+
+msgid "%d tuổi âm"
+msgstr ""
+
+msgid "Sinh năm %1$d (%2$s)"
+msgstr ""
+
+msgid "(ước tính)"
+msgstr ""
+
+msgid "Mừng thọ & Các cụ cao niên"
+msgstr ""
+
+msgid "Trang này hiển thị thông tin người còn sống nên hiện chỉ dành cho thành viên dòng họ đã đăng nhập."
+msgstr ""
+
+msgid "Đăng nhập để xem"
+msgstr ""
+
+msgid "Tính theo tuổi âm (tuổi mụ). Các mốc mừng thọ: %1$s tuổi. Ngưỡng cao niên từ %2$d tuổi trở lên."
+msgstr ""
+
+msgid "Có %d thành viên tuổi trên 105 chưa xác nhận còn sống/đã mất nên tạm không xếp vào danh sách này."
+msgstr ""
+
+msgid "Xem trong Thông tin còn thiếu"
+msgstr ""
+
+msgid "Đang tính tuổi mừng thọ…"
+msgstr ""
+
+msgid "Năm nay — %s"
+msgstr ""
+
+msgid "Năm nay chưa có cụ nào tròn mốc mừng thọ trong dữ liệu đã ghi năm sinh."
+msgstr ""
+
+msgid "Năm tới — %s"
+msgstr ""
+
+msgid "Năm tới chưa có cụ nào tròn mốc mừng thọ trong dữ liệu đã ghi năm sinh."
+msgstr ""
+
+msgid "Các cụ cao niên (%d)"
+msgstr ""
+
+msgid "Chưa có thành viên còn sống nào đạt ngưỡng cao niên trong dữ liệu hiện có."
 msgstr ""
 
 msgid "Tên khác"
@@ -4935,9 +6120,6 @@ msgstr ""
 msgid "Thành viên mới"
 msgstr ""
 
-msgid "Album ảnh"
-msgstr ""
-
 msgid "Đang tải danh sách chờ duyệt…"
 msgstr ""
 
@@ -4986,6 +6168,12 @@ msgstr ""
 msgid "Lời nhắn:"
 msgstr ""
 
+msgid "Nguồn thông tin:"
+msgstr ""
+
+msgid "Đề xuất bổ sung cha/mẹ:"
+msgstr ""
+
 msgid "Giới tính:"
 msgstr ""
 
@@ -5014,4 +6202,148 @@ msgid "Đề xuất mới"
 msgstr ""
 
 msgid "Đường dẫn bạn truy cập không tồn tại trong ứng dụng gia phả."
+msgstr ""
+
+msgid "Chưa rõ mẹ / cha (con bà nào)"
+msgstr ""
+
+msgid "Đã mất nhưng chưa có ngày giỗ"
+msgstr ""
+
+msgid "Chưa xác nhận còn sống hay đã mất"
+msgstr ""
+
+msgid "Chưa có thứ tự trong nhà"
+msgstr ""
+
+msgid "Đã có con nhưng chưa ghi vợ / chồng"
+msgstr ""
+
+msgid "Chưa có năm sinh"
+msgstr ""
+
+msgid "Còn sống nhưng tuổi trên 105 (cần xác nhận)"
+msgstr ""
+
+msgid "Tuổi âm hiện tại là %d tuổi nhưng vẫn ghi còn sống"
+msgstr ""
+
+msgid "Chưa rõ con bà nào (cha: %s)"
+msgstr ""
+
+msgid "Chưa rõ con ông nào (mẹ: %s)"
+msgstr ""
+
+msgid "Chưa rõ cha/mẹ còn lại (đã ghi: %s)"
+msgstr ""
+
+msgid "Chưa ghi thứ tự sinh trong gia đình"
+msgstr ""
+
+msgid "Đã mất nhưng chưa ghi ngày giỗ âm/dương"
+msgstr ""
+
+msgid "Đời %d — chưa xác nhận còn sống hay đã mất"
+msgstr ""
+
+msgid "Đã có %d người con nhưng chưa ghi vợ / chồng"
+msgstr ""
+
+msgid "%1$s (trước đây: %2$s)"
+msgstr ""
+
+msgid "Hai"
+msgstr ""
+
+msgid "Ba"
+msgstr ""
+
+msgid "Bốn"
+msgstr ""
+
+msgid "Sáu"
+msgstr ""
+
+msgid "Bảy"
+msgstr ""
+
+msgid "Tám"
+msgstr ""
+
+msgid "Chín"
+msgstr ""
+
+msgid "Mười"
+msgstr ""
+
+msgid "Mười Một"
+msgstr ""
+
+msgid "Mười Hai"
+msgstr ""
+
+msgid "Mười Ba"
+msgstr ""
+
+msgid "Mười Bốn"
+msgstr ""
+
+msgid "Mười Lăm"
+msgstr ""
+
+msgid "Mười Sáu"
+msgstr ""
+
+msgid "Mười Bảy"
+msgstr ""
+
+msgid "Mười Tám"
+msgstr ""
+
+msgid "Mười Chín"
+msgstr ""
+
+msgid "Hai Mươi"
+msgstr ""
+
+msgid "Thứ Hai (con đầu)"
+msgstr ""
+
+msgid "Thứ %s"
+msgstr ""
+
+msgid "Con thứ %d"
+msgstr ""
+
+msgid "→ gọi là %s (con đầu)"
+msgstr ""
+
+msgid "→ gọi là %s"
+msgstr ""
+
+msgid "Sổ gia phả"
+msgstr ""
+
+msgid "Tờ tấu"
+msgstr ""
+
+msgid "Sắc phong"
+msgstr ""
+
+msgid "Văn bia"
+msgstr ""
+
+msgid "Tư liệu khác"
+msgstr ""
+
+msgid "Toàn bộ"
+msgstr ""
+
+msgid "trang %s"
+msgstr ""
+
+msgid "Nguồn: %1$s tr. %2$s"
+msgstr ""
+
+msgid "Nguồn: %s"
 msgstr ""

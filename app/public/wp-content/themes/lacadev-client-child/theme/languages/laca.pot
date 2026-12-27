@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T01:17:40+00:00\n"
+"POT-Creation-Date: 2026-12-27T12:21:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laca\n"
@@ -91,166 +91,209 @@ msgstr ""
 msgid "Trang chủ"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:38
 #: app/src/GiaPha/Admin/DemoAdminPage.php:39
-#: app/src/GiaPha/Admin/DemoAdminPage.php:140
+#: app/src/GiaPha/Admin/DemoAdminPage.php:40
+#: app/src/GiaPha/Admin/DemoAdminPage.php:141
 msgid "Dữ liệu mẫu Gia phả"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:49
-#: app/src/GiaPha/Rest/BaseController.php:100
+#: app/src/GiaPha/Admin/DemoAdminPage.php:50
+#: app/src/GiaPha/Rest/BaseController.php:93
+#: app/src/GiaPha/Rest/BaseController.php:117
+#: app/src/GiaPha/Rest/BaseController.php:148
 msgid "Bạn không có quyền thực hiện thao tác này."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:62
+#: app/src/GiaPha/Admin/DemoAdminPage.php:63
 msgid ""
 "Vui lòng tích xác nhận \"Tôi đã sao lưu cơ sở dữ liệu\" trước khi tiếp tục."
 msgstr ""
 
 #. translators: 1: phạm vi gỡ, 2: tóm tắt số lượng dự kiến gỡ
-#: app/src/GiaPha/Admin/DemoAdminPage.php:82
+#: app/src/GiaPha/Admin/DemoAdminPage.php:83
 #, php-format
 msgid "[Chạy thử — chưa ghi DB] Phạm vi %1$s dự kiến gỡ: %2$s."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:83
-#: app/src/GiaPha/Admin/DemoAdminPage.php:106
+#: app/src/GiaPha/Admin/DemoAdminPage.php:84
+#: app/src/GiaPha/Admin/DemoAdminPage.php:107
 msgid "Chỉ dữ liệu gia phả"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:83
-#: app/src/GiaPha/Admin/DemoAdminPage.php:106
+#: app/src/GiaPha/Admin/DemoAdminPage.php:84
+#: app/src/GiaPha/Admin/DemoAdminPage.php:107
 msgid "Toàn bộ dữ liệu mẫu"
 msgstr ""
 
 #. translators: %d: số thành viên tự thêm
-#: app/src/GiaPha/Admin/DemoAdminPage.php:89
+#: app/src/GiaPha/Admin/DemoAdminPage.php:90
 #, php-format
 msgid "Giữ lại %d thành viên tự thêm ngoài dữ liệu mẫu."
 msgstr ""
 
 #. translators: 1: phạm vi gỡ, 2: tóm tắt số lượng đã gỡ
-#: app/src/GiaPha/Admin/DemoAdminPage.php:105
+#: app/src/GiaPha/Admin/DemoAdminPage.php:106
 #, php-format
 msgid "Đã gỡ dữ liệu mẫu (%1$s): %2$s."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:116
+#: app/src/GiaPha/Admin/DemoAdminPage.php:117
 msgid "Bạn không có quyền truy cập trang này."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:125
+#: app/src/GiaPha/Admin/DemoAdminPage.php:126
 msgid "Thành viên mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:126
+#: app/src/GiaPha/Admin/DemoAdminPage.php:127
 msgid "Quan hệ liên quan"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:127
+#: app/src/GiaPha/Admin/DemoAdminPage.php:128
 msgid "Sự kiện dòng họ mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:128
+#: app/src/GiaPha/Admin/DemoAdminPage.php:129
 msgid "Ảnh thư viện mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:129
+#: app/src/GiaPha/Admin/DemoAdminPage.php:130
 msgid "Tài khoản mẫu (demo-*)"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:130
+#: app/src/GiaPha/Admin/DemoAdminPage.php:131
 msgid "Trang công khai mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:131
+#: app/src/GiaPha/Admin/DemoAdminPage.php:132
 msgid "Bài viết mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:132
+#: app/src/GiaPha/Admin/DemoAdminPage.php:133
 msgid "Chuyên mục mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:133
+#: app/src/GiaPha/Admin/DemoAdminPage.php:134
 msgid "Menu mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:136
+#: app/src/GiaPha/Admin/DemoAdminPage.php:137
 msgid ""
 "Bạn chắc chắn muốn gỡ dữ liệu gia phả mẫu (thành viên, quan hệ, sự kiện, "
 "ảnh, tài khoản demo-*)? Hành động này không thể hoàn tác."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:137
+#: app/src/GiaPha/Admin/DemoAdminPage.php:138
 msgid ""
 "Bạn chắc chắn muốn gỡ TOÀN BỘ dữ liệu mẫu gồm cả trang, bài viết, menu và "
 "khôi phục cấu hình cũ? Hành động này không thể hoàn tác."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:155
+#: app/src/GiaPha/Admin/DemoAdminPage.php:156
 msgid "Không có dữ liệu mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:156
+#: app/src/GiaPha/Admin/DemoAdminPage.php:157
 msgid ""
 "Không tìm thấy manifest dữ liệu mẫu trên trang này. Hệ thống đang chạy với "
 "dữ liệu sạch hoặc dữ liệu thật."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:160
+#: app/src/GiaPha/Admin/DemoAdminPage.php:161
 msgid "Trạng thái dữ liệu mẫu hiện tại"
 msgstr ""
 
 #. translators: %s: thời điểm nạp dữ liệu mẫu
-#: app/src/GiaPha/Admin/DemoAdminPage.php:166
+#: app/src/GiaPha/Admin/DemoAdminPage.php:167
 #, php-format
 msgid "Thời điểm nạp dữ liệu mẫu: %s"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:176
+#: app/src/GiaPha/Admin/DemoAdminPage.php:177
 msgid "Hạng mục"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:177
+#: app/src/GiaPha/Admin/DemoAdminPage.php:178
 msgid "Số bản ghi"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:191
+#: app/src/GiaPha/Admin/DemoAdminPage.php:192
 msgid ""
 "Lưu ý: Thành viên do bạn tự thêm ngoài dữ liệu mẫu vẫn được giữ lại, nhưng "
 "các quan hệ nối giữa người đó với thành viên mẫu sẽ bị gỡ khi thành viên mẫu "
 "bị xoá."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:197
+#: app/src/GiaPha/Admin/DemoAdminPage.php:198
 msgid "Gỡ dữ liệu gia phả mẫu (khuyên dùng khi lên thật)"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:198
+#: app/src/GiaPha/Admin/DemoAdminPage.php:199
 msgid ""
 "Chỉ gỡ thành viên, quan hệ, thông tin riêng tư, sự kiện, ảnh thư viện và các "
 "tài khoản demo-*. Giữ nguyên trang công khai, bài viết, menu, chuyên mục và "
 "Theme Options."
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:206
-#: app/src/GiaPha/Admin/DemoAdminPage.php:227
+#: app/src/GiaPha/Admin/DemoAdminPage.php:207
+#: app/src/GiaPha/Admin/DemoAdminPage.php:228
 msgid "Tôi đã sao lưu cơ sở dữ liệu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:211
+#: app/src/GiaPha/Admin/DemoAdminPage.php:212
 msgid "Gỡ dữ liệu gia phả mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:218
-#: app/src/GiaPha/Admin/DemoAdminPage.php:232
+#: app/src/GiaPha/Admin/DemoAdminPage.php:219
+#: app/src/GiaPha/Admin/DemoAdminPage.php:233
 msgid "Gỡ toàn bộ dữ liệu mẫu"
 msgstr ""
 
-#: app/src/GiaPha/Admin/DemoAdminPage.php:219
+#: app/src/GiaPha/Admin/DemoAdminPage.php:220
 msgid ""
 "Gỡ toàn bộ dữ liệu gia phả mẫu lẫn trang công khai, bài viết, menu, chuyên "
 "mục mẫu và khôi phục lại cấu hình trước khi nạp dữ liệu mẫu."
+msgstr ""
+
+#. translators: %d: số album ảnh đang chờ duyệt
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:50
+#, php-format
+msgid "%d album chờ duyệt"
+msgid_plural "%d album chờ duyệt"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:57
+msgid "Gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:60
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:71
+#: resources/scripts/admin/gallery/AlbumsManager.js:303
+msgid "Thư viện ảnh dòng họ"
+msgstr ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:72
+msgid "Thư viện ảnh"
+msgstr ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:80
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:81
+#: resources/scripts/admin/gallery/AlbumsManager.js:325
+#: resources/scripts/admin/gallery/PendingModerator.js:207
+msgid "Ảnh chờ duyệt"
+msgstr ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:90
+msgid "Mở ứng dụng gia phả"
+msgstr ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:165
+msgid "Bạn không có quyền truy cập trang quản lý thư viện ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Admin/GiaPhaAdminMenu.php:173
+msgid "Bạn không có quyền duyệt ảnh thư viện."
 msgstr ""
 
 #: app/src/GiaPha/Auth/Capabilities.php:42
@@ -265,8 +308,12 @@ msgstr ""
 msgid "Quản trị gia phả"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:349
-#: app/src/GiaPha/Rest/GalleryController.php:632
+#: app/src/GiaPha/Database/Schema.php:478
+msgid "Chi ông Hà Văn Hanh"
+msgstr ""
+
+#: app/src/GiaPha/Database/Schema.php:527
+#: app/src/GiaPha/Rest/GalleryController.php:706
 msgid "Ảnh tư liệu dòng họ"
 msgstr ""
 
@@ -309,7 +356,7 @@ msgid ""
 "remove-scale --yes` trước khi sinh lại."
 msgstr ""
 
-#: app/src/GiaPha/Demo/ScaleSeeder.php:284
+#: app/src/GiaPha/Demo/ScaleSeeder.php:285
 msgid "Không có dữ liệu thử tải nào trong giapha_scale_manifest."
 msgstr ""
 
@@ -339,7 +386,7 @@ msgstr ""
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:128
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:236
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:545
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:108
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:141
 #: theme/header.php:202 theme/header.php:264 theme/header.php:268
 #: theme/setup/assets.php:122
 msgid "Đăng nhập"
@@ -377,7 +424,7 @@ msgstr ""
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:267
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:903
 #: app/src/GiaPha/Services/IcsFeedService.php:73
-#: app/src/GiaPha/Services/ReminderService.php:405
+#: app/src/GiaPha/Services/ReminderService.php:494
 msgid "nhuận"
 msgstr ""
 
@@ -441,7 +488,7 @@ msgstr ""
 #. translators: %d: số tháng Dương lịch (1-12)
 #. translators: %d: tháng 1-12
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:668
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:149
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:207
 #, php-format
 msgid "Tháng %d"
 msgstr ""
@@ -481,8 +528,10 @@ msgid "Chưa rõ ngày mất"
 msgstr ""
 
 #. translators: %d: số đời trong gia phả
+#. translators: %d: số đời
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:807
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:891
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:51
 #, php-format
 msgid "Đời %d"
 msgstr ""
@@ -548,6 +597,30 @@ msgstr ""
 msgid "mất ÂL %s"
 msgstr ""
 
+#: app/src/GiaPha/Models/BranchRepository.php:114
+msgid "Không thể tạo chi họ."
+msgstr ""
+
+#: app/src/GiaPha/Models/BranchRepository.php:145
+msgid "Không thể cập nhật chi họ."
+msgstr ""
+
+#: app/src/GiaPha/Models/DocumentRepository.php:175
+msgid "Không thể tạo tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Models/DocumentRepository.php:205
+msgid "Không thể cập nhật tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Models/DocumentRepository.php:270
+msgid "Không thể lưu trang tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Models/DocumentRepository.php:300
+msgid "Không thể cập nhật trang tư liệu."
+msgstr ""
+
 #: app/src/GiaPha/Models/EventRepository.php:95
 msgid "Không thể tạo sự kiện."
 msgstr ""
@@ -567,29 +640,51 @@ msgstr ""
 msgid "Không thể xoá sự kiện."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:253
-#: app/src/GiaPha/Rest/GalleryController.php:642
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:284
+#: app/src/GiaPha/Rest/GalleryController.php:716
 #: app/src/GiaPha/Services/DataTransferService.php:307
 msgid "Album ảnh dòng họ"
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:272
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:303
 msgid "Không thể tạo album ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:279
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:310
 msgid "Không đọc lại được album vừa tạo."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:292
-#: app/src/GiaPha/Rest/GalleryController.php:195
-#: app/src/GiaPha/Rest/GalleryController.php:254
-#: app/src/GiaPha/Rest/GalleryController.php:365
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:323
+#: app/src/GiaPha/Rest/GalleryController.php:219
+#: app/src/GiaPha/Rest/GalleryController.php:298
+#: app/src/GiaPha/Rest/GalleryController.php:433
 msgid "Không tìm thấy album ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:320
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:351
 msgid "Không thể cập nhật album ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:384
+msgid "Mã album không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:390
+msgid "Mã thành viên gắn với album không hợp lệ."
+msgstr ""
+
+#. translators: %d: số người tối đa gắn vào 1 album
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:401
+#, php-format
+msgid "Mỗi album chỉ được gắn tối đa %d người."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:417
+msgid "Một hoặc nhiều thành viên gắn với album không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:432
+msgid "Không thể lưu danh sách người liên quan của album."
 msgstr ""
 
 #: app/src/GiaPha/Models/GalleryRepository.php:292
@@ -601,8 +696,8 @@ msgid "Không thể cập nhật thông tin ảnh."
 msgstr ""
 
 #: app/src/GiaPha/Models/GalleryRepository.php:358
-#: app/src/GiaPha/Rest/GalleryController.php:952
-#: app/src/GiaPha/Rest/GalleryController.php:1046
+#: app/src/GiaPha/Rest/GalleryController.php:1053
+#: app/src/GiaPha/Rest/GalleryController.php:1184
 msgid "Không tìm thấy ảnh trong thư viện."
 msgstr ""
 
@@ -622,46 +717,56 @@ msgstr ""
 msgid "Không thể xoá ảnh khỏi thư viện."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:200
+#: app/src/GiaPha/Models/PersonRepository.php:202
 msgid "Thành viên với mã này đã tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:205
+#: app/src/GiaPha/Models/PersonRepository.php:207
 msgid "Không thể lưu thông tin thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:209
+#: app/src/GiaPha/Models/PersonRepository.php:211
 msgid "Không thể đọc lại thành viên vừa tạo."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:257
+#: app/src/GiaPha/Models/PersonRepository.php:259
 msgid "Mốc thời gian cập nhật không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:271
+#: app/src/GiaPha/Models/PersonRepository.php:273
 msgid "Không thể cập nhật thông tin thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:277
-#: app/src/GiaPha/Models/PersonRepository.php:289
-#: app/src/GiaPha/Services/MemberService.php:42
-#: app/src/GiaPha/Services/MemberService.php:123
-#: app/src/GiaPha/Services/MemberService.php:182
-#: app/src/GiaPha/Services/MemberService.php:208
-#: app/src/GiaPha/Services/MemberService.php:248
-#: app/src/GiaPha/Services/MemberService.php:296
-#: app/src/GiaPha/Services/MemberService.php:337
-#: app/src/GiaPha/Services/MemberService.php:390
+#: app/src/GiaPha/Models/PersonRepository.php:279
+#: app/src/GiaPha/Models/PersonRepository.php:291
+#: app/src/GiaPha/Rest/DocumentsController.php:676
+#: app/src/GiaPha/Services/MemberService.php:45
+#: app/src/GiaPha/Services/MemberService.php:126
+#: app/src/GiaPha/Services/MemberService.php:185
+#: app/src/GiaPha/Services/MemberService.php:213
+#: app/src/GiaPha/Services/MemberService.php:468
+#: app/src/GiaPha/Services/MemberService.php:516
+#: app/src/GiaPha/Services/MemberService.php:557
+#: app/src/GiaPha/Services/MemberService.php:610
 msgid "Không tìm thấy thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Models/PersonRepository.php:282
+#: app/src/GiaPha/Models/PersonRepository.php:284
 msgid "Hồ sơ đã được người khác chỉnh sửa trước đó. Vui lòng tải lại."
 msgstr ""
 
+#: app/src/GiaPha/Models/PersonSourceRepository.php:188
+msgid "Không thể lưu nguồn tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Models/PersonSourceRepository.php:213
+msgid "Không thể cập nhật nguồn tư liệu."
+msgstr ""
+
 #: app/src/GiaPha/Models/RelationshipRepository.php:166
-#: app/src/GiaPha/Services/MemberService.php:438
-#: app/src/GiaPha/Services/MemberService.php:600
+#: app/src/GiaPha/Services/MemberService.php:413
+#: app/src/GiaPha/Services/MemberService.php:658
+#: app/src/GiaPha/Services/MemberService.php:820
 msgid "Mối quan hệ này đã tồn tại."
 msgstr ""
 
@@ -678,9 +783,11 @@ msgid "Không thể cập nhật mối quan hệ."
 msgstr ""
 
 #: app/src/GiaPha/Models/RelationshipRepository.php:220
-#: app/src/GiaPha/Services/MemberService.php:637
-#: app/src/GiaPha/Services/MemberService.php:689
-#: app/src/GiaPha/Services/MemberService.php:695
+#: app/src/GiaPha/Rest/RelationshipsController.php:166
+#: app/src/GiaPha/Rest/RelationshipsController.php:189
+#: app/src/GiaPha/Services/MemberService.php:857
+#: app/src/GiaPha/Services/MemberService.php:909
+#: app/src/GiaPha/Services/MemberService.php:915
 msgid "Không tìm thấy mối quan hệ."
 msgstr ""
 
@@ -713,17 +820,133 @@ msgid "Không tìm thấy tệp sao lưu."
 msgstr ""
 
 #: app/src/GiaPha/Rest/BaseController.php:36
-#: app/src/GiaPha/Rest/BaseController.php:92
+#: app/src/GiaPha/Rest/BaseController.php:86
+#: app/src/GiaPha/Rest/BaseController.php:110
+#: app/src/GiaPha/Rest/BaseController.php:140
 msgid "Vui lòng đăng nhập để tiếp tục."
 msgstr ""
 
-#: app/src/GiaPha/Rest/BaseController.php:117
+#: app/src/GiaPha/Rest/BaseController.php:165
 msgid "Nội dung yêu cầu phải ở định dạng JSON hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:145
+#: app/src/GiaPha/Rest/BranchesController.php:208
+msgid "Người khởi chi không hợp lệ hoặc không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:152
+#: app/src/GiaPha/Rest/BranchesController.php:221
+msgid "Chi cha không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:189
+#: app/src/GiaPha/Rest/BranchesController.php:263
+#: app/src/GiaPha/Rest/BranchesController.php:284
+msgid "Không tìm thấy chi họ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:218
+msgid "Chi họ không thể là chi cha của chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:227
+msgid "Không thể chọn chi con làm chi cha."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:294
+msgid "Danh sách tài khoản trưởng chi không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/BranchesController.php:307
+msgid "Chỉ có thể gán tài khoản thành viên đã được duyệt làm trưởng chi."
 msgstr ""
 
 #: app/src/GiaPha/Rest/DataController.php:144
 #: app/src/GiaPha/Services/DataTransferService.php:749
 msgid "Danh sách cập nhật ngày giỗ âm lịch không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:183
+#: app/src/GiaPha/Rest/DocumentsController.php:300
+#: app/src/GiaPha/Rest/DocumentsController.php:407
+#: app/src/GiaPha/Rest/DocumentsController.php:431
+#: app/src/GiaPha/Rest/DocumentsController.php:599
+msgid "Không tìm thấy tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:190
+msgid "Tư liệu này chỉ dành cho thành viên đã đăng nhập."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:353
+msgid "Trang bìa không thuộc tư liệu này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:437
+msgid "Vui lòng chọn ít nhất một ảnh trang tư liệu (JPG, PNG hoặc WebP)."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:440
+msgid "Mỗi lần tải tối đa 30 ảnh trang."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:450
+msgid ""
+"Không hỗ trợ tải trực tiếp tệp PDF. Hãy tải ảnh từng trang (JPG, PNG hoặc "
+"WebP)."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:528
+#: app/src/GiaPha/Rest/DocumentsController.php:578
+#: app/src/GiaPha/Rest/DocumentsController.php:630
+msgid "Không tìm thấy trang tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:609
+msgid "Danh sách thứ tự trang không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:640
+msgid "Vui lòng chọn ít nhất một thành viên."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:659
+msgid "Không tìm thấy thành viên hợp lệ để gắn."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:697
+msgid "Thành viên không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:702
+msgid ""
+"Bạn chỉ có quyền gắn nguồn tư liệu cho thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:709
+msgid "Tư liệu không tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:716
+msgid "Trang tư liệu không thuộc tài liệu đã chọn."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:756
+#: app/src/GiaPha/Rest/DocumentsController.php:814
+msgid "Không tìm thấy nguồn tư liệu."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:759
+msgid "Bạn không có quyền sửa nguồn tư liệu ngoài chi của mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:775
+msgid "Trang tư liệu không thuộc tài liệu này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/DocumentsController.php:817
+msgid "Bạn không có quyền xoá nguồn tư liệu ngoài chi của mình."
 msgstr ""
 
 #: app/src/GiaPha/Rest/EventsController.php:113
@@ -739,77 +962,76 @@ msgstr ""
 msgid "Bạn không có quyền xoá sự kiện này."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:156
-msgid "Vui lòng đăng nhập để tải ảnh lên."
-msgstr ""
-
-#: app/src/GiaPha/Rest/GalleryController.php:298
+#: app/src/GiaPha/Rest/GalleryController.php:342
 msgid "Mã ảnh bìa không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:407
 #: app/src/GiaPha/Rest/GalleryController.php:477
+#: app/src/GiaPha/Rest/GalleryController.php:549
 msgid "Không tìm thấy album nguồn."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:420
+#: app/src/GiaPha/Rest/GalleryController.php:490
 msgid "Vui lòng chọn ít nhất 1 ảnh để tách."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:464
+#: app/src/GiaPha/Rest/GalleryController.php:536
 msgid "Không tìm thấy album đích."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:473
+#: app/src/GiaPha/Rest/GalleryController.php:545
 msgid "Mã album nguồn không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:543
+#: app/src/GiaPha/Rest/GalleryController.php:617
 msgid "Vui lòng chọn ít nhất một tệp ảnh để tải lên."
 msgstr ""
 
 #. translators: %d: số ảnh tối đa mỗi lượt
-#: app/src/GiaPha/Rest/GalleryController.php:550
+#: app/src/GiaPha/Rest/GalleryController.php:624
 #, php-format
 msgid "Chỉ được tải tối đa %d ảnh mỗi lượt."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:816
+#: app/src/GiaPha/Rest/GalleryController.php:902
 msgid "Hành động duyệt ảnh không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:829
-#: app/src/GiaPha/Rest/PersonsController.php:165
+#: app/src/GiaPha/Rest/GalleryController.php:915
+#: app/src/GiaPha/Rest/PersonsController.php:247
 msgid "Vui lòng chọn tệp ảnh để tải lên."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:859
+#: app/src/GiaPha/Rest/GalleryController.php:945
+#: app/src/GiaPha/Rest/GalleryController.php:1101
 msgid "Album ảnh đích không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:947
-#: app/src/GiaPha/Rest/GalleryController.php:1041
+#: app/src/GiaPha/Rest/GalleryController.php:1048
+#: app/src/GiaPha/Rest/GalleryController.php:1179
 msgid "Mã ảnh không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1122
+#: app/src/GiaPha/Rest/GalleryController.php:1276
 msgid "Ngày chụp ảnh không hợp lệ (định dạng YYYY-MM-DD)."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1128
+#: app/src/GiaPha/Rest/GalleryController.php:1282
 msgid "Ngày chụp ảnh không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1148
-#: app/src/GiaPha/Rest/GalleryController.php:1153
+#: app/src/GiaPha/Rest/GalleryController.php:1302
+#: app/src/GiaPha/Rest/GalleryController.php:1307
 msgid "Danh sách thẻ thành viên không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1156
-msgid "Số lượng thành viên gắn thẻ vượt quá giới hạn."
+#. translators: %d: số thành viên tối đa
+#: app/src/GiaPha/Rest/GalleryController.php:1314
+#, php-format
+msgid "Số lượng thành viên gắn thẻ vượt quá giới hạn (%d)."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1161
+#: app/src/GiaPha/Rest/GalleryController.php:1322
 msgid "Mã thành viên gắn thẻ không hợp lệ."
 msgstr ""
 
@@ -821,41 +1043,120 @@ msgstr ""
 msgid "Không tìm thấy tệp."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:191
+#: app/src/GiaPha/Rest/PersonsController.php:161
+msgid ""
+"Thành viên này nằm ngoài phạm vi chi bạn quản lý. Vui lòng gửi đề xuất để "
+"duyệt."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:169
+msgid ""
+"Không thể thêm cha/mẹ cho người khởi chi vì ở ngoài phạm vi chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:179
+msgid "Cha/mẹ liên kết nằm ngoài phạm vi chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:203
+msgid "Bạn chỉ có quyền sửa thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:221
+msgid "Bạn không có quyền xoá thành viên này (hoặc đây là người khởi chi)."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:239
+msgid "Bạn chỉ có quyền cập nhật ảnh cho thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:263
+msgid "Bạn chỉ có quyền xoá ảnh của thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:280
+msgid ""
+"Bạn chỉ có quyền cập nhật ảnh mộ phần của thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:287
 msgid "Vui lòng chọn tệp ảnh mộ phần để tải lên."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:220
+#: app/src/GiaPha/Rest/PersonsController.php:302
+msgid "Bạn chỉ có quyền xoá ảnh mộ phần của thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:322
 msgid "Danh sách cập nhật thế hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:89
+#: app/src/GiaPha/Rest/RelationshipsController.php:84
+msgid "Cả hai thành viên trong mối quan hệ phải thuộc chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:91
+msgid ""
+"Không thể gắn cha/mẹ cho người khởi chi vì nằm ngoài phạm vi chi của bạn."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:122
+msgid "Trưởng chi phải gắn thành viên mới với người thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:136
+#: app/src/GiaPha/Rest/RelationshipsController.php:139
+msgid "Thành viên liên kết nằm ngoài chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:142
+msgid "Không thể gắn cha/mẹ cho người khởi chi."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:172
+msgid "Bạn không có quyền sửa mối quan hệ ngoài chi của mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:195
+msgid "Bạn không có quyền xoá mối quan hệ ngoài chi của mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RemindersController.php:104
 msgid "Xác nhận không thành công"
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:90
+#: app/src/GiaPha/Rest/RemindersController.php:111
+msgid "Đã cập nhật tuỳ chọn nhắc lịch giỗ chạp"
+msgstr ""
+
+#: app/src/GiaPha/Rest/RemindersController.php:112
 msgid "Đã xác nhận nhận nhắc lịch giỗ chạp"
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:93
+#: app/src/GiaPha/Rest/RemindersController.php:114
+msgid ""
+"Tuỳ chọn nhận nhắc ngày giỗ chạp của Quý vị đã được cập nhật thành công."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RemindersController.php:115
 msgid ""
 "Đăng ký của Quý vị đã được kích hoạt. Hệ thống sẽ gửi email nhắc các ngày "
 "giỗ sắp tới vào 06:00 sáng."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:112
+#: app/src/GiaPha/Rest/RemindersController.php:134
 msgid "Huỷ đăng ký không thành công"
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:113
+#: app/src/GiaPha/Rest/RemindersController.php:135
 msgid "Đã huỷ nhận email nhắc giỗ chạp"
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:116
+#: app/src/GiaPha/Rest/RemindersController.php:138
 msgid "Quý vị sẽ không còn nhận email nhắc giỗ tự động từ trang gia phả."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RemindersController.php:154
+#: app/src/GiaPha/Rest/RemindersController.php:177
 msgid "Về trang Lịch giỗ chạp"
 msgstr ""
 
@@ -871,16 +1172,27 @@ msgstr ""
 msgid "Khoá xưng hô không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/SubmissionsController.php:78
-msgid "Vui lòng đăng nhập để đóng góp thông tin."
-msgstr ""
-
-#: app/src/GiaPha/Rest/SubmissionsController.php:123
+#: app/src/GiaPha/Rest/SubmissionsController.php:124
 msgid "Loại đóng góp không hợp lệ."
 msgstr ""
 
+#: app/src/GiaPha/Rest/SubmissionsController.php:168
+#: app/src/GiaPha/Rest/SubmissionsController.php:195
+#: app/src/GiaPha/Services/SubmissionService.php:579
+#: app/src/GiaPha/Services/SubmissionService.php:823
+msgid "Không tìm thấy mục đóng góp."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SubmissionsController.php:173
+msgid "Bạn chỉ có quyền duyệt đề xuất liên quan tới chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SubmissionsController.php:200
+msgid "Bạn chỉ có quyền từ chối đề xuất liên quan tới chi mình quản lý."
+msgstr ""
+
 #: app/src/GiaPha/Rest/UsersController.php:123
-#: app/src/GiaPha/Services/ReminderService.php:51
+#: app/src/GiaPha/Services/ReminderService.php:60
 msgid "Địa chỉ email không hợp lệ."
 msgstr ""
 
@@ -1160,6 +1472,10 @@ msgstr ""
 msgid "giờ %s"
 msgstr ""
 
+#: app/src/GiaPha/Services/CronScheduler.php:52
+msgid "Mỗi tháng một lần"
+msgstr ""
+
 #: app/src/GiaPha/Services/DataTransferService.php:227
 msgid "Không thể xoá dữ liệu cũ khi phục hồi."
 msgstr ""
@@ -1168,13 +1484,13 @@ msgstr ""
 #: app/src/GiaPha/Services/DataTransferService.php:476
 #: app/src/GiaPha/Services/DataTransferService.php:759
 #: app/src/GiaPha/Services/GenerationService.php:55
-#: app/src/GiaPha/Services/MemberService.php:37
-#: app/src/GiaPha/Services/MemberService.php:113
-#: app/src/GiaPha/Services/MemberService.php:177
-#: app/src/GiaPha/Services/MemberService.php:243
-#: app/src/GiaPha/Services/MemberService.php:291
-#: app/src/GiaPha/Services/MemberService.php:333
-#: app/src/GiaPha/Services/MemberService.php:386
+#: app/src/GiaPha/Services/MemberService.php:40
+#: app/src/GiaPha/Services/MemberService.php:116
+#: app/src/GiaPha/Services/MemberService.php:180
+#: app/src/GiaPha/Services/MemberService.php:463
+#: app/src/GiaPha/Services/MemberService.php:511
+#: app/src/GiaPha/Services/MemberService.php:553
+#: app/src/GiaPha/Services/MemberService.php:606
 msgid "Mã thành viên không hợp lệ."
 msgstr ""
 
@@ -1251,20 +1567,147 @@ msgstr ""
 msgid "Không thể nhập mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/GalleryModerationService.php:41
-#: app/src/GiaPha/Services/GalleryModerationService.php:205
+#: app/src/GiaPha/Services/DvhcSyncService.php:154
+msgid "Mã tỉnh/thành không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:161
+msgid "Không tìm thấy tỉnh/thành này trong danh mục mới."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:202
+msgid "Mã tỉnh/thành cũ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:209
+msgid "Không tìm thấy tỉnh/thành này trong danh mục cũ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:380
+msgid "Dữ liệu danh mục từ API bị rỗng."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:391
+msgid "Cấu trúc tỉnh/thành mới không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:397
+msgid "Thiếu mã/tên tỉnh hoặc danh sách xã mới."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:403
+msgid "Cấu trúc xã/phường mới không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:408
+msgid "Xã/phường mới bị thiếu mã hoặc tên."
+msgstr ""
+
+#. translators: %d: actual province count
+#: app/src/GiaPha/Services/DvhcSyncService.php:423
+#, php-format
+msgid ""
+"Số tỉnh/thành mới không hợp lệ (nhận %d, kỳ vọng 34). Giữ nguyên bản đang "
+"dùng."
+msgstr ""
+
+#. translators: %d: actual new ward count
+#: app/src/GiaPha/Services/DvhcSyncService.php:436
+#, php-format
+msgid "Số xã/phường mới quá thấp (%d). Giữ nguyên bản đang dùng."
+msgstr ""
+
+#. translators: 1: new count, 2: old count
+#: app/src/GiaPha/Services/DvhcSyncService.php:449
+#, php-format
+msgid ""
+"Số xã/phường mới lệch quá 5%% so với bản trước (%1$d so với %2$d). Không tự "
+"động áp dụng để đảm bảo an toàn."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:467
+msgid "Cấu trúc tỉnh/thành cũ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:473
+msgid "Thiếu mã/tên tỉnh hoặc quận/huyện cũ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:479
+msgid "Cấu trúc quận/huyện cũ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:485
+msgid "Quận/huyện cũ bị thiếu mã hoặc tên."
+msgstr ""
+
+#. translators: 1: old provinces count, 2: old wards count
+#: app/src/GiaPha/Services/DvhcSyncService.php:512
+#, php-format
+msgid ""
+"Danh mục hành chính cũ không đạt ngưỡng (%1$d tỉnh, %2$d xã). Giữ nguyên bản "
+"đang dùng."
+msgstr ""
+
+#. translators: 1: new old-ward count, 2: prev old-ward count
+#: app/src/GiaPha/Services/DvhcSyncService.php:528
+#, php-format
+msgid ""
+"Số xã cũ lệch quá 5%% so với bản trước (%1$d so với %2$d). Không áp dụng."
+msgstr ""
+
+#. translators: 1: api version label, 2: error message
+#: app/src/GiaPha/Services/DvhcSyncService.php:578
+#, php-format
+msgid "Lỗi kết nối API địa giới (%1$s): %2$s"
+msgstr ""
+
+#. translators: 1: api version label, 2: HTTP status code
+#: app/src/GiaPha/Services/DvhcSyncService.php:592
+#, php-format
+msgid "API địa giới (%1$s) phản hồi mã HTTP %2$d."
+msgstr ""
+
+#. translators: %s: api version label
+#: app/src/GiaPha/Services/DvhcSyncService.php:607
+#, php-format
+msgid "Phản hồi API địa giới (%s) không phải JSON hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:627
+msgid "Không tạo được thư mục lưu danh mục địa chỉ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:636
+msgid "Không tạo được thư mục tạm để đồng bộ địa chỉ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:678
+msgid "Ghi tệp danh mục địa chỉ thất bại. Giữ nguyên bản đang dùng."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:685
+msgid "Không thể hoán đổi thư mục danh mục địa chỉ."
+msgstr ""
+
+#: app/src/GiaPha/Services/DvhcSyncService.php:693
+msgid "Hoán đổi danh mục địa chỉ mới thất bại; đã giữ nguyên bản cũ."
+msgstr ""
+
+#: app/src/GiaPha/Services/GalleryModerationService.php:42
+#: app/src/GiaPha/Services/GalleryModerationService.php:214
 msgid "Không tìm thấy album chờ duyệt."
 msgstr ""
 
-#: app/src/GiaPha/Services/GalleryModerationService.php:47
+#: app/src/GiaPha/Services/GalleryModerationService.php:48
 msgid "Album không còn ảnh chờ duyệt nào."
 msgstr ""
 
-#: app/src/GiaPha/Services/GalleryModerationService.php:254
+#: app/src/GiaPha/Services/GalleryModerationService.php:264
 msgid "Vui lòng chọn ít nhất một ảnh để duyệt."
 msgstr ""
 
-#: app/src/GiaPha/Services/GalleryModerationService.php:371
+#: app/src/GiaPha/Services/GalleryModerationService.php:382
 msgid "Vui lòng chọn ít nhất một ảnh để từ chối."
 msgstr ""
 
@@ -1297,6 +1740,61 @@ msgstr ""
 
 #: app/src/GiaPha/Services/IcsFeedService.php:86
 msgid "Địa điểm: "
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:35
+msgid "Không đọc được tệp JSON cần nhập."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:40
+msgid "Tệp JSON trống."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:45
+msgid "Nội dung tệp JSON không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:51
+msgid "Danh sách thành viên trong tệp JSON không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:58
+#: app/src/GiaPha/Services/MemberService.php:710
+msgid "Dữ liệu thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:62
+msgid "UUID thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:65
+msgid "Trùng UUID thành viên trong tệp JSON."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:80
+#: app/src/GiaPha/Services/MemberService.php:739
+#: app/src/GiaPha/Services/SubmissionService.php:965
+msgid "Dữ liệu quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:84
+msgid "Loại quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:89
+msgid "Quan hệ có mã thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:92
+msgid "Quan hệ trỏ tới thành viên không có trong tệp."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:177
+msgid "Không thể chèn thành viên khi nhập JSON."
+msgstr ""
+
+#: app/src/GiaPha/Services/JsonImporter.php:231
+msgid "Không thể chèn quan hệ khi nhập JSON."
 msgstr ""
 
 #: app/src/GiaPha/Services/MediaStorage.php:107
@@ -1367,86 +1865,144 @@ msgstr ""
 msgid "Không thể di chuyển tệp ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:83
-#: app/src/GiaPha/Services/MemberService.php:581
+#: app/src/GiaPha/Services/MemberService.php:86
+#: app/src/GiaPha/Services/MemberService.php:361
+#: app/src/GiaPha/Services/MemberService.php:801
 msgid "Không thể lưu thông tin riêng tư."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:145
+#: app/src/GiaPha/Services/MemberService.php:148
 msgid "Không thể cập nhật thông tin riêng tư."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:197
+#: app/src/GiaPha/Services/MemberService.php:200
 msgid "Không thể xoá thành viên đang có mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:434
-#: app/src/GiaPha/Services/MemberService.php:561
+#: app/src/GiaPha/Services/MemberService.php:254
+msgid "Thông tin thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:257
+msgid "Thông tin quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:270
+msgid "Mã thành viên gốc không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:275
+msgid "Không tìm thấy thành viên liên kết."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:282
+msgid "Mã cha/mẹ còn lại không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:285
+#: app/src/GiaPha/Services/MemberService.php:336
+msgid "Cha và mẹ không thể là cùng một người."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:288
+msgid "Không tìm thấy cha/mẹ liên kết."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:321
+msgid "Thành viên này đã có đủ cha và mẹ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:329
+msgid ""
+"Thành viên này chưa có thông tin cha mẹ nên chưa thể thêm anh/chị/em cùng "
+"cha mẹ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:654
+#: app/src/GiaPha/Services/MemberService.php:781
 msgid "Không tìm thấy thành viên liên quan."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:466
+#: app/src/GiaPha/Services/MemberService.php:686
 msgid "Danh sách tạo hàng loạt không được rỗng."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:472
+#: app/src/GiaPha/Services/MemberService.php:692
 msgid "Số lượng thành viên trong một lượt vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:480
+#: app/src/GiaPha/Services/MemberService.php:700
 msgid "Số lượng quan hệ trong một lượt vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:490
-msgid "Dữ liệu thành viên không hợp lệ."
-msgstr ""
-
-#: app/src/GiaPha/Services/MemberService.php:497
+#: app/src/GiaPha/Services/MemberService.php:717
 msgid "Mã tạm bị trùng lặp."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:519
-#: app/src/GiaPha/Services/SubmissionService.php:838
-msgid "Dữ liệu quan hệ không hợp lệ."
-msgstr ""
-
-#: app/src/GiaPha/Services/MemberService.php:531
-#: app/src/GiaPha/Services/Validator.php:385
+#: app/src/GiaPha/Services/MemberService.php:751
+#: app/src/GiaPha/Services/Validator.php:415
 msgid "Mã thành viên thứ nhất không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:534
-#: app/src/GiaPha/Services/Validator.php:390
+#: app/src/GiaPha/Services/MemberService.php:754
+#: app/src/GiaPha/Services/Validator.php:420
 msgid "Mã thành viên thứ hai không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:537
-#: app/src/GiaPha/Services/Validator.php:394
+#: app/src/GiaPha/Services/MemberService.php:757
+#: app/src/GiaPha/Services/Validator.php:424
 msgid "Không thể tạo quan hệ với chính mình."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:632
-#: app/src/GiaPha/Services/MemberService.php:684
+#: app/src/GiaPha/Services/MemberService.php:852
+#: app/src/GiaPha/Services/MemberService.php:904
 msgid "Mã mối quan hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:652
-#: app/src/GiaPha/Services/MemberService.php:656
+#: app/src/GiaPha/Services/MemberService.php:872
+#: app/src/GiaPha/Services/MemberService.php:876
 msgid "Mốc thời gian không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:134
+#: app/src/GiaPha/Services/ReminderService.php:80
+#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:39
+msgid "Nếu địa chỉ hợp lệ, bạn sẽ nhận được email xác nhận."
+msgstr ""
+
+#. translators: %s: tên trang
+#: app/src/GiaPha/Services/ReminderService.php:106
+#, php-format
+msgid "[%s] Xác nhận đổi tuỳ chọn nhắc ngày giỗ chạp"
+msgstr ""
+
+#. translators: 1: tên trang, 2: lịch nhắc mới, 3: liên kết xác nhận có hạn 48 giờ
+#: app/src/GiaPha/Services/ReminderService.php:112
+#, php-format
+msgid ""
+"Kính chào Quý vị,\n"
+"\n"
+"Hệ thống của %1$s vừa nhận được yêu cầu đổi tuỳ chọn nhắc ngày giỗ chạp "
+"sang: %2$s.\n"
+"Để áp dụng thay đổi này, vui lòng bấm vào liên kết sau (có hiệu lực trong 48 "
+"giờ):\n"
+"%3$s\n"
+"\n"
+"Nếu không phải Quý vị yêu cầu, vui lòng bỏ qua email này — tuỳ chọn hiện tại "
+"của Quý vị sẽ không bị thay đổi.\n"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:162
 msgid "Không thể lưu đăng ký nhận nhắc giỗ."
 msgstr ""
 
 #. translators: %s: tên trang
-#: app/src/GiaPha/Services/ReminderService.php:144
+#: app/src/GiaPha/Services/ReminderService.php:172
 #, php-format
 msgid "[%s] Xác nhận đăng ký nhận nhắc ngày giỗ chạp"
 msgstr ""
 
 #. translators: 1: tên trang, 2: liên kết xác nhận
-#: app/src/GiaPha/Services/ReminderService.php:149
+#: app/src/GiaPha/Services/ReminderService.php:177
 #, php-format
 msgid ""
 "Kính chào Quý vị,\n"
@@ -1458,169 +2014,254 @@ msgid ""
 "Nếu không phải Quý vị thực hiện, vui lòng bỏ qua email này.\n"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:175
-msgid "Liên kết xác nhận không hợp lệ."
+#: app/src/GiaPha/Services/ReminderService.php:203
+msgid "Liên kết xác nhận đổi tuỳ chọn không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:187
-msgid "Liên kết xác nhận không tồn tại hoặc đã hết hạn."
+#: app/src/GiaPha/Services/ReminderService.php:209
+msgid ""
+"Liên kết xác nhận đổi tuỳ chọn đã hết hạn (quá 48 giờ). Vui lòng gửi lại yêu "
+"cầu."
 msgstr ""
 
 #: app/src/GiaPha/Services/ReminderService.php:216
-#: app/src/GiaPha/Services/ReminderService.php:253
-#: app/src/GiaPha/Services/ReminderService.php:269
+msgid "Liên kết xác nhận đổi tuỳ chọn không hợp lệ hoặc đã bị sửa đổi."
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:226
+msgid "Không tìm thấy đăng ký đang hoạt động tương ứng."
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:247
+#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:62
+msgid "Chỉ nhắc trước 7 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:250
+#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:63
+msgid "Chỉ nhắc trước 1 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:252
+msgid "Nhắc trước 7 ngày và 1 ngày"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:264
+msgid "Liên kết xác nhận không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:276
+msgid "Liên kết xác nhận không tồn tại hoặc đã hết hạn."
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:305
+#: app/src/GiaPha/Services/ReminderService.php:342
+#: app/src/GiaPha/Services/ReminderService.php:358
 msgid "Liên kết huỷ đăng ký không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:228
-#: app/src/GiaPha/Services/ReminderService.php:264
+#: app/src/GiaPha/Services/ReminderService.php:317
+#: app/src/GiaPha/Services/ReminderService.php:353
 msgid "Không tìm thấy đăng ký tương ứng."
 msgstr ""
 
 #. translators: %s: tên dòng họ/trang
-#: app/src/GiaPha/Services/ReminderService.php:389
+#: app/src/GiaPha/Services/ReminderService.php:478
 #, php-format
 msgid "Kính báo các ngày giỗ chạp & sự kiện sắp tới của %s:"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:398
+#: app/src/GiaPha/Services/ReminderService.php:487
 msgid "Ngày mai (còn 1 ngày)"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:398
+#: app/src/GiaPha/Services/ReminderService.php:487
 msgid "Tuần tới (còn 7 ngày)"
 msgstr ""
 
 #. translators: 1: thời điểm, 2: tên, 3: loại, 4: thứ, 5: ngày dương, 6: ngày âm, 7: liên kết
-#: app/src/GiaPha/Services/ReminderService.php:412
+#: app/src/GiaPha/Services/ReminderService.php:501
 #, php-format
 msgid "- [%1$s] %2$s (%3$s) — %4$s %5$s (Âm lịch %6$s) — %7$s"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:431
+#: app/src/GiaPha/Services/ReminderService.php:520
 msgid "Xem đầy đủ lịch cả năm: "
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:432
+#: app/src/GiaPha/Services/ReminderService.php:521
 msgid "Huỷ nhận email nhắc giỗ: "
 msgstr ""
 
 #. translators: 1: tên trang, 2: số mốc giỗ
-#: app/src/GiaPha/Services/ReminderService.php:436
+#: app/src/GiaPha/Services/ReminderService.php:525
 #, php-format
 msgid "[%1$s] Nhắc lịch giỗ chạp sắp tới (%2$d mốc)"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:162
+#. translators: 1: tên trang, 2: năm âm lịch tới, 3: số người mừng thọ
+#: app/src/GiaPha/Services/ReminderService.php:606
+#, php-format
+msgid "[%1$s] Danh sách mừng thọ năm %2$s (%3$d cụ)"
+msgstr ""
+
+#. translators: 1: năm âm lịch tới, 2: tên trang
+#: app/src/GiaPha/Services/ReminderService.php:614
+#, php-format
+msgid ""
+"Kính báo danh sách các cụ, ông bà tròn mốc mừng thọ trong năm %1$s của %2$s:"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:621
+msgid "(ước tính)"
+msgstr ""
+
+#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi
+#: app/src/GiaPha/Services/ReminderService.php:624
+#, php-format
+msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:633
+msgid "Xem đầy đủ trang Mừng thọ: "
+msgstr ""
+
+#. translators: 1: tên trang, 2: số cụ sắp mừng thọ
+#: app/src/GiaPha/Services/ReminderService.php:659
+#, php-format
+msgid "[%1$s] Nhắc mừng thọ sắp tới trong 7 ngày (%2$d cụ)"
+msgstr ""
+
+#. translators: %s: tên trang
+#: app/src/GiaPha/Services/ReminderService.php:666
+#, php-format
+msgid "Kính báo ngày sinh âm lịch mừng thọ sắp tới trong 7 ngày của %s:"
+msgstr ""
+
+#. translators: 1: họ tên, 2: tuổi âm, 3: ngày dương, 4: ngày âm, 5: tháng âm
+#: app/src/GiaPha/Services/ReminderService.php:675
+#, php-format
+msgid ""
+"- %1$s — Mừng thọ %2$d tuổi (tuổi âm) — Ngày %3$s (Âm lịch %4$02d/%5$02d)"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:685
+msgid "Xem trang Mừng thọ: "
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:742
+msgid "Huỷ nhận email nhắc tự động: "
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:170
 msgid "Mã thành viên cần đề xuất sửa không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:167
+#: app/src/GiaPha/Services/SubmissionService.php:175
 msgid "Không tìm thấy thành viên cần đề xuất sửa."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:189
+#: app/src/GiaPha/Services/SubmissionService.php:201
+msgid "Cha/mẹ được đề xuất không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:211
 msgid "Vui lòng thay đổi ít nhất một trường thông tin."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:228
+#: app/src/GiaPha/Services/SubmissionService.php:264
 msgid "Thông tin đề xuất giống hệt dữ liệu hiện có."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:456
-#: app/src/GiaPha/Services/SubmissionService.php:691
+#: app/src/GiaPha/Services/SubmissionService.php:574
+#: app/src/GiaPha/Services/SubmissionService.php:818
 msgid "Mã đóng góp không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:461
-#: app/src/GiaPha/Services/SubmissionService.php:696
-msgid "Không tìm thấy mục đóng góp."
-msgstr ""
-
-#: app/src/GiaPha/Services/SubmissionService.php:464
-#: app/src/GiaPha/Services/SubmissionService.php:699
+#: app/src/GiaPha/Services/SubmissionService.php:582
+#: app/src/GiaPha/Services/SubmissionService.php:826
 msgid "Mục đóng góp này đã được xử lý trước đó."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:602
+#: app/src/GiaPha/Services/SubmissionService.php:720
 msgid "Thành viên được đề xuất sửa không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:643
+#: app/src/GiaPha/Services/SubmissionService.php:750
 msgid "Hồ sơ đã thay đổi sau khi đề xuất được gửi. Xác nhận ghi đè để áp dụng."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:680
+#: app/src/GiaPha/Services/SubmissionService.php:807
 msgid "Loại đóng góp này cần duyệt ở tab Ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:760
+#: app/src/GiaPha/Services/SubmissionService.php:887
 msgid "Tự động hết hạn chờ duyệt."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:796
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:82
+#: app/src/GiaPha/Services/SubmissionService.php:923
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:115
 msgid "Vui lòng nhập họ tên người gửi."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:827
+#: app/src/GiaPha/Services/SubmissionService.php:954
 msgid "Tối đa 10 mối quan hệ trong một lần đề xuất."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:842
+#: app/src/GiaPha/Services/SubmissionService.php:969
 msgid "Loại quan hệ chỉ nhận: cha/mẹ, con, hoặc vợ/chồng."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:846
+#: app/src/GiaPha/Services/SubmissionService.php:973
 msgid "Vui lòng chọn thành viên liên kết hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:859
+#: app/src/GiaPha/Services/SubmissionService.php:986
 msgid ""
 "Quan hệ mâu thuẫn: không thể gắn hai quan hệ khác nhau với cùng một thành "
 "viên."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:874
+#: app/src/GiaPha/Services/SubmissionService.php:1001
 msgid "Một người không thể có quá 2 cha mẹ ruột."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:886
+#: app/src/GiaPha/Services/SubmissionService.php:1013
 msgid "Có thành viên liên kết không tồn tại trong gia phả."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:907
+#: app/src/GiaPha/Services/SubmissionService.php:1034
 msgid "Thành viên được chọn đã có đủ 2 cha mẹ ruột."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:957
+#: app/src/GiaPha/Services/SubmissionService.php:1084
 msgid "Không thể lưu đóng góp vào hàng đợi."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1036
+#: app/src/GiaPha/Services/SubmissionService.php:1208
 msgid "Đóng góp thành viên mới"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1037
+#: app/src/GiaPha/Services/SubmissionService.php:1209
 msgid "Đề xuất chỉnh sửa thông tin"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1038
+#: app/src/GiaPha/Services/SubmissionService.php:1210
 msgid "Ảnh tải lên thư viện"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1040
+#: app/src/GiaPha/Services/SubmissionService.php:1212
 msgid "Đóng góp mới"
 msgstr ""
 
 #. translators: 1: tên trang, 2: loại đóng góp
-#: app/src/GiaPha/Services/SubmissionService.php:1046
+#: app/src/GiaPha/Services/SubmissionService.php:1218
 #, php-format
 msgid "[%1$s] Có %2$s chờ duyệt"
 msgstr ""
 
 #. translators: 1: loại đóng góp, 2: người gửi, 3: tổng số mục chờ duyệt, 4: liên kết khu duyệt
-#: app/src/GiaPha/Services/SubmissionService.php:1052
+#: app/src/GiaPha/Services/SubmissionService.php:1224
 #, php-format
 msgid ""
 "Kính gửi Ban quản trị,\n"
@@ -1659,44 +2300,48 @@ msgstr ""
 msgid "Giá trị số nằm ngoài phạm vi hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:355
+#: app/src/GiaPha/Services/Validator.php:350
+msgid "Mã đơn vị hành chính không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/Validator.php:385
 msgid "Ngày sinh dương lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:364
+#: app/src/GiaPha/Services/Validator.php:394
 msgid "Ngày mất dương lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:431
+#: app/src/GiaPha/Services/Validator.php:461
 msgid "Ngày sự kiện không hợp lệ (định dạng YYYY-MM-DD)."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:437
+#: app/src/GiaPha/Services/Validator.php:467
 msgid "Ngày sự kiện không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:467
+#: app/src/GiaPha/Services/Validator.php:497
 msgid "Kiểu lặp sự kiện không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:490
+#: app/src/GiaPha/Services/Validator.php:520
 msgid "Giờ không đúng định dạng HH:MM."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:497
+#: app/src/GiaPha/Services/Validator.php:527
 msgid "Giờ không hợp lệ (định dạng HH:MM từ 00:00 đến 23:59)."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:531
+#: app/src/GiaPha/Services/Validator.php:561
 msgid "Toạ độ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:535
+#: app/src/GiaPha/Services/Validator.php:565
 msgid "Toạ độ nằm ngoài phạm vi cho phép."
 msgstr ""
 
 #. translators: %d: số ký tự tối đa
-#: app/src/GiaPha/Services/Validator.php:604
+#: app/src/GiaPha/Services/Validator.php:634
 #, php-format
 msgid "Nội dung vượt quá giới hạn %d ký tự."
 msgstr ""
@@ -1712,227 +2357,323 @@ msgid "Tìm cha ông, xem cách xưng hô giữa hai người trong họ."
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-cta/render.php:14
-#: block-gutenberg/giaphahagia-blocks-site/gp-cta/edit.js:144
-msgid "Mở cây gia phả"
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:199
+msgid "Danh sách thành viên"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:57
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:116
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:22
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:22
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:47
+msgid "Hình ảnh dòng họ"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:27
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:64
+msgid "Xem thư viện"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:65
+msgid ""
+"Chưa có album ảnh đã duyệt. Khối này sẽ tự động ẩn ngoài trang chủ cho đến "
+"khi có album."
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:68
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:229
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:78
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:66
+msgid "Quản lý thư viện ảnh"
+msgstr ""
+
+#. translators: %d: số lượng ảnh trong album
+#. translators: %d: số ảnh
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:112
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:249
+#: resources/scripts/admin/gallery/AlbumsManager.js:498
+#, php-format
+msgid "%d ảnh"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:86
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:149
 #: theme/archive.php:40
 msgid "Tất cả"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:58
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:129
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:87
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:187
+#: resources/scripts/admin/gallery/AlbumsManager.js:388
 msgid "Mọi năm"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:59
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:144
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:88
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:202
 msgid "Mọi tháng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:60
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:89
+msgid "Người liên quan:"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:90
+msgid "Đời"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:91
+msgid "Gỡ"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:92
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:216
+msgid "Không tìm thấy thành viên phù hợp."
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:93
 msgid "Tháng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:61
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:94
+#: resources/scripts/admin/gallery/AlbumsManager.js:385
 msgid "Năm"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:62
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:95
 msgid "Chưa rõ thời gian"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:63
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:96
 msgid "ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:64
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:228
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:253
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:97
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:298
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:324
 msgid "Lưới"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:65
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:254
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:98
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:325
 msgid "Trình chiếu"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:66
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:99
 msgid "Xem tất cả ảnh dạng lưới"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:67
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:100
 msgid "Mở ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:68
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:240
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:101
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:310
 msgid "Xem thêm album"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:69
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:102
 msgid "Đang tải…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:70
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:103
 msgid "Chưa có album ảnh nào phù hợp bộ lọc hiện tại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:71
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:104
 msgid "Không thể tải danh sách ảnh. Vui lòng thử lại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:72
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:268
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:105
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:339
 msgid "Ảnh trước"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:73
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:277
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:106
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:348
 msgid "Ảnh tiếp theo"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:74
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:256
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:289
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:107
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:327
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:360
 #: theme/header.php:283
 msgid "Đóng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:75
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:108
 msgid "Đang nén và tải ảnh lên…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:77
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:110
 msgid "Đã đăng album ảnh lên thư viện thành công."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:78
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:111
 msgid ""
 "Đã tiếp nhận album ảnh! Ảnh sẽ hiển thị sau khi Ban quản trị duyệt (ảnh "
 "không duyệt sẽ tự xoá sau 14 ngày)."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:79
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:112
 msgid ""
 "Tải ảnh lên thất bại. Vui lòng kiểm tra định dạng (JPEG/PNG/WebP, ≤ 15 MB) "
 "và thử lại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:80
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:113
 msgid "Vui lòng chọn tối đa 10 ảnh mỗi lượt."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:81
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:114
 msgid "Vui lòng chọn ít nhất 1 tệp ảnh."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:99
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:132
 msgid "Tải ảnh lên"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:106
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:139
 msgid "Vui lòng đăng nhập để xem thư viện hình ảnh dòng họ."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:113
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:146
 msgid "Bộ lọc thư viện ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:127
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:161
+msgid "Lọc theo người"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:163
+msgid "Theo người (tất cả)"
+msgstr ""
+
+#. translators: 1: họ tên, 2: số đời
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:171
+#, php-format
+msgid "%1$s (Đời %2$d)"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:185
 msgid "Lọc theo năm"
 msgstr ""
 
 #. translators: %d: năm chụp ảnh
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:134
+#. translators: %d: năm
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:192
+#: resources/scripts/admin/gallery/AlbumsManager.js:392
 #, php-format
 msgid "Năm %d"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:142
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:200
 msgid "Lọc theo tháng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:163
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:225
 msgid "Chưa có album ảnh nào trong thư viện."
 msgstr ""
 
-#. translators: %d: số lượng ảnh trong album
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:179
-#, php-format
-msgid "%d ảnh"
-msgstr ""
-
 #. translators: 1: tiêu đề album, 2: thứ tự ảnh
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:197
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:267
 #, php-format
 msgid "%1$s — ảnh %2$d"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:252
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:323
 msgid "Chế độ xem album"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:288
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:359
 msgid "Tải album ảnh lên thư viện dòng họ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:295
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:366
 msgid ""
 "Chọn 1 đến 10 ảnh cho một album. Ảnh sẽ tự động nén tối ưu (WebP) và hiển "
 "thị ngay."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:296
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:367
 msgid ""
 "Ai cũng có thể gửi ảnh tư liệu (tối đa 10 ảnh/lần = 1 album, ≤ 15 MB/ảnh). "
 "Ảnh hiển thị sau khi Ban quản trị duyệt; không duyệt sẽ tự xoá sau 14 ngày."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:303
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:374
 msgid "Chọn ảnh (JPEG, PNG, WebP)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:308
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:379
+#: resources/scripts/admin/gallery/AlbumEditModal.js:358
+#: resources/scripts/admin/gallery/AlbumsManager.js:373
+#: resources/scripts/admin/gallery/AlbumsManager.js:562
+#: resources/scripts/admin/gallery/PendingModerator.js:338
 msgid "Phân loại"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:316
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:387
 msgid "Ngày chụp (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:321
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:392
 msgid "Tiêu đề album (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:322
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:393
 msgid "Ví dụ: Lễ giỗ tổ năm Bính Ngọ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:325
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:396
 msgid "Mô tả / chú thích (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:331
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:401
+msgid "Album này liên quan đến ai? (tuỳ chọn)"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:409
+msgid "Gõ tên thành viên (có hoặc không dấu) để gắn…"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:418
 msgid "Họ tên người gửi"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:335
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:422
 msgid "SĐT hoặc email liên hệ (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:337
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:424
 msgid "Để lại nếu muốn Ban quản trị liên hệ lại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:343
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:430
+#: resources/scripts/admin/gallery/AlbumsManager.js:635
+#: resources/scripts/admin/gallery/AlbumsManager.js:694
+#: resources/scripts/admin/gallery/AlbumsManager.js:778
+#: resources/scripts/admin/gallery/PendingModerator.js:491
 msgid "Huỷ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:344
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:431
 msgid "Gửi ảnh"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/render.php:23
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:89
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:227
+msgid "Tìm người trong gia phả"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/render.php:27
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:102
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:235
+msgid "Nhập họ tên cần tìm (có hoặc không dấu)…"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/render.php:84
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:241
+#: resources/scripts/admin/gallery/AlbumsManager.js:408
+msgid "Tìm"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-news/render.php:16
@@ -1976,12 +2717,6 @@ msgstr ""
 msgid "Đang gửi đăng ký…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:39
-msgid ""
-"Đã gửi email xác nhận! Vui lòng mở hộp thư và bấm liên kết xác nhận để kích "
-"hoạt nhắc giỗ."
-msgstr ""
-
 #: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:40
 msgid "Không thể đăng ký lúc này. Vui lòng kiểm tra email và thử lại."
 msgstr ""
@@ -2002,31 +2737,27 @@ msgstr ""
 msgid "Nhắc trước 7 ngày & 1 ngày"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:62
-msgid "Chỉ nhắc trước 7 ngày"
-msgstr ""
-
-#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:63
-msgid "Chỉ nhắc trước 1 ngày"
-msgstr ""
-
 #: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:67
-msgid "Đăng ký nhắc giỗ"
+msgid "Đăng ký nhắc lịch"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:75
-msgid "Hoặc đồng bộ trực tiếp vào lịch:"
-msgstr ""
-
-#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:78
-msgid "Theo dõi trên điện thoại"
+#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:73
+msgid "Nhận thêm nhắc mừng thọ các cụ (70, 80, 90, 100 tuổi âm)"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:81
-msgid "Thêm vào Google Lịch"
+msgid "Hoặc đồng bộ trực tiếp vào lịch:"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:84
+msgid "Theo dõi trên điện thoại"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:87
+msgid "Thêm vào Google Lịch"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/render.php:90
 msgid "Tải tệp lịch (.ics)"
 msgstr ""
 
@@ -2044,16 +2775,20 @@ msgstr ""
 msgid "Chưa có bài viết nào trong chuyên mục này."
 msgstr ""
 
-#: theme/footer.php:76 theme/header.php:124
+#: theme/footer.php:39
+msgid "Uống nước nhớ nguồn — Con cháu thảo hiền, dòng họ hưng thịnh"
+msgstr ""
+
+#: theme/footer.php:77 theme/header.php:124
 msgid "Hà Gia"
 msgstr ""
 
-#: theme/footer.php:77 theme/header.php:125
+#: theme/footer.php:78 theme/header.php:125
 msgid "DÒNG HỌ HÀ"
 msgstr ""
 
 #. translators: %s: ngày giỗ tổ âm lịch
-#: theme/footer.php:90
+#: theme/footer.php:89
 #, php-format
 msgid "Ngày giỗ tổ: %s"
 msgstr ""
@@ -2062,45 +2797,37 @@ msgstr ""
 msgid "Nhà thờ họ & Liên hệ"
 msgstr ""
 
-#: theme/footer.php:112
+#: theme/footer.php:113
 msgid "Điện thoại:"
 msgstr ""
 
-#: theme/footer.php:118
+#: theme/footer.php:119
 msgid "Email:"
 msgstr ""
 
-#: theme/footer.php:141
-msgid "Liên kết nhanh"
-msgstr ""
-
-#: theme/footer.php:143
-msgid "Menu chân trang"
-msgstr ""
-
-#. translators: %s: liên kết đơn vị xây dựng trang web
-#: theme/footer.php:185
+#. translators: 1: năm hiện tại, 2: tên trang, 3: liên kết đơn vị xây dựng
+#: theme/footer.php:150
 #, php-format
-msgid "Xây dựng bởi %s"
+msgid "© %1$s %2$s · Xây dựng bởi %3$s"
 msgstr ""
 
-#: theme/footer.php:203
+#: theme/footer.php:170
 msgid "Lên đầu trang"
 msgstr ""
 
-#: theme/footer.php:214
+#: theme/footer.php:181
 msgid "Gọi điện liên hệ"
 msgstr ""
 
-#: theme/footer.php:228
+#: theme/footer.php:195
 msgid "Liên hệ qua Zalo"
 msgstr ""
 
-#: theme/footer.php:239
+#: theme/footer.php:206
 msgid "Liên hệ nhanh"
 msgstr ""
 
-#: theme/footer.php:240
+#: theme/footer.php:207
 msgid "Mở danh sách liên hệ nhanh"
 msgstr ""
 
@@ -2317,7 +3044,8 @@ msgstr ""
 
 #: theme/setup/theme-options.php:36
 #: block-gutenberg/giaphahagia-blocks-site/gp-cta/edit.js:53
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:63
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:82
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:70
 #: block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/edit.js:61
 msgid "Giao diện"
 msgstr ""
@@ -2696,7 +3424,7 @@ msgid "Kêu gọi"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-cta/edit.js:40
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:49
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:52
 #: block-gutenberg/giaphahagia-blocks-site/gp-origin/edit.js:46
 msgid "Liên kết nút bấm"
 msgstr ""
@@ -2713,37 +3441,67 @@ msgstr ""
 msgid "Nhập mô tả ngắn…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:20
+#: block-gutenberg/giaphahagia-blocks-site/gp-cta/edit.js:144
+msgid "Mở cây gia phả"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:21
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:21
 msgid "Hình ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:21
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:46
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:38
+msgid "Nội dung"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:42
+#: block-gutenberg/giaphahagia-blocks-site/gp-news/edit.js:36
+msgid "Tiêu đề mục"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:50
+msgid "Số album hiển thị"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:59
+msgid "Nhãn xem thư viện"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:67
+msgid "Đường dẫn trang thư viện"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:86
+msgid "Hiện phân loại, ngày và số ảnh trên thẻ"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:22
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:47
 msgid "Thư viện hình ảnh dòng họ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:37
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:38
 msgid "Nội dung thư viện"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:41
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:42
 msgid "Tiêu đề khối"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:52
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:53
 msgid "Số ảnh mỗi trang"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:67
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:74
 msgid "Hiện bộ lọc phân loại & thời gian"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:77
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:84
 msgid "Hiện nút tải ảnh lên (chờ duyệt)"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:24
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:85
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:126
 msgid "Uống nước nhớ nguồn"
 msgstr ""
 
@@ -2751,28 +3509,36 @@ msgstr ""
 msgid "Hero Gia phả (chia đôi)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:53
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:56
 msgid "Đường dẫn nút chính"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:61
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:64
 msgid "Đường dẫn nút phụ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:98
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:72
+msgid "Hiện ô tìm kiếm thành viên ngay dưới nút"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:84
+msgid "Nhãn ô tìm kiếm"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:95
+msgid "Gợi ý trong ô tìm kiếm"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:139
 msgid "Gia phả họ Hà"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:108
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:149
 msgid "Nhập mô tả ngắn giới thiệu dòng họ…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:158
+#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:215
 msgid "Xem cây gia phả"
-msgstr ""
-
-#: block-gutenberg/giaphahagia-blocks-site/gp-hero/edit.js:174
-msgid "Lịch sử dòng họ"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-motif-band/edit.js:13
@@ -2785,10 +3551,6 @@ msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-news/edit.js:32
 msgid "Nội dung tin tức"
-msgstr ""
-
-#: block-gutenberg/giaphahagia-blocks-site/gp-news/edit.js:36
-msgid "Tiêu đề mục"
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-news/edit.js:44
@@ -3106,6 +3868,514 @@ msgid ""
 "→ H3… Không đổi giao diện."
 msgstr ""
 
+#: resources/scripts/admin/gallery/AlbumEditModal.js:58
+#: resources/scripts/admin/gallery/AlbumsManager.js:566
+#: resources/scripts/admin/gallery/PendingModerator.js:199
+msgid "— Chọn phân loại —"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:88
+#: resources/scripts/admin/gallery/AlbumsManager.js:145
+msgid "Vui lòng nhập tiêu đề album."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:105
+msgid "Đã lưu thông tin và thứ tự ảnh album."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:111
+msgid "Không thể lưu thay đổi album."
+msgstr ""
+
+#. translators: 1: số thứ tự đang tải, 2: tổng số tệp
+#. translators: 1: thứ tự ảnh, 2: tổng số ảnh
+#: resources/scripts/admin/gallery/AlbumEditModal.js:131
+#: resources/scripts/admin/gallery/AlbumsManager.js:172
+msgid "Đang nén và tải ảnh %1$d/%2$d…"
+msgstr ""
+
+#. translators: 1: số ảnh thành công, 2: chi tiết lỗi
+#: resources/scripts/admin/gallery/AlbumEditModal.js:167
+msgid "Đã thêm %1$d ảnh. Lỗi: %2$s"
+msgstr ""
+
+#. translators: %d: số ảnh vừa thêm
+#: resources/scripts/admin/gallery/AlbumEditModal.js:177
+msgid "Đã thêm %d ảnh mới vào album."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:205
+msgid "Đã cập nhật thứ tự ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:211
+msgid "Không thể lưu thứ tự ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:224
+msgid "Đã đặt làm ảnh bìa album."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:230
+msgid "Không thể đặt ảnh bìa."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:242
+msgid "Tiêu đề ảnh không được để trống."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:257
+msgid "Đã cập nhật tiêu đề ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:265
+msgid "Không thể cập nhật tiêu đề ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:283
+msgid "Đã chuyển ảnh sang album khác."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:291
+msgid "Không thể chuyển ảnh sang album khác."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:302
+msgid "Xoá vĩnh viễn ảnh này khỏi album?"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:315
+msgid "Đã xoá ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:324
+msgid "Không thể xoá ảnh."
+msgstr ""
+
+#. translators: %s: tên album
+#: resources/scripts/admin/gallery/AlbumEditModal.js:335
+msgid "Sửa album: %s"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:352
+#: resources/scripts/admin/gallery/AlbumsManager.js:545
+msgid "Tiêu đề album *"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:364
+#: resources/scripts/admin/gallery/AlbumsManager.js:580
+msgid "Ngày sự kiện / chụp"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:371
+msgid "Mô tả album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:381
+#: resources/scripts/admin/gallery/PendingModerator.js:374
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:143
+msgid "Người liên quan"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:390
+msgid "Lưu thông tin album"
+msgstr ""
+
+#. translators: %d: số lượng ảnh
+#: resources/scripts/admin/gallery/AlbumEditModal.js:402
+msgid "Ảnh trong album (%d)"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:407
+msgid ""
+"Kéo thả hoặc bấm nút ↑ ↓ để sắp xếp thứ tự. Ảnh tự động nén WebP và xoá dữ "
+"liệu EXIF."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:430
+msgid "+ Thêm ảnh vào album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:437
+msgid "Album chưa có ảnh nào. Bấm \"+ Thêm ảnh vào album\" để tải lên."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:469
+msgid "Ảnh bìa"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:477
+msgid "Tiêu đề ảnh"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:500
+msgid "Lưu tên"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:512
+msgid "Chuyển lên"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:529
+msgid "Chuyển xuống"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:545
+msgid "Đặt ảnh bìa"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:550
+msgid "Chuyển sang album khác"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:559
+msgid "Chuyển sang album…"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumEditModal.js:589
+msgid "Xoá ảnh"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:26
+#: resources/scripts/admin/gallery/AlbumsManager.js:363
+msgid "Đã duyệt"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:27
+#: resources/scripts/admin/gallery/AlbumsManager.js:364
+msgid "Chờ duyệt"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:28
+#: resources/scripts/admin/gallery/AlbumsManager.js:366
+msgid "Đã từ chối"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:97
+msgid "Không thể tải danh sách album ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:152
+msgid "Đang tạo album…"
+msgstr ""
+
+#. translators: 1: tên album, 2: số ảnh thành công, 3: lỗi
+#: resources/scripts/admin/gallery/AlbumsManager.js:201
+msgid "Đã tạo album \"%1$s\" với %2$d ảnh. Một số ảnh lỗi: %3$s"
+msgstr ""
+
+#. translators: 1: tên album, 2: số ảnh
+#: resources/scripts/admin/gallery/AlbumsManager.js:211
+msgid "Đã tạo album \"%1$s\" (%2$d ảnh)."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:222
+msgid "Không thể tạo album mới. Vui lòng thử lại."
+msgstr ""
+
+#. translators: 1: tên album, 2: số ảnh đã xoá
+#: resources/scripts/admin/gallery/AlbumsManager.js:242
+msgid "Đã xoá album \"%1$s\" và %2$d ảnh bên trong."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:252
+msgid "Không thể xoá album."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:270
+msgid "Cần giữ lại ít nhất 1 phân loại."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:283
+msgid "Đã lưu danh sách phân loại thư viện ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:288
+msgid "Không thể lưu phân loại."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:305
+msgid ""
+"Quản lý album ảnh tư liệu của dòng họ. Ảnh tải lên được nén tự động sang "
+"WebP và xoá EXIF, không làm rác Thư viện Media."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:313
+msgid "+ Thêm album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:316
+msgid "Quản lý phân loại"
+msgstr ""
+
+#. translators: %d: số album chờ duyệt
+#: resources/scripts/admin/gallery/AlbumsManager.js:322
+msgid "Ảnh chờ duyệt (%d)"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:328
+msgid "Xem ngoài trang ↗"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:346
+#: resources/scripts/admin/gallery/PendingModerator.js:251
+msgid "Thử lại"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:356
+msgid "Trạng thái"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:360
+msgid "Tất cả trạng thái"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:376
+msgid "Mọi phân loại"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:401
+msgid "Tìm theo tên album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:404
+msgid "Nhập tên album…"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:421
+msgid "Xoá lọc"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:430
+msgid "Đang tải thư viện ảnh…"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:437
+msgid "Không tìm thấy album ảnh nào khớp bộ lọc hiện tại."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:441
+msgid "Chưa có album nào — Thêm album đầu tiên"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:448
+msgid "+ Thêm album đầu tiên"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:480
+msgid "Chưa có ảnh"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:516
+msgid "Sửa album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:526
+#: resources/scripts/admin/gallery/AlbumsManager.js:745
+msgid "Xoá"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:538
+msgid "Thêm album ảnh mới"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:548
+msgid "Ví dụ: Lễ giỗ tổ năm 2026"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:555
+msgid "Mô tả (tuỳ chọn)"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:592
+msgid "Người liên quan (tuỳ chọn)"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:597
+msgid "Chọn ảnh tải lên (nhiều ảnh, tự nén WebP & xoá EXIF)"
+msgstr ""
+
+#. translators: %d: số tệp đã chọn
+#: resources/scripts/admin/gallery/AlbumsManager.js:618
+msgid "Đã chọn %d tệp ảnh."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:643
+msgid "Tạo album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:669
+msgid "Xác nhận xoá album"
+msgstr ""
+
+#. translators: 1: tên album, 2: số ảnh sẽ bị xoá
+#: resources/scripts/admin/gallery/AlbumsManager.js:677
+msgid ""
+"Bạn chắc chắn muốn xoá album \"%1$s\"? Thao tác này sẽ xoá vĩnh viễn %2$d "
+"ảnh bên trong và không thể hoàn tác."
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:703
+msgid "Xoá vĩnh viễn"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:711
+msgid "Quản lý phân loại thư viện ảnh"
+msgstr ""
+
+#. translators: %d: số thứ tự phân loại
+#: resources/scripts/admin/gallery/AlbumsManager.js:722
+msgid "Phân loại %d"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:753
+msgid "Thêm phân loại mới"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:756
+msgid "Ví dụ: Khuyến học"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:768
+msgid "Thêm"
+msgstr ""
+
+#: resources/scripts/admin/gallery/AlbumsManager.js:786
+msgid "Lưu phân loại"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:75
+msgid "Không thể tải danh sách ảnh chờ duyệt."
+msgstr ""
+
+#. translators: 1: số ảnh đã duyệt, 2: số ảnh đã bỏ
+#: resources/scripts/admin/gallery/PendingModerator.js:139
+msgid "Đã duyệt %1$d ảnh công khai (bỏ %2$d ảnh)."
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:146
+msgid "Đã từ chối album do tất cả ảnh đều bị bỏ chọn."
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:157
+msgid "Không thể duyệt album. Vui lòng thử lại."
+msgstr ""
+
+#. translators: %d: số ảnh đã xoá
+#: resources/scripts/admin/gallery/PendingModerator.js:181
+msgid "Đã từ chối và xoá ngay %d ảnh chờ duyệt."
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:191
+msgid "Không thể từ chối album. Vui lòng thử lại."
+msgstr ""
+
+#. translators: %d: số ngày giữ ảnh chờ duyệt
+#: resources/scripts/admin/gallery/PendingModerator.js:211
+msgid ""
+"Ảnh khách gửi sẽ tự động xoá sau %d ngày nếu chưa duyệt. Đồng bộ trực tiếp "
+"với mục Chờ duyệt trên ứng dụng gia phả."
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:221
+msgid "Quay lại Thư viện ảnh"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:224
+msgid "Mở trang Chờ duyệt ↗"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:231
+msgid ""
+"Cảnh báo bảo mật: Thư mục uploads/giapha-private/ hiện có thể truy cập trực "
+"tiếp. Hãy cấu hình chặn trong Nginx theo hướng dẫn production."
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:260
+msgid "Đang tải danh sách chờ duyệt…"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:267
+msgid "Hiện không có album ảnh nào đang chờ duyệt."
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:273
+msgid "Về danh sách Thư viện ảnh"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:299
+msgid "Khách đóng góp"
+msgstr ""
+
+#. translators: %d: số ngày còn lại trước khi tự xoá
+#: resources/scripts/admin/gallery/PendingModerator.js:319
+msgid "Còn %d ngày tự xoá"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:327
+msgid "Tiêu đề album"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:350
+msgid "Ngày chụp"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:404
+msgid "Giữ ảnh này"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:408
+msgid "Sẽ bỏ ảnh"
+msgstr ""
+
+#. translators: %d: số ảnh
+#: resources/scripts/admin/gallery/PendingModerator.js:437
+msgid "Duyệt cả album (%d ảnh)"
+msgstr ""
+
+#. translators: 1: số ảnh giữ, 2: tổng ảnh
+#: resources/scripts/admin/gallery/PendingModerator.js:445
+msgid "Duyệt %1$d/%2$d ảnh đã chọn"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:461
+msgid "Từ chối & xoá ảnh"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:472
+msgid "Xác nhận từ chối album"
+msgstr ""
+
+#. translators: 1: tên album, 2: số ảnh sẽ xoá
+#: resources/scripts/admin/gallery/PendingModerator.js:478
+msgid ""
+"Từ chối album \"%1$s\" sẽ xoá ngay toàn bộ %2$d ảnh chờ duyệt khỏi máy chủ. "
+"Bạn có chắc chắn?"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PendingModerator.js:498
+msgid "Từ chối & xoá ngay"
+msgstr ""
+
+#. translators: 1: số đã chọn, 2: tối đa
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:148
+msgid "%1$d/%2$d người"
+msgstr ""
+
+#. translators: %d: số đời
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:165
+msgid "Đ%d"
+msgstr ""
+
+#. translators: %s: họ tên
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:175
+msgid "Gỡ %s"
+msgstr ""
+
+#: resources/scripts/admin/gallery/PersonMultiPicker.js:203
+msgid "Gõ tên (có/không dấu) để tìm và gắn người liên quan…"
+msgstr ""
+
 #: block-gutenberg/giaphahagia-blocks-site/gp-anniversary-calendar/block.json
 msgctxt "block title"
 msgid "Lịch giỗ chạp cả năm"
@@ -3140,6 +4410,18 @@ msgctxt "block description"
 msgid ""
 "Khối kêu gọi cuối trang nền đỏ son với hoa văn trống đồng mờ và nút mở cây "
 "gia phả."
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/block.json
+msgctxt "block title"
+msgid "Album ảnh mới"
+msgstr ""
+
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/block.json
+msgctxt "block description"
+msgid ""
+"Hiển thị các album ảnh dòng họ mới nhất đã duyệt trên trang chủ, tự ẩn khi "
+"chưa có album."
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-gallery/block.json
@@ -3252,9 +4534,6 @@ msgstr ""
 msgid "Ứng dụng gặp sự cố không mong muốn. Hãy thử lại hoặc quay về trang chủ."
 msgstr ""
 
-msgid "Thử lại"
-msgstr ""
-
 msgid "Ngôn ngữ"
 msgstr ""
 
@@ -3328,9 +4607,6 @@ msgid "Thêm người dùng"
 msgstr ""
 
 msgid "Vai trò"
-msgstr ""
-
-msgid "Trạng thái"
 msgstr ""
 
 msgid "Ngày tạo"
@@ -3420,12 +4696,6 @@ msgid "Biên tập (Editor)"
 msgstr ""
 
 msgid "Quản trị viên (Admin)"
-msgstr ""
-
-msgid "Đã duyệt"
-msgstr ""
-
-msgid "Chờ duyệt"
 msgstr ""
 
 msgid "Nhấn để khoá"
@@ -5071,9 +6341,6 @@ msgctxt "addMember"
 msgid "Thêm thành viên"
 msgstr ""
 
-msgid "Không tìm thấy thành viên phù hợp."
-msgstr ""
-
 msgid "Xoá tìm kiếm"
 msgstr ""
 
@@ -6184,9 +7451,6 @@ msgstr ""
 msgid "Thứ tự con"
 msgstr ""
 
-msgid "Đời"
-msgstr ""
-
 msgctxt "mergeField_avatar"
 msgid "Ảnh đại diện"
 msgstr ""
@@ -7051,9 +8315,6 @@ msgstr ""
 msgid "Danh sách các con"
 msgstr ""
 
-msgid "Xoá"
-msgstr ""
-
 msgid "STT"
 msgstr ""
 
@@ -7776,6 +9037,9 @@ msgid_plural "{count} năm"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Gõ tên (có hoặc không dấu) để gắn người liên quan…"
+msgstr ""
+
 msgid "Cỡ chữ và tương phản cao"
 msgstr ""
 
@@ -7793,6 +9057,16 @@ msgstr ""
 msgid "Đang xem bản lưu ngày %s, không sửa được khi mất mạng."
 msgstr ""
 
+msgid "Danh mục địa chỉ hiện tại đã là bản mới nhất, không có thay đổi."
+msgstr ""
+
+msgid ""
+"Đã cập nhật danh mục địa chỉ hành chính mới nhất từ provinces.open-api.vn."
+msgstr ""
+
+msgid "Không thể đồng bộ danh mục địa chỉ. Đã giữ nguyên bản cũ."
+msgstr ""
+
 msgid "Không tải được danh sách sao lưu."
 msgstr ""
 
@@ -7802,7 +9076,7 @@ msgstr ""
 msgid "Không thể sao lưu ngay lúc này."
 msgstr ""
 
-msgid "Đã lưu cài đặt quyền riêng tư và thư viện ảnh."
+msgid "Đã lưu cài đặt dòng họ và đồng bộ lại số đời."
 msgstr ""
 
 msgid "Không thể lưu cài đặt."
@@ -7878,6 +9152,12 @@ msgid ""
 "người còn sống sẽ được ẩn hoàn toàn ngay từ máy chủ."
 msgstr ""
 
+msgid "Đời của người đứng đầu cây"
+msgstr ""
+
+msgid "Ví dụ gia phả giấy bắt đầu từ đời thứ 11 thì nhập 11."
+msgstr ""
+
 msgid "Danh mục thư viện ảnh (mỗi dòng 1 danh mục)"
 msgstr ""
 
@@ -7892,16 +9172,96 @@ msgid ""
 "chủ để tránh đầy bộ nhớ."
 msgstr ""
 
+msgid "Kiểm tra còn sống từ đời"
+msgstr ""
+
+msgid "Dùng trong bảng Thông tin còn thiếu (mặc định từ đời 13)."
+msgstr ""
+
+msgid "Mốc mừng thọ (tuổi âm)"
+msgstr ""
+
+msgid "Ngăn cách bằng dấu phẩy, ví dụ: 70, 80, 90, 100."
+msgstr ""
+
+msgid "Ngưỡng các cụ cao niên (tuổi âm)"
+msgstr ""
+
+msgid "Mặc định từ 70 tuổi âm trở lên."
+msgstr ""
+
 msgid "Đang lưu…"
 msgstr ""
 
 msgid "Lưu cài đặt"
 msgstr ""
 
+msgid "Danh mục địa chỉ hành chính (ĐVHC cũ / mới)"
+msgstr ""
+
+msgid ""
+"Tự động đồng bộ mỗi tháng từ provinces.open-api.vn (chỉ tải danh mục công "
+"khai, không gửi địa chỉ thành viên ra ngoài). Lỗi hoặc dữ liệu bất thường sẽ "
+"giữ nguyên bản đang dùng."
+msgstr ""
+
+msgid "Đang cập nhật…"
+msgstr ""
+
+msgid "Cập nhật danh mục địa chỉ ngay"
+msgstr ""
+
+msgid ""
+"Danh mục địa chỉ cập nhật lần cuối: %1$s · %2$d tỉnh · %3$s xã · nguồn %4$s"
+msgstr ""
+
+msgid ""
+"Đang dùng: %1$s · Danh mục cũ: %2$d tỉnh, %3$d quận/huyện, %4$s xã/phường."
+msgstr ""
+
+msgid "Bản đồng bộ trên máy chủ"
+msgstr ""
+
+msgid "Bản gói sẵn trong theme"
+msgstr ""
+
+msgid "Lần đồng bộ lỗi gần nhất (%1$s): %2$s"
+msgstr ""
+
+msgid "Đang tải trạng thái danh mục địa chỉ…"
+msgstr ""
+
+msgid "Công cụ"
+msgstr ""
+
+msgid "Đóng bảng công cụ"
+msgstr ""
+
+msgid "Công cụ sơ đồ"
+msgstr ""
+
 msgid "Đóng góp thành viên"
 msgstr ""
 
 msgid "Nhận nhắc giỗ qua email"
+msgstr ""
+
+msgid "Mừng thọ (%d)"
+msgstr ""
+
+msgid "Chưa có ngày mừng thọ âm lịch nào trong năm nay"
+msgstr ""
+
+msgid "Chỉ hiển thị các cụ tròn mốc mừng thọ có ghi đủ ngày tháng sinh."
+msgstr ""
+
+msgid "Mừng thọ %1$s — %2$d tuổi (tuổi âm)"
+msgstr ""
+
+msgid "Ngày %1$d/%2$d âm lịch (dương lịch: %3$d/%4$d/%5$d)"
+msgstr ""
+
+msgid "Chi tiết"
 msgstr ""
 
 msgid "Lưu PDF khổ A2 (dán tường)"
@@ -7928,10 +9288,34 @@ msgstr ""
 msgid "Dọc"
 msgstr ""
 
+msgid "Đề xuất"
+msgstr ""
+
+msgid "Sửa nhanh %s"
+msgstr ""
+
+msgid "Đề xuất cho %s"
+msgstr ""
+
+msgid "Khởi chi: %s"
+msgstr ""
+
 msgid "Xoá toàn bộ album và mọi ảnh bên trong? Thao tác không thể hoàn tác."
 msgstr ""
 
+msgid "Không thể lưu người liên quan của album."
+msgstr ""
+
+msgid "Gắn người liên quan"
+msgstr ""
+
 msgid "Xoá album"
+msgstr ""
+
+msgid "Người liên quan — %s"
+msgstr ""
+
+msgid "Lưu người liên quan"
 msgstr ""
 
 msgid "Gửi ảnh đóng góp"
@@ -7940,10 +9324,28 @@ msgstr ""
 msgid "Chưa có album ảnh nào phù hợp bộ lọc."
 msgstr ""
 
+msgid "Tư liệu gốc"
+msgstr ""
+
+msgid "Thông tin còn thiếu"
+msgstr ""
+
+msgid "Mừng thọ"
+msgstr ""
+
 msgid "Mộ phần"
 msgstr ""
 
+msgid "Quản lý chi"
+msgstr ""
+
+msgid "Chi họ"
+msgstr ""
+
 msgid "Lịch sử thay đổi"
+msgstr ""
+
+msgid "Gia phả hoàn thiện %1$d%% · %2$d mục cần bổ sung"
 msgstr ""
 
 msgid "Bộ lọc nâng cao"
@@ -7973,6 +9375,45 @@ msgstr ""
 msgid "Con cháu & dâu rể"
 msgstr ""
 
+msgid "Theo đời (Tăng dần)"
+msgstr ""
+
+msgid "Theo đời (Giảm dần)"
+msgstr ""
+
+msgid "Thêm con cho %s"
+msgstr ""
+
+msgid "Chỉ xem chi"
+msgstr ""
+
+msgid "Tất cả các chi"
+msgstr ""
+
+msgid "Chỉ xem:"
+msgstr ""
+
+msgid "Thêm thành viên"
+msgstr ""
+
+msgid "Đề xuất thêm thành viên"
+msgstr ""
+
+msgid "Mở nhánh của %1$s (%2$d người con)"
+msgstr ""
+
+msgid "Điều hướng nhanh trên điện thoại"
+msgstr ""
+
+msgid "Sơ đồ"
+msgstr ""
+
+msgid "Tìm người"
+msgstr ""
+
+msgid "Lịch giỗ"
+msgstr ""
+
 msgid "Tài khoản đã bị khoá"
 msgstr ""
 
@@ -7980,6 +9421,66 @@ msgid "Tài khoản của bạn hiện đang bị khoá bởi quản trị viên
 msgstr ""
 
 msgid "Nếu cho rằng đây là nhầm lẫn, vui lòng liên hệ quản trị viên dòng họ."
+msgstr ""
+
+msgid "Không thể tải nguồn tư liệu."
+msgstr ""
+
+msgid "Không thể tải danh sách tư liệu."
+msgstr ""
+
+msgid "Không thể xoá nguồn tư liệu."
+msgstr ""
+
+msgid "Nguồn tư liệu"
+msgstr ""
+
+msgid "Thêm nguồn"
+msgstr ""
+
+msgid "Đang tải nguồn tư liệu…"
+msgstr ""
+
+msgid "Chưa có nguồn tư liệu nào được ghi nhận cho thành viên này."
+msgstr ""
+
+msgid "Xoá nguồn tư liệu"
+msgstr ""
+
+msgid "Gắn nguồn tư liệu mới"
+msgstr ""
+
+msgid "Chưa có tài liệu nào trong mục Tư liệu gốc."
+msgstr ""
+
+msgid "Mở trang Tư liệu gốc"
+msgstr ""
+
+msgid "Tài liệu"
+msgstr ""
+
+msgid "Đang tải trang…"
+msgstr ""
+
+msgid "Toàn bộ tài liệu (không chọn trang)"
+msgstr ""
+
+msgid "Mục thông tin"
+msgstr ""
+
+msgid "Trích dẫn / ghi chú ngắn (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Ghi rõ ngày giỗ 14 tháng 9 âm lịch"
+msgstr ""
+
+msgid "Lưu nguồn tư liệu"
+msgstr ""
+
+msgid "Về giữa"
+msgstr ""
+
+msgid "Cây"
 msgstr ""
 
 msgid "Khu %s"
@@ -7995,6 +9496,86 @@ msgid "Chi nhánh: %s"
 msgstr ""
 
 msgid "Chỉ mục tên thành viên"
+msgstr ""
+
+msgid "Gõ tìm (có dấu hoặc không dấu)…"
+msgstr ""
+
+msgid "Bỏ chọn"
+msgstr ""
+
+msgid "Không tìm thấy đơn vị phù hợp."
+msgstr ""
+
+msgid "Đóng bảng chọn"
+msgstr ""
+
+msgid "Không tải được danh mục địa chỉ."
+msgstr ""
+
+msgid "Dùng bộ chọn địa chỉ cũ / mới"
+msgstr ""
+
+msgid "Nhập tay"
+msgstr ""
+
+msgid "Ví dụ: Thôn 3, Xã Duy Xuyên, Đà Nẵng"
+msgstr ""
+
+msgid ""
+"Đang ở chế độ nhập tay tự do. Bấm \"Dùng bộ chọn địa chỉ cũ / mới\" để tra "
+"cứu nhanh theo danh mục 63/34 tỉnh."
+msgstr ""
+
+msgid "Địa chỉ cũ (trước sáp nhập 1/7/2025 — 63 tỉnh, 3 cấp)"
+msgstr ""
+
+msgid "Tỉnh / Thành cũ"
+msgstr ""
+
+msgid "Chọn tỉnh cũ…"
+msgstr ""
+
+msgid "Quận / Huyện cũ"
+msgstr ""
+
+msgid "Chọn quận/huyện…"
+msgstr ""
+
+msgid "Xã / Phường / Thị trấn cũ"
+msgstr ""
+
+msgid "Chọn xã/phường cũ…"
+msgstr ""
+
+msgid "Xã này đã chia vào: %s — chọn nơi đúng:"
+msgstr ""
+
+msgid "Địa chỉ mới (sau sáp nhập 1/7/2025 — 34 tỉnh, 2 cấp)"
+msgstr ""
+
+msgid "Tỉnh / Thành mới"
+msgstr ""
+
+msgid "Chọn tỉnh/thành mới…"
+msgstr ""
+
+msgid "Xã / Phường / Đặc khu mới"
+msgstr ""
+
+msgid "Chọn xã/phường mới…"
+msgstr ""
+
+msgid "Trước đây gồm: %s"
+msgstr ""
+
+msgid "Số nhà, thôn / xóm, đường (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Thôn 3 hoặc 12 Lê Duẩn"
+msgstr ""
+
+msgid "Địa chỉ hiển thị khi lưu:"
 msgstr ""
 
 msgid "Giờ mất (tùy chọn)"
@@ -8049,7 +9630,300 @@ msgstr ""
 msgid "Gỡ ảnh mộ"
 msgstr ""
 
+msgid ""
+"Nhập 1, 2, 3… (gọi theo miền Trung: 1 → Hai, 2 → Ba, 3 → Bốn). Để trống nếu "
+"chưa rõ."
+msgstr ""
+
 msgid "Giờ sinh (tùy chọn)"
+msgstr ""
+
+msgid "Đã đánh dấu \"%s\" còn sống."
+msgstr ""
+
+msgid "Không thể cập nhật trạng thái."
+msgstr ""
+
+msgid "Đã xoá \"%s\" khỏi gia phả."
+msgstr ""
+
+msgid "Không thể xoá thành viên này."
+msgstr ""
+
+msgid "Sửa nhanh: %s"
+msgstr ""
+
+msgid "Đề xuất cho: %s"
+msgstr ""
+
+msgid "Đóng bảng thao tác nhanh"
+msgstr ""
+
+msgid ""
+"Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Thao tác "
+"này không thể hoàn tác."
+msgstr ""
+
+msgid "Đang xoá…"
+msgstr ""
+
+msgid "Thêm cha/mẹ"
+msgstr ""
+
+msgid "Thêm anh/chị/em"
+msgstr ""
+
+msgid "Đánh dấu còn sống"
+msgstr ""
+
+msgid "Đánh dấu đã mất"
+msgstr ""
+
+msgid "Sửa đầy đủ"
+msgstr ""
+
+msgid "Xoá thành viên"
+msgstr ""
+
+msgid "Đề xuất thêm con"
+msgstr ""
+
+msgid "Đề xuất thêm vợ/chồng"
+msgstr ""
+
+msgid "Đề xuất thêm cha/mẹ"
+msgstr ""
+
+msgid "Đề xuất thêm anh/chị/em"
+msgstr ""
+
+msgid "Báo người này đã mất"
+msgstr ""
+
+msgid "Đề xuất sửa thông tin"
+msgstr ""
+
+msgid "Con"
+msgstr ""
+
+msgid "Vợ / chồng"
+msgstr ""
+
+msgid "Cha / mẹ"
+msgstr ""
+
+msgid "Anh / chị / em"
+msgstr ""
+
+msgid "Vui lòng chọn thành viên liên quan trước khi tiếp tục."
+msgstr ""
+
+msgid "Đóng hộp thoại chọn quan hệ"
+msgstr ""
+
+msgid "Thêm người này là … của …"
+msgstr ""
+
+msgid "1. Người mới là gì?"
+msgstr ""
+
+msgid "Chọn quan hệ gia đình"
+msgstr ""
+
+msgid "2. Của thành viên nào?"
+msgstr ""
+
+msgid "Chọn thành viên liên quan…"
+msgstr ""
+
+msgid "Thành viên liên quan"
+msgstr ""
+
+msgid ""
+"Người này ở ngoài chi bạn quản lý (hoặc đang thêm cha/mẹ cho người khởi "
+"chi). Tiếp tục sẽ mở biểu mẫu đề xuất để quản trị duyệt."
+msgstr ""
+
+msgid "Chưa rõ quan hệ — mở form đầy đủ"
+msgstr ""
+
+msgid "Chuyển sang đề xuất"
+msgstr ""
+
+msgid "Thêm vợ/chồng cho %s"
+msgstr ""
+
+msgid "Thêm cha/mẹ cho %s"
+msgstr ""
+
+msgid "Thêm anh/chị/em cùng cha mẹ với %s"
+msgstr ""
+
+msgid "Vui lòng nhập đầy đủ họ và tên."
+msgstr ""
+
+msgid "Vui lòng chọn mẹ/cha của người con (hoặc chọn \"Chưa rõ mẹ/cha\")."
+msgstr ""
+
+msgid "Đã thêm \"%s\" vào gia phả."
+msgstr ""
+
+msgid "Không thể thêm thành viên. Vui lòng thử lại."
+msgstr ""
+
+msgid "Đóng hộp thoại thêm nhanh"
+msgstr ""
+
+msgid "Đã thêm %d người — tiếp tục nhập người kế tiếp."
+msgstr ""
+
+msgid "Cha của người con"
+msgstr ""
+
+msgid "Mẹ của người con"
+msgstr ""
+
+msgid "— Chọn mẹ/cha của người con —"
+msgstr ""
+
+msgid "Chưa rõ (chỉ gắn với người này)"
+msgstr ""
+
+msgid "Thứ bậc hôn nhân"
+msgstr ""
+
+msgid "Vợ cả"
+msgstr ""
+
+msgid "Vợ kế"
+msgstr ""
+
+msgid "Không ghi"
+msgstr ""
+
+msgid "Là dâu/rể (không cùng huyết thống)"
+msgstr ""
+
+msgid "Ví dụ: Hà Văn Minh"
+msgstr ""
+
+msgid "Năm sinh (tuỳ chọn)"
+msgstr ""
+
+msgid "Lưu & thêm người nữa"
+msgstr ""
+
+msgid "Đã đánh dấu \"%s\" đã mất."
+msgstr ""
+
+msgid "Không thể cập nhật ngày mất. Vui lòng kiểm tra lại."
+msgstr ""
+
+msgid "Đóng hộp thoại đánh dấu đã mất"
+msgstr ""
+
+msgid "Đánh dấu đã mất: %s"
+msgstr ""
+
+msgid ""
+"Có thể bỏ trống ngày mất và bấm Lưu ngay; nếu nhập ngày dương lịch, hệ thống "
+"tự quy đổi sang ngày giỗ âm lịch."
+msgstr ""
+
+msgid "Ngày mất (DL)"
+msgstr ""
+
+msgid "Tháng mất (DL)"
+msgstr ""
+
+msgid "Năm mất (DL)"
+msgstr ""
+
+msgid "Giờ mất (tuỳ chọn)"
+msgstr ""
+
+msgid "Âm lịch tương ứng: %1$d/%2$d/%3$d"
+msgstr ""
+
+msgid "Lưu đã mất"
+msgstr ""
+
+msgid "Chỉnh sửa nhanh"
+msgstr ""
+
+msgid "Đóng góp nhanh"
+msgstr ""
+
+msgid "Sửa nhanh"
+msgstr ""
+
+msgid "Đóng góp"
+msgstr ""
+
+msgid "Đã hoàn tác thao tác vừa rồi."
+msgstr ""
+
+msgid "Không thể hoàn tác. Vui lòng thử lại."
+msgstr ""
+
+msgid "Đang hoàn tác…"
+msgstr ""
+
+msgid "Hoàn tác"
+msgstr ""
+
+msgid "Đóng thông báo"
+msgstr ""
+
+msgid "Điều khiển thu phóng sơ đồ"
+msgstr ""
+
+msgid "Thu nhỏ sơ đồ"
+msgstr ""
+
+msgid "Phóng to sơ đồ"
+msgstr ""
+
+msgid "Vừa màn hình"
+msgstr ""
+
+msgid "Đã lưu ngày mất cho \"%s\"."
+msgstr ""
+
+msgid "Không thể lưu ngày mất. Vui lòng kiểm tra lại."
+msgstr ""
+
+msgid "Dòng dõi trực hệ"
+msgstr ""
+
+msgid "Album ảnh"
+msgstr ""
+
+msgid "+%d album"
+msgstr ""
+
+msgid "Âm lịch: %1$d/%2$d/%3$d"
+msgstr ""
+
+msgid "Bỏ qua"
+msgstr ""
+
+msgid "Báo đã mất"
+msgstr ""
+
+msgid "Tìm trên sơ đồ…"
+msgstr ""
+
+msgid "Tìm thành viên trên sơ đồ"
+msgstr ""
+
+msgid "Gia phả dòng họ Hà"
+msgstr ""
+
+msgid "Đã sao chép liên kết"
+msgstr ""
+
+msgid "Chia sẻ"
 msgstr ""
 
 msgid "Đề xuất sửa"
@@ -8073,6 +9947,12 @@ msgstr ""
 msgid "Ảnh phần mộ"
 msgstr ""
 
+msgid "Album liên quan"
+msgstr ""
+
+msgid "Xem trong thư viện"
+msgstr ""
+
 msgid "Tạo mới"
 msgstr ""
 
@@ -8092,12 +9972,6 @@ msgid "Quan hệ"
 msgstr ""
 
 msgid "Sự kiện"
-msgstr ""
-
-msgid "Thư viện ảnh"
-msgstr ""
-
-msgid "Đóng góp"
 msgstr ""
 
 msgid "Toàn cây"
@@ -8145,6 +10019,231 @@ msgstr ""
 msgid "Chưa có bản ghi lịch sử nào."
 msgstr ""
 
+msgid "Không thể tải danh sách chi họ."
+msgstr ""
+
+msgid "Đã cập nhật thông tin chi họ."
+msgstr ""
+
+msgid "Đã tạo chi họ mới."
+msgstr ""
+
+msgid "Không thể lưu chi họ."
+msgstr ""
+
+msgid "Xoá \"%s\"? Xoá chi KHÔNG xoá bất kỳ thành viên nào trong gia phả."
+msgstr ""
+
+msgid "Đã xoá chi họ (dữ liệu thành viên vẫn nguyên vẹn)."
+msgstr ""
+
+msgid "Không thể xoá chi họ."
+msgstr ""
+
+msgid "Đã cập nhật danh sách trưởng chi."
+msgstr ""
+
+msgid "Không thể cập nhật trưởng chi."
+msgstr ""
+
+msgid "Chi họ & Phân quyền trưởng chi"
+msgstr ""
+
+msgid ""
+"Thành viên thuộc chi được tự động suy diễn từ người khởi chi xuống hậu duệ "
+"và vợ/chồng. Trưởng chi chỉ sửa được người thuộc chi mình (và các nhánh con)."
+msgstr ""
+
+msgid "Thêm chi mới"
+msgstr ""
+
+msgid "Đang tải danh sách chi họ…"
+msgstr ""
+
+msgid "Chưa có chi họ nào"
+msgstr ""
+
+msgid ""
+"Tạo chi họ và chọn người khởi chi để phân quyền quản lý theo từng nhánh."
+msgstr ""
+
+msgid "Thuộc %s"
+msgstr ""
+
+msgid "Khởi chi:"
+msgstr ""
+
+msgid "Sửa chi"
+msgstr ""
+
+msgid "Xoá chi"
+msgstr ""
+
+msgid "Hoàn thiện thông tin"
+msgstr ""
+
+msgid "Trưởng chi được phân công"
+msgstr ""
+
+msgid "Chưa gán trưởng chi (quản trị chung phụ trách)."
+msgstr ""
+
+msgid "Gán trưởng chi"
+msgstr ""
+
+msgid "Sửa thông tin chi họ"
+msgstr ""
+
+msgid "Thêm chi họ mới"
+msgstr ""
+
+msgid "Tên chi họ *"
+msgstr ""
+
+msgid "Ví dụ: Chi ông Hà Văn Hanh"
+msgstr ""
+
+msgid "Người khởi chi *"
+msgstr ""
+
+msgid "Chọn người khởi chi…"
+msgstr ""
+
+msgid "Thuộc chi cha (tuỳ chọn)"
+msgstr ""
+
+msgid "Không có (là chi gốc độc lập)"
+msgstr ""
+
+msgid "Ghi chú (tuỳ chọn)"
+msgstr ""
+
+msgid "Lưu chi họ"
+msgstr ""
+
+msgid "Trưởng chi: %s"
+msgstr ""
+
+msgid ""
+"Chọn các tài khoản thành viên đã được duyệt để phụ trách sửa thông tin và "
+"duyệt đóng góp trong chi này."
+msgstr ""
+
+msgid "Chưa có tài khoản thành viên nào đang hoạt động."
+msgstr ""
+
+msgid "Lưu danh sách trưởng chi"
+msgstr ""
+
+msgid "Không thể hoàn tác."
+msgstr ""
+
+msgid "Đã bổ sung quan hệ cha/mẹ cho %1$s (%2$s)."
+msgstr ""
+
+msgid "Không thể bổ sung quan hệ cha/mẹ."
+msgstr ""
+
+msgid "Đã cập nhật thứ tự con %2$d cho %1$s."
+msgstr ""
+
+msgid "Không thể lưu thứ tự con."
+msgstr ""
+
+msgid "Đã cập nhật năm sinh %2$d cho %1$s."
+msgstr ""
+
+msgid "Không thể lưu năm sinh."
+msgstr ""
+
+msgid "Đã ghi nhận %s đã mất."
+msgstr ""
+
+msgid "Đã xác nhận %s còn sống."
+msgstr ""
+
+msgid "Đã ghi ngày giỗ %2$d/%3$d âm lịch cho %1$s."
+msgstr ""
+
+msgid "Không thể lưu ngày giỗ."
+msgstr ""
+
+msgid ""
+"Danh sách các mục cần bổ sung để gia phả dòng họ ngày càng đầy đủ và chính "
+"xác."
+msgstr ""
+
+msgid "%1$s hoàn thiện %2$d%%"
+msgstr ""
+
+msgid "Gia phả hoàn thiện %s"
+msgstr ""
+
+msgid "%d mục cần bổ sung"
+msgstr ""
+
+msgid "Toàn dòng họ (%s)"
+msgstr ""
+
+msgid ""
+"Một số mục thuộc thành viên còn sống đang được ẩn đối với khách. Đăng nhập "
+"để xem đầy đủ."
+msgstr ""
+
+msgid "Tất cả loại thiếu"
+msgstr ""
+
+msgid "Đang phân tích dữ liệu gia phả…"
+msgstr ""
+
+msgid "Không có mục nào còn thiếu trong phạm vi đang chọn"
+msgstr ""
+
+msgid "Thông tin gia phả ở nhóm này đã rất đầy đủ."
+msgstr ""
+
+msgid "Tôi biết, đề xuất bổ sung"
+msgstr ""
+
+msgid "Chọn mẹ / cha"
+msgstr ""
+
+msgid "— Chọn bà —"
+msgstr ""
+
+msgid "— Chọn ông —"
+msgstr ""
+
+msgid "— Chọn cha / mẹ —"
+msgstr ""
+
+msgid "Chọn mẹ này"
+msgstr ""
+
+msgid "Thứ tự (1, 2…)"
+msgstr ""
+
+msgid "Xác nhận còn sống"
+msgstr ""
+
+msgid "Ngày ÂL"
+msgstr ""
+
+msgid "Tháng ÂL"
+msgstr ""
+
+msgid "Lưu ngày giỗ"
+msgstr ""
+
+msgid "Nhập ngày giỗ"
+msgstr ""
+
+msgid "Sửa đủ"
+msgstr ""
+
+msgid "Mở trang chi tiết"
+msgstr ""
+
 msgid "Gửi đóng góp thất bại. Vui lòng thử lại."
 msgstr ""
 
@@ -8176,10 +10275,13 @@ msgid ""
 "duyệt."
 msgstr ""
 
-msgid "1. Thông tin thành viên"
+msgid "Chọn mẹ / cha ruột của thành viên này"
 msgstr ""
 
-msgid "Ví dụ: Hà Văn Minh"
+msgid "Thứ tự con trong gia đình (1 = con đầu, 2 = con thứ…)"
+msgstr ""
+
+msgid "1. Thông tin thành viên"
 msgstr ""
 
 msgid "Tên khác (tên tự, huý, thường gọi)"
@@ -8236,6 +10338,12 @@ msgstr ""
 msgid "3. Thông tin người gửi"
 msgstr ""
 
+msgid "Thông tin này bạn biết từ đâu? (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Lời kể của bác Hà Văn X, hoặc Sổ gia phả trang 42"
+msgstr ""
+
 msgid "Lời nhắn cho Ban quản trị (tuỳ chọn)"
 msgstr ""
 
@@ -8243,6 +10351,13 @@ msgid "Đang gửi…"
 msgstr ""
 
 msgid "Gửi chờ duyệt"
+msgstr ""
+
+msgid "Xem bản chụp sổ gia phả, tờ tấu, sắc phong và nguồn gốc thông tin"
+msgstr ""
+
+msgid ""
+"Danh sách các cụ tròn mốc mừng thọ 70, 80, 90, 100 tuổi âm và các cụ cao niên"
 msgstr ""
 
 msgid "Tra cứu vị trí phần mộ tổ tiên và chỉ đường"
@@ -8257,7 +10372,287 @@ msgstr ""
 msgid "Duyệt thành viên mới, đề xuất sửa và ảnh con cháu gửi lên"
 msgstr ""
 
+msgid "Quản lý các chi họ, người khởi chi và phân công trưởng chi"
+msgstr ""
+
 msgid "Xem nhật ký chỉnh sửa và khôi phục bản ghi khi cần"
+msgstr ""
+
+msgid "Năm tới có %d cụ mừng thọ"
+msgstr ""
+
+msgid "%1$s · Năm nay: %2$d cụ"
+msgstr ""
+
+msgid "Không thể tải tài liệu này."
+msgstr ""
+
+msgid "Không tìm thấy trang \"%s\" trong tài liệu này."
+msgstr ""
+
+msgid "Không nhận file PDF. Hãy tải ảnh từng trang (JPG, PNG hoặc WebP)."
+msgstr ""
+
+msgid "Đã tải lên %d trang mới."
+msgstr ""
+
+msgid "Không thể tải ảnh trang lên."
+msgstr ""
+
+msgid "Đã cập nhật thông tin tài liệu."
+msgstr ""
+
+msgid "Không thể cập nhật tài liệu."
+msgstr ""
+
+msgid ""
+"Xoá tài liệu \"%s\"? Toàn bộ ảnh trang và các nguồn tư liệu gắn với tài liệu "
+"này cũng sẽ bị xoá."
+msgstr ""
+
+msgid "Không thể xoá tài liệu."
+msgstr ""
+
+msgid "Đã lưu thông tin trang."
+msgstr ""
+
+msgid "Không thể lưu thông tin trang."
+msgstr ""
+
+msgid "Đã đặt trang hiện tại làm ảnh bìa."
+msgstr ""
+
+msgid ""
+"Xoá trang \"%s\"? Các nguồn tư liệu gắn riêng vào trang này cũng sẽ bị xoá."
+msgstr ""
+
+msgid "Đã xoá trang."
+msgstr ""
+
+msgid "Không thể xoá trang."
+msgstr ""
+
+msgid "Không thể sắp xếp lại thứ tự trang."
+msgstr ""
+
+msgid "Đã gắn người vào trang này."
+msgstr ""
+
+msgid "Không thể gắn người vào trang."
+msgstr ""
+
+msgid "Không thể gỡ liên kết."
+msgstr ""
+
+msgid "Đang tải tư liệu…"
+msgstr ""
+
+msgid "Quay lại Tư liệu gốc"
+msgstr ""
+
+msgid "Nội bộ"
+msgstr ""
+
+msgid "Tải thêm trang (JPG/PNG)"
+msgstr ""
+
+msgid "Sửa tài liệu"
+msgstr ""
+
+msgid "Tài liệu này chưa có trang ảnh nào"
+msgstr ""
+
+msgid ""
+"Hãy tải ảnh từng trang (JPG, PNG hoặc WebP). Bạn có thể chọn nhiều ảnh cùng "
+"lúc."
+msgstr ""
+
+msgid "Chọn ảnh tải lên"
+msgstr ""
+
+msgid "Nhảy tới số trang"
+msgstr ""
+
+msgid "%1$s — trang %2$s"
+msgstr ""
+
+msgid "Không thể hiển thị ảnh trang này."
+msgstr ""
+
+msgid "Danh sách %d trang"
+msgstr ""
+
+msgid "Kéo thả ảnh nhỏ để đổi thứ tự"
+msgstr ""
+
+msgid "Tr."
+msgstr ""
+
+msgid "Quản trị trang %s"
+msgstr ""
+
+msgid "Đưa trang lên trước"
+msgstr ""
+
+msgid "Đưa trang ra sau"
+msgstr ""
+
+msgid "Sửa số trang / chép lại"
+msgstr ""
+
+msgid "Đặt làm ảnh bìa"
+msgstr ""
+
+msgid "Đặt bìa"
+msgstr ""
+
+msgid "Xoá trang này"
+msgstr ""
+
+msgid "Số trang in trên sổ"
+msgstr ""
+
+msgid "Chép lại nội dung (tuỳ chọn)"
+msgstr ""
+
+msgid "Gõ lại nội dung chữ Hán/Việt trên trang để dễ tìm đọc…"
+msgstr ""
+
+msgid "Lưu trang"
+msgstr ""
+
+msgid "Chép lại nội dung"
+msgstr ""
+
+msgid "Người được ghi trong trang này"
+msgstr ""
+
+msgid "Gắn người"
+msgstr ""
+
+msgid "Gỡ khỏi trang này"
+msgstr ""
+
+msgid "Chưa gắn thành viên nào vào trang này."
+msgstr ""
+
+msgid "Gắn người vào trang này"
+msgstr ""
+
+msgid "Chọn thêm thành viên"
+msgstr ""
+
+msgid "Tìm tên thành viên để thêm…"
+msgstr ""
+
+msgid "Mục được dẫn nguồn"
+msgstr ""
+
+msgid "Trích dẫn ngắn (tuỳ chọn)"
+msgstr ""
+
+msgid "Gắn %d người"
+msgstr ""
+
+msgid "Sửa thông tin tài liệu"
+msgstr ""
+
+msgid "Tên tư liệu *"
+msgstr ""
+
+msgid "Loại tư liệu"
+msgstr ""
+
+msgid "Quyền xem"
+msgstr ""
+
+msgid "Công khai"
+msgstr ""
+
+msgid "Chỉ thành viên đăng nhập"
+msgstr ""
+
+msgid "Thời gian lập"
+msgstr ""
+
+msgid "Người biên soạn"
+msgstr ""
+
+msgid "Xoá tài liệu"
+msgstr ""
+
+msgid "Không thể tải danh sách tư liệu gốc."
+msgstr ""
+
+msgid "Không thể tạo tài liệu mới."
+msgstr ""
+
+msgid ""
+"Lưu trữ bản chụp sổ gia phả, tờ tấu, sắc phong và văn bia để đối chiếu nguồn "
+"gốc thông tin."
+msgstr ""
+
+msgid "Thêm tư liệu mới"
+msgstr ""
+
+msgid "Lọc theo loại tư liệu"
+msgstr ""
+
+msgid "Tất cả (%d)"
+msgstr ""
+
+msgid "Chưa có tư liệu gốc nào"
+msgstr ""
+
+msgid ""
+"Bấm \"Thêm tư liệu mới\" để tạo mục sổ gia phả, sắc phong hoặc tờ tấu rồi "
+"tải ảnh từng trang lên."
+msgstr ""
+
+msgid ""
+"Ban quản trị dòng họ sẽ sớm cập nhật bản chụp sổ gia phả và tư liệu cổ tại "
+"đây."
+msgstr ""
+
+msgid "Chưa có ảnh trang"
+msgstr ""
+
+msgid "%d trang"
+msgstr ""
+
+msgid "Thêm tư liệu gốc mới"
+msgstr ""
+
+msgid ""
+"Sau khi tạo tài liệu, bạn sẽ tải ảnh từng trang (JPG, PNG hoặc WebP). Không "
+"tải file PDF."
+msgstr ""
+
+msgid "Ví dụ: Sổ gia phả Hà Tuấn 1986"
+msgstr ""
+
+msgid "Công khai (mọi người xem được)"
+msgstr ""
+
+msgid "Thời gian lập (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: 22/4/1986"
+msgstr ""
+
+msgid "Người biên soạn (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Cụ Hà Văn …"
+msgstr ""
+
+msgid "Mô tả ngắn (tuỳ chọn)"
+msgstr ""
+
+msgid "Đang tạo…"
+msgstr ""
+
+msgid "Tạo & mở tải trang"
 msgstr ""
 
 msgid "Danh sách mộ phần dòng họ"
@@ -8295,6 +10690,64 @@ msgid "Phạm vi chi nhánh"
 msgstr ""
 
 msgid "Cả dòng họ"
+msgstr ""
+
+msgid "Sinh âm lịch: %1$d/%2$d"
+msgstr ""
+
+msgid "Mừng thọ %d tuổi (tuổi âm)"
+msgstr ""
+
+msgid "%d tuổi âm"
+msgstr ""
+
+msgid "Sinh năm %1$d (%2$s)"
+msgstr ""
+
+msgid "Mừng thọ & Các cụ cao niên"
+msgstr ""
+
+msgid ""
+"Trang này hiển thị thông tin người còn sống nên hiện chỉ dành cho thành viên "
+"dòng họ đã đăng nhập."
+msgstr ""
+
+msgid "Đăng nhập để xem"
+msgstr ""
+
+msgid ""
+"Tính theo tuổi âm (tuổi mụ). Các mốc mừng thọ: %1$s tuổi. Ngưỡng cao niên từ "
+"%2$d tuổi trở lên."
+msgstr ""
+
+msgid ""
+"Có %d thành viên tuổi trên 105 chưa xác nhận còn sống/đã mất nên tạm không "
+"xếp vào danh sách này."
+msgstr ""
+
+msgid "Xem trong Thông tin còn thiếu"
+msgstr ""
+
+msgid "Đang tính tuổi mừng thọ…"
+msgstr ""
+
+msgid "Năm nay — %s"
+msgstr ""
+
+msgid "Năm nay chưa có cụ nào tròn mốc mừng thọ trong dữ liệu đã ghi năm sinh."
+msgstr ""
+
+msgid "Năm tới — %s"
+msgstr ""
+
+msgid "Năm tới chưa có cụ nào tròn mốc mừng thọ trong dữ liệu đã ghi năm sinh."
+msgstr ""
+
+msgid "Các cụ cao niên (%d)"
+msgstr ""
+
+msgid ""
+"Chưa có thành viên còn sống nào đạt ngưỡng cao niên trong dữ liệu hiện có."
 msgstr ""
 
 msgid "Tên khác"
@@ -8377,12 +10830,6 @@ msgstr ""
 msgid "Thành viên mới"
 msgstr ""
 
-msgid "Album ảnh"
-msgstr ""
-
-msgid "Đang tải danh sách chờ duyệt…"
-msgstr ""
-
 msgid "Không có album ảnh nào đang chờ duyệt."
 msgstr ""
 
@@ -8390,9 +10837,6 @@ msgid "Không để lại liên hệ"
 msgstr ""
 
 msgid "Tự xoá sau %d ngày nếu không duyệt"
-msgstr ""
-
-msgid "Tiêu đề album"
 msgstr ""
 
 msgid "Phân loại…"
@@ -8428,6 +10872,12 @@ msgstr ""
 msgid "Lời nhắn:"
 msgstr ""
 
+msgid "Nguồn thông tin:"
+msgstr ""
+
+msgid "Đề xuất bổ sung cha/mẹ:"
+msgstr ""
+
 msgid "Giới tính:"
 msgstr ""
 
@@ -8456,4 +10906,148 @@ msgid "Đề xuất mới"
 msgstr ""
 
 msgid "Đường dẫn bạn truy cập không tồn tại trong ứng dụng gia phả."
+msgstr ""
+
+msgid "Chưa rõ mẹ / cha (con bà nào)"
+msgstr ""
+
+msgid "Đã mất nhưng chưa có ngày giỗ"
+msgstr ""
+
+msgid "Chưa xác nhận còn sống hay đã mất"
+msgstr ""
+
+msgid "Chưa có thứ tự trong nhà"
+msgstr ""
+
+msgid "Đã có con nhưng chưa ghi vợ / chồng"
+msgstr ""
+
+msgid "Chưa có năm sinh"
+msgstr ""
+
+msgid "Còn sống nhưng tuổi trên 105 (cần xác nhận)"
+msgstr ""
+
+msgid "Tuổi âm hiện tại là %d tuổi nhưng vẫn ghi còn sống"
+msgstr ""
+
+msgid "Chưa rõ con bà nào (cha: %s)"
+msgstr ""
+
+msgid "Chưa rõ con ông nào (mẹ: %s)"
+msgstr ""
+
+msgid "Chưa rõ cha/mẹ còn lại (đã ghi: %s)"
+msgstr ""
+
+msgid "Chưa ghi thứ tự sinh trong gia đình"
+msgstr ""
+
+msgid "Đã mất nhưng chưa ghi ngày giỗ âm/dương"
+msgstr ""
+
+msgid "Đời %d — chưa xác nhận còn sống hay đã mất"
+msgstr ""
+
+msgid "Đã có %d người con nhưng chưa ghi vợ / chồng"
+msgstr ""
+
+msgid "%1$s (trước đây: %2$s)"
+msgstr ""
+
+msgid "Hai"
+msgstr ""
+
+msgid "Ba"
+msgstr ""
+
+msgid "Bốn"
+msgstr ""
+
+msgid "Sáu"
+msgstr ""
+
+msgid "Bảy"
+msgstr ""
+
+msgid "Tám"
+msgstr ""
+
+msgid "Chín"
+msgstr ""
+
+msgid "Mười"
+msgstr ""
+
+msgid "Mười Một"
+msgstr ""
+
+msgid "Mười Hai"
+msgstr ""
+
+msgid "Mười Ba"
+msgstr ""
+
+msgid "Mười Bốn"
+msgstr ""
+
+msgid "Mười Lăm"
+msgstr ""
+
+msgid "Mười Sáu"
+msgstr ""
+
+msgid "Mười Bảy"
+msgstr ""
+
+msgid "Mười Tám"
+msgstr ""
+
+msgid "Mười Chín"
+msgstr ""
+
+msgid "Hai Mươi"
+msgstr ""
+
+msgid "Thứ Hai (con đầu)"
+msgstr ""
+
+msgid "Thứ %s"
+msgstr ""
+
+msgid "Con thứ %d"
+msgstr ""
+
+msgid "→ gọi là %s (con đầu)"
+msgstr ""
+
+msgid "→ gọi là %s"
+msgstr ""
+
+msgid "Sổ gia phả"
+msgstr ""
+
+msgid "Tờ tấu"
+msgstr ""
+
+msgid "Sắc phong"
+msgstr ""
+
+msgid "Văn bia"
+msgstr ""
+
+msgid "Tư liệu khác"
+msgstr ""
+
+msgid "Toàn bộ"
+msgstr ""
+
+msgid "trang %s"
+msgstr ""
+
+msgid "Nguồn: %1$s tr. %2$s"
+msgstr ""
+
+msgid "Nguồn: %s"
 msgstr ""

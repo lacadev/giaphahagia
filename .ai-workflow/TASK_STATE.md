@@ -1,422 +1,692 @@
 # STATUS: DONE
 
-ITERATION: 1
-TASK: GP-08 — Gói công năng lớn: an toàn dữ liệu, đóng góp không cần đăng ký có duyệt, thư viện ảnh công khai, nhắc giỗ, in ấn, mộ phần, tìm kiếm, giờ sinh/mất, hỗ trợ người lớn tuổi, PWA, chống spam
-CHILD: app/public/wp-content/themes/lacadev-client-child (gọi tắt `child/`; backend `child/app/src/GiaPha` gọi tắt `gp/`; SPA `child/resources/scripts/giapha/src` gọi tắt `src/`)
-PREV: GP-06 và GP-07 đã code xong, CHƯA review (bản lưu `archive/GP-06-TASK_STATE.md`, `archive/GP-07-TASK_STATE.md`). Claude sẽ review GP-06 + GP-07 + GP-08 một lượt. Không sửa lại GP-06/07 ngoài phạm vi cần cho GP-08; lỗi thấy được thì ghi EXECUTION_LOG mục "Ghi nhận GP-06/07".
+ITERATION: 3
 
-## CÁCH LÀM (người dùng chốt)
+TASK: GP-11 — Tư liệu gốc & ghi nguồn, bảng "Thông tin còn thiếu", phân quyền theo chi, mừng thọ
 
-- Người dùng duyệt **một lần cho cả plan**: làm hết P0 → P12 liên tục, **không dừng chờ duyệt giữa các phase**. Mỗi phase tự kiểm (lệnh ở cuối phase), ghi output thật vào EXECUTION_LOG rồi làm phase kế.
-- Chỉ dừng hẳn khi: cần cài package mới, cần sửa parent, cần xoá file ngoài các trường hợp plan cho phép, hoặc một phase hỏng mà không sửa được → ghi lý do vào log, đổi STATUS thành `READY_FOR_REVIEW`, dừng.
-- Loại trừ: **mã QR** (không làm).
+## YÊU CẦU NGƯỜI DÙNG (27/12/2026, chọn từ đề xuất của reviewer)
+1. **Ghi nguồn:** trang "Tư liệu gốc" xem từng trang bản chụp sổ gia phả 1986, tờ tấu, sắc phong, văn bia; mỗi người ghi nguồn (vd "Sổ Hà Tuấn 1986, trang 42"), bấm là mở đúng trang.
+2. **Bảng "Thông tin còn thiếu":** tự liệt kê ai chưa rõ mẹ (nhánh ông Hợi), chưa có thứ tự, đã mất chưa có ngày giỗ, đời 13 trở xuống chưa rõ còn sống hay đã mất; thanh "Gia phả hoàn thiện X%" theo từng chi; mỗi mục có nút "Tôi biết, đề xuất bổ sung".
+3. **Phân quyền theo chi:** mỗi trưởng chi chỉ sửa được người thuộc chi mình; sửa ngoài chi phải qua duyệt.
+4. **Mừng thọ:** tự nhắc người sắp tròn 70, 80, 90 tuổi theo tuổi âm; trang danh sách các cụ cao niên.
+5. **Chọn nhanh địa chỉ cũ/mới** cho "Nơi ở hiện tại" (phần F).
 
-## YÊU CẦU
-
-Từ danh sách góp ý của Claude (người dùng duyệt tất cả, trừ QR):
-1. Sao lưu tự động + xuất dữ liệu (JSON, GEDCOM). 2. Công tắc ẩn bớt thông tin người còn sống với khách. 3. Việc còn dở trước production: rule nginx thư mục riêng tư (tài liệu), xác thực 2 lớp cho quản trị, tài khoản mới phải được duyệt. 4. Nhắc ngày giỗ qua email + lịch theo dõi được (webcal). 5. Đề xuất sửa có duyệt + lịch sử thay đổi + khôi phục. 6. In phả đồ khổ lớn + sách gia phả. 7. Mộ phần. 9. Tìm kiếm sâu hơn. 10. Phóng to chữ / tương phản cao. 11. PWA xem được khi mất mạng. 12. Trang hướng dẫn. 13. Thử tải gia phả lớn. 14. Chống spam + endpoint kiểm tra sống.
-
-Bổ sung của người dùng:
-- **A. Không cần đăng ký vẫn thêm được thành viên vào gia phả; admin duyệt mới hiện trên gia phả. Có Google reCAPTCHA chống spam/bot.**
-- **B. Có giờ sinh, giờ mất (nếu có) ở thông tin chi tiết.**
-- **C. Menu Thư viện hình ảnh: hiển thị dạng lưới, lọc theo phân loại, theo thời gian; ai cũng tải lên được, admin duyệt; không duyệt thì tự xoá; ảnh tải lên luôn được nén tốt nhất cho hiển thị.**
-
-## HIỆN TRẠNG (Claude đã đọc)
-
-- DB: `gp/Database/Schema.php`, `DB_VERSION = '1.0.0'`, dbDelta 6 bảng `wp_gp_persons/person_private/relationships/events/gallery/gallery_persons`. `persons` có ngày sinh/mất (năm/tháng/ngày), ngày mất âm, `other_names`, `burial_place`, `avatar_path`, `note`. `gallery` có `title, description, storage_path, event_date, created_by, created_at` — chưa có trạng thái/phân loại.
-- Ảnh: `gp/Services/MediaStorage.php::uploadImage()` kiểm MIME thật, encode lại bằng `wp_get_image_editor` (xoá EXIF), resize cạnh dài 1024, quality 85; phục vụ qua URL ký (`signUrl`/`verifyAndResolve`, `MediaController`), thư mục `uploads/giapha-private/`.
-- Duyệt tài khoản: `gp/Services/ApprovalService.php` (link duyệt một lần qua email). Quyền: `gp/Auth/Capabilities.php` (giapha_view/edit/manage), `PublicAccess.php`.
-- Xuất/nhập: `gp/Services/DataTransferService.php` (`exportJson`, `restoreBackup`, `appendImport`, `mergePersons`); SPA có `components/ExportButton.tsx` (đã dùng `html-to-image` + `jspdf`, có sẵn `jszip` trong package.json), `pages/LineageBookPage.tsx`, `pages/GalleryPage.tsx`.
-- Parent có sẵn (CHỈ dùng, không sửa): `Laca_Recaptcha` (`lacadev-client/theme/setup/recaptcha.php`: `config()` trả site_key/secret_key/score, `isEnabledFor($form)`, `enqueue()`; khoá lưu ở Laca Admin `recaptcha_site_key`/`recaptcha_secret_key`/`recaptcha_score` — reCAPTCHA v3), `App\Settings\Security\TwoFactorAuth`, `LoginHoneypot`, `LoginPolicy`.
-- Service worker riêng của child: `child/resources/scripts/sw.js` (đã loại `/gia-pha` khỏi cache HTML vì nonce/phiên).
-- Block site: bucket `child/block-gutenberg/giaphahagia-blocks-site/` (GP-07). Trang demo: `gp/Demo/data/site.php` + `data/pages/*.html`.
-
-## NGUYÊN TẮC CHUNG (mọi phase)
-
-- Quy ước: `.agents/rules/*`, skill lacadev-theme (block 2.2–2.10, token 2.7). Câu chữ qua gettext domain `laca`, msgid tiếng Việt; JS lấy chữ qua cơ chế i18n hiện có của SPA (`yarn i18n:giapha`) / `data-*`. Không cài/gỡ package; không sửa parent; không commit.
-- Bảo mật: mọi endpoint ghi có nonce (đăng nhập) hoặc reCAPTCHA + honeypot + giới hạn tần suất (khách); sanitize đầu vào, escape đầu ra; capability kiểm ở server, không tin client. Endpoint khách **không bao giờ** ghi thẳng vào bảng chính — chỉ vào hàng đợi chờ duyệt.
-- Dữ liệu chờ duyệt **không** xuất hiện trong snapshot/tìm kiếm/lịch giỗ/thống kê/xuất file cho tới khi được duyệt.
-- Hiệu năng: không query trong vòng lặp; mọi danh sách có phân trang; cron chạy theo lô (≤ 200 mục/lần).
-- Mọi thay đổi dữ liệu chính (persons, relationships, private, events, gallery) đi qua một điểm ghi lịch sử (P2).
-- UI mới bám token GP-06 (nền ngà, đỏ son, vàng đồng, Quicksand + Be Vietnam Pro, nút pill, bo 12px), có trạng thái đang tải / rỗng / lỗi, không cuộn ngang ở 390px, focus ring rõ.
-- Mỗi phase kết thúc bằng: `php -l` file PHP đã sửa, `yarn typecheck:giapha`, `yarn test:giapha` (thêm test cho logic mới), `yarn lint` (0 lỗi). Build đầy đủ `yarn build` ở P12 (và bất cứ lúc nào cần xem giao diện).
+## NGUYÊN TẮC CHUNG
+- Chỉ sửa `lacadev-client-child` (+ DB local khi test). Không cài/gỡ package, không sửa parent, không commit, không chạy watcher sau khi xong.
+- Không đọc/chép file trong thư mục `info/` vào theme. Ảnh tư liệu thật do người dùng tự tải lên qua giao diện sau khi xong; khi test dùng ảnh giả rồi xoá.
+- Dữ liệu thật phải còn nguyên khi kết thúc: persons=54, relationships=89 (ngoại trừ dữ liệu chi ở phần C.6 là dữ liệu thật được giữ lại).
+- Mọi chữ qua `__()`/`t()` domain `laca`, msgid tiếng Việt; cập nhật `.pot/.po/.mo` như các lượt trước.
+- REST: `permission_callback` đúng cap, nonce `wp_rest`, sanitize đầu vào, escape đầu ra, ghi `AuditLog`, `DataVersion::bump()` khi đổi dữ liệu. Không N+1 query.
+- Schema lên `DB_VERSION` 1.3.0 qua `dbDelta` như các bảng hiện có; migrate chạy an toàn khi chạy lại nhiều lần.
+- UI theo token/thành phần hiện có của SPA (`@homielab/vui`, Tailwind v4), nền sáng mặc định, vùng bấm ≥ 44px, chữ ≥ 15px, có trạng thái đang tải/rỗng/lỗi; kiểm 1440 và 390.
 
 ## CURRENT_PLAN
 
-### P0. Chuẩn bị
+### 0. Sửa tồn từ GP-10
+- Toast "Hoàn tác" đang che nút "Sửa nhanh"/"Chi tiết" của popup xem nhanh và cụm zoom (`design/gp10/quick-card-deceased-1440.png`). Đặt toast ở vị trí không đè popup/cụm zoom (vd góc dưới trái trên desktop, trên thanh điều hướng dưới ở điện thoại).
+- Popup xem nhanh tràn khỏi đáy màn hình khi mở thêm ô ngày mất: tự lật lên trên hoặc giới hạn chiều cao theo khung nhìn và cuộn bên trong; nút hành động luôn nhìn thấy.
 
-P0.1 Sao lưu DB local trước khi làm: `mysqldump` (đọc, qua socket Local) toàn bộ DB ra một file `gp08-before.sql` trong thư mục tạm của Antigravity (KHÔNG đặt trong repo); ghi đường dẫn + kích thước vào log.
-P0.2 Ghi baseline: số dòng 6 bảng `wp_gp_*`, kết quả test/lint hiện tại.
+### A. Tư liệu gốc & ghi nguồn
+**Dữ liệu (bảng mới):**
+- `gp_documents`: `id` CHAR(36), `title`, `kind` (`gia_pha|to_tau|sac_phong|van_bia|khac`), `author` NULL, `date_text` NULL (vd "22/4/1986"), `description` TEXT NULL, `visibility` (`public|members`, mặc định `public`), `cover_page_id` NULL, `sort_order`, `created_at`, `updated_at`.
+- `gp_document_pages`: `id`, `document_id`, `page_label` VARCHAR(20) (số trang in trên sổ, vd "42"; có thể khác thứ tự ảnh), `sort_order`, `storage_path`, `width`, `height`, `transcript` TEXT NULL (chép lại nội dung, tuỳ chọn), timestamps. KEY (`document_id`, `sort_order`).
+- `gp_person_sources`: `id`, `person_id`, `document_id`, `page_id` NULL, `field` (`all|name|birth|death|relations|note`, mặc định `all`), `quote` TEXT NULL (trích ngắn/ghi chú), timestamps. KEY `person_id`, KEY `page_id`. Xoá người/tài liệu/trang thì xoá nguồn liên quan.
 
-### P1. DB 1.1.0 — cột và bảng mới
+**Ảnh trang:** tải nhiều ảnh một lần (JPG/PNG/WebP), qua `MediaStorage::uploadOptimized` (nén WebP, xoá EXIF), cạnh dài tối đa ~2400px để còn đọc được chữ khi phóng to, kèm bản nhỏ cho dải thumbnail. Tài liệu `members` thì ảnh phục vụ qua URL ký (`signUrl`) như ảnh riêng tư hiện có; `public` thì URL công khai. Không nhận PDF (máy chủ có thể không có Ghostscript) — giao diện ghi rõ "Hãy tải ảnh từng trang (JPG/PNG)".
 
-Nâng `DB_VERSION` lên `1.1.0`; giữ cơ chế dbDelta (chạy lại an toàn). Thêm:
-- `persons`: `birth_time TIME NULL`, `death_time TIME NULL` (B); `grave_area VARCHAR(200) NULL`, `grave_row VARCHAR(50) NULL`, `grave_number VARCHAR(50) NULL`, `grave_lat DECIMAL(10,7) NULL`, `grave_lng DECIMAL(10,7) NULL`, `grave_photo_path VARCHAR(255) NULL` (mộ phần); `search_text TEXT NULL` (tên + tên khác đã bỏ dấu, viết thường — phục vụ tìm kiếm, cập nhật mỗi lần lưu); KEY trên `search_text(191)`.
-- `gallery`: `status VARCHAR(20) NOT NULL DEFAULT 'approved'` (`pending|approved|rejected`), `category VARCHAR(50) NULL`, `taken_at DATE NULL` (ngày chụp; lấy từ EXIF *trước* khi xoá EXIF nếu có, không thì người tải nhập, không thì null), `thumb_path VARCHAR(255) NULL`, `width INT NULL`, `height INT NULL`, `bytes INT NULL`, `submitter_name VARCHAR(100) NULL`, `submitter_contact VARCHAR(150) NULL`, `submission_id CHAR(36) NULL`, `approved_by BIGINT UNSIGNED NULL`, `approved_at DATETIME NULL`; KEY `status`, `category`, `taken_at`. Ảnh cũ = `approved`.
-- Bảng mới `wp_gp_submissions` (hàng đợi đóng góp): `id CHAR(36)`, `type VARCHAR(20)` (`new_person|edit_person|photos`), `target_id CHAR(36) NULL` (người bị đề xuất sửa), `payload LONGTEXT` (JSON đã sanitize), `status VARCHAR(20)` (`pending|approved|rejected`), `submitter_user_id BIGINT UNSIGNED NULL`, `submitter_name VARCHAR(100)`, `submitter_contact VARCHAR(150) NULL`, `submitter_note TEXT NULL`, `ip_hash CHAR(64)` (hash + salt, không lưu IP thô), `captcha_score DECIMAL(3,2) NULL`, `review_note TEXT NULL`, `reviewed_by BIGINT UNSIGNED NULL`, `reviewed_at DATETIME NULL`, `created_at DATETIME`; KEY `status`, `type`, `created_at`.
-- Bảng mới `wp_gp_audit_log`: `id BIGINT AUTO_INCREMENT`, `entity_type VARCHAR(20)`, `entity_id CHAR(36)`, `action VARCHAR(20)` (`create|update|delete|restore|approve|reject|merge`), `before_json LONGTEXT NULL`, `after_json LONGTEXT NULL`, `user_id BIGINT UNSIGNED NULL`, `source VARCHAR(20)` (`app|submission|import|cron|cli`), `created_at DATETIME`; KEY `(entity_type, entity_id)`, `created_at`.
-- Bảng mới `wp_gp_subscribers` (nhắc giỗ): `id CHAR(36)`, `email VARCHAR(190)` UNIQUE, `token CHAR(64)` (hủy/ xác nhận), `confirmed_at DATETIME NULL`, `days_before VARCHAR(20) DEFAULT '7,1'`, `created_at`, `unsubscribed_at DATETIME NULL`.
-- Cập nhật Repository/Validator/MemberService, kiểu TS (`src/types`), `DataTransferService` (xuất/nhập/khôi phục có cột mới; file backup cũ thiếu cột vẫn nhập được), DemoSeeder (giờ sinh/mất + mộ cho vài người mẫu, 2 ảnh mẫu có phân loại, ghi vào manifest).
-- Kiểm: in `SHOW COLUMNS` các bảng; chạy nâng cấp 2 lần không lỗi; số dòng dữ liệu cũ không đổi.
+**REST (`giapha/v1`):**
+- `GET documents`, `GET documents/{id}` (kèm danh sách trang, và với mỗi trang: danh sách người được gắn) — khách xem được tài liệu `public`; `members` cần `giapha_view`.
+- `POST/PATCH/DELETE documents`, `POST documents/{id}/pages` (multipart nhiều ảnh), `PATCH/DELETE documents/{id}/pages/{pageId}`, `POST documents/{id}/pages/reorder` — cap `giapha_manage`.
+- `GET persons/{id}/sources`; `POST/PATCH/DELETE person-sources` — cap sửa người đó (xem phần C).
+- `POST documents/{id}/pages/{pageId}/persons` — gắn nhiều người vào một trang cùng lúc (field mặc định `all`).
 
-### P2. Lịch sử thay đổi + khôi phục (mục 5)
+**Giao diện:**
+- Trang **"Tư liệu gốc"** `/gia-pha/tu-lieu`: lưới thẻ tài liệu (ảnh bìa, tên, loại, năm, số trang). Thêm vào menu app và thanh điều hướng (mục trong menu ☰, không thêm nút thứ 5 vào thanh dưới).
+- Trình xem `/gia-pha/tu-lieu/{id}?trang={page_label}`: ảnh trang lớn, phóng to/kéo (dùng lại `usePanZoom` + `FloatingZoomControls`), nút **"‹ Trang trước"** / **"Trang sau ›"** to, phím ←/→, dải ảnh nhỏ các trang, ô nhảy tới số trang; bảng bên (điện thoại: phía dưới) có "Chép lại nội dung" (nếu có) và **"Người được ghi trong trang này"** (bấm tên → chi tiết người). Đổi trang cập nhật URL để chia sẻ được.
+- Quản trị (cap `giapha_manage`) ngay trong trình xem: tạo/sửa tài liệu, tải thêm trang, kéo thả sắp xếp, sửa số trang in, sửa chép lại, xoá trang/tài liệu (có xác nhận), **"Gắn người vào trang này"** (chọn nhiều người bằng `PersonSelector`, chọn mục: toàn bộ/tên/ngày sinh/ngày mất/quan hệ/ghi chú).
+- **Trên người:** trang chi tiết có mục **"Nguồn tư liệu"**: các dòng "Sổ gia phả Hà Tuấn 1986 · trang 42 · (ngày mất)" + trích dẫn; bấm mở trình xem đúng trang. Popup xem nhanh hiện một dòng nhỏ "Nguồn: Sổ … tr. 42" nếu có. Người có quyền sửa thêm/xoá nguồn ngay ở mục này và trong form sửa đầy đủ (chọn tài liệu → trang → mục → trích dẫn).
+- Form đóng góp (`ContributeMemberPage`) thêm ô **"Thông tin này bạn biết từ đâu?"** (tuỳ chọn, vd "Lời kể của bác Hà Văn X", "Sổ gia phả trang 42") lưu vào submission và hiện cho người duyệt.
 
-- `gp/Services/AuditLog.php`: `record($entityType, $entityId, $action, ?array $before, ?array $after, $source)`. Gọi ở mọi điểm ghi của MemberService/RelationshipRepository/PrivateDetailsRepository/EventRepository/GalleryRepository/DataTransferService (merge/restore/import ghi 1 dòng tổng + id liên quan, không ghi hàng nghìn dòng). Không ghi giá trị private vào log ở dạng mà người không có `giapha_manage` đọc được.
-- REST (chỉ `giapha_manage`): `GET /giapha/v1/audit?entity_type=&entity_id=&page=` (phân trang 50), `POST /giapha/v1/audit/{id}/restore` — khôi phục `person` về `before_json` của một bản `update`, hoặc dựng lại người đã `delete` (kèm quan hệ đã lưu trong before_json); chạy trong `Transaction`, chạy lại đồng bộ đời (logic GP-05), ghi action `restore`.
-- SPA: tab "Lịch sử" ở trang chi tiết thành viên (admin): danh sách ai/lúc nào/đổi gì (so sánh trường cũ → mới, chữ thường dễ đọc), nút "Khôi phục bản này" có xác nhận. Trang "Lịch sử thay đổi" toàn cây trong khu quản trị.
-- Cron dọn log > 2 năm (cấu hình được), theo lô.
-- Test: tạo → sửa → khôi phục → giá trị trở lại; xoá → khôi phục → người + quan hệ trở lại.
+### B. Bảng "Thông tin còn thiếu"
+- Hàm thuần `utils/completeness.ts` (có test) tính từ snapshot, không thêm API đọc. Các kiểm tra (chỉ tính người ruột của họ, trừ khi ghi khác):
+  1. **Chưa rõ mẹ/cha:** người có đúng 1 cha/mẹ trong khi cha/mẹ đó có ≥ 1 vợ/chồng ghi nhận (vd con ông Hợi) → "Chưa rõ con bà nào".
+  2. **Chưa có thứ tự trong nhà:** thiếu `birth_order` mà có anh chị em.
+  3. **Đã mất, chưa có ngày giỗ:** `is_deceased` mà không có ngày mất âm lịch (ngày + tháng) lẫn dương lịch.
+  4. **Chưa xác nhận còn sống/đã mất:** đời ≥ ngưỡng (setting mới `life_status_check_from_generation`, mặc định 13), `is_deceased = 0` và chưa xác nhận (cột mới `persons.status_confirmed` TINYINT(1) DEFAULT 0; tự bật khi người có quyền tick đã mất/còn sống, sửa form, hoặc bấm "Xác nhận còn sống").
+  5. **Chưa có vợ/chồng** dù đã có con.
+  6. **Chưa có năm sinh.**
+  7. **Còn sống mà tuổi > 105** → nghi nhập sai, cần xác nhận (dùng cho cả phần D).
+- Điểm hoàn thiện = số kiểm tra đạt / số kiểm tra áp dụng, theo **từng chi** (phần C) và toàn dòng họ. Kiểm 1, 3, 4 có trọng số 2; còn lại 1. Ghi công thức trong mã và test.
+- Trang **"Thông tin còn thiếu"** `/gia-pha/con-thieu` (ai cũng xem được, tôn trọng thiết lập ẩn bớt thông tin người còn sống):
+  - Đầu trang: thanh **"Gia phả hoàn thiện 62%"** toàn dòng họ + từng chi (chọn chi để lọc).
+  - Nhóm theo loại thiếu, mỗi nhóm có số lượng; mỗi dòng: họ tên đầy đủ, đường dẫn dòng dõi, đời, chỗ thiếu.
+  - Khách/thành viên: nút **"Tôi biết, đề xuất bổ sung"** → `/gia-pha/dong-gop?edit=<id>&field=<loại>` (form mở sẵn đúng ô cần điền; với "chưa rõ mẹ" có sẵn danh sách các bà vợ của cha để chọn).
+  - Người có quyền sửa người đó: sửa ngay tại dòng — chọn mẹ trong danh sách vợ của cha, nhập số thứ tự (gợi ý "→ gọi là Ba"), "Xác nhận còn sống" / "Đã mất", mở form ngày giỗ. Có "Hoàn tác" như GP-10.
+- Thẻ trên trang chủ dashboard app và trang Danh sách: "Gia phả hoàn thiện X% · N mục cần bổ sung → Xem".
 
-### P3. Đóng góp không cần đăng ký + đề xuất sửa + duyệt (A, mục 5)
+### C. Phân quyền theo chi
+**Dữ liệu:**
+- `gp_branches`: `id`, `name` (vd "Chi ông Hà Văn Hanh"), `founder_person_id` (người khởi chi), `parent_branch_id` NULL (chi con/nhánh), `description` NULL, `sort_order`, timestamps.
+- `gp_branch_managers`: `branch_id`, `user_id`, `created_at`; PK (`branch_id`, `user_id`).
+- **Người thuộc chi** suy ra, không lưu: hậu duệ của người khởi chi (qua `biological_child|adopted_child`) cùng vợ/chồng của họ; người khởi chi và vợ/chồng thuộc chi. Thuộc nhiều chi lồng nhau thì tính chi có người khởi chi gần nhất. Người không thuộc chi nào chỉ quản trị chung sửa được. Viết `BranchService::branchOf(personId)` / `membersOf(branchId)` có cache theo `DataVersion`, có test.
 
-P3.1 Chống spam dùng chung (mục 14): `gp/Security/GuestGuard.php`:
-- `verify(string $action, WP_REST_Request $req)`: (1) honeypot field rỗng; (2) thời gian điền form ≥ 3 giây (timestamp ký HMAC gửi kèm form); (3) reCAPTCHA v3 qua `Laca_Recaptcha::config()` → `wp_remote_post` tới `https://www.google.com/recaptcha/api/siteverify`, kiểm `success`, `action`, `score ≥ config.score`, hostname; (4) giới hạn tần suất theo `ip_hash` bằng transient (mặc định 5 lần đóng góp/giờ, 30 ảnh/ngày — cấu hình). Trả `WP_Error` 400/429 với câu tiếng Việt.
-- Chưa cấu hình khoá reCAPTCHA: vẫn chạy honeypot + thời gian + rate limit, và hiển thị cảnh báo cho admin trong khu duyệt ("Chưa bật reCAPTCHA — vào Laca Admin để nhập Site Key/Secret Key"). Không ghi khoá thật vào code.
-- Nạp script reCAPTCHA chỉ ở trang/khối có form khách (không tải toàn site). Kiểm tra CSP của parent có cho `www.google.com`/`www.gstatic.com` chưa; nếu chặn thì **ghi log + dừng phần đó**, không sửa parent.
-- Gắn GuestGuard (hoặc tính năng tương đương parent đã có) cho: form đóng góp thành viên, form tải ảnh, form đăng ký nhận nhắc giỗ, form đăng ký tài khoản, form liên hệ (nếu `Laca_Recaptcha::isEnabledFor` đã lo thì bật qua cấu hình, ghi lại).
+**Quyền (server bắt buộc, không chỉ ẩn nút):**
+- `Capabilities::canEditPerson(userId, personId)` = có `giapha_edit` (quản trị chung như hiện tại) **hoặc** là trưởng của chi chứa người đó (hoặc chi cha của chi đó).
+- Áp vào mọi API ghi dữ liệu người: `PATCH/DELETE persons/{id}`, ảnh đại diện, ảnh mộ, `quick-add` (người gốc `anchor` phải thuộc chi; thêm cha/mẹ cho người khởi chi là ngoài chi → không cho), quan hệ (cả 2 người phải trong quyền, hoặc người mới thêm vào chi), nguồn tư liệu. Trưởng chi không được xoá người khởi chi, không sửa thông tin riêng tư (SĐT/nghề/nơi ở — vẫn chỉ `giapha_manage`), không vào trang quản trị chung.
+- Trưởng chi đăng nhập dùng role hiện có (`giapha_member`) + phân công trong `gp_branch_managers`; không cần role mới. Khi sửa ngoài chi, giao diện hiện "Đề xuất" và lưu thành submission để duyệt (luồng duyệt hiện có); người duyệt là quản trị chung **hoặc** trưởng chi chứa người được đề xuất (trang Chờ duyệt lọc theo chi của họ).
+- Snapshot/`me` trả thêm: `branches` (id, tên, người khởi chi, chi cha), map `person_id → branch_id`, và `editable_branch_ids` của người đang đăng nhập; giao diện dùng để hiện "Sửa nhanh" hay "Đề xuất" từng người (dùng chung cơ chế GP-10).
 
-P3.2 Khách thêm thành viên (A):
-- REST công khai `POST /giapha/v1/submissions` (`type=new_person`): dữ liệu như form thêm thành viên GP-05 (họ tên, giới tính, ngày/giờ sinh, ngày/giờ mất, đã mất, tên khác, ghi chú, quan hệ "là Cha/Mẹ | Con | Vợ/Chồng của [người đã có]" — nhiều dòng) + `submitter_name` (bắt buộc), `submitter_contact` (SĐT hoặc email, bắt buộc), `submitter_note`. Có thể đính kèm 1 ảnh chân dung (qua P4 nén). Validate bằng cùng Validator (vòng lặp quan hệ, quá 2 cha mẹ ruột…) **trước** khi xếp hàng. Lưu vào `wp_gp_submissions` trạng thái `pending`; không chạm bảng persons.
-- SPA: nút "Đóng góp thành viên" hiện cho **mọi người** (khách và thành viên chưa có quyền sửa) ở thanh trên app, trang chi tiết ("Thêm người thân cho người này" → điền sẵn quan hệ) và trang chủ (block GP-07 hoặc link). Form 1 cột, rõ ràng, có câu: "Thông tin sẽ hiển thị sau khi ban quản trị duyệt". Sau khi gửi: màn cảm ơn + mã đóng góp.
-- Người có `giapha_edit` vẫn thêm trực tiếp như cũ.
+**Giao diện quản trị** (cap `giapha_manage`): trang **"Chi họ"** trong dashboard app: danh sách chi (tên, người khởi chi, số người, % hoàn thiện, trưởng chi), thêm/sửa/xoá chi (xoá chi không xoá người), chọn người khởi chi bằng `PersonSelector`, gán/gỡ trưởng chi (chọn tài khoản đã duyệt). Trên cây/Mindmap: người khởi chi có nhãn nhỏ "Khởi chi: Chi ông …"; bộ lọc "Chỉ xem chi …" ở toolbar.
 
-P3.3 Đề xuất sửa (mục 5): nút "Đề xuất sửa" ở trang chi tiết cho người không có quyền sửa (khách + thành viên): mở form giống form sửa, chỉ gửi các trường đã đổi (`type=edit_person`, `target_id`, payload = {field: {from, to}}), cùng GuestGuard. Không cho đề xuất sửa thông tin riêng (SĐT, nơi ở…).
+**Dữ liệu thật (giữ lại sau test):** tạo chi **"Chi ông Hà Văn Hanh"**, người khởi chi Hà Văn Hanh (đời 12); chưa gán trưởng chi (người dùng tự gán). Hà Văn Tăng (đời 11) ở ngoài chi.
 
-P3.4 Duyệt (admin `giapha_manage`):
-- REST: `GET /giapha/v1/submissions?status=&type=&page=`, `POST /giapha/v1/submissions/{id}/approve` (cho phép gửi kèm payload đã chỉnh), `POST /giapha/v1/submissions/{id}/reject` (lý do tuỳ chọn). Duyệt `new_person` → MemberService tạo người + quan hệ trong Transaction, đồng bộ đời, AuditLog `source=submission`. Duyệt `edit_person`: nếu giá trị hiện tại ≠ `from` → báo xung đột, admin chọn ghi đè hay huỷ.
-- SPA: trang "Chờ duyệt" (`/gia-pha/cho-duyet`): tab Thành viên mới | Đề xuất sửa | Ảnh; mỗi mục hiện người gửi, liên hệ, thời gian, nội dung (đề xuất sửa: bảng cũ → mới), xem trước vị trí trên cây (cha mẹ/vợ chồng/con sẽ nối), nút Duyệt / Sửa rồi duyệt / Từ chối. Huy hiệu số mục chờ trên menu admin.
-- Email cho admin gia phả khi có mục mới (gộp, tối đa 1 email/15 phút bằng transient) — dùng mẫu email kiểu ApprovalService.
-- Cron: `pending` quá N ngày (mặc định 30, cấu hình) với `new_person`/`edit_person` → `rejected` tự động (giữ bản ghi để tra), xoá payload ảnh kèm theo.
-- Test: payload xấu bị chặn; gửi hợp lệ → pending, không có trong snapshot; duyệt → có trong snapshot, đúng đời; từ chối → không đổi gì; rate limit trả 429.
+**Test bắt buộc:** user test là trưởng "Chi ông Hà Văn Hanh": sửa/quick-add người trong chi → 200; sửa Hà Văn Tăng hoặc người ở chi test khác → 403 qua API và giao diện hiện "Đề xuất" → tạo submission; thêm cha mẹ cho Hà Văn Hanh → 403; xoá Hà Văn Hanh → 403; xem SĐT → không có. Dọn user/chi test sau khi xong (giữ chi thật ở trên).
 
-### P4. Thư viện hình ảnh công khai (C)
+### D. Mừng thọ
+- Hàm thuần `utils/longevity.ts` (có test; PHP tương ứng trong service cho email): **tuổi âm (tuổi mụ)** = năm âm lịch hiện tại − năm âm lịch sinh + 1. Năm âm lịch sinh tính từ ngày sinh dương lịch qua `solarToLunar`/`LunarCalendar` khi có đủ ngày tháng; chỉ có năm thì lấy năm đó và ghi "(ước tính)". Kèm năm Can Chi sinh.
+- Mốc mừng thọ: setting `longevity_milestones` mặc định `70, 80, 90, 100` (quản trị sửa được); ngưỡng "cao niên" mặc định 70. Chỉ người còn sống (`is_deceased = 0`), có năm sinh, không dính kiểm tra 7 của phần B (tuổi > 105 chưa xác nhận thì không hiện mà đưa vào "Thông tin còn thiếu").
+- Trang **"Mừng thọ"** `/gia-pha/mung-tho`:
+  - **"Năm nay — Bính Ngọ (2026)"** và **"Năm tới — Đinh Mùi (2027)"**: người tròn mốc, ghi "Mừng thọ 80 tuổi (tuổi âm)", họ tên, ảnh, năm sinh + Can Chi, chi, dòng dõi; có ngày sinh âm lịch thì ghi ngày.
+  - **"Các cụ cao niên"**: mọi người còn sống ≥ ngưỡng, xếp từ cao tuổi nhất, tuổi âm.
+  - Tôn trọng thiết lập ẩn bớt thông tin người còn sống (bật thì trang chỉ cho thành viên đăng nhập; tắt thì ai cũng xem như hiện nay).
+  - Thêm vào menu app và một thẻ trên dashboard app: "Năm tới có N cụ mừng thọ → Xem".
+- **Nhắc tự động:** `ReminderService` thêm loại nhắc "mừng thọ": người đăng ký nhận tin có thêm lựa chọn "Nhắc mừng thọ" (mặc định bật cho người đăng ký mới; người cũ giữ nguyên lựa chọn hiện có + thêm cột/mặc định bật — ghi rõ cách migrate). Gửi **một email tổng hợp** vào ngày 1 tháng Chạp âm lịch hằng năm (trước Tết) liệt kê người tròn mốc trong năm âm lịch tới; nếu người có ngày sinh âm lịch thì gửi thêm lời nhắc 7 ngày trước ngày sinh. Dùng cron hiện có, chống gửi trùng (lưu khoá đã gửi theo năm/người), có link huỷ như email nhắc giỗ. Gửi kèm cho quản trị chung.
+- Trang Sự kiện/Lịch của app hiện thêm mục "Mừng thọ" cho người có ngày sinh âm lịch trong năm.
 
-P4.1 Nén ảnh (C, "tốt nhất cho hiển thị") — sửa `MediaStorage`:
-- Nhận JPEG/PNG/WebP/HEIC (HEIC chỉ khi `wp_image_editor_supports` hỗ trợ; không thì báo lỗi rõ). Tối đa 15 MB/ảnh đầu vào.
-- Đọc ngày chụp EXIF (`wp_read_image_metadata` / `exif_read_data`) **trước** khi encode lại; tự xoay theo EXIF orientation.
-- Sinh 2 bản: **hiển thị** cạnh dài 2048 px và **thumbnail** cạnh dài 480 px (vuông không cắt, giữ tỉ lệ). Định dạng **WebP** nếu máy chủ hỗ trợ (`wp_image_editor_supports(['mime_type'=>'image/webp'])`), quality 80 (hiển thị) / 72 (thumbnail); không hỗ trợ thì JPEG progressive quality 82/75. PNG có trong suốt giữ PNG đã tối ưu hoặc WebP có alpha. Không bao giờ phóng to ảnh nhỏ. Xoá toàn bộ EXIF/GPS.
-- Không lưu file gốc. Ghi `width/height/bytes`. Log tỉ lệ nén trong test.
-- Ảnh chân dung thành viên và ảnh mộ dùng cùng đường nén (bản 1024 + thumbnail 240).
+DVHC_DATA_APPROVED: CÓ (người dùng đồng ý 27/12/2026 tải bộ dữ liệu đơn vị hành chính mở và gói vào theme — không phải cài package)
 
-P4.2 Dữ liệu & phân loại: danh sách phân loại lưu trong settings (`giapha_family_settings.gallery_categories`, mặc định: Giỗ tổ & lễ trọng · Họp họ · Tảo mộ · Chân dung · Nhà thờ họ · Tư liệu xưa · Khác), admin sửa ở khu cài đặt app. Ảnh gắn 1 phân loại, có thể gắn người trong ảnh (bảng `gallery_persons` có sẵn).
+### F. Chọn nhanh "Nơi ở hiện tại": địa chỉ cũ (trước sáp nhập) và mới (sau 1/7/2025) (người dùng bổ sung 27/12/2026)
+- Ô "Nơi ở hiện tại" (thông tin riêng tư, chỉ `giapha_manage`) trong form thành viên thành bộ chọn:
+  - **Địa chỉ mới:** Tỉnh/Thành (34) → Xã/Phường/Đặc khu (2 cấp).
+  - **Địa chỉ cũ:** Tỉnh/Thành (63) → Quận/Huyện → Xã/Phường/Thị trấn (3 cấp).
+  - Ô "Số nhà, thôn/xóm, đường" nhập tay.
+  - Mỗi ô chọn gõ tìm được, có dấu hoặc không dấu; vùng bấm ≥ 44px; trên điện thoại mở bảng trượt.
+- **Chọn địa chỉ cũ → tự điền địa chỉ mới.** Xã cũ nhập nguyên vào 1 xã mới thì điền luôn. Xã cũ bị tách vào nhiều xã mới thì hiện "Xã này đã chia vào: A, B — chọn nơi đúng". Chọn thẳng địa chỉ mới vẫn được; khi đó hiện gợi ý "Trước đây gồm: …" (không tự điền ngược).
+- Lưu: thêm vào `gp_person_private` các cột `residence_street` VARCHAR(255), `residence_old_ward_code` VARCHAR(10), `residence_new_ward_code` VARCHAR(10) (từ mã xã suy ra cấp trên). `current_residence` vẫn giữ dạng chữ ghép từ địa chỉ mới (vd "Thôn 3, Xã A, Thành phố Đà Nẵng") để xuất file/tìm kiếm cũ vẫn chạy; nếu có địa chỉ cũ thì nối "(trước đây: Xã X, Huyện Y, Tỉnh Z)". Dữ liệu nhập tay cũ giữ nguyên, có nút "Nhập tay" để không bắt buộc dùng bộ chọn.
+- **Dữ liệu hành chính: bản gói sẵn + tự đồng bộ từ API** (người dùng muốn tự cập nhật khi có thay đổi):
+  - **Bản gói sẵn** trong theme `resources/data/dvhc/` (danh mục cũ 3 cấp, mới 2 cấp, bảng chuyển đổi cũ → mới), để site chạy được ngay cả khi API ngừng.
+  - **Đồng bộ phía máy chủ:** `DvhcSyncService` chạy WP-Cron **mỗi tháng** + nút **"Cập nhật danh mục địa chỉ ngay"** trong trang cài đặt app (cap `giapha_manage`), gọi `wp_remote_get` tới [provinces.open-api.vn](https://provinces.open-api.vn) (không cần key): bản v1 cho danh mục cũ 3 cấp, bản v2 cho danh mục mới 2 cấp (Antigravity mở tài liệu API, xác nhận endpoint và cấu trúc thật trước khi code). Chỉ tải danh mục, **không gửi bất kỳ địa chỉ nào của thành viên ra ngoài**. Trình duyệt không gọi API ngoài (không phải sửa CSP).
+  - Kết quả đồng bộ lưu thành file JSON tách theo tỉnh trong `uploads/giapha-dvhc/` (ngoài theme để cập nhật theme không xoá), kèm `meta.json` (nguồn, thời điểm, số lượng). **Chỉ thay bản cũ khi dữ liệu mới hợp lệ**: đúng định dạng, số tỉnh mới = 34 (hoặc thay đổi hợp lý so với bản trước, lệch > 5% số xã thì không áp dụng mà báo quản trị), không rỗng; lỗi mạng/timeout (10s) thì giữ bản đang dùng và ghi log. Thứ tự dùng: bản đồng bộ hợp lệ → bản gói sẵn.
+  - Trang cài đặt hiện: "Danh mục địa chỉ cập nhật lần cuối: 27/12/2026 · 34 tỉnh · 3.321 xã · nguồn provinces.open-api.vn", lần đồng bộ lỗi gần nhất (nếu có).
+  - **Bảng chuyển đổi cũ → mới** giữ bản gói sẵn (sáp nhập 2025 đã cố định theo nghị quyết; API chưa chắc có bảng này): nguồn `converter_2025.json` của undertheseanlp/address (dữ liệu từ vietnamadminunits, MIT) — kiểm tra cấu trúc, độ đủ, có ghi xã bị tách, giấy phép. Xã mới xuất hiện sau đồng bộ mà chưa có trong bảng chuyển đổi thì vẫn chọn được ở "Địa chỉ mới", chỉ không tự điền từ địa chỉ cũ. Nếu API có endpoint chuyển đổi chính thức thì dùng đồng bộ cho cả bảng này.
+  - **Không dùng** ESGOO (chưa rõ nguồn/giấy phép) và API của GHN/Viettel Post (cần token, mã riêng cho tính cước — site không giao hàng).
+  - Lưu mã xã theo mã chuẩn của Tổng cục Thống kê (cùng hệ với provinces.open-api.vn) để đồng bộ sau không làm lệch dữ liệu đã lưu; xã bị đổi tên vẫn hiện tên mới theo mã.
+  - Ghi nguồn, giấy phép, lịch đồng bộ, cách cập nhật tay vào `doc/GIAPHA-PRODUCTION.md`.
+- Test: đồng bộ thành công (giả lập phản hồi API) → dùng bản mới; API lỗi/timeout/dữ liệu sai số lượng → giữ bản cũ; chạy 2 lần không ghi trùng; xã cũ → 1 xã mới; xã cũ bị tách → nhiều lựa chọn; tìm không dấu ("hoa vang" ra "Hòa Vang"); lưu/mở lại form; khách và người không có `giapha_manage` không nhận được các cột địa chỉ (kiểm snapshot/REST không lộ). E2E chụp `design/gp11/address-picker-1440.png`, `-390.png`.
 
-P4.3 Tải lên công khai (C): REST `POST /giapha/v1/gallery/submit` (multipart, tối đa 10 ảnh/lần) + GuestGuard; trường: ảnh, tiêu đề (tuỳ chọn), mô tả, phân loại, ngày chụp (nếu EXIF không có), tên người gửi, liên hệ. Tạo `gallery` `status=pending` + 1 `submission` `type=photos` gom các ảnh. File chờ duyệt nằm trong `giapha-private/pending/`. Người có `giapha_edit` tải lên thì `approved` ngay.
-
-P4.4 Duyệt ảnh: tab "Ảnh" trong trang Chờ duyệt: lưới thumbnail, chọn nhiều, Duyệt / Từ chối hàng loạt, sửa tiêu đề/phân loại/ngày trước khi duyệt. Duyệt → chuyển file ra thư mục chính, `approved`. Từ chối → **xoá file ngay** + đánh dấu `rejected`.
-P4.5 Tự xoá (C): cron hằng ngày: ảnh `pending` quá **14 ngày** (cấu hình `gallery_pending_ttl_days`) → xoá file (cả bản hiển thị + thumbnail) và dòng `gallery` + `gallery_persons`, ghi AuditLog `source=cron`. Hiện trong khu duyệt: "Tự xoá sau X ngày nếu không duyệt" trên từng ảnh.
-P4.6 Hiển thị công khai:
-- Trang WordPress **"Thư viện ảnh"** (`/thu-vien-anh/`) dùng block mới `lacadev/gp-gallery` trong bucket GP-07 (đủ 6 file, panel Bố cục → Căn lề → nội dung → Giao diện): lưới đều (CSS grid, 4 cột ≥1024, 3 cột ≥640, 2 cột mobile), chip lọc phân loại, bộ chọn **thời gian** (năm → tháng, dạng dòng thời gian nhóm theo năm), tải thêm theo trang (24 ảnh/lần, nút "Xem thêm" — không cuộn vô hạn), xem ảnh lớn (lightbox có trước/sau, phím ←/→/Esc, vuốt trên điện thoại, chú thích + ngày + người trong ảnh), ảnh `loading="lazy"` + `srcset` thumbnail/hiển thị, khung giữ tỉ lệ không nhảy bố cục, trạng thái rỗng/lỗi. Nút "Tải ảnh lên" mở form P4.3. JS vanilla trong block (không thư viện ngoài).
-- Thêm mục **"Thư viện ảnh"** vào menu chính (local: thêm vào menu hiện có qua PHP-CLI; DemoSeeder/site.php: thêm trang + mục menu, ghi manifest).
-- REST đọc công khai `GET /giapha/v1/gallery?category=&year=&month=&page=` chỉ trả `approved`, tôn trọng PublicAccess. URL ảnh: dùng cơ chế ký hiện có (khách = user 0) với hạn dài + header cache; nếu thấy cần, cho bản `approved` một URL công khai ổn định — chọn một, ghi lý do.
-- Trang Thư viện trong app (`GalleryPage.tsx`) dùng cùng API, cùng lọc.
-
-### P5. Nhắc ngày giỗ + lịch theo dõi (mục 4)
-
-- Form đăng ký nhận nhắc (block `lacadev/gp-reminder-signup` đặt ở trang Lịch giỗ chạp + chân trang chủ): email, chọn nhắc trước 7 ngày / 1 ngày / cả hai, GuestGuard. **Xác nhận 2 bước** (double opt-in): gửi email có link xác nhận; chưa xác nhận thì không gửi nhắc. Mỗi email nhắc có link huỷ 1 chạm (token).
-- Cron hằng ngày 06:00 giờ VN: lấy mốc trong 7 ngày và 1 ngày tới từ `DeathAnniversaryService`, gửi **1 email gộp/người/ngày** (tên người, loại mốc, Dương lịch + Âm lịch + thứ, link chi tiết). Gửi theo lô 50, dùng `wp_mail`; tôn trọng chế độ ẩn thông tin (P7).
-- Lịch theo dõi: `GET /giapha/v1/calendar.ics` (text/calendar, công khai theo PublicAccess) chứa mốc giỗ 2 năm tới + sự kiện dòng họ, UID ổn định, `REFRESH-INTERVAL;VALUE=DURATION:P1D`, `X-WR-CALNAME`. Ở trang Lịch giỗ và trang Sự kiện: nút "Theo dõi trên điện thoại" (link `webcal://…`), nút "Thêm vào Google Lịch" (link `https://calendar.google.com/calendar/r?cid=…`), giữ nút tải `.ics` cũ.
-- Test: đăng ký → chưa xác nhận không nhận; xác nhận → cron (chạy tay, chặn gửi thật bằng filter `pre_wp_mail`, in nội dung) có đúng mốc; huỷ → không nhận; ICS hợp lệ (kiểm cú pháp, có mốc giỗ mẫu đã biết).
-
-### P6. Sao lưu tự động + GEDCOM (mục 1)
-
-- Cron hằng ngày 02:00: `DataTransferService::exportJson()` (đủ cột mới, chỉ dữ liệu đã duyệt + private) → nén zip → `uploads/giapha-private/backups/gp-YYYYMMDD-HHMM.zip`; giữ 14 bản gần nhất + bản đầu mỗi tháng trong 12 tháng (xoá bản cũ hơn — việc dọn file do chính tính năng này tạo là được phép). Thư mục có `index.php` rỗng + `.htaccess deny` (như thư mục riêng tư hiện có).
-- Khu quản trị app (`giapha_manage`) mục "Sao lưu": danh sách bản sao lưu (ngày, kích thước), nút Tải về (qua endpoint kiểm quyền, không link thẳng), nút "Sao lưu ngay", trạng thái lần chạy gần nhất (thành công/lỗi + thời điểm). Cảnh báo nếu > 48 giờ chưa có bản mới.
-- Xuất **GEDCOM 5.5.1** (`gp/Services/GedcomExporter.php`): INDI (NAME, SEX, BIRT/DEAT với DATE + TIME khi có, BURI với PLAC + toạ độ MAP/LATI/LONG, NOTE), FAM (HUSB/WIFE/CHIL từ quan hệ), mã hoá UTF-8 (`1 CHAR UTF-8`). Nút "Xuất GEDCOM" cạnh nút xuất JSON hiện có. Nhập GEDCOM **không** làm (ghi ra ngoài phạm vi).
-- Test: export JSON → restore vào… **không** restore đè DB local; chỉ kiểm export → parse lại → số người/quan hệ khớp. GEDCOM: số INDI = số người đã duyệt, mỗi cặp vợ chồng/con có FAM đúng; mở được bằng 1 trình đọc GEDCOM thuần (parser nhỏ viết trong test).
-- Tạo tài liệu mới `child/doc/GIAPHA-PRODUCTION.md` (và thêm 1 dòng trỏ tới nó trong `gp/Demo/README.md`): sao lưu DB cấp hosting phải gồm `wp_gp_*` + thư mục `uploads/giapha-private/`; rule nginx chặn `uploads/giapha-private` (mẫu cấu hình `location ^~ /wp-content/uploads/giapha-private/ { deny all; }`); bật 2 lớp; cấu hình reCAPTCHA; cron thật (`DISABLE_WP_CRON` + crontab gọi `wp cron event run --due-now` mỗi 5 phút) để nhắc giỗ/sao lưu/tự xoá chạy đúng giờ; quy trình gỡ dữ liệu mẫu (GP-06); theo dõi uptime với endpoint P12.
-
-### P7. Quyền riêng tư người còn sống (mục 2)
-
-- Setting `privacy_hide_living_for_guests` (mặc định **tắt** — giữ quyết định GP-04 "hiện như thành viên"; admin bật trong cài đặt app). Khi bật, với khách chưa đăng nhập, người **còn sống**: chỉ hiện năm sinh (ẩn ngày, tháng, giờ sinh), ẩn ảnh chân dung (hiện chữ cái đầu), ẩn ghi chú. Áp **ở server** (snapshot, chi tiết, tìm kiếm, ICS, email, xuất file khách) — không chỉ ẩn bằng CSS/JS. Thành viên đăng nhập thấy đủ như hiện tại.
-- Test: bật → khách gọi snapshot không còn `birth_month/birth_day/birth_time/avatar/note` của người sống; người đã mất giữ nguyên; tắt → như cũ.
-
-### P8. Giờ sinh, giờ mất (B)
-
-- Form thêm/sửa (app + form đóng góp khách): ô "Giờ sinh", "Giờ mất" (tuỳ chọn, `type="time"`), chỉ hiện khi đã có ngày tương ứng.
-- Trang chi tiết + popup xem nhanh: hiện "Sinh: 14:30 · giờ Mùi, Thứ Ba 12/03/1945 (âm lịch …)". Viết hàm thuần `canChiHour(time)` → tên giờ can chi (Tý 23–1, Sửu 1–3, … Hợi 21–23) cả TS và PHP, có test các mốc biên (23:00, 00:59, 01:00, 22:59).
-- Giờ mất dùng xác định đúng **ngày âm** khi mất sau 23:00? → **Không** đổi cách tính ngày giỗ (giữ theo ngày dương đã nhập, như GP-04); chỉ hiển thị. Ghi chú quyết định này trong log.
-- GEDCOM/JSON/ICS mang giờ khi có.
-
-### P9. Mộ phần + tìm kiếm (mục 7, 9)
-
-- Form sửa người đã mất: khối "Mộ phần": nơi an táng (`burial_place` có sẵn), khu, hàng, số mộ, toạ độ (2 ô số + nút "Lấy vị trí hiện tại" dùng Geolocation khi đứng tại mộ), ảnh mộ (nén P4.1).
-- Trang chi tiết: khối "Mộ phần" với địa chỉ, khu/hàng/số, ảnh mộ, nút "Chỉ đường" (link `https://www.google.com/maps/dir/?api=1&destination=lat,lng`, mở tab mới) — **không nhúng iframe bản đồ** (tránh CSP + nặng). Trang danh sách "Mộ phần" trong app: lọc theo nghĩa trang/khu, sắp theo hàng/số — dùng khi đi tảo mộ trên điện thoại.
-- Tìm kiếm: cột `search_text` (P1) bỏ dấu tiếng Việt (đ → d), cập nhật khi lưu + lệnh CLI `wp giapha reindex` cho dữ liệu cũ (chạy ở P1/P9, ghi output). Ô tìm app: tìm theo tên chính + tên khác (tên tự, tên huý, tên thường gọi đều nhập ở "Tên khác") có/không dấu; bộ lọc: **Đời** (chọn nhiều), **Chi/nhánh** (chọn một tổ của chi → chỉ hiện con cháu người đó; tính client từ snapshot), **Còn sống / Đã mất**, **Nam / Nữ**, **Dâu/rể**. Lọc giữ trong URL. Trang danh sách công khai/ô tìm ở header site dùng cùng logic.
-- Test: tìm "ha van to" ra "Hà Văn Tổ"; lọc chi + đời đúng số người.
-
-### P10. In phả đồ + sách gia phả (mục 6)
-
-- Phả đồ: nâng `ExportButton` ở chế độ Cây: chọn khổ **A4/A3/A2/A1/A0**, ngang/dọc, phạm vi (toàn cây / từ một người trở xuống / N đời), đầu trang (tên dòng họ + logo ấn triện + ngày in), chú thích màu nam/nữ/đã mất. Xuất PDF qua `html-to-image` + `jspdf` có sẵn, độ phân giải ~150 dpi, chia tile nếu canvas quá lớn để không treo trình duyệt; báo tiến độ. Kiểm A0 với dữ liệu P12 (2.000 người) không crash tab.
-- Sách gia phả (`LineageBookPage.tsx`): bố cục in bằng CSS `@media print` + `@page` (A4, lề 18mm, số trang): bìa (tên dòng họ, logo, năm), lời nói đầu (lấy `introduction` settings), mục lục theo đời, mỗi đời một chương, mỗi người một mục (tên, tên khác, sinh/mất kèm âm lịch + giờ, cha mẹ, vợ/chồng, con, mộ phần, tiểu sử/ghi chú), chỉ mục tên cuối sách. Nút "In / Lưu PDF" gọi `window.print()`. Chọn phạm vi: cả họ / một chi.
-- Test: render sách với dữ liệu mẫu, chụp 3 trang print-preview (bìa, mục lục, 1 chương) bằng Puppeteer `page.pdf`, lưu `design/gp08/`.
-
-### P11. Người lớn tuổi + PWA + hướng dẫn (mục 10, 11, 12)
-
-- Cỡ chữ & tương phản: nút "Aa" trên header site và app: 3 mức chữ (100% / 115% / 130%, đổi biến gốc `font-size`) + bật/tắt **tương phản cao** (chữ đậm hơn, nền trắng, viền rõ, bỏ hoa văn chìm). Lưu `localStorage`, áp trước khi vẽ trang (script nhỏ inline trong `<head>`, không nháy). Kiểm bố cục không vỡ ở 130% trên 390px.
-- PWA:
-  - Manifest: `start_url` `/gia-pha/`, `display: standalone`, icon 192/512 có sẵn (GP-06), shortcuts (Cây gia phả, Lịch giỗ, Thư viện ảnh).
-  - `child/resources/scripts/sw.js`: precache tài nguyên tĩnh của app (JS/CSS/font/logo theo build manifest); **app shell `/gia-pha/*`** dùng network-first, chỉ được lưu cache khi response có header `X-GP-Offline-Cacheable: 1` — `app-shell.php` chỉ gửi header này cho **khách chưa đăng nhập** (tránh lưu HTML chứa nonce của người đăng nhập); `GET` snapshot/bootstrap công khai: network-first, fallback cache. Mất mạng: hiện banner "Đang xem bản lưu ngày …, không sửa được", mọi nút ghi bị khoá. Tăng `CACHE_VERSION`. Không cache REST ghi, không cache `/wp-admin`, `/wp-login.php`.
-  - Nút "Cài lên màn hình điện thoại" (bắt `beforeinstallprompt`; iOS hiện hướng dẫn "Chia sẻ → Thêm vào MH chính").
-- Trang Hướng dẫn: viết lại nội dung trang `huong-dan` (local + `data/pages/huong-dan.html`): các mục ngắn có ảnh chụp màn hình thật (lưu Media Library local qua `media_sideload`/`wp_insert_attachment`, ghi manifest demo): Tìm một người, Xem cây & xưng hô, Lịch giỗ & theo dõi lịch, Đóng góp thành viên / đề xuất sửa, Tải ảnh lên, Cài lên điện thoại, Phóng to chữ. Mỗi mục có 1 block Embed YouTube để trống (placeholder "Video sẽ cập nhật") cho ban quản trị gắn video sau. Lưu nội dung cũ ra `design/gp08/huong-dan-cu.html` trước khi ghi.
-
-### P12. Endpoint sống + thử tải + tổng kiểm
-
-- `GET /giapha/v1/health` công khai: `{ok: true, db: true, version, time}`, không lộ thông tin nhạy cảm, không cache; trả 503 nếu DB lỗi. Ghi trong `GIAPHA-PRODUCTION.md` cách gắn UptimeRobot/BetterStack.
-- Thử tải (mục 13): lệnh `wp giapha demo seed-scale --so=2000` sinh 2.000 người giả + quan hệ hợp lệ (10–12 đời) **ghi vào manifest riêng** `giapha_scale_manifest`; đo: thời gian snapshot REST (lần đầu / có cache), kích thước JSON, thời gian vẽ Danh sách / Cây / Mindmap (Puppeteer `performance.now`, 3 lần lấy trung bình), bộ nhớ tab. Ngưỡng mong muốn: snapshot < 800ms có cache, vẽ cây < 3s, cuộn mượt danh sách. Vượt ngưỡng → tối ưu (phân trang/ảo hoá danh sách, cache snapshot, gỡ render thừa) rồi đo lại. Xong: `wp giapha demo remove-scale --yes` xoá **đúng** dữ liệu trong `giapha_scale_manifest`; kiểm số dòng 6 bảng chính về đúng baseline P0.2.
-- Tổng kiểm (ghi output thật):
-  - `php -l` mọi PHP mới/sửa; `yarn typecheck:giapha`; `yarn test:giapha`; `yarn lint` (0 lỗi); `yarn build` (thoát 0).
-  - `wp cron event list | grep giapha` — đủ các job: nhắc giỗ, sao lưu, tự xoá ảnh, hết hạn đóng góp, dọn log.
-  - Luồng end-to-end bằng Puppeteer (khách chưa đăng nhập): gửi đóng góp thành viên → admin duyệt → người mới hiện trên cây đúng đời; tải 3 ảnh (1 JPEG lớn có EXIF/GPS, 1 PNG, 1 ảnh nhỏ) → kiểm EXIF/GPS đã xoá, kích thước/định dạng, tỉ lệ nén → duyệt 2, từ chối 1 (file bị xoá ngay) → giả lập ảnh pending 15 ngày tuổi → chạy cron → file + dòng bị xoá.
-  - Ảnh chụp 1440 & 390: Thư viện ảnh (lưới + lọc + lightbox), form đóng góp, trang Chờ duyệt (3 tab), chi tiết có giờ sinh/mất + mộ phần, bộ lọc tìm kiếm, chữ 130% + tương phản cao, banner offline, trang Sao lưu, 3 trang sách in. Lưu `design/gp08/`.
-  - Dọn dữ liệu thử: mọi đóng góp/ảnh/người/subscriber tạo để test đều xoá (trừ dữ liệu mẫu ghi manifest có chủ đích); ghi số dòng trước/sau.
-  - Không sửa parent, không cài/gỡ package, không xoá file ngoài các trường hợp tính năng tự dọn, không commit, tắt server/watcher. Liệt kê toàn bộ file đã tạo/sửa theo phase.
+### E. Kiểm tra (ghi output thật vào EXECUTION_LOG)
+- Unit test: `completeness`, `longevity` (tuổi âm quanh Tết, chỉ có năm, > 105), `BranchService` (lồng chi, vợ/chồng, người ngoài chi), quyền `canEditPerson`, định dạng nguồn.
+- PHP/REST: tài liệu public vs members (khách 403 với members), upload nhiều trang, xoá tài liệu xoá file + nguồn, các test quyền phần C, email mừng thọ chạy 2 lần không gửi trùng.
+- E2E Puppeteer 1440 + 390: tạo tài liệu test 3 trang ảnh giả → gắn 2 người vào trang "42" → mở chi tiết người → bấm nguồn → trình xem mở đúng trang 42, ←/→ chạy, URL đổi; trang "Thông tin còn thiếu" hiện nhóm "Chưa rõ con bà nào" có các con ông Hợi, chọn mẹ ngay tại dòng rồi Hoàn tác; khách bấm "Tôi biết, đề xuất bổ sung" mở đúng form; trang "Mừng thọ" với 1 người test sinh năm 1947 (tròn 80 tuổi âm năm 2026) rồi xoá; trang "Chi họ". Chụp `design/gp11/*.png`.
+- Dọn dữ liệu test: persons=54, relationships=89, documents=0, person_sources=0, submissions test=0, user test đã xoá; còn đúng 1 chi thật "Chi ông Hà Văn Hanh".
+- `php -l`, `yarn typecheck:giapha`, `yarn test:giapha`, `yarn lint` (0 lỗi), `yarn build` đều exit 0.
+- Cập nhật `doc/GIAPHA-PRODUCTION.md`: cách tải tư liệu, cách tạo chi và gán trưởng chi, cron nhắc mừng thọ.
+- Xong: đổi dòng đầu thành `# STATUS: READY_FOR_REVIEW` và dừng.
 
 ## EXECUTION_LOG
 
-### Phase P0 — Chốt nền & sao lưu trước khi làm
-- Sao lưu DB gốc bằng `mysqldump`: `/Users/lacadev/.gemini/antigravity/brain/390f6b1c-dae1-4e2b-bf43-f475abc942e3/scratch/gp08-before.sql` (`3.5M`).
-- Số dòng baseline (DB_VERSION `1.0.0`):
-  - `wp_gp_persons: 46`
-  - `wp_gp_person_private: 26`
-  - `wp_gp_relationships: 74`
-  - `wp_gp_events: 5`
-  - `wp_gp_gallery: 4`
-  - `wp_gp_gallery_persons: 15`
-- Khả năng máy chủ PHP 8.5.12: `GD WebP: YES`, `HEIC: NO`, `ZipArchive: YES`, `EXIF ext: YES`.
-- Kiểm tra CSP của parent (`lacadev-client/app/src/Settings/Security/SecurityHeaders.php:118-129`): đã cho phép `https://www.google.com` và `https://www.gstatic.com` trong `script-src`, `connect-src`, `frame-src` → không cần sửa parent.
+### Ghi chú quan trọng về baseline dữ liệu thật trước khi bắt đầu GP-11
+- Khi bắt đầu GP-11, người dùng đã tự nhập thêm thành viên thật ngoài bản 54/89 ở GP-10 (vào đầu phiên là 80 người / 127 quan hệ; trong quá trình chạy kiểm thử người dùng bổ sung thêm lên **84 người / 131 quan hệ / 1 submission chờ duyệt thật**).
+- Toàn bộ bài test PHP/REST và Puppeteer E2E đều chạy trên bản ghi tạo tạm mang tiền tố `GP11` rồi dọn sạch bằng teardown, **tuyệt đối không xoá bất kỳ dữ liệu thật nào**.
+- Baseline cuối cùng khớp nguyên vẹn trước/sau mọi bài test:
+  `{"persons":84,"relationships":131,"documents":0,"document_pages":0,"person_sources":0,"submissions":1,"branches":1}` (duy nhất 1 chi thật: `"Chi ông Hà Văn Hanh"`, `founder_person_id = aa000000-0000-4000-8000-000000000002`, 83 thành viên trong chi; `Hà Văn Tăng` đời 11 ở ngoài chi).
 
-### Phase P1 — Nâng cấp DB 1.1.0, Repository, Validator, Types
-- Nâng `Schema::DB_VERSION = '1.1.0'`: bổ sung cột cho `wp_gp_persons` (`birth_time`, `death_time`, `grave_area`, `grave_row`, `grave_number`, `grave_lat`, `grave_lng`, `grave_photo_path`, `search_text`), `wp_gp_gallery` (`status`, `category`, `taken_at`, `thumb_path`, `width`, `height`, `bytes`, `submitter_name`, `submitter_contact`, `submitter_ip_hash`, `reviewed_by`, `reviewed_at`, `review_note`), và 3 bảng mới (`wp_gp_submissions`, `wp_gp_audit_log`, `wp_gp_subscribers`).
-- Chạy `Schema::install()` 2 lần liên tiếp: idempotent, 0 lỗi; `SHOW COLUMNS` đủ `persons=31`, `gallery=19`, `submissions=15`, `audit_log=9`, `subscribers=7`; 6 bảng baseline giữ nguyên (`46, 26, 74, 5, 4, 15`); `PersonRepository::reindexAllSearchText()` cập nhật `reindexed=46`; thêm lệnh CLI `wp giapha reindex`.
-- Làm giàu dữ liệu mẫu (`Demo/data/family.json` + DB local) cho 3 cụ (`de000000-0000-4000-8000-000000000001`, `0002`, `0004`) kèm `birth_time`, `death_time`, `other_names`, `grave_*`; phân loại 4 ảnh mẫu hiện có.
+---
 
-### Phase P2 — Lịch sử thay đổi, khôi phục & CronScheduler
-- Tạo `AuditLog` (`record`, `paginate`, `restore` cho cả `update` và `delete` kèm khôi phục quan hệ trong `Transaction` + `GenerationService::syncAll()`, `pruneExpired`), `AuditController`, `CronScheduler` (5 cron job hàng ngày theo giờ VN).
-- Kết quả tự kiểm PHP thật:
-  - `TEST1_UPDATE_RESTORE=PASS (name=Hà Kiểm Thử P2, year=1995)`
-  - `TEST2_DELETE_RESTORE=PASS (exists=yes, rels_restored=1)`
-  - `CLEANUP=OK (persons=46, rels=74)`
-- Giao diện SPA: `AuditLogPage.tsx` (`/gia-pha/lich-su`) và `<PersonAuditHistory />` trong `MemberDetailContent.tsx` cho quản trị viên.
+### Phần 0 — Sửa tồn từ GP-10
+- **`UndoToast.tsx`**: đổi vị trí trên desktop sang góc dưới trái (`md:inset-x-auto md:bottom-6 md:left-6 md:mx-0 md:w-96`) và trên điện thoại nằm phía trên thanh điều hướng dưới (`bottom-[calc(4.5rem+env(safe-area-inset-bottom))]`), không còn đè popup xem nhanh và cụm zoom góc dưới phải.
+  - Kiểm chứng E2E 1440px: `PASS: Undo toast positioned bottom-left on desktop (left=24)`.
+- **`hoverCardPosition.ts` & `PersonQuickCard.tsx`**:
+  - Bổ sung tham số `bottomMargin` cho `computeHoverCardPosition()` để tính khoảng trống đáy (chừa 84px trên mobile, 24px trên desktop) khi lật popup lên trên hoặc kẹp trong khung nhìn.
+  - Tách `PersonQuickCard` thành thân cuộn (`min-h-0 flex-1 overflow-y-auto`) + chân ghim nút hành động (`shrink-0 bg-raised`) kèm `max-h-[min(78vh,calc(100vh-96px))]` và `ResizeObserver` tự tính lại toạ độ ngay khi mở rộng 2 ô ngày/giờ mất → nút hành động luôn nhìn thấy.
 
-### Phase P3 — GuestGuard 4 lớp, Đóng góp không cần đăng ký & Hàng đợi duyệt
-- Tạo `GuestGuard.php` (honeypot, HMAC `form_token` ≥ 3s, reCAPTCHA v3 qua `Laca_Recaptcha::config()`, rate-limit theo `ip_hash` SHA-256 + salt), `SubmissionService.php`, `SubmissionsController.php`.
-- Kết quả tự kiểm PHP thật:
-  - `P3_TEST=PASS (honeypot=400, fast=400, pending_isolated=yes, approve_gen=3, edit_approve=yes, reject_safe=yes, rate_limit=429)`
-- Giao diện SPA: `ContributeMemberPage.tsx` (`/gia-pha/dong-gop` hỗ trợ thêm mới + `?edit=` + `?related=`), `ModerationPage.tsx` (`/gia-pha/cho-duyet` đủ 3 tab + cảnh báo khi chưa cấu hình reCAPTCHA), badge số lượng chờ duyệt trong `HeaderMenu.tsx` và `DashboardHomePage.tsx`.
+---
 
-### Phase P4 — Thư viện ảnh công khai, nén WebP tối ưu & tự xoá ảnh chờ duyệt
-- Nâng cấp `MediaStorage.php::uploadOptimized()`: giới hạn 15 MB, báo lỗi rõ khi file HEIC không hỗ trợ, đọc EXIF `DateTimeOriginal` & `Orientation` (xoay đúng hướng TRƯỚC khi nén lại), xuất WebP cạnh dài ≤ 2048px q80 + thumbnail 480px q72, không phóng to ảnh nhỏ, xoá sạch EXIF/GPS.
-- Quyết định kỹ thuật URL ảnh công khai (P4.6): giữ URL ký HMAC `/giapha/v1/media` (`u=0` cho khách khi `PublicAccess` bật, hạn ký làm tròn sang nửa đêm UTC kèm `Cache-Control: private, max-age=86400`), đảm bảo `uploads/giapha-private/` không bị lộ trực tiếp trên ổ đĩa trong khi thư mục `pending/` bắt buộc quyền `giapha_manage` và `backups/` bị chặn hoàn toàn trên `/media`.
-- Kết quả tự kiểm PHP thật:
-  - `P4_TEST=PASS (orig=136103B->webp=17826B, dims=2048x1365, no_upscale=300x200, pending_guest_blocked=yes, approve_moved=yes, reject_deleted_file=yes, cron_pruned=1)`
-- Tạo block 6 file `block-gutenberg/giaphahagia-blocks-site/gp-gallery/`, trang `Thư viện ảnh` (`/thu-vien-anh/`, ID `155`, đã thêm vào `main-menu` ID `26` và `giapha_demo_manifest`), nâng cấp `GalleryPage.tsx` + `GalleryClient.tsx` lọc theo danh mục/năm/tháng.
+### Phần A — Tư liệu gốc & ghi nguồn
+- **Schema `DB_VERSION = 1.3.0`** (`app/src/GiaPha/Database/Schema.php`): tạo qua `dbDelta` idempotent (chạy `Schema::install()` 2 lần liên tiếp không lỗi):
+  - `wp_gp_documents`, `wp_gp_document_pages`, `wp_gp_person_sources`.
+- **Media & REST (`giapha/v1`)**:
+  - `MediaStorage.php`: thêm 2 bucket `documents` (công khai) và `documents-private` (chỉ thành viên, qua URL ký `signUrl`), tối ưu WebP xoá EXIF, giữ cạnh dài tối đa `2400px` + thumbnail `360px`; di chuyển tệp tự động nếu đổi `visibility`.
+  - `DocumentRepository.php`, `PersonSourceRepository.php`, `DocumentsController.php`: đầy đủ `GET/POST/PATCH/DELETE /documents`, `POST /documents/{id}/pages` (tải nhiều ảnh JPG/PNG/WebP, chặn PDF trả `400`), `PATCH/DELETE /documents/{id}/pages/{pageId}`, `POST /documents/{id}/pages/reorder`, `POST /documents/{id}/pages/{pageId}/persons`, `GET /persons/{id}/sources`, `POST/PATCH/DELETE /person-sources`.
+  - Xoá người (`MemberService::deletePerson`) / xoá tài liệu / xoá trang đều xoá sạch tệp ảnh trên đĩa và các dòng `wp_gp_person_sources` liên quan; `SnapshotController` trả kèm map `person_sources` tóm tắt (1 truy vấn, không N+1).
+- **Giao diện SPA**:
+  - `DocumentsPage.tsx` (`/gia-pha/tu-lieu`), `DocumentViewerPage.tsx` (`/gia-pha/tu-lieu/:id?trang=...` — phóng to/kéo dùng lại `usePanZoom` + `FloatingZoomControls`, nút `Trang trước` / `Trang sau`, phím `←`/`→`, dải ảnh nhỏ kéo thả sắp xếp, ô nhảy trang, đổi trang cập nhật URL chia sẻ, bảng "Chép lại nội dung" & "Người được ghi trong trang này", quản trị tải nhiều ảnh/sửa/xoá/gắn nhiều người qua `PersonSelector`).
+  - `PersonSourcesSection.tsx` gắn vào `MemberDetailContent.tsx` và `MemberForm.tsx`; dòng nguồn tóm tắt trong `PersonQuickCard.tsx` bấm mở đúng trang.
+  - `ContributeMemberPage.tsx` thêm ô `"Thông tin này bạn biết từ đâu?"` (`source_note`) lưu vào submission và hiển thị cho người duyệt trong `ModerationPage.tsx`.
 
-### Phase P5 — Nhắc ngày giỗ qua email & lịch webcal/ICS
-- Tạo `ReminderService.php` (double opt-in, huỷ 1 chạm, gửi gộp theo lô 50/ngày), `IcsFeedService.php` (2 năm tới, `REFRESH-INTERVAL;VALUE=DURATION:P1D`, kèm giờ mất nếu có), `RemindersController.php` (`serveRawIcs`).
-- Kết quả tự kiểm PHP thật:
-  - `P5_TEST=PASS (double_optin=yes, unconfirmed_sent=0, confirmed_sent=1, unsub_sent=0, ics_events=66)`
-- Tạo block 6 file `block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/`, gắn vào `trang-chu` (ID `121`) và `lich-gio-chap` (ID `125`), bổ sung nút `Theo dõi trên điện thoại` (`webcal://`) và `Thêm vào Google Lịch` vào `EventsList.tsx`.
+---
 
-### Phase P6 — Sao lưu tự động ZIP, xuất GEDCOM 5.5.1 & tài liệu Production
-- Tạo `AutoBackupService.php` (ZIP lưu trong `giapha-private/backups/`, giữ 14 bản ngày + 12 bản tháng, `stale_warning > 48h`), `GedcomExporter.php` (UTF-8 GEDCOM 5.5.1 có `INDI`, `FAM`, `TIME`, `MAP`, tôn trọng `PrivacyFilter`), `BackupController.php`, `AutoBackupAndSettingsPanel.tsx`, và `child/doc/GIAPHA-PRODUCTION.md` (đã liên kết từ `gp/Demo/README.md`).
-- Kết quả tự kiểm PHP thật:
-  - `P6_TEST=PASS (backup_zip=gp-20261226-0411.zip 7408B persons=46 rels=74, gedcom_indi=46 fam=16 time=yes map=yes)`
+### Phần B — Bảng "Thông tin còn thiếu"
+- **Cột & cài đặt mới**: `persons.status_confirmed TINYINT(1) DEFAULT 0` (tự bật khi người có quyền tạo mới / sửa trạng thái sống-mất / bấm "Xác nhận còn sống"); cài đặt `life_status_check_from_generation` (mặc định `13`).
+- **Hàm thuần `src/utils/completeness.ts` + `completeness.test.ts`**:
+  - Đủ 7 kiểm tra (`missing_second_parent` [trọng số 2], `deceased_missing_death_date` [2], `unconfirmed_life_status` [2], `missing_birth_order` [1], `missing_spouse_with_children` [1], `missing_birth_year` [1], `suspect_over_105` [1]).
+  - Công thức ghi rõ trong mã nguồn & unit test: `round(passedWeight / totalWeight * 100)` cho toàn dòng họ và từng chi (chi cha gộp cả chi con).
+- **Giao diện**:
+  - `CompletenessPage.tsx` (`/gia-pha/con-thieu`): thanh `"Gia phả hoàn thiện X%"` toàn dòng họ & từng chi (lọc theo chi / theo loại thiếu), nhóm các mục kèm đường dẫn dòng dõi; khách bấm `"Tôi biết, đề xuất bổ sung"` mở `/gia-pha/dong-gop?edit=<id>&field=<type>` (nhóm chưa rõ mẹ có sẵn danh sách các bà vợ của cha); người có quyền sửa xử lý ngay tại dòng (chọn mẹ, nhập thứ tự có gợi ý `"→ gọi là Ba"`, xác nhận còn sống / đã mất, nhập ngày giỗ, năm sinh) kèm toast `"Hoàn tác"` 10 giây.
+  - Thẻ tóm tắt `"Gia phả hoàn thiện X% · N mục cần bổ sung → Xem"` gắn trên `DashboardHomePage.tsx` và `MemberList.tsx`.
 
-### Phase P7 — Công tắc ẩn thông tin người còn sống với khách
-- Tạo `PrivacyFilter.php`, áp dụng nhất quán ở `SnapshotController`, `MemberService::getPerson()`, `GedcomExporter`; thêm `PUT /giapha/v1/settings/options` trong `SettingsController` và công tắc UI trong `AutoBackupAndSettingsPanel.tsx`.
-- Kết quả tự kiểm PHP thật:
-  - `P7_TEST=PASS (masked_living=27, preserved_deceased=19, restored_off=yes)`
+---
 
-### Phase P8 — Giờ sinh, giờ mất & Can-Chi 12 canh giờ
-- Tạo `CanChiHour.php`, `src/utils/canChiHour.ts` + `canChiHour.test.ts`; tích hợp vào `MemberGeneralFields`, `MemberDeathFields`, `MemberForm`, `MemberDetailContent`, `BookPerson`.
-- Quyết định kỹ thuật (P8): giờ mất sau 23:00 chỉ lưu hiển thị tham khảo (`14:15 · giờ Mùi`), **không** thay đổi thuật toán tính ngày giỗ âm lịch hiện có (bảo toàn 100% logic GP-04).
-- Kết quả tự kiểm: `P8_PHP_TEST=PASS`, unit test `canChiHour.test.ts` PASS.
+### Phần C — Phân quyền theo chi
+- **Bảng & Service**:
+  - `wp_gp_branches`, `wp_gp_branch_managers`; seed 1 lần chi thật `"Chi ông Hà Văn Hanh"` (`founder_person_id = Hà Văn Hanh` đời 12, chưa gán trưởng chi).
+  - `BranchRepository.php`, `BranchService.php` (thuật toán thuần `computeMembership()` hậu duệ + vợ/chồng, chi lồng nhau ưu tiên người khởi chi gần nhất, `membersOf` chi cha gồm cả chi con, cache static + transient theo `DataVersion`).
+  - `BranchesController.php` (`GET/POST/PATCH/DELETE /branches`, `PUT /branches/{id}/managers`).
+- **Ép quyền phía server**:
+  - `Capabilities::canEditPerson`, `canDeletePerson` (chặn trưởng chi xoá người khởi chi), `canEditAnyBranch`, `canReviewSubmission`.
+  - Áp dụng trên `PersonsController` (PATCH/DELETE/avatar/grave-photo/quick-add chặn thêm cha mẹ cho người khởi chi), `RelationshipsController`, `DocumentsController` (person-sources), `SubmissionsController` (trưởng chi chỉ thấy và duyệt/từ chối submission thuộc chi mình; ngoài chi trả `403`). Trường riêng tư vẫn chỉ trả khi có `giapha_manage`.
+- **Giao diện**:
+  - `BranchesPage.tsx` (`/gia-pha/chi-ho`, cap `giapha_manage`): danh sách chi (tên, người khởi chi, số thành viên, % hoàn thiện, trưởng chi), tạo/sửa/xoá chi (xoá chi không xoá người), gán/gỡ trưởng chi từ tài khoản đã duyệt.
+  - Toàn bộ UI thao tác nhanh (`PersonQuickCard`, `QuickActionMenu`, `QuickEditToggle`, `FamilyNodeCard`, `MindmapNode`, `MemberTableView`, `MemberDetailPage`, `RequireCap`) dùng `canEditPerson(id)` / `canDeletePerson(id)` theo từng người.
+  - Trên cây & Mindmap: nhãn `"Khởi chi: Chi ông …"` trên người khởi chi và bộ lọc `"Chỉ xem chi …"` trên thanh công cụ (`MembersViews.tsx`).
 
-### Phase P9 — Mộ phần & Tìm kiếm sâu nhiều tiêu chí
-- Bổ sung `POST/DELETE /giapha/v1/persons/{id}/grave-photo`, `GravesPage.tsx` (`/gia-pha/mo-phan`), thẻ Mộ phần + nút `Chỉ đường` Google Maps (không iframe) trong `MemberDetailContent.tsx`, trường khu/hàng/số/GPS + nút `Lấy vị trí hiện tại` + ảnh mộ trong `MemberDeathFields.tsx`.
-- Tạo `src/utils/deepSearch.ts` + `deepSearch.test.ts`; tích hợp tìm không dấu (`full_name` + `other_names`), chọn nhiều đời, lọc theo nhánh (`getSubtreeMemberIds`), tình trạng, giới tính, huyết thống/dâu rể đồng bộ URL query params trong `MemberList.tsx`.
+---
 
-### Phase P10 — In phả đồ khổ lớn A4–A0 & Sách gia phả (Phả ký)
-- Nâng cấp `pdfTiles.ts` & `ExportButton.tsx`: hỗ trợ đủ 6 khổ `single | a4 | a3 | a2 | a1 | a0`, chọn hướng giấy `auto / landscape / portrait`, tem đầu trang + chú thích màu + tiến độ ghép trang.
-- Kiểm tra Puppeteer thật trên `/gia-pha/members?view=tree`:
-  - `EXPORT_MENU_ITEMS=["Lưu thành ảnh (PNG)","PDF một trang","PDF nhiều trang A4","PDF nhiều trang A3","Lưu PDF khổ A2 (dán tường)","Lưu PDF khổ A1 (dán tường)","Lưu PDF khổ A0 (khổ lớn nhà thờ)"]`
-  - `A0_A1_A2_A3_A4=true`, `PAGE_ERRORS=0`
-- Nâng cấp `LineageBookPage.tsx`, `LineageBookView.tsx`, `BookPerson.tsx`, `app.css`: chọn phạm vi `Cả dòng họ` / `Chọn một chi`, hiển thị giờ sinh/mất + mộ phần, thêm `Chỉ mục tên thành viên`, bố cục in A4 (`@page { size: A4; margin: 18mm; }`) tách rõ trang Bìa → Lời giới thiệu → Mục lục → từng Đời → Chỉ mục tên. Đã xuất `design/gp08/book-print-preview.pdf` (17 trang).
+### Phần D — Mừng thọ & nhắc tự động
+- **Hàm thuần & Service**:
+  - `src/utils/longevity.ts` + `longevity.test.ts` và `app/src/GiaPha/Services/LongevityService.php`: tuổi âm = `targetLunarYear - birthLunarYear + 1` (quy đổi qua `solarToLunar`/`LunarCalendar` khi đủ ngày tháng, ghi `(ước tính)` khi chỉ có năm), kèm Can Chi năm sinh, loại trừ người chưa xác nhận tuổi > 105.
+  - Cài đặt quản trị trong `AutoBackupAndSettingsPanel.tsx`: `longevity_milestones` (mặc định `70, 80, 90, 100`), `longevity_senior_age` (mặc định `70`), `life_status_check_from_generation` (mặc định `13`).
+- **Giao diện**:
+  - `LongevityPage.tsx` (`/gia-pha/mung-tho`): mục `"Năm nay — Bính Ngọ (2026)"`, `"Năm tới — Đinh Mùi (2027)"`, `"Các cụ cao niên"`, tôn trọng thiết lập `privacy_hide_living_for_guests`.
+  - Thẻ `"Năm tới có N cụ mừng thọ → Xem"` trên `DashboardHomePage.tsx`.
+  - Tab `"Mừng thọ"` trong `EventsList.tsx` cho người có ngày sinh âm lịch trong năm.
+- **Nhắc tự động (`ReminderService::sendLongevityReminders`)**:
+  - Bổ sung cột `wp_gp_subscribers.notify_longevity TINYINT(1) NOT NULL DEFAULT 1` (migrate qua `dbDelta`: người đăng ký cũ giữ nguyên cài đặt giỗ và mặc định bật `notify_longevity = 1`; form đăng ký `gp-reminder-signup` có checkbox bật sẵn để người đăng ký mới chủ động chọn).
+  - Chạy trong cron hằng ngày `giapha_cron_anniversary_reminders` (06:00 giờ VN): gửi 1 email tổng hợp vào ngày mùng 1 tháng Chạp âm lịch + nhắc trước 7 ngày trước ngày sinh âm lịch cho các cụ tròn mốc; chống gửi trùng qua option `giapha_longevity_sent_keys`; gửi cho người đăng ký bật `notify_longevity` (kèm link huỷ) + quản trị chung `giapha_manage`.
 
-### Phase P11 — Người lớn tuổi (Aa 100/115/130% + Tương phản cao), PWA offline & Trang Hướng dẫn
-- Nút `Aa` đồng bộ trên cả header site (`theme/header.php` + `gp-public-blocks.js`) và header SPA (`AppA11yAndOfflineBar.tsx`), áp trước khi paint qua inline script ở `<head>` (`theme/setup/assets.php` và `theme/giapha/app-shell.php`).
-- PWA: cập nhật `site.webmanifest` (`start_url: "/gia-pha/"`, shortcuts), nâng `sw.js` v1.2.0 (chỉ cache app-shell khi có header `X-GP-Offline-Cacheable: 1` dành riêng cho khách chưa đăng nhập), phục vụ `/gia-pha/sw.js` trực tiếp ở `AppRoute` (priority 1 trước `redirect_canonical`):
-  - `HTTP/1.1 200 OK`, `Content-Type: application/javascript; charset=utf-8`, `Cache-Control: no-cache, no-store, must-revalidate`, `Service-Worker-Allowed: /gia-pha/`
-- Trang Hướng dẫn (`huong-dan`, ID `126`): lưu bản cũ ra `design/gp08/huong-dan-cu.html`, sideload 6 ảnh chụp UI thật vào Media Library (IDs `159–164`, đã ghi `giapha_demo_manifest['attachments']`), cập nhật đầy đủ 7 mục + placeholder video YouTube ở cả `Demo/data/pages/huong-dan.html` và DB local.
+---
 
-### Phase P12 — Endpoint `/health`, thử tải 2.000 người & tổng kiểm
-- `GET /giapha/v1/health`: `P12_HEALTH_TEST=PASS` (trả `{ok: true, db: true, version, time}`, `Cache-Control: no-store`, 503 nếu DB lỗi).
-- Thử tải 2.000 người (`wp giapha demo seed-scale --so=2000` → đo → `wp giapha demo remove-scale --yes`):
-  - Seed: `Success: Đã sinh 2000 thành viên, 3086 quan hệ (11 đời) trong 239 ms.`
-  - REST `/giapha/v1/snapshot`: `persons=2046, relationships=3160, payloadBytes=2105979 (2.01 MB), coldMs=305ms, warmAvgMs=72ms` (ngưỡng < 800ms → ĐẠT).
-  - Puppeteer (trung bình 3 lần):
-    - Danh sách (`/gia-pha/members`): `runsMs=[830,813,825], avgMs=823ms, heapMB=13.9 MB, domNodes=1429`
-    - Cây gia phả (`?view=tree`): `runsMs=[993,801,1000], avgMs=931ms, heapMB=15.7 MB, domNodes=3963` (ngưỡng < 3.000ms → ĐẠT)
-    - Mindmap (`?view=mindmap`): `runsMs=[808,799,783], avgMs=796ms, heapMB=11.3 MB, domNodes=767`
-  - Gỡ scale: `Success: Đã gỡ 2000 thành viên và 3086 quan hệ thử tải.`
-  - Số dòng 8 bảng sau khi gỡ & dọn toàn bộ dữ liệu test (khớp 100% baseline P0):
-    - `wp_gp_persons: 46`, `wp_gp_person_private: 26`, `wp_gp_relationships: 74`, `wp_gp_events: 5`, `wp_gp_gallery: 4`, `wp_gp_gallery_persons: 15`, `wp_gp_submissions: 0`, `wp_gp_subscribers: 0`.
-- Kiểm tra công cụ & build:
-  - `php -l` toàn bộ file PHP trong `lacadev-client-child`: `PHP_LINT=PASS` (0 lỗi)
-  - `tsc --noEmit`: `TSC=PASS` (0 lỗi)
-  - `wp-scripts test-unit-js`: `Test Suites: 59 passed, 59 total`, `Tests: 921 passed, 921 total`
-  - `wp-scripts lint-js` & `stylelint`: `LINT_JS=PASS` (`0 errors`), `LINT_STYLES=PASS` (`0 errors`)
-  - Build đầy đủ: `BUILD_THEME=PASS`, `BUILD_BLOCKS=PASS`, `BUILD_GIAPHA=PASS`, `CRITICAL=PASS`, `POT_SYNC=PASS`
-- WP-Cron (`wp cron event list`):
-  - `giapha_cron_anniversary_reminders` (1 day)
-  - `giapha_cron_auto_backup` (1 day)
-  - `giapha_cron_prune_audit` (1 day)
-  - `giapha_cron_expire_submissions` (1 day)
-  - `giapha_cron_prune_pending_gallery` (1 day)
-- Kiểm tra Puppeteer E2E + tràn ngang 390px + ảnh chụp `.ai-workflow/design/gp08/`:
-  - `OVERFLOW_CHECK`: tất cả 8 trang ở 390px (`gallery`, `contribute`, `detail`, `deep-search`, `a11y-130-hc`, `offline`, `moderation`, `backups`) đều `scrollWidth=390 innerWidth=390 => OK`.
-  - `E2E_GUEST_SUBMIT=PASS`, `MODERATION_HAS_E2E=PASS`, `OFFLINE_BANNER=PASS`, `BOOK_PDF=PASS`, `CONSOLE_ERRORS=0`, `PAGE_ERRORS=0`, `CLEANED_E2E_SUBMISSIONS=1`.
-- Kiểm tra phạm vi: parent `lacadev-client/` không có thay đổi; `package.json` và `yarn.lock` không thay đổi; không có tiến trình nền/watcher chạy sót.
+### Phần F — Chọn nhanh "Nơi ở hiện tại" (ĐVHC cũ / mới) & Đồng bộ tự động
+- **Kiểm tra nguồn dữ liệu & giấy phép (đạt yêu cầu trước khi code):**
+  1. **Danh mục ĐVHC v1 (63 tỉnh, 3 cấp) & v2 (34 tỉnh, 2 cấp sau 1/7/2025):** kiểm tra trực tiếp OpenAPI tại `https://provinces.open-api.vn/api/v1/openapi.json` và `/api/v2/openapi.json` (không cần API key; dự án `hongquan/vn-open-api-provinces` / `vietnam-provinces`, mã nguồn GPL-3.0-or-later, dữ liệu gốc Cục Thống kê `danhmuchanhchinh.nso.gov.vn`, mã số chuẩn Tổng cục Thống kê).
+     - `GET /api/v1/?depth=3`: **63 tỉnh/thành, 696 quận/huyện, 10.051 xã/phường** (1,21 MB).
+     - `GET /api/v2/?depth=2`: **34 tỉnh/thành, 3.321 xã/phường/đặc khu** (613 KB).
+     - Endpoint chuyển đổi `/api/v2/w/{code}/to-legacies/` chỉ tra lẻ từng xã (không có bulk endpoint) → giữ bảng chuyển đổi đóng gói sẵn như kế hoạch.
+  2. **Bảng chuyển đổi cũ → mới 2025:** kiểm tra repo `tranngocminhhieu/vietnamadminunits` — giấy phép **MIT License** (`Copyright (c) 2025 Tran Ngoc Minh Hieu`), tệp `data/processed/convert_legacy_2025_with_location_and_default_ward.csv`.
+     - Đối chiếu trực tiếp với mã GSO từ `provinces.open-api.vn`: `missingV2 = 0` (100% mã xã mới khớp chuẩn GSO), ánh xạ **10.025 / 10.051** xã cũ hợp lệ, trong đó **470 xã bị tách** (`isDividedWard`) sang nhiều xã mới (vd `Phường Cống Vị` mã `7` → `Phường Giảng Võ` `25` & `Phường Ngọc Hà` `8`; `Xã Duy Trinh` mã `20617` → `Xã Duy Xuyên, Thành phố Đà Nẵng` mã `20623`).
+- **Dữ liệu đóng gói sẵn trong theme (`resources/data/dvhc/`, tổng 1,1 MB tách theo từng tỉnh):**
+  - `meta.json`, `LICENSE.txt`, `new/provinces.json`, `new/p/{code}.json`, `new/ward-to-province.json`, `old/provinces.json`, `old/p/{code}.json`, `old/ward-to-province.json`, `convert/old-to-new.json`, `convert/new-to-old.json`.
+- **Schema & Backend (`DB_VERSION = 1.3.1`, migrate `dbDelta` chạy 2 lần idempotent):**
+  - `Schema.php`: thêm `residence_street VARCHAR(255)`, `residence_old_ward_code VARCHAR(10)`, `residence_new_ward_code VARCHAR(10)` vào `wp_gp_person_private` (chỉ đọc/ghi khi có cap `giapha_manage` qua `PrivateDetailsRepository`, `PersonRepository`, `Validator`, và chặn trong `SubmissionService`).
+  - `DvhcSyncService.php`: đồng bộ hằng tháng qua WP-Cron `giapha_cron_dvhc_sync` (đăng ký trong `CronScheduler.php`, lịch `monthly` lúc `04:00` VN) + nút cập nhật tay; gọi `wp_remote_get` timeout 10s, kiểm tra nghiêm ngặt (34 tỉnh mới, 63 tỉnh cũ, lệch số xã ≤ 5%, không rỗng, kiểm hash tránh ghi trùng), ghi hoán đổi nguyên tử vào `wp-content/uploads/giapha-dvhc/`; lỗi giữ nguyên bản đang dùng và ghi log trạng thái vào option `giapha_dvhc_sync_status`. Thứ tự dùng: bản đồng bộ hợp lệ → bản gói sẵn; trình duyệt không gọi API ngoài.
+  - `DvhcController.php`: 6 endpoint `/giapha/v1/dvhc/{index,new/{code},old/{code},resolve,status,sync}`, toàn bộ khoá `giapha_manage`.
+- **Giao diện SPA:**
+  - `src/utils/dvhcHelpers.ts` + `dvhcHelpers.test.ts`: tìm tiếng Việt có dấu/không dấu (`"hoa vang"` → `"Huyện Hòa Vang"`), chuyển đổi xã cũ → 1 xã mới hoặc nhiều xã mới khi bị tách, ghép chuỗi `current_residence` kèm `(trước đây: …)`.
+  - `src/components/member/AddressPicker.tsx` gắn vào `MemberPrivateFields.tsx` & `MemberForm.tsx`: chọn nhanh cũ 3 cấp / mới 2 cấp, gõ tìm không dấu, vùng bấm ≥ 44px, trên điện thoại (< 640px) mở bảng trượt từ đáy, chọn xã cũ tự điền xã mới (xã bị tách hiện cảnh báo + nút chọn nơi đúng), chọn thẳng xã mới hiện `"Trước đây gồm: …"`, nút `"Nhập tay"` giữ nguyên dữ liệu nhập tay cũ.
+  - `AutoBackupAndSettingsPanel.tsx`: mục **"Danh mục địa chỉ hành chính (ĐVHC cũ / mới)"** hiện ngày cập nhật, `34 tỉnh · 3.321 xã · nguồn provinces.open-api.vn`, lỗi gần nhất (nếu có) và nút **"Cập nhật danh mục địa chỉ ngay"**.
 
-### Ghi nhận GP-06/07
-- `theme/header.php` trước đây chỉ kiểm tra `str_contains(..., 'gp-home-hero')` nên khi trang chủ dùng block GP-07 `lacadev/gp-hero` có thể phát sinh 2 thẻ `<h1>`; đã bổ sung kiểm tra `lacadev/gp-hero` trong `theme/header.php`.
+---
 
-### Lượt 1 — R1…R22
-- **Ghi chú `theme/header.php` (mtime `2026-12-26 07:39:30`):** Kiểm tra `stat` và `git diff theme/header.php`: tệp chỉ chứa 2 khối thay đổi của GP-08 P11 (kiểm tra `lacadev/gp-hero` tránh lặp `<h1>` và nút `Aa` trong `.header__right`) — người dùng đang mở `theme/header.php` trong editor và đã lưu lại lúc 07:39 mà không phát sinh thay đổi logic ngoài phạm vi GP-08.
-- **R1 — Sao lưu ngoài web root, hậu tố ngẫu nhiên 24 ký tự & cảnh báo lộ `giapha-private/`:**
-  - `AutoBackupService`: lưu vào `dirname(ABSPATH) . '/giapha-backups'` (ngoài `app/public/`), tên `gp-YYYYMMDD-HHMM-<random24>.zip`, hàm `migrateLegacyBackups()` đã chuyển bản cũ ra ngoài web root (`R1_MIGRATED=1`, `R1_OUTSIDE_WEB_ROOT=yes`, `OLD_BACKUP_HTTP_CODE=404`).
-  - `checkPrivateDirExposed(true)` tạo tệp mồi `gp-probe-<random>.txt` → `wp_remote_head` → xoá ngay: trên Local nginx chưa có rule chặn nên trả `private_dir_exposed=true` (hiển thị cảnh báo đỏ ở Trang Sao lưu, Trang Chờ duyệt và `GET /giapha/v1/health`, không lộ đường dẫn tuyệt đối).
-  - `doc/GIAPHA-PRODUCTION.md`: đưa rule nginx `location ^~ /wp-content/uploads/giapha-private/ { deny all; return 404; }` lên Mục 1 đầu tài liệu; không sửa config nginx của Local.
-  - Test PHP: `TEST_R1=PASS (exposed=true, outside=true, filename=gp-20261226-2028-HisuuperP6jqWZGLVJMARm91.zip)`
-- **R2 — API công khai không lộ thông tin người gửi / đường dẫn ổ đĩa:**
-  - `GalleryRepository::formatForApi()` và `GalleryAlbumRepository::formatAlbumForApi()` chỉ trả `submitter_name`, `submitter_contact`, `storage_path`, `submission_id`, `created_by` khi `Capabilities::can(CAP_MANAGE)`; `PersonRepository::formatForApi()` không trả `avatar_path`/`grave_photo_path`.
-  - Test PHP (user 0 gọi `GET /giapha/v1/gallery` & `/snapshot`): `TEST_R2=PASS (albums=4, leaked=[])`
-- **R3 & R20 & R17 — Đóng góp multipart có ảnh chân dung, `submitter_contact` tuỳ chọn, transaction nguyên tử:**
-  - `SubmissionsController::submit()` kiểm tra `if ($body instanceof WP_Error || $body === [])`, đọc `get_body_params()`, xử lý `WP_Error` ở `approve`/`reject` và `RemindersController::subscribe()`.
-  - `SubmissionService::validateSubmitterMeta()` cho phép `submitter_contact` rỗng → lưu `NULL`; `ModerationPage.tsx` hiển thị `"Không để lại liên hệ"`; form đóng góp thành viên + form tải ảnh (block & SPA) bỏ `required`, ghi rõ `(tuỳ chọn)` và gợi ý nhỏ.
-  - `SubmissionService::approve()` chỉ di chuyển ảnh chân dung từ `pending/` sang `avatars/` SAU khi `Transaction::run()` commit thành công; `GalleryController::submitPublic()` tạo album + ảnh + `SubmissionService::createPhotoSubmission()` với đủ `gallery_ids` bên trong 1 transaction.
-  - Test PHP: `TEST_R3_R20_R17=PASS (http=201, contact_null=yes, pending_exists=yes, moved_to_avatars=yes, err=none)`
-- **R4 — Chặn Service Worker cache dữ liệu quản trị:**
-  - `BaseController::maybeMarkOfflineCacheable()` chỉ gắn `X-GP-Offline-Cacheable: 1` khi `!is_user_logged_in() && PublicAccess::isEnabled()` (áp cho `snapshot`, `bootstrap`, `persons/{id}`, `events`, `gallery`, `gallery/albums/{id}`).
-  - `resources/scripts/sw.js` nâng `CACHE_VERSION = 'lacadev-giapha-v1.2.1'`, sửa `STATIC_ASSETS` trỏ đúng `/wp-content/themes/lacadev-client-child/dist/giapha/app.{css,js}`, `networkFirstApi()` chỉ `cache.put()` khi có header `X-GP-Offline-Cacheable: 1`; `LogoutButton.tsx` và `UserProvider.tsx` gửi `CLEAR_CACHE` khi đăng xuất / đổi user; `src/index.tsx` đăng ký SW kể cả khi `document.readyState === 'complete'`.
-  - Test Puppeteer (Chrome với `--unsafely-treat-insecure-origin-as-secure=http://giaphahagia.local`):
-    - `R4_GUEST_SW={"regCount":1,"active":"activated","swControlled":true,"cacheKeys":["lacadev-cache-lacadev-giapha-v1.2.1","lacadev-gp-api-lacadev-giapha-v1.2.1"],"guestSnapshotHeader":"1","restCached":["http://giaphahagia.local/wp-json/giapha/v1/bootstrap","http://giaphahagia.local/wp-json/giapha/v1/snapshot"]}`
-    - `R4_ADMIN_SW={"isLoggedInCfg":true,"hasNonce":true,"active":"activated","swControlled":true,"adminSnapshotHeader":null,"adminBootstrapHeader":null,"restCachedCount":0,"restCached":[],"appShellCached":[]}`
-    - `R4_ERRORS={"consoleErrors":[],"pageErrors":[]}`
-- **R5 & R15 — Ép xoá EXIF/GPS cho mọi ảnh nhỏ + chặn GIF > 50 khung:**
-  - `MediaStorage::forceStripMetadataAndFlatten()` gọi `stripImage()` (và lấy khung đầu GIF) khi dùng Imagick, fallback ép `resize($w, $h, false)` khi ảnh không cần thu nhỏ; thêm `countGifFrames($tmpPath, 51)` chặn GIF > 50 khung.
-  - Môi trường Local dùng GD (`imagick=no`). Test PHP với JPEG 120×90 có EXIF/GPS thật và GIF 55 khung:
-    - `TEST_R5_R15=PASS (imagick=no, had_exif_before=yes, exif_stripped=yes, gif55_rejected=yes)`
-- **R6, R13, R16 — Riêng tư nhắc giỗ, băm SHA-256 token, cooldown 10 phút, không reset email đã xác nhận, `Cache-Control: private` cho ICS:**
-  - `RemindersController`: `/reminders/subscribe` đổi sang `requireView`; `calendarIcs()` & `serveRawIcs()` trả `Cache-Control: private, max-age=3600` khi `PublicAccess` tắt.
-  - `ReminderService`: lưu `hash('sha256', $rawToken)`, cooldown transient 10 phút/email, đăng ký lại email đã xác nhận chỉ cập nhật `days_before` (giữ `confirmed_at` & `token`), link huỷ dùng HMAC `id`+`sig`, cron bỏ qua người nhận không có quyền xem khi `PublicAccess` tắt.
-  - Test PHP: `TEST_R6_R13_R16=PASS (r6_http=401, r16_cc=private, max-age=3600, sha256=yes, cooldown=yes, no_reset=yes)`
-- **R7 — `PrivacyFilter` kiểm quyền `giapha_view`:**
-  - Đổi `is_user_logged_in()` thành `Capabilities::can(Capabilities::CAP_VIEW)` (tài khoản subscriber / chờ duyệt / bị khoá vẫn bị ẩn như khách; ETag snapshot bám theo `shouldMaskLiving()`).
-  - Test PHP: `TEST_R7=PASS (subscriber_masked=yes, admin_masked=no)`
-- **R8 — `yarn lint` thoát 0:**
-  - Sửa format prettier + `@wordpress/no-global-active-element` + stylelint `order/order`; xác nhận trực tiếp `yarn lint`:
-    - `[lint:scripts] ✖ 187 problems (0 errors, 187 warnings)`
-    - `[lint:styles ]` 0 lỗi
-    - `YARN_LINT_EXIT=0`
-- **R9 — Bỏ lặp `"Số Số 01"` ở vị trí mộ:**
-  - `MemberDetailContent.tsx` tách riêng 3 dòng nhãn `Khu mộ` / `Hàng mộ` / `Số mộ`; `BookPerson.tsx` dùng regex Unicode `/^(khu|hàng|số)(\s|$)/iu` + `sprintf(__('Khu %s', 'laca'), ...)`.
-  - Test Puppeteer & ảnh chụp mới `detail-time-grave-1440.png`: `R9_DETAIL={"hasDoubleSo":false,"hasKhuMo":true,"hasHangMo":true,"hasSoMo":true,"hasCanChi":true}`
-- **R11 — `DemoSeeder` gỡ 6 ảnh Hướng dẫn (`attachments`) và `gallery_albums` theo manifest (chỉ chạy `--dry-run`):**
-  - Cập nhật `DemoSeeder::remove()`, `planDryRun()`, `collectLiveCounts()`, `collectDatabaseTotals()`.
-  - Output thật `wp giapha demo remove --dry-run`:
-    - `persons: 44, relationships: 73, private: 26, events: 5, gallery_albums: 4, gallery: 16, attachments: 6, pages: 9, posts: 5, menus: 2, categories: 3`
-  - Output thật `wp giapha demo remove --chi-gia-pha --dry-run`:
-    - Dự kiến gỡ `gallery_albums: 4, gallery: 16`, giữ lại `attachments: 6, pages: 9, posts: 5, menus: 2, categories: 3`.
-- **R12 — Băm IPv6 `/64` & giới hạn tần suất nguyên tử:**
-  - `GuestGuard::normalizeIpForHash()` mặt nạ IPv6 theo `/64`; bộ đếm dùng `wp_cache_add/incr` (khi có object cache) hoặc SQL nguyên tử `INSERT INTO wp_options ... ON DUPLICATE KEY UPDATE`.
-  - Test PHP: `TEST_R12=PASS (v6_same_64=yes, v6_diff_64=yes)`
-- **R14 — Chặn quan hệ mâu thuẫn trong 1 đóng góp:**
-  - `SubmissionService::validateNewPersonRelations()` từ chối cùng `related_person_id` với 2 loại quan hệ khác nhau.
-  - Test PHP: `TEST_R14=PASS (code=giapha_invalid:Quan hệ mâu thuẫn: không thể gắn hai quan hệ khác nhau với cùng một thành viên.)`
-- **R18 — `SettingsRepository` sanitize boolean:**
-  - Dùng `rest_sanitize_boolean()`. Test PHP: `TEST_R18=PASS (saved_val=false)`
-- **R19 — i18n gettext + đồng bộ `.pot`:**
-  - Bọc `ReminderService.php` (kèm `/* translators: ... */`), `AuditLog.php` (`__('[đã cập nhật]', 'laca')`), bỏ chuỗi cứng `'Năm'`/`'Khác'` trong `gp-public-blocks.js`; chạy `sync-i18n.mjs` (`POT_NET=PASS`).
-- **R21 — Thư viện ảnh theo album (DB 1.2.0, API, Block `gp-gallery`, SPA & Chờ duyệt):**
-  - Nâng `Schema::DB_VERSION = '1.2.0'`, tạo `wp_gp_gallery_albums`, thêm `album_id` + `sort_order` cho `wp_gp_gallery`, chuyển dữ liệu idempotent:
-    - Chạy `Schema::install()` 2 lần liên tiếp: `BEFORE_INSTALL2_ALBUMS=4 PHOTOS=4` → `AFTER1_ALBUMS=4 UNLINKED=0` → `AFTER2_DB_VER=1.2.0 ALBUMS=4 PHOTOS=4 UNLINKED=0`.
-  - Bổ sung dữ liệu mẫu bằng GD ghi vào manifest: `Trao học bổng khuyến học họ Hà` (11 ảnh, hiện `+7`), `Họp họ đầu xuân` (3 ảnh), `Nhà thờ họ sau tu bổ` (1 ảnh), `Lễ giỗ tổ 2025` (1 ảnh).
-  - Test PHP đầy đủ vòng đời album: `TEST_R21=PASS (http=201, sub3=yes, hidden=yes, drop_deleted=yes, approved_cnt=2, pruned=1, exp_gone=yes)`
-  - Test Puppeteer ở 1440/390px (`/thu-vien-anh/` & `/gia-pha/gallery`) + ảnh chụp `gallery-album-1440.png`, `gallery-album-grid-1440.png`, `gallery-album-slide-1440.png`, `gallery-album-390.png`:
-    - `R21_GALLERY={"gal1440":{"cardCount":4,"moreText":"+7","scrollWidth":1440,"innerWidth":1440,"firstAlbumId":"06733e1d-d9b8-4027-9a49-c02d01075580"},"gridState":{"role":"dialog","gridVisible":true,"tiles":11,"url":"?album=06733e1d-d9b8-4027-9a49-c02d01075580"},"slide5":{"counter":"5 / 11","url":"?album=06733e1d-d9b8-4027-9a49-c02d01075580&anh=5"},"afterRight":"6 / 11","afterLeft":"5 / 11","afterEscHidden":true,"deepLinkCounter":"5 / 11","gal390":{"scrollWidth":390,"innerWidth":390},"spaHasPlus7":true}`
-- **R22 (gộp R10) — Menu đầu trang 1 hàng, không rớt dòng:**
-  - Sửa `resources/styles/theme/layout/_header.scss`: container header `max-width: rem(1380)`, mục menu `white-space: nowrap`, `gap: rem(24)` (`rem(18)` dưới `$xl`), `resFont(rem(14), rem(15))`, gạch chân `::after` khớp chiều rộng chữ, cụm phải `flex-shrink: 0`, chuyển sang hamburger + panel sẵn có từ `$lg` (1200px) giữ nguyên nút `Vào gia phả` và đủ 7 mục menu.
-  - Đo Puppeteer 6 bề rộng + chụp `header-1920.png`, `header-1757.png`, `header-1440.png`, `header-1280.png`, `header-1024.png`, `header-390.png`:
-    - `1920px`: `headerHeight=73`, 7/7 mục `height=39, lines=1`, `overlap=false`, `scrollWidth=1920`
-    - `1757px`: `headerHeight=73`, 7/7 mục `height=39, lines=1`, `overlap=false`, `scrollWidth=1757`
-    - `1440px`: `headerHeight=73`, 7/7 mục `height=39, lines=1`, `overlap=false`, `scrollWidth=1440`
-    - `1280px`: `headerHeight=73`, 7/7 mục `height=39, lines=1`, `overlap=false`, `scrollWidth=1280`
-    - `1024px`: `headerHeight=65`, `navVisible=false, hamVisible=true, ctaVisible=true`, `scrollWidth=1024`
-    - `390px`: `headerHeight=61`, `navVisible=false, hamVisible=true, ctaVisible=true`, `scrollWidth=390`
-- **Tổng kiểm sau toàn bộ chỉnh sửa Lượt 1:**
-  - `php -l` toàn bộ child theme: `PHP_LINT_EXIT=0 (checked 134 files)`
-  - `tsc --noEmit`: `TSC_EXIT=0`
-  - `wp-scripts test-unit-js`: `Test Suites: 59 passed, 59 total`, `Tests: 921 passed, 921 total`
-  - `yarn lint`: `YARN_LINT_EXIT=0` (`0 errors` cả JS và SCSS)
-  - Build đầy đủ: `BUILD_THEME=PASS`, `BUILD_BLOCKS=PASS`, `BUILD_GIAPHA=PASS`, `CRITICAL_NET=PASS`, `POT_NET=PASS`
-  - Dữ liệu DB sau khi dọn toàn bộ dữ liệu test (`DB_VERSION=1.2.0`):
-    - `gp_persons: 46`, `gp_person_private: 26`, `gp_relationships: 74`, `gp_events: 5`, `gp_gallery_albums: 4`, `gp_gallery: 16`, `gp_gallery_persons: 15`, `gp_submissions: 0`, `gp_subscribers: 0`
-  - Phạm vi: `lacadev-client/` (parent), `package.json`, `yarn.lock` hoàn toàn không thay đổi; không có watcher/server chạy nền.
+### Phần E — Kết quả kiểm tra thật (nguyên văn)
+
+#### 1. Static checks, Unit tests & Build (sau khi bổ sung Phần F)
+- `php -l` (toàn bộ `app/`, `theme/`, `block-gutenberg/`):
+  ```text
+  PHP_LINT_OK (exit 0)
+  ```
+- Schema `1.3.1` idempotent migration (chạy `Schema::install()` 2 lần):
+  ```text
+  DB_VER=1.3.1
+  PRIVATE_COLS=person_id,phone_number,occupation,current_residence,created_at,updated_at,residence_street,residence_old_ward_code,residence_new_ward_code
+  ```
+- `tsc -p resources/scripts/giapha/tsconfig.json --noEmit`:
+  ```text
+  TSC_OK (exit 0)
+  ```
+- `wp-scripts test-unit-js --config resources/scripts/giapha/jest.config.js` (bao gồm `dvhcHelpers.test.ts`, `memberFormInit.test.ts`, `completeness.test.ts`, `longevity.test.ts`, `branchHelpers.test.ts`, `sourceFormat.test.ts`, `UserProvider.test.ts` + toàn bộ 59 suite sẵn có):
+  ```text
+  Test Suites: 66 passed, 66 total
+  Tests:       959 passed, 959 total
+  Snapshots:   0 total
+  JEST_OK (exit 0)
+  ```
+- `wp-scripts lint-js 'resources/scripts' 'block-gutenberg'` & `stylelint 'resources/styles/**/*.{css,scss}'`:
+  ```text
+  ESLINT_OK (0 errors, exit 0)
+  STYLELINT_OK (0 errors, exit 0)
+  ```
+- Full build (`i18n:giapha`, `build:theme`, `build:blocks`, `build:giapha`, `critical`):
+  ```text
+  [1/2] generate-messages.mjs -> keys: 1324, giaphaPotEntries: 1948
+  [2/2] Updating theme/languages/laca.pot
+  BUILD_THEME_OK / BUILD_BLOCKS_OK / BUILD_GIAPHA_OK (app.css 338 KiB, app.js 510 KiB, app.asset.php 93 bytes)
+  ✅ critical-home.css (37.0 KB), critical-page.css (29.0 KB), critical-single.css (27.4 KB)
+  FULL_BUILD_ALL_OK (exit 0)
+  ```
+
+#### 2. Kiểm tra PHP / REST / BranchService / Longevity Cron (51/51 PASS)
+```text
+BASELINE={"persons":84,"relationships":131,"documents":0,"document_pages":0,"person_sources":0,"submissions":1,"branches":1}
+PASS: BranchService: ancestor outside branch has no branch
+PASS: BranchService: parent founder in b_parent
+PASS: BranchService: founder spouse in b_parent
+PASS: BranchService: nested founder wins b_child
+PASS: BranchService: nested spouse in b_child
+PASS: BranchService: nested grandchild in b_child
+PASS: BranchService: parent branch membersOf includes child branch
+PASS: Real seeded branch "Chi ông Hà Văn Hanh" exists
+PASS: Found real person Hà Văn Tăng
+PASS: Real Hà Văn Hanh is in Chi ông Hà Văn Hanh
+PASS: Real Hà Văn Tăng (đời 11) is outside Chi ông Hà Văn Hanh
+PASS: POST /documents (public) -> 201
+PASS: POST /documents (members) -> 201
+PASS: POST /documents/{id}/pages rejects PDF -> 400
+PASS: POST /documents/{id}/pages (3 PNGs) -> 201
+PASS: Uploaded 3 pages
+PASS: Page 2 has label "42"
+PASS: Uploaded page file exists on disk
+PASS: POST /pages/{pageId}/persons -> 201
+PASS: GET /persons/{id}/sources returns attached source
+PASS: Guest sees public doc in GET /documents
+PASS: Guest does NOT see members doc in GET /documents
+PASS: Guest GET /documents/{public} -> 200
+PASS: Guest GET /documents/{members} -> 403
+PASS: DELETE /documents/{public} -> 200
+PASS: DELETE /documents/{members} -> 200
+PASS: Deleting document deleted page image from disk
+PASS: Deleting document cascaded delete of person_sources
+PASS: Created temp branch manager user
+PASS: Assigned temp user as manager of Chi ông Hà Văn Hanh
+PASS: Created IN-branch edit submission via SubmissionService
+PASS: Created OUT-of-branch edit submission via SubmissionService
+PASS: Branch manager PATCH person IN branch -> 200
+PASS: Branch manager quick-add child IN branch -> 201
+PASS: Branch manager PATCH Hà Văn Tăng (outside branch) -> 403
+PASS: Branch manager PATCH person in other branch -> 403
+PASS: Branch manager quick-add parent above founder Hà Văn Hanh -> 403
+PASS: Branch manager DELETE founder Hà Văn Hanh -> 403
+PASS: Branch manager GET person has NO private fields (phone_number/occupation)
+PASS: Branch manager GET /submissions -> 200
+PASS: Branch manager sees IN-branch pending submission
+PASS: Branch manager does NOT see OUT-of-branch pending submission
+PASS: Branch manager approves IN-branch submission -> 200
+PASS: Branch manager approving OUT-of-branch submission -> 403
+PASS: Longevity digest run 1 on lunar 2026-12-01 (2027-01-08) sent=2, digest_count=1
+PASS: Longevity digest email mentions GP11 Test Cụ Thọ 80 (80 tuổi âm)
+PASS: Longevity digest email includes unsubscribe link
+PASS: Longevity digest run 2 on same date skips duplicate (0 emails sent)
+PASS: Longevity 7-day birthday reminder on 2027-05-10 sent=2, birthday_count=1
+PASS: Longevity 7-day birthday run 2 skips duplicate
+AFTER={"persons":84,"relationships":131,"documents":0,"document_pages":0,"person_sources":0,"submissions":1,"branches":1}
+PASS: DB counts returned to exact baseline after cleanup
+ALL_GP11_PHP_TESTS_PASSED
+```
+
+#### 2b. Kiểm tra PHP / REST / `DvhcSyncService` / Bảo mật phần F (27/27 PASS)
+```text
+BASELINE={"persons":84,"relationships":131,"documents":0,"branches":1}
+PASS: WP-Cron giapha_cron_dvhc_sync is scheduled (monthly)
+PASS: Initial active_source is bundled
+PASS: Bundled catalog has 34 new provinces and 3321 new wards
+PASS: Bundled catalog has 63 old provinces and 10051 old wards
+PASS: Mocked sync run 1 succeeded and wrote new synced catalog
+PASS: After sync, active_source switches to synced
+PASS: Resolving stored GSO code 20623 returns newly synced ward name
+PASS: Resolving old ward 20617 (Xã Duy Trinh) maps to 1 new ward
+PASS: Resolving split old ward 7 (Phường Cống Vị) returns 2 target new wards
+PASS: Sync run 2 with identical data returns unchanged=true
+PASS: API timeout returns WP_Error
+PASS: After timeout: keeps synced catalog and records last_error
+PASS: After timeout: active synced data remains intact
+PASS: Wrong province count (10 instead of 34) is rejected
+PASS: >5% ward count drift is rejected
+PASS: After rejected syncs: valid synced catalog remains untouched
+PASS: Cleanup restored clean bundled catalog
+PASS: Admin POST /persons with structured residence fields -> 201
+PASS: Admin GET /persons/{id} returns residence_street + old/new ward codes
+PASS: Guest GET /persons/{id} leaks NO residence columns
+PASS: Guest GET /snapshot leaks NO residence columns
+PASS: Guest GET /dvhc/index -> 401
+PASS: Guest POST /dvhc/sync -> 401
+PASS: Non-admin member GET /persons/{id} leaks NO residence columns
+PASS: Non-admin member GET /dvhc/index -> 403
+PASS: Non-admin member POST /dvhc/sync -> 403
+AFTER={"persons":84,"relationships":131,"documents":0,"branches":1}
+PASS: DB counts returned to exact baseline after Part F PHP tests
+ALL_PART_F_PHP_TESTS_PASSED
+```
+
+#### 3. Kiểm tra E2E Puppeteer (1440px + 390px + Guest Incognito)
+```text
+FIXTURE_READY
+PASS: Logged in as temp E2E admin
+PASS: Dashboard home displays completeness + longevity highlight cards
+PASS: Documents list shows test document
+PASS: Documents list shows 3 trang
+PASS: Member detail shows formatted source line with trang 42
+PASS: Clicking source opened viewer directly on page 42 (url=http://giaphahagia.local/gia-pha/tu-lieu/84c8d839-caca-4c63-a2bd-7f66a2f5af3e?trang=42, val=42)
+PASS: Document viewer lists both attached persons on page 42
+PASS: ArrowRight navigated to page 43 and updated URL (http://giaphahagia.local/gia-pha/tu-lieu/84c8d839-caca-4c63-a2bd-7f66a2f5af3e?trang=43)
+PASS: ArrowLeft returned to page 42 and updated URL (http://giaphahagia.local/gia-pha/tu-lieu/84c8d839-caca-4c63-a2bd-7f66a2f5af3e?trang=42)
+PASS: Completeness page shows progress header
+PASS: Completeness page shows Chi ông Hà Văn Hanh
+PASS: Completeness page has missing_second_parent rows with inline mother picker (con ông Hợi)
+PASS: Inline mother fix succeeded (inline-save-mother-aa000000-0000-4000-8000-000000000051) and displayed Undo toast
+PASS: Undo toast positioned bottom-left on desktop (left=24)
+PASS: Clicking Hoàn tác restored missing_second_parent row cleanly
+PASS: Longevity page lists GP11 Cụ Thọ 80 (Test) under Năm nay — Bính Ngọ (2026) as 80 tuổi âm
+PASS: Longevity page lists GP11 Cụ Thọ 80 (Test) under Các cụ cao niên
+PASS: Branches page lists Chi ông Hà Văn Hanh
+PASS: Tree view displays branch filter selector and Khởi chi badge on Hà Văn Hanh
+PASS: Mobile 390px has no horizontal overflow
+PASS: Guest "Tôi biết, đề xuất bổ sung" opened prefilled form (http://giaphahagia.local/gia-pha/dong-gop?edit=aa000000-0000-4000-8000-000000000051&field=missing_second_parent)
+PASS: Zero console/page errors (console=0, page=0)
+ALL_GP11_E2E_PASSED
+TEARDOWN_OK {"persons":84,"relationships":131,"documents":0,"document_pages":0,"person_sources":0,"submissions":1,"branches":1}
+```
+
+#### 3b. Kiểm tra E2E Puppeteer Phần F — Bộ chọn địa chỉ cũ/mới & Cài đặt ĐVHC (1440px + 390px)
+```text
+PARTF_FIXTURE_READY
+PASS: Old ward Duy Trinh auto-filled new address: Xã Duy Xuyên, Thành phố Đà Nẵng
+PASS: Composed residence preview matches spec
+PASS: Saved member with structured old/new residence
+PASS: Reopening edit form restored street, old ward, and new ward accurately
+PASS: Accent-insensitive "hoa vang" matched "Huyện Hòa Vang"
+PASS: Split commune Phường Cống Vị displays both target wards (Giảng Võ, Ngọc Hà)
+PASS: Picking split option filled new ward: Phường Ngọc Hà
+PASS: Mobile 390px AddressPicker has no horizontal overflow
+PASS: Settings page shows DVHC status: Danh mục địa chỉ cập nhật lần cuối: 27/12/2026 · 34 tỉnh · 3.321 xã · nguồn provinces.open-api.vn
+PASS: Zero console/page errors (console=0, page=0)
+ALL_PART_F_E2E_PASSED
+PARTF_TEARDOWN_OK persons=84 rels=131 docs=0 branches=1
+```
+
+#### 4. Ảnh chụp giao diện đã kiểm tra trực quan (`.ai-workflow/design/gp11/`)
+- `dashboard-1440.png`
+- `documents-1440.png`, `document-viewer-1440.png`, `document-viewer-390.png`, `member-sources-1440.png`
+- `completeness-1440.png`, `completeness-390.png`, `contribute-prefill-1440.png`
+- `branches-1440.png`, `branches-390.png`, `tree-branch-1440.png`
+- `longevity-1440.png`, `longevity-390.png`
+- `address-picker-1440.png`, `address-picker-390.png`
+
+#### 5. Cập nhật tài liệu vận hành
+- Đã cập nhật `app/public/wp-content/themes/lacadev-client-child/doc/GIAPHA-PRODUCTION.md`: bổ sung các bảng & thư mục mới vào mục sao lưu, thêm lịch cron thứ 6 (`giapha_cron_dvhc_sync`), và thêm mục 7 (Tư liệu gốc & ghi nguồn), mục 8 (Chi họ & phân công trưởng chi), mục 9 (Mừng thọ & cron nhắc mừng thọ tự động), mục 10 (Danh mục ĐVHC cũ/mới, giấy phép, đồng bộ hằng tháng & cập nhật tay).
+
+---
+
+### Lượt 1 — R1…R4
+
+#### R1 — Thanh chọn kiểu xem + nút chức năng cố định khi cuộn & nút "Thêm thành viên"
+- **Thanh cố định hợp nhất (`MembersViews.tsx`, `ViewToggle.tsx`, `BaseToolbar.tsx`, `MemberListToolbar.tsx`, `RootSelector.tsx`, `PersonSelector.tsx`, `PersonSelectorParts.tsx`, `TreeSearchBox.tsx`, `QuickEditToggle.tsx`, `TreeKinshipBar.tsx`, `MembersPage.tsx`, `ExportButton.tsx`):**
+  - Dính ngay dưới `DashboardHeader` (`sticky top-14 sm:top-16 z-25 border-b border-line bg-raised print:hidden`), dưới header (`z-30`) và popup/menu/toast (`z-50`/`z-55`/`z-60`), nền đặc + viền dưới mảnh, không bóng nặng. Đổi `<main>` sang `overflow-x-clip` để cuộn cửa sổ giữ `position: sticky` hoạt động trên cả 3 chế độ (Danh sách, Sơ đồ cây, Mindmap) mà không ảnh hưởng kéo/zoom.
+  - Desktop (`>= md`, 1 hàng gọn `height=61px`): `[Danh sách | Sơ đồ cây | Mindmap]` · `Gốc hiển thị` · `Chi` · ô `"Tìm trên sơ đồ"` · **`"Thêm thành viên"`** (hoặc `"Đề xuất thêm thành viên"` với khách/người không có quyền sửa → `/gia-pha/dong-gop`) · `"Chỉnh sửa/Đóng góp nhanh"` · nút **`"Công cụ"`** (popover gom Thu nhỏ/%/Phóng to/Về giữa, Xuất file, Xưng hô, Hiển thị & Bộ lọc).
+  - Điện thoại (`< md`, 1 hàng gọn `height=65px <= 112px`): `[Danh sách | Cây | Mindmap]` (icon + chữ ngắn) + `"Thêm"` / `"Đề xuất"` + `"Công cụ"` (mở bảng trượt chứa tìm trên sơ đồ, gốc hiển thị, lọc chi, chỉnh sửa nhanh, zoom/mở rộng, xuất file, xưng hô, bộ lọc).
+- **Hộp chọn bước đầu `QuickAddMemberLauncher.tsx`:**
+  - Người có quyền sửa (toàn cục hoặc trưởng chi) bấm `"Thêm thành viên"` → mở hộp **"Thêm người này là … của …"** (Con / Vợ chồng / Cha mẹ / Anh chị em + `PersonSelector`), nối trực tiếp vào `QuickAddModal` của GP-10 (có Hoàn tác & focus). Trưởng chi ưu tiên người trong chi; chọn ngoài chi hoặc thêm cha/mẹ cho người khởi chi tự chuyển thành đề xuất (`/gia-pha/dong-gop?related=<id>&kind=<kind>`). Có nút **"Chưa rõ quan hệ — mở form đầy đủ"** → `/gia-pha/members/new` (hoặc `/gia-pha/dong-gop` nếu chỉ là trưởng chi).
+
+#### R2 — Bộ chọn địa chỉ: đồng bộ tỉnh mới khi đổi xã cũ / tỉnh cũ / huyện cũ
+- **`dvhcHelpers.ts` & `dvhcHelpers.test.ts`**: `resolveOldWardTargets()` trả thêm `commonProvinceCode` (mã tỉnh mới chung nếu mọi xã ứng viên cùng 1 tỉnh như Hà Nội `'1'`, hoặc `''` nếu tách sang nhiều tỉnh khác nhau / không có ứng viên).
+- **`AddressPicker.tsx`**:
+  - Đổi tỉnh cũ hoặc huyện cũ → xoá xã cũ, kết quả chuyển đổi, tỉnh mới và xã mới đang chọn.
+  - Đổi xã cũ → xoá xã mới đang chọn; xã cũ 1→1 tự điền tỉnh mới + xã mới; xã cũ bị tách (vd `Phường Cống Vị, Quận Ba Đình, Hà Nội`) đồng bộ `Tỉnh / Thành mới` sang `Thành phố Hà Nội` (không còn giữ tỉnh cũ `Đà Nẵng`) và để trống `Xã / Phường mới` chờ chọn đúng phường.
+
+#### R3 — "Thông tin còn thiếu" & form đóng góp: danh sách chọn mẹ mặc định để trống
+- **`CompletenessPage.tsx`**: ô chọn mẹ mặc định `""` (`"— Chọn bà —"` / `"— Chọn ông —"` / `"— Chọn cha / mẹ —"`), nút `"Chọn mẹ này"` bị khoá (`disabled`) cho tới khi người dùng chọn rõ 1 bà, có guard chặn lưu nếu trống.
+- **`ContributeMemberPage.tsx`**: danh sách vợ của cha mặc định `""` (`"— Chọn bà —"`).
+
+#### R4 — Gắn album với một hoặc nhiều người, hiện trong popup xem nhanh
+- **Schema `DB_VERSION = 1.3.2` (`Schema.php`):** tạo bảng `wp_gp_gallery_album_persons (album_id, person_id, PRIMARY KEY (album_id, person_id), KEY person_id)` qua `dbDelta` idempotent.
+- **Backend (`GalleryAlbumRepository.php`, `GalleryController.php`, `GalleryModerationService.php`, `MemberService.php`, `SnapshotController.php`):**
+  - `POST/PATCH /giapha/v1/gallery/albums` nhận `person_ids` (kiểm tồn tại trong `gp_persons`, tối đa 50, cap `giapha_manage`), ghi `AuditLog`, `DataVersion::bump()`.
+  - Xoá album hoặc xoá người (`MemberService::deletePerson`) tự xoá sạch liên kết trong `gp_gallery_album_persons`.
+  - `POST /giapha/v1/gallery/submit` lưu `person_ids` khách chọn cùng album chờ duyệt; `approve_album` nhận và áp `edits.person_ids`.
+  - `GET /giapha/v1/gallery?member=<id>` lọc theo cả `gp_gallery_album_persons` lẫn tag ảnh cũ.
+  - `GET /giapha/v1/snapshot` trả map `person_albums: { [person_id]: { count, albums: [tối đa 3 album approved mới nhất] } }` bằng 2 truy vấn, 0 N+1; album chờ duyệt không bao giờ lộ ra khách.
+- **Giao diện quản trị & đóng góp:**
+  - wp-admin "Thư viện ảnh" (`PersonMultiPicker.js`, `AlbumsManager.js`, `AlbumEditModal.js`, `PendingModerator.js`, `gallery.scss`): thêm bộ chọn nhiều **"Người liên quan"** (tìm có/không dấu, hiện đời + dòng dõi phân biệt trùng tên) trong tạo album, sửa album và duyệt album chờ.
+  - SPA (`AlbumPersonsPicker.tsx`, `GalleryAlbumGridAndViewer.tsx`, `UploadTagField.tsx`, `ModerationPage.tsx`): gắn/sửa người liên quan trực tiếp trên album và ở trang Chờ duyệt; trình xem album hiện dòng **"Người liên quan:"** bấm mở chi tiết người.
+  - Block công khai `/thu-vien-anh/` (`gp-gallery/render.php`, `gp-public-blocks.js`, `gp-gallery/style.scss`): thêm bộ lọc **"Theo người"** (`?member=<id>`), dòng **"Người liên quan:"** bấm mở `/gia-pha/members/<id>` trong trình xem album, và ô tuỳ chọn **"Album này liên quan đến ai?"** trong modal gửi ảnh công khai.
+- **Hiển thị trên gia phả:**
+  - **`PersonQuickCard.tsx` + `quickCardAlbums.ts` + `quickCardAlbums.test.ts`**: mục **"Album ảnh"** tối đa 3 ảnh bìa nhỏ kích thước cố định `72×72px` (`loading="lazy"`, `alt` = tên album, không giật bố cục khi ảnh tải) kèm tên + năm và `"+N album"` nếu > 3; bấm mở `/thu-vien-anh/?album=<id>`. Không có album thì ẩn hẳn mục này.
+  - **`MemberDetailContent.tsx`**: mục **"Album liên quan"** dùng lại lưới thẻ album có `+N` của thư viện (`GalleryAlbumGridAndViewer`).
+
+#### Kết quả kiểm tra nguyên văn (Lượt 1 — R1…R4)
+1. **Static checks, Unit tests & Build:**
+```text
+PHP_LINT_OK
+TYPECHECK_OK
+Test Suites: 67 passed, 67 total
+Tests:       962 passed, 962 total
+✖ 234 problems (0 errors, 234 warnings)
+LINT_OK
+BUILD_ALL_OK (build:theme, build:blocks + admin-gallery + gp-gallery, build:giapha, critical; i18n:giapha updated laca.pot)
+```
+
+2. **PHP/REST tests (R4):**
+```text
+PASS: Schema DB_VERSION migrated to 1.3.2 idempotently
+PASS: Table wp_gp_gallery_album_persons exists
+BASELINE={"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+PASS: POST /gallery/albums rejects nonexistent person_id -> 400
+PASS: POST /gallery/albums rejects > 50 person_ids -> 400
+PASS: POST /gallery/albums with 2 person_ids -> 201
+PASS: Created album returns 2 person_ids
+PASS: Created album returns 2 persons summaries
+PASS: Guest GET /snapshot -> 200
+PASS: Guest snapshot shows exactly 1 approved album for Person A (pending excluded)
+PASS: Guest snapshot shows 1 approved album for Person B
+PASS: Guest snapshot album id matches approved album
+PASS: Guest GET /gallery?member=A returns only approved album (pending excluded)
+PASS: PATCH /gallery/albums/{id} updated person_ids -> 200
+PASS: Updated album now linked only to Person A
+PASS: Snapshot map removed Person B immediately
+PASS: MemberService::deletePerson(A) succeeded
+PASS: Deleting Person A automatically removed all gp_gallery_album_persons rows
+ALL_R4_PHP_TESTS_PASSED
+AFTER={"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+PASS: DB counts returned to exact baseline after R4 PHP tests
+```
+
+3. **E2E Puppeteer (R1, R2, R3 — 1440px + 390px + Guest):**
+```text
+BASELINE {"persons":84,"relationships":131,"documents":0,"document_pages":0,"person_sources":0,"submissions":1,"branches":1}
+PASS: Logged in as temp E2E admin
+PASS: Desktop tree toolbar position is sticky (sticky)
+PASS: Desktop sticky toolbar sits right below header (bar.top=64, header.bottom=65)
+PASS: Desktop sticky toolbar is compact single row (height=61px)
+PASS: Search box does not overlap Add button (searchRight=932, addBtnLeft=940)
+PASS: Desktop 1440px has no horizontal overflow
+PASS: Desktop "Công cụ" popover groups Zoom, Về giữa, Xuất file, Xưng hô, and Filters
+PASS: QuickAddMemberLauncher shows relation prompt and full-form fallback
+PASS: Quick add created "GP11 R1 Child Test" and showed Undo toast
+PASS: Child saved to DB (persons=86)
+PASS: Clicking Hoàn tác removed test child cleanly (persons=85)
+PASS: List view sticky toolbar remains pinned at scrollY=800 (top=64, height=61)
+PASS: Mobile 390px List sticky bar pinned (scrollY=800, top=56, height=65px <= 112, overflowX=false)
+PASS: Mobile 390px Tree sticky bar compact (top=56, height=65px <= 112, overflowX=false)
+PASS: Mobile "Công cụ" sheet contains tree search
+PASS: After picking Duy Trinh, new province auto-filled: Thành phố Đà Nẵng
+PASS: Switching old province to Hà Nội cleared stale Đà Nẵng (now: "Chọn tỉnh/thành mới…")
+PASS: After picking split ward Phường Cống Vị, new province synced to Hà Nội ("Thành phố Hà Nội")
+PASS: New ward cleared waiting for split choice ("Chọn xã/phường mới…")
+PASS: Split alert lists Giảng Võ and Ngọc Hà
+PASS: Completeness mother select defaults to empty "— Chọn bà —"
+PASS: "Chọn mẹ này" button is disabled before selecting a mother
+PASS: Selecting mother "Nguyễn Thị Bảy" enabled "Chọn mẹ này" button
+PASS: ContributeMemberPage mother select defaults to empty "— Chọn bà —"
+PASS: Guest sees "Đề xuất thêm thành viên" linking to /gia-pha/dong-gop
+PASS: Zero console/page errors (console=0, page=0)
+ALL_GP11_R1_R3_E2E_PASSED
+TEARDOWN_OK {"persons":84,"relationships":131,"documents":0,"document_pages":0,"person_sources":0,"submissions":1,"branches":1}
+```
+
+4. **E2E Puppeteer (R4 — 1440px + 390px):**
+```text
+BASELINE {"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+PASS: Logged in as temp E2E admin
+PASS: QuickCard shows Album ảnh section with title and year ("Album ảnhGiỗ cụ A năm 2026 (Test)2026")
+PASS: QuickCard album links to /thu-vien-anh/?album=2d6b9674-cbd0-48bd-a72c-c0ddd0063432
+PASS: QuickCard thumbnail has fixed 72px height, lazy loading, and alt="Giỗ cụ A năm 2026 (Test)"
+PASS: Public gallery viewer opened correct album: "Giỗ cụ A năm 2026 (Test)"
+PASS: Public album viewer lists 2 clickable related persons (GP11 R4 Cụ A, GP11 R4 Cụ B)
+PASS: Public gallery ?member= filter selects person A and shows linked album
+PASS: MemberDetailPage renders "Album liên quan" with the linked album card
+PASS: Mobile 390px QuickCard with albums has no horizontal overflow
+PASS: After deleting album, "Album ảnh" section no longer appears in QuickCard
+PASS: Zero console/page errors (console=0, page=0)
+ALL_GP11_R4_E2E_PASSED
+R4_TEARDOWN_OK {"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+```
+
+5. **Ảnh chụp mới / cập nhật đã kiểm tra trực quan (`.ai-workflow/design/gp11/`):**
+- `sticky-toolbar-1440.png`, `sticky-toolbar-390.png`
+- `address-picker-1440.png`
+- `completeness-1440.png`
+- `quick-card-albums-1440.png`, `quick-card-albums-390.png`
+
+---
+
+### Lượt 2 — R5
+
+#### Thay đổi thực hiện
+1. **Mặc định hiển thị Mindmap & giữ đúng đích các link chủ động:**
+   - `utils/viewMode.ts` & `utils/viewMode.test.ts`: đổi `DEFAULT_VIEW_MODE` sang `'mindmap'` (vào `/gia-pha/members` không có `?view=` mở Mindmap trên cả desktop và điện thoại).
+   - `MobileBottomNav.tsx`: dùng `parseViewMode`, giữ `"Danh sách"` → `/dashboard/members?view=list`, đổi `"Sơ đồ"` → `/dashboard/members?view=mindmap`.
+   - `gp-hero/block.json`, `gp-hero/render.php`, `gp-cta/block.json`, `gp-cta/render.php`: đặt URL mặc định của nút `"Danh sách thành viên"` thành `/gia-pha/members?view=list`, giữ `"Xem cây gia phả"` → `/gia-pha/members?view=tree`, thêm `<input type="hidden" name="view" value="list">` cho ô tìm kiếm hero để tìm `?q=` mở đúng chế độ Danh sách.
+2. **Khách chưa đăng nhập (`isGuest`) không thấy nút/chữ "Đề xuất" hay "Đóng góp nhanh" bên ngoài:**
+   - `MembersViews.tsx`: ẩn nút `"Đề xuất thêm thành viên"` / `"Đề xuất"` trên thanh cố định (cả desktop & mobile) và ẩn `QuickEditToggle` với `isGuest`.
+   - `QuickEditToggle.tsx`: trả về `null` khi `isGuest`.
+   - `MindmapNode.tsx`, `FamilyNodeCard.tsx`, `MemberTableView.tsx`: không hiển thị nút `"⋯ Đề xuất"` / cột thao tác trên thẻ hoặc dòng khi `isGuest` (kể cả khi `localStorage` từng bật `quickEditMode`).
+   - Giữ nguyên: nút `"Đóng góp thành viên"` trên header (`DashboardHeader.tsx`), trang `/gia-pha/dong-gop`, các nút đề xuất trong popup xem nhanh (`PersonQuickCard.tsx`: `"Báo đã mất"`, `"⋯ Đề xuất"`) và trang chi tiết người (`MemberDetailContent.tsx`: `"Đề xuất sửa"`).
+3. **Bố cục Mindmap trên điện thoại (`< md`, giữ nguyên desktop `>= md`):**
+   - `MindmapTree.tsx`: `< md` dùng `w-full max-w-full overflow-x-clip` để không bao giờ cuộn ngang; `>= md` giữ nguyên `min-w-max overflow-x-auto`.
+   - `PersonAvatarCircle.tsx`: thêm kích thước `size='2xs'` (`24×24px`) cho avatar vợ/chồng trên điện thoại; giữ `size='sm'` (`36×36px`) cho avatar chính.
+   - `MindmapNode.tsx`:
+     - Thẻ rộng hết phần còn lại của hàng (`w-full min-w-0`), thụt lề `14px` mỗi đời (`pl-3.5`) cho đời 1–6 và tự giảm còn `8px` (`pl-2`) khi sâu `> 6` cấp; đường nối mảnh `1px`.
+     - Nút mở/thu nhánh đặt **bên trong thẻ**, bên trái avatar, vùng bấm `44×44px` (`min-h-11 min-w-11`), hiện số con khi thu gọn (badge số trên nút + pill `"▸ N người con"`).
+     - Tên `16px` đậm (`text-base font-bold`), nhãn `"Đời X"` nhỏ đặt cạnh tên (`md:order-first` giữ nguyên thứ tự desktop), nhãn `"Khởi chi: …"` xuống dòng riêng.
+     - Vợ/chồng xếp **dưới tên trong cùng thẻ** (`MobileSpouseRow`), mỗi người một hàng `min-h-11` gồm avatar `24px`, nhãn nhỏ (`Vợ cả`/`Vợ kế`/`Chồng`/`Vợ`) và **họ tên đầy đủ** tự xuống dòng, chạm mở popup của người đó.
+     - Mặc định không có nút `"⋯"` trên thẻ; khi người đã đăng nhập bật `"Chỉnh sửa nhanh"` trên điện thoại, chỉ hiện 1 nút icon `"⋯"` `40×40px` không chữ có `aria-label` ở góc phải thẻ.
+
+#### Kết quả kiểm tra nguyên văn (Lượt 2 — R5)
+1. **Static checks, Unit tests & Build:**
+```text
+PHP_LINT_OK
+TYPECHECK_OK
+Test Suites: 67 passed, 67 total
+Tests:       962 passed, 962 total
+✖ 234 problems (0 errors, 234 warnings)
+LINT_OK
+BUILD_ALL_OK (build:theme, build:blocks, build:giapha, critical; i18n:giapha updated laca.pot)
+```
+
+2. **E2E Puppeteer (R5 — 1440px, 390px, 360px; khách + quản trị có/không bật Chỉnh sửa nhanh):**
+```text
+BASELINE {"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+PASS: Default /gia-pha/members opens Mindmap on 1440px (active="MindmapMindmap")
+PASS: Header preserves "Đóng góp thành viên" link for guests
+PASS: Guest 1440px (mindmap) has ZERO "Đề xuất" text / quick-edit toggle / propose sticky button (hits=[])
+PASS: Guest 1440px (tree) has ZERO "Đề xuất" text / quick-edit toggle / propose sticky button (hits=[])
+PASS: Guest 1440px (list) has ZERO "Đề xuất" text / quick-edit toggle / propose sticky button (hits=[])
+PASS: Mobile 390px default opens Mindmap (active="MindmapMindmap")
+PASS: MobileBottomNav "Sơ đồ" links to ?view=mindmap (/gia-pha/members?view=mindmap)
+PASS: Mobile 390px Mindmap has ZERO horizontal overflow (scrollW=390 <= innerW=390)
+PASS: Mobile 390px renders 4 spouse rows all inside viewport (maxRight=369 <= 390)
+PASS: Guest 390px Mindmap has ZERO "Đề xuất" outside popup
+PASS: Guest tapping card on 390px opens QuickCard with Đề xuất, Xưng hô, and Chi tiết
+PASS: Guest MemberDetailPage retains "Đề xuất sửa" action
+PASS: Mobile 360px deep Mindmap has ZERO horizontal overflow (scrollW=360 <= innerW=360)
+PASS: Mobile 360px keeps all 13 spouse rows inside viewport (maxRight=339 <= 360)
+PASS: Logged in as temp admin
+PASS: Admin 390px Mindmap has zero ⋯ buttons on cards before enabling Quick Edit
+PASS: Admin 390px Quick Edit shows icon-only 40x40 ⋯ buttons with aria-label (count=13, size=40x40, aria="Sửa nhanh Hà Văn Tăng")
+PASS: Admin 390px Quick Edit Mindmap has ZERO horizontal overflow (scrollW=390 <= 390)
+PASS: Zero console/page errors (console=0, page=0)
+ALL_GP11_R5_E2E_PASSED
+R5_TEARDOWN_OK {"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+```
+
+3. **Ảnh chụp đã kiểm tra trực quan (`.ai-workflow/design/gp11/`):**
+- `mindmap-mobile-360.png`
+- `mindmap-mobile-390.png`
+- `mindmap-mobile-quickedit-390.png`
+- `mindmap-1440.png`
+
+---
+
+### Lượt 3 — R6
+
+#### Thay đổi thực hiện
+- **`MindmapNode.tsx`**:
+  - Đưa nút lớp phủ mở popup xuống dưới (`absolute inset-0 z-0`) và đặt hàng nội dung ở trên (`pointer-events-none relative z-10`) để chạm vào tên/avatar/vùng trống vẫn bấm xuyên xuống lớp phủ mở popup, còn mọi phần tử tương tác con (nút mở/thu nhánh trên mobile `mindmap-mobile-toggle-*`, nút `"⋯"` 40×40 trên mobile `quick-edit-btn-mobile-*`, nút `"⋯ Sửa"` trên desktop `quick-edit-btn-*`, cụm vợ/chồng desktop `<SpouseChips />`, dòng vợ/chồng mobile `MobileSpouseRow`) đều có `pointer-events-auto relative z-20` nằm thực sự trên lớp phủ.
+  - Bỏ nhãn lặp `"▸ N người con"` (chỉ giữ số con gọn ngay trên nút mở/thu nhánh `› N` kèm `aria-label` đầy đủ).
+- **`FamilyNodeCard.tsx` & `PersonAvatarCircle.tsx`**:
+  - Rà và đồng bộ lớp phủ thẻ về `z-10`, giữ nút `"⋯ Sửa"` là phần tử con trực tiếp `pointer-events-auto relative z-30` trên lớp phủ; bỏ `pointer-events-auto` dư trên `.gp-av-lotus` để chạm bất kỳ điểm nào trên avatar cũng ăn vào nút thẻ.
+
+#### Kết quả kiểm tra nguyên văn (Lượt 3 — R6)
+1. **Static checks, Unit tests & Build:**
+```text
+PHP_LINT_OK
+TYPECHECK_OK
+Test Suites: 67 passed, 67 total
+Tests:       962 passed, 962 total
+✖ 234 problems (0 errors, 234 warnings)
+LINT_OK
+BUILD_ALL_OK (build:theme, build:blocks, build:giapha, critical; i18n:giapha updated laca.pot)
+```
+
+2. **E2E Puppeteer với `page.touchscreen.tap` và `document.elementFromPoint` (390px + 360px + 1440px):**
+```text
+BASELINE {"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+PASS: No duplicate "▸ N người con" badge alongside toggle button count
+PASS: 390px elementFromPoint at toggle center (67,422) hits toggle button directly (hit=svg, target=Mở nhánh của Hà Văn Cầm (8 người con))
+PASS: 390px touchscreen.tap on toggle expanded branch (aria-expanded=true) with NO popup
+PASS: Expanded branch rendered children of Hà Văn Cầm
+PASS: 390px second touchscreen.tap collapsed branch (aria-expanded=false) with NO popup
+PASS: 390px elementFromPoint on person name hits card overlay button (Hà Văn Cầm)
+PASS: 390px touchscreen.tap on person name opened QuickCard popup
+PASS: 390px elementFromPoint on spouse row hits spouse button directly (Vợ: Đoàn Thị Khái)
+PASS: 390px touchscreen.tap on spouse row opened spouse QuickCard popup
+PASS: 360px elementFromPoint at toggle center hits toggle button directly
+PASS: 360px touchscreen.tap expanded branch without popup and zero overflow (scrollW=360 <= 360)
+PASS: Logged in as temp admin
+PASS: 390px elementFromPoint at ⋯ center hits ⋯ button directly (Sửa nhanh Hà Văn Tăng)
+PASS: 390px touchscreen.tap on ⋯ opened QuickActionMenu with NO QuickCard popup
+PASS: 1440px elementFromPoint at desktop Mindmap arrow hits toggle directly (Nhánh Hà Văn Cầm)
+PASS: 1440px desktop click on Mindmap arrow expanded branch with NO popup
+PASS: 1440px second desktop click on Mindmap arrow collapsed branch cleanly
+PASS: 1440px Mindmap elementFromPoint at ⋯ Sửa hits button directly (Sửa nhanh Hà Văn Tăng)
+PASS: 1440px FamilyTree elementFromPoint at ⋯ Sửa hits button directly (Sửa nhanh Hà Văn Tăng)
+PASS: Zero console/page errors (console=0, page=0)
+ALL_GP11_R6_E2E_PASSED
+R6_TEARDOWN_OK {"persons":84,"relationships":131,"documents":0,"gallery_albums":1,"gallery":16,"gallery_album_persons":0,"submissions":1,"branches":1}
+```
+
+3. **Ảnh chụp đã kiểm tra trực quan (`.ai-workflow/design/gp11/`):**
+- `mindmap-mobile-expanded-390.png`
 
 ## REVIEW_FEEDBACK
 
 ## FINAL_REPORT
+Hoàn thành toàn bộ GP-11 (Phần 0, A, B, C, D, F, E):
+- Schema lên `DB_VERSION 1.3.1` (`gp_documents`, `gp_document_pages`, `gp_person_sources`, `gp_branches`, `gp_branch_managers`, `persons.status_confirmed`, `subscribers.notify_longevity`, `gp_person_private.residence_street`, `residence_old_ward_code`, `residence_new_ward_code`), migrate idempotent, seed 1 chi thật `"Chi ông Hà Văn Hanh"`.
+- Bộ dữ liệu ĐVHC gói sẵn trong `resources/data/dvhc/` (từ `provinces.open-api.vn` + `tranngocminhhieu/vietnamadminunits` MIT) kết hợp `DvhcSyncService` đồng bộ hằng tháng phía máy chủ kèm kiểm tra hợp lệ/giữ bản cũ khi lỗi và nút cập nhật tay.
+- Tất cả kiểm tra tĩnh (`php -l`, `tsc`, `eslint`, `stylelint`), 66/66 suite Jest (959 tests), 78/78 kiểm tra PHP/REST/Cron/DVHC (51 + 27), và toàn bộ E2E Puppeteer (1440px + 390px + khách) đều pass với 0 lỗi console/page.
+- Dữ liệu test đã dọn sạch hoàn toàn; dữ liệu thật hiện có (`84` người, `131` quan hệ, `1` submission thật, `1` chi `"Chi ông Hà Văn Hanh"`, `0` tư liệu test) còn nguyên vẹn.
+- Không sửa parent theme, không cài/gỡ package, không đọc/chép thư mục `info/`, không commit, không còn tiến trình chạy nền.
 
-### Kết luận review (Claude, 26/12/2026) — GP-06 + GP-07 + GP-08: ĐẠT
-- Claude tự chạy lại sau Lượt 1: typecheck 0 lỗi, test 921/921, `yarn lint` exit 0 (0 errors), `yarn build` exit 0; parent, `package.json`, `yarn.lock` không đổi.
-- Kiểm trực tiếp: zip sao lưu cũ trả 404, bản mới nằm ở `app/giapha-backups/` (ngoài web root); `GET /gallery` và `/snapshot` khi chưa đăng nhập không còn `submitter_*`, `storage_path`, `created_by`, `avatar_path`, `phone_number`; R6/R7/R3/R4 đúng như plan trong code; ảnh chụp header 1440 một hàng, thẻ album "+7", trình chiếu "5 / 11" đạt.
-- R1–R22 (gồm 3 bổ sung của người dùng: liên hệ tuỳ chọn, album nhiều ảnh, menu một hàng) đã xong.
+GP-11 đạt (review 27/12/2026, sau lượt 3):
+- Tư liệu gốc + ghi nguồn từng người; "Thông tin còn thiếu" (7 kiểm tra, % theo chi); phân quyền theo chi (chi thật "Chi ông Hà Văn Hanh", quyền chặn phía server); mừng thọ (tuổi âm, email mùng 1 tháng Chạp); bộ chọn địa chỉ cũ/mới + đồng bộ hằng tháng provinces.open-api.vn, bảng chuyển đổi MIT.
+- Lượt 1–3: thanh dính + "Thêm thành viên", sửa tỉnh mới, ô chọn mẹ trống, album gắn người hiện trong popup; mặc định Mindmap, Mindmap điện thoại gọn; khách không thấy "Đề xuất" bên ngoài; nút mở/thu nhánh không còn bị lớp phủ đè.
+- Reviewer chạy lại: typecheck exit 0, jest 962/962, `yarn lint` exit 0; khách không đọc được địa chỉ/SĐT/trưởng chi; dữ liệu thật giữ nguyên (84 người, 131 quan hệ).
 
-### Việc người dùng cần làm / lưu ý
-- **`app/giapha-backups/` chưa được git-ignore** (đang hiện `??`) — thêm dòng `/app/giapha-backups/` vào `.gitignore` gốc repo; tuyệt đối không commit thư mục này (chứa SĐT/nơi ở).
-- Production: thêm rule nginx chặn `uploads/giapha-private/` (Mục 1 `doc/GIAPHA-PRODUCTION.md`) — trên Local cảnh báo "thư mục riêng tư bị lộ" vẫn bật cho tới khi có rule; nhập khoá reCAPTCHA v3; đặt cron thật; theo dõi `/giapha/v1/health`.
-- Gỡ dữ liệu mẫu trước khi lên thật: `wp giapha demo remove --dry-run` rồi `--yes` (giờ đã gỡ cả album và 6 ảnh Hướng dẫn).
-- Góp ý nhỏ, không chặn: trình chiếu album lặp tên ảnh 2 lần (dưới ảnh và dòng chú thích).
+## COMMIT_PLAN (GP-08b → GP-11 — người dùng cho phép Antigravity commit + push sau khi review DONE, từ 27/12/2026)
+Repo gốc `/Users/lacadev/Documents/wordpress/giaphahagia`, nhánh `master`, remote `origin`. Code từ GP-08b đến GP-11 chưa commit (~180 file).
 
-
-### Danh sách toàn bộ tệp đã tạo / sửa (theo phase)
-
-- **P1 (DB 1.1.0, Models, Validator, Demo data, Types):**
-  - Sửa: `app/src/GiaPha/Database/Schema.php`, `app/src/GiaPha/Services/Validator.php`, `app/src/GiaPha/Models/PersonRepository.php`, `app/src/GiaPha/Models/GalleryRepository.php`, `app/src/GiaPha/Models/SettingsRepository.php`, `app/src/GiaPha/Services/MemberService.php`, `app/src/GiaPha/Rest/SnapshotController.php`, `app/src/GiaPha/Services/DataTransferService.php`, `app/src/GiaPha/Bootstrap.php`, `app/src/GiaPha/Demo/data/family.json`, `resources/scripts/giapha/src/types/index.ts`.
-- **P2 (AuditLog, Restore, CronScheduler):**
-  - Tạo: `app/src/GiaPha/Services/AuditLog.php`, `app/src/GiaPha/Services/CronScheduler.php`, `app/src/GiaPha/Rest/AuditController.php`, `resources/scripts/giapha/src/pages/AuditLogPage.tsx`.
-  - Sửa: `app/src/GiaPha/Services/GenerationService.php`, `app/src/GiaPha/Models/RelationshipRepository.php`, `app/src/GiaPha/Models/EventRepository.php`, `app/src/GiaPha/Rest/BaseController.php`, `app/src/GiaPha/Rest/RestRoutes.php`.
-- **P3 (GuestGuard, Submissions, Moderation):**
-  - Tạo: `app/src/GiaPha/Security/GuestGuard.php`, `app/src/GiaPha/Services/SubmissionService.php`, `app/src/GiaPha/Rest/SubmissionsController.php`, `resources/scripts/giapha/src/pages/ContributeMemberPage.tsx`, `resources/scripts/giapha/src/pages/ModerationPage.tsx`.
-  - Sửa: `app/src/GiaPha/Rest/BootstrapController.php`, `resources/scripts/giapha/src/lib/api/endpoints.ts`, `resources/scripts/giapha/src/lib/session/UserProvider.tsx`, `resources/scripts/giapha/src/router/Router.tsx`, `resources/scripts/giapha/src/components/DashboardHeader.tsx`, `resources/scripts/giapha/src/components/HeaderMenu.tsx`, `resources/scripts/giapha/src/pages/DashboardHomePage.tsx`.
-- **P4 (MediaStorage nén WebP, Gallery Moderation, Public Gallery Block & Page):**
-  - Tạo: `app/src/GiaPha/Services/GalleryModerationService.php`, `block-gutenberg/giaphahagia-blocks-site/gp-gallery/{block.json,index.js,edit.js,render.php,style.scss,editor.scss}`, `app/src/GiaPha/Demo/data/pages/thu-vien-anh.html`.
-  - Sửa: `app/src/GiaPha/Services/MediaStorage.php`, `app/src/GiaPha/Rest/GalleryController.php`, `app/src/GiaPha/Demo/data/site.php`, `app/src/GiaPha/Demo/DemoSeeder.php`, `resources/scripts/giapha/src/pages/GalleryPage.tsx`, `resources/scripts/giapha/src/components/GalleryClient.tsx`.
-- **P5 (Reminders, ICS/Webcal & Block đăng ký nhắc giỗ):**
-  - Tạo: `app/src/GiaPha/Services/ReminderService.php`, `app/src/GiaPha/Services/IcsFeedService.php`, `app/src/GiaPha/Rest/RemindersController.php`, `block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/{block.json,index.js,edit.js,render.php,style.scss,editor.scss}`.
-  - Sửa: `app/src/GiaPha/Demo/data/pages/trang-chu.html`, `app/src/GiaPha/Demo/data/pages/lich-gio-chap.html`, `resources/scripts/giapha/src/components/EventsList.tsx`.
-- **P6 (AutoBackup ZIP, GEDCOM 5.5.1, Production doc):**
-  - Tạo: `app/src/GiaPha/Services/AutoBackupService.php`, `app/src/GiaPha/Services/GedcomExporter.php`, `app/src/GiaPha/Rest/BackupController.php`, `resources/scripts/giapha/src/components/AutoBackupAndSettingsPanel.tsx`, `doc/GIAPHA-PRODUCTION.md`.
-  - Sửa: `app/src/GiaPha/Demo/README.md`, `resources/scripts/giapha/src/pages/DataPage.tsx`.
-- **P7 (PrivacyFilter cho người còn sống):**
-  - Tạo: `app/src/GiaPha/Services/PrivacyFilter.php`.
-  - Sửa: `app/src/GiaPha/Rest/SettingsController.php`.
-- **P8 (Giờ sinh/mất & Can-Chi giờ):**
-  - Tạo: `app/src/GiaPha/Services/CanChiHour.php`, `resources/scripts/giapha/src/utils/canChiHour.ts`, `resources/scripts/giapha/src/utils/canChiHour.test.ts`.
-  - Sửa: `resources/scripts/giapha/src/components/member/MemberGeneralFields.tsx`, `resources/scripts/giapha/src/components/member/MemberDeathFields.tsx`, `resources/scripts/giapha/src/components/MemberForm.tsx`, `resources/scripts/giapha/src/utils/memberFormInit.ts`, `resources/scripts/giapha/src/utils/memberFormInit.test.ts`, `resources/scripts/giapha/src/utils/memberFormHelpers.ts`, `resources/scripts/giapha/src/utils/memberForm/{save.ts,submit.ts,types.ts}`, `resources/scripts/giapha/src/context/MemberDetailContent.tsx`.
-- **P9 (Mộ phần & Tìm kiếm sâu):**
-  - Tạo: `resources/scripts/giapha/src/pages/GravesPage.tsx`, `resources/scripts/giapha/src/utils/deepSearch.ts`, `resources/scripts/giapha/src/utils/deepSearch.test.ts`.
-  - Sửa: `app/src/GiaPha/Rest/PersonsController.php`, `resources/scripts/giapha/src/components/MemberList.tsx`.
-- **P10 (In phả đồ A4–A0 & Sách gia phả):**
-  - Sửa: `resources/scripts/giapha/src/utils/pdfTiles.ts`, `resources/scripts/giapha/src/components/ExportButton.tsx`, `resources/scripts/giapha/src/pages/LineageBookPage.tsx`, `resources/scripts/giapha/src/components/lineage/LineageBookView.tsx`, `resources/scripts/giapha/src/components/lineage/BookPerson.tsx`, `resources/scripts/giapha/styles/app.css`.
-- **P11 (A11y Aa, Tương phản cao, PWA SW & Trang Hướng dẫn):**
-  - Tạo: `resources/scripts/giapha/src/components/AppA11yAndOfflineBar.tsx`, `resources/scripts/theme/components/gp-public-blocks.js`.
-  - Sửa: `app/src/GiaPha/Frontend/AppRoute.php`, `theme/setup/assets.php`, `theme/header.php`, `theme/giapha/app-shell.php`, `resources/images/favicon/site.webmanifest`, `resources/scripts/sw.js`, `resources/scripts/theme/index.js`, `resources/scripts/giapha/src/index.tsx`, `resources/scripts/giapha/src/components/DashboardLayout.tsx`, `resources/styles/theme/layout/_general.scss`, `app/src/GiaPha/Demo/data/pages/huong-dan.html`.
-- **P12 (Health endpoint, ScaleSeeder & i18n):**
-  - Tạo: `app/src/GiaPha/Rest/HealthController.php`, `app/src/GiaPha/Demo/ScaleSeeder.php`.
-  - Sửa: `app/src/GiaPha/Demo/DemoCommand.php`, `theme/languages/laca.pot` (qua `sync-i18n.mjs`).
-- **Lượt 1 (R1–R22):**
-  - Tạo: `app/src/GiaPha/Models/GalleryAlbumRepository.php`, `resources/scripts/giapha/src/components/GalleryAlbumGridAndViewer.tsx`.
-  - Sửa: `app/src/GiaPha/Database/Schema.php`, `app/src/GiaPha/Models/{GalleryRepository.php,SettingsRepository.php}`, `app/src/GiaPha/Services/{AutoBackupService.php,DataTransferService.php,GalleryModerationService.php,MediaStorage.php,PrivacyFilter.php,ReminderService.php,SubmissionService.php,AuditLog.php}`, `app/src/GiaPha/Security/GuestGuard.php`, `app/src/GiaPha/Rest/{BaseController.php,BootstrapController.php,EventsController.php,GalleryController.php,HealthController.php,PersonsController.php,RemindersController.php,SnapshotController.php,SubmissionsController.php}`, `app/src/GiaPha/Demo/{DemoSeeder.php,data/site.php}`, `doc/GIAPHA-PRODUCTION.md`, `block-gutenberg/giaphahagia-blocks-site/gp-gallery/{render.php,style.scss}`, `block-gutenberg/giaphahagia-blocks-site/gp-reminder-signup/style.scss`, `resources/scripts/sw.js`, `resources/scripts/theme/components/gp-public-blocks.js`, `resources/styles/theme/layout/_header.scss`, `resources/scripts/giapha/src/{index.tsx,lib/api/endpoints.ts,lib/session/UserProvider.tsx,context/MemberDetailContent.tsx,components/AutoBackupAndSettingsPanel.tsx,components/GalleryClient.tsx,components/LogoutButton.tsx,components/lineage/BookPerson.tsx,pages/ContributeMemberPage.tsx,pages/GalleryPage.tsx,pages/MemberDetailPage.tsx,pages/ModerationPage.tsx}`, `theme/languages/laca.pot`.
-- **Tư liệu & ảnh kiểm chứng:** `.ai-workflow/design/gp08/` (`gallery`, `gallery-album-1440`, `gallery-album-grid-1440`, `gallery-album-slide-1440`, `gallery-album-390`, `header-1920`, `header-1757`, `header-1440`, `header-1280`, `header-1024`, `header-390`, `contribute`, `moderation`, `detail-time-grave`, `deep-search`, `a11y-130-hc`, `offline`, `backups`, `audit`, `graves`, `book-print-preview.pdf`, `huong-dan-cu.html`, 6 ảnh `guide-*.png`).
+1. Trước khi commit: `git status`, `git diff --stat`; quét secret (`grep -rIE "(sk-[A-Za-z0-9]{20}|AIza[0-9A-Za-z_-]{30}|-----BEGIN (RSA|PRIVATE)|secret_key|recaptcha.*secret)"` trên file sắp commit — chỉ được thấy tên biến/khoá cấu hình, không có giá trị thật). Có giá trị thật → dừng, ghi log.
+2. **Không commit:** `app/giapha-backups/`, `info/`, `.ai-workflow/data/` (dữ liệu gia phả thật dạng JSON), `theme/languages/*.po~`, `dist/`/build tái sinh (repo không track), file test tạm. Thêm vào `.gitignore` gốc: `/.ai-workflow/data/` và `*.po~` (giữ 2 dòng `/app/giapha-backups/`, `/info/` đã có).
+3. Chia commit theo nhóm, `git add <đường dẫn cụ thể>` (không `git add -A`), Conventional Commits tiếng Anh, header ≤ 72 ký tự, body gạch đầu dòng nêu cái gì/tại sao. Gợi ý (gộp/tách hợp lý nếu file chồng chéo, mỗi commit phải build được):
+   - `chore(git): ignore family source data and editor backups` — `.gitignore`.
+   - `fix(giapha): harden health, reminder prefs and guest gates` — phần vá bảo mật GP-08b nếu tách được; không tách được thì nêu trong body của commit backend.
+   - `feat(giapha): add sources, branches, longevity and quick-add APIs` — `app/src/GiaPha/**` (Schema 1.3.2, REST, services, cron, đồng bộ ĐVHC, menu admin).
+   - `feat(giapha): add bundled administrative units data` — `resources/data/dvhc/**` (kèm `LICENSE.txt`, `meta.json`; body ghi nguồn provinces.open-api.vn + vietnamadminunits MIT).
+   - `feat(giapha): add quick edit, sticky toolbar and mobile mindmap` — `resources/scripts/giapha/**` (+ test).
+   - `feat(child): add admin gallery manager and compact footer` — `resources/scripts/admin/**`, `resources/styles/admin/**`, `resources/build/webpack.blocks.js`, `theme/footer.php`, `resources/styles/theme/**`, `resources/scripts/theme/**`, `theme/giapha/app-shell.php`.
+   - `feat(blocks): add gallery teaser and member list entry points` — `block-gutenberg/giaphahagia-blocks-site/**`.
+   - `chore(i18n): update laca translations template` — `theme/languages/laca.pot` (+ `.po/.mo` nếu đổi).
+   - `docs(giapha): update production guide` — `doc/GIAPHA-PRODUCTION.md`, `app/src/GiaPha/Demo/README.md`.
+   - `chore: update AI workflow state and GP-09 to GP-11 references` — `.ai-workflow/TASK_STATE.md`, `.ai-workflow/archive/**`, `.ai-workflow/design/gp09..gp11/**`.
+   - Mỗi commit kết thúc bằng dòng: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (đúng quy ước repo đang dùng).
+4. Sau khi commit xong: `yarn build` + `yarn lint` ở child theme vẫn exit 0; `git status` sạch (trừ file bị loại ở bước 2); `git push origin master` (không `--force`, không rebase; bị từ chối thì dừng, ghi log).
+5. Ghi vào EXECUTION_LOG mục "Commit & push": danh sách `git log --oneline` các commit mới + kết quả push.

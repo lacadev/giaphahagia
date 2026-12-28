@@ -656,6 +656,30 @@ R6_TEARDOWN_OK {"persons":84,"relationships":131,"documents":0,"gallery_albums":
 3. **Ảnh chụp đã kiểm tra trực quan (`.ai-workflow/design/gp11/`):**
 - `mindmap-mobile-expanded-390.png`
 
+---
+
+### Commit & push
+- **Quét secret trước khi commit:** chỉ khớp tên khoá cấu hình (`secret_key` trong `GuestGuard.php`, lệnh grep trong `TASK_STATE.md`, ghi chú tên option trong `GP-08-TASK_STATE.md`), **0 giá trị bí mật thật**.
+- **Loại trừ trong `.gitignore`:** `/app/giapha-backups/`, `/info/`, `/.ai-workflow/data/`, `*.po~` (không commit dữ liệu gia phả thật, bản sao lưu, bản build `dist/`, hay tệp `en_US.po~`).
+- **Danh sách 9 commit mới (`git log --oneline 184d3bb..HEAD`):**
+```text
+3e0082b chore: update AI workflow state and GP-09 to GP-11 references
+abd148b docs(giapha): update production guide
+942ca36 chore(i18n): update laca translations template
+763e007 feat(blocks): add gallery teaser and member list entry points
+3c8c986 feat(child): add admin gallery manager and compact footer
+c228f06 feat(giapha): add quick edit, sticky toolbar and mobile mindmap
+91c0e4d feat(giapha): add bundled administrative units data
+6b23459 feat(giapha): add sources, branches, longevity and quick-add APIs
+9ad2e85 chore(git): ignore family source data and editor backups
+```
+- **Kiểm tra sau commit:** full build (`build:theme`, `build:blocks`, `build:giapha`, `critical`) + lint (`lint:scripts` 0 errors, `lint:styles` 0 errors) đều exit 0; `git status --short` sạch trước khi push.
+- **Kết quả `git push origin master`:**
+```text
+To github.com:lacadev/giaphahagia.git
+   184d3bb..3e0082b  master -> master
+```
+
 ## REVIEW_FEEDBACK
 
 ## FINAL_REPORT
@@ -671,3 +695,22 @@ GP-11 đạt (review 27/12/2026, sau lượt 3):
 - Lượt 1–3: thanh dính + "Thêm thành viên", sửa tỉnh mới, ô chọn mẹ trống, album gắn người hiện trong popup; mặc định Mindmap, Mindmap điện thoại gọn; khách không thấy "Đề xuất" bên ngoài; nút mở/thu nhánh không còn bị lớp phủ đè.
 - Reviewer chạy lại: typecheck exit 0, jest 962/962, `yarn lint` exit 0; khách không đọc được địa chỉ/SĐT/trưởng chi; dữ liệu thật giữ nguyên (84 người, 131 quan hệ).
 
+## COMMIT_PLAN (GP-08b → GP-11 — người dùng cho phép Antigravity commit + push sau khi review DONE, từ 27/12/2026)
+Repo gốc `/Users/lacadev/Documents/wordpress/giaphahagia`, nhánh `master`, remote `origin`. Code từ GP-08b đến GP-11 chưa commit (~180 file).
+
+1. Trước khi commit: `git status`, `git diff --stat`; quét secret (`grep -rIE "(sk-[A-Za-z0-9]{20}|AIza[0-9A-Za-z_-]{30}|-----BEGIN (RSA|PRIVATE)|secret_key|recaptcha.*secret)"` trên file sắp commit — chỉ được thấy tên biến/khoá cấu hình, không có giá trị thật). Có giá trị thật → dừng, ghi log.
+2. **Không commit:** `app/giapha-backups/`, `info/`, `.ai-workflow/data/` (dữ liệu gia phả thật dạng JSON), `theme/languages/*.po~`, `dist/`/build tái sinh (repo không track), file test tạm. Thêm vào `.gitignore` gốc: `/.ai-workflow/data/` và `*.po~` (giữ 2 dòng `/app/giapha-backups/`, `/info/` đã có).
+3. Chia commit theo nhóm, `git add <đường dẫn cụ thể>` (không `git add -A`), Conventional Commits tiếng Anh, header ≤ 72 ký tự, body gạch đầu dòng nêu cái gì/tại sao. Gợi ý (gộp/tách hợp lý nếu file chồng chéo, mỗi commit phải build được):
+   - `chore(git): ignore family source data and editor backups` — `.gitignore`.
+   - `fix(giapha): harden health, reminder prefs and guest gates` — phần vá bảo mật GP-08b nếu tách được; không tách được thì nêu trong body của commit backend.
+   - `feat(giapha): add sources, branches, longevity and quick-add APIs` — `app/src/GiaPha/**` (Schema 1.3.2, REST, services, cron, đồng bộ ĐVHC, menu admin).
+   - `feat(giapha): add bundled administrative units data` — `resources/data/dvhc/**` (kèm `LICENSE.txt`, `meta.json`; body ghi nguồn provinces.open-api.vn + vietnamadminunits MIT).
+   - `feat(giapha): add quick edit, sticky toolbar and mobile mindmap` — `resources/scripts/giapha/**` (+ test).
+   - `feat(child): add admin gallery manager and compact footer` — `resources/scripts/admin/**`, `resources/styles/admin/**`, `resources/build/webpack.blocks.js`, `theme/footer.php`, `resources/styles/theme/**`, `resources/scripts/theme/**`, `theme/giapha/app-shell.php`.
+   - `feat(blocks): add gallery teaser and member list entry points` — `block-gutenberg/giaphahagia-blocks-site/**`.
+   - `chore(i18n): update laca translations template` — `theme/languages/laca.pot` (+ `.po/.mo` nếu đổi).
+   - `docs(giapha): update production guide` — `doc/GIAPHA-PRODUCTION.md`, `app/src/GiaPha/Demo/README.md`.
+   - `chore: update AI workflow state and GP-09 to GP-11 references` — `.ai-workflow/TASK_STATE.md`, `.ai-workflow/archive/**`, `.ai-workflow/design/gp09..gp11/**`.
+   - Mỗi commit kết thúc bằng dòng: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (đúng quy ước repo đang dùng).
+4. Sau khi commit xong: `yarn build` + `yarn lint` ở child theme vẫn exit 0; `git status` sạch (trừ file bị loại ở bước 2); `git push origin master` (không `--force`, không rebase; bị từ chối thì dừng, ghi log).
+5. Ghi vào EXECUTION_LOG mục "Commit & push": danh sách `git log --oneline` các commit mới + kết quả push.

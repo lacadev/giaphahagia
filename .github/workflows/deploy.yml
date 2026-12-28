@@ -1,3 +1,10 @@
+# Cách dùng chế độ seed_state (khi tải theme thủ công lần đầu để tránh phiên FTPS quá dài):
+# 1. Chạy workflow thủ công (workflow_dispatch) với seed_state = true.
+# 2. Tải artifact "giaphahagia-themes-seed" về, giải nén lacadev-client.zip và
+#    lacadev-client-child.zip vào public_html/wp-content/themes/ trên hosting (ghi đè).
+# 3. Từ lần push kế tiếp, workflow sẽ chỉ đẩy những file thực sự thay đổi.
+#    (Zip sinh trên CI nên hash khớp tuyệt đối với 3 file trạng thái vừa ghi lên server.)
+
 name: Deploy to cPanel (Theme & Plugins)
 
 on:
@@ -7,6 +14,11 @@ on:
     inputs:
       dry_run:
         description: 'Chạy thử (build & mô phỏng FTP, không upload lên hosting)'
+        required: false
+        type: boolean
+        default: false
+      seed_state:
+        description: 'Đóng gói zip theme (artifact) và chỉ đẩy 3 file trạng thái lên hosting'
         required: false
         type: boolean
         default: false
@@ -101,7 +113,7 @@ jobs:
           fi
 
       - name: Báo site bắt đầu deploy
-        if: inputs.dry_run != true
+        if: inputs.dry_run != true && inputs.seed_state != true
         continue-on-error: true
         env:
           LACA_DEPLOY_KEY: ${{ secrets.LACA_DEPLOY_KEY }}
@@ -146,8 +158,19 @@ jobs:
         working-directory: app/public/wp-content/themes/lacadev-client-child
         run: yarn build:giapha
 
-      - name: Deploy Theme & Plugins
-        id: ftp
+      # ========================================================================
+      # CHẾ ĐỘ DEPLOY THƯỜNG: Chia 3 bước FTPS có file trạng thái riêng.
+      # Lý do: FTP-Deploy-Action chỉ ghi file trạng thái lên server SAU KHI bước
+      # hoàn tất. Đẩy gộp ~1.200 file qua FTPS (mở 1 kênh TLS/file) kéo dài quá
+      # giới hạn phiên hosting (~20–30 phút) → mất tiến độ, lần sau phải đẩy lại
+      # từ đầu. Chia 3 bước nhỏ giúp mỗi phần lưu tiến độ độc lập.
+      # Không xoá file trạng thái cũ .ftp-deploy-sync-state-v1.json qua workflow.
+      # ========================================================================
+
+      # Bước 1/3: Theme cha (không loại resources/** vì PHP cha nạp trực tiếp).
+      - name: Deploy FTPS (1/3) — Theme cha (lacadev-client)
+        id: ftp_parent
+        if: inputs.seed_state != true
         uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -160,103 +183,239 @@ jobs:
           timeout: 120000
           log-level: standard
           dry-run: ${{ inputs.dry_run == true }}
-          server-dir: /public_html/ # deploy thẳng vào gốc public_html/ của hosting (không có thư mục app/ trên server)
-
-          # local-dir làm gốc đồng bộ — bỏ hẳn tiền tố app/public/, server
-          # chỉ có wp-content/... ở gốc (không có thư mục app/ trên server).
-          local-dir: app/public/
-
-          # File ghi nhớ đồng bộ trên server (v1 cho site mới).
-          # Lần sau server lệch git: tăng số v2, v3…
-          state-name: .ftp-deploy-sync-state-v1.json
-
-          # v4.3.4 không có include; phạm vi giới hạn bằng exclude.
-          # Quan trọng: exclude cũng chặn xoá trên server — nên các file core WP phải nằm ở đây,
-          # để việc gỡ chúng khỏi git không kéo theo xoá trên hosting.
-          # Nhóm wp-content/themes/**/doc/** … *.scss và mã nguồn child (resources/scripts|styles|build):
-          # file chỉ dùng khi dev/build, không loại resources/** của theme cha (PHP cha nạp trực tiếp).
-          # Riêng doc/ chứa script test tự nạp wp-load.php (gọi được qua URL) và mẫu test
-          # bị trình quét mã độc của hosting nhận nhầm rồi tự "dọn" file. Loại ở đây
-          # KHÔNG xoá bản đang có trên server — cần xoá tay 1 lần. Giữ khớp với
-          # danh sách loại trừ ở bước "Báo site danh sách file đã deploy".
+          local-dir: app/public/wp-content/themes/lacadev-client/
+          server-dir: /public_html/wp-content/themes/lacadev-client/
+          # File trạng thái riêng của theme cha; tăng số v2, v3… nếu server lệch git.
+          state-name: .ftp-deploy-sync-state-parent-v1.json
+          # Đường dẫn exclude tính theo local-dir (lacadev-client/). Giữ khớp với bước manifest & seed_state.
           exclude: |
-            .git/
-            .github/
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/doc/**
+            **/theme-server/**
+            **/__tests__/**
+            build-release.sh
+            composer.json
+            composer.lock
+            package.json
+            yarn.lock
+            config.json
+            config.json.dist
+            postcss.config.js
+            tailwind.config.js
+            .eslintrc.js
+            .stylelintrc.json
+            .editorconfig
+            .DS_Store
+            .ftp-deploy-sync-state*.json
             *.md
-            .cpanel.yml
-            .gitignore
-            wp-content/themes/**/node_modules/**
-            wp-content/themes/**/doc/**
-            wp-content/themes/**/theme-server/**
-            wp-content/themes/**/build-release.sh
-            wp-content/themes/**/composer.json
-            wp-content/themes/**/composer.lock
-            wp-content/themes/**/package.json
-            wp-content/themes/**/yarn.lock
-            wp-content/themes/**/config.json
-            wp-content/themes/**/config.json.dist
-            wp-content/themes/**/postcss.config.js
-            wp-content/themes/**/tailwind.config.js
-            wp-content/themes/**/.eslintrc.js
-            wp-content/themes/**/.stylelintrc.json
-            wp-content/themes/**/.editorconfig
-            wp-content/themes/**/.gitignore
-            wp-content/themes/**/.DS_Store
-            wp-content/themes/**/*.scss
-            wp-content/themes/**/*.po~
-            wp-content/themes/**/dist/bundle-report.html
-            wp-content/themes/lacadev-client-child/resources/scripts/**
-            wp-content/themes/lacadev-client-child/resources/styles/**
-            wp-content/themes/lacadev-client-child/resources/build/**
-            wp-content/themes/lacadev-client-child/**/*.ts
-            wp-content/themes/lacadev-client-child/**/*.tsx
-            wp-content/themes/**/*.map
-            wp-content/themes/**/*.test.*
-            wp-content/themes/**/__tests__/**
-            wp-content/themes/**/tsconfig*.json
-            wp-content/themes/**/jest.config.*
-            wp-content/themes/lacadev-client/releases/**
-            wp-content/themes/lacadev-client/tools/release/**
-            wp-content/themes/lacadev-client-child/app/src/GiaPha/Demo/tools/**
-            wp-content/ai1wm-backups/**
-            wp-content/plugins/**
-            wp-content/uploads/**
-            wp-admin/**
-            wp-includes/**
-            wp-content/upgrade/**
-            wp-content/cache/**
-            wp-content/languages/**
-            wp-content/wflogs/**
-            wp-content/litespeed/**
-            wp-content/upgrade-temp-backup/**
-            wp-content/backup-db/**
-            wp-content/debug.log
-            .htaccess
-            license.txt
-            local-xdebuginfo.php
-            local-phpinfo.php
-            readme.html
-            wp-activate.php
-            wp-blog-header.php
-            wp-comments-post.php
-            wp-config-sample.php
-            wp-config.php
-            wp-cron.php
-            wp-links-opml.php
-            wp-load.php
-            wp-mail.php
-            wp-settings.php
-            wp-signup.php
-            wp-trackback.php
-            wp-login.php
-            xmlrpc.php
-            index.php
+            *.scss
+            *.po~
+            *.map
+            *.test.*
+            tsconfig*.json
+            jest.config.*
+            dist/bundle-report.html
+            releases/**
+            tools/release/**
+
+      # Bước 2/3: Theme con — bản build (dist/).
+      - name: Deploy FTPS (2/3) — Theme con bản build (dist/)
+        id: ftp_child_dist
+        if: inputs.seed_state != true
+        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: strict
+          timeout: 120000
+          log-level: standard
+          dry-run: ${{ inputs.dry_run == true }}
+          local-dir: app/public/wp-content/themes/lacadev-client-child/dist/
+          server-dir: /public_html/wp-content/themes/lacadev-client-child/dist/
+          # File trạng thái riêng cho dist/ của child theme.
+          state-name: .ftp-deploy-sync-state-child-dist-v1.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .DS_Store
+            .ftp-deploy-sync-state*.json
+            *.md
+            *.map
+            *.scss
+            *.po~
+            *.ts
+            *.tsx
+            *.test.*
+            bundle-report.html
+
+      # Bước 3/3: Theme con — phần còn lại (bỏ dist/** vì bước 2 đã xử lý).
+      - name: Deploy FTPS (3/3) — Theme con phần còn lại (lacadev-client-child)
+        id: ftp_child
+        if: inputs.seed_state != true
+        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: strict
+          timeout: 120000
+          log-level: standard
+          dry-run: ${{ inputs.dry_run == true }}
+          local-dir: app/public/wp-content/themes/lacadev-client-child/
+          server-dir: /public_html/wp-content/themes/lacadev-client-child/
+          # File trạng thái riêng cho phần còn lại của child theme.
+          state-name: .ftp-deploy-sync-state-child-v1.json
+          # Loại mã nguồn dev của child; giữ nguyên resources/data/**, resources/images/**, resources/fonts/**.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/doc/**
+            **/theme-server/**
+            **/__tests__/**
+            build-release.sh
+            composer.json
+            composer.lock
+            package.json
+            yarn.lock
+            config.json
+            config.json.dist
+            postcss.config.js
+            tailwind.config.js
+            .eslintrc.js
+            .stylelintrc.json
+            .editorconfig
+            .DS_Store
+            .ftp-deploy-sync-state*.json
+            *.md
+            *.scss
+            *.po~
+            *.map
+            *.ts
+            *.tsx
+            *.test.*
+            tsconfig*.json
+            jest.config.*
+            dist/**
+            resources/scripts/**
+            resources/styles/**
+            resources/build/**
+            app/src/GiaPha/Demo/tools/**
+
+      # ========================================================================
+      # CHẾ ĐỘ SEED_STATE: Đóng gói 2 zip theme lên artifact và chỉ tải 3 file
+      # trạng thái lên hosting qua FTPS (không đẩy file theme nào).
+      # ========================================================================
+
+      - name: Sinh 3 file trạng thái & đóng gói zip theme (seed_state)
+        id: seed_prepare
+        if: inputs.seed_state == true
+        run: |
+          SEED_DIR="$RUNNER_TEMP/ftp-seed"
+          mkdir -p "$SEED_DIR/artifacts" "$SEED_DIR/excludes"
+
+          # Trích trực tiếp danh sách exclude của 3 bước FTP từ chính deploy.yml
+          # để bảo đảm state và file zip luôn khớp 100%, không bị lệch khi sửa exclude sau này.
+          SEED_DIR="$SEED_DIR" ruby -ryaml -e '
+            doc = YAML.load_file(".github/workflows/deploy.yml")
+            steps = doc["jobs"]["deploy"]["steps"]
+            {"ftp_parent" => "parent", "ftp_child_dist" => "child-dist", "ftp_child" => "child"}.each do |id, key|
+              ex = steps.find { |s| s["id"] == id }["with"]["exclude"]
+              File.write(File.join(ENV["SEED_DIR"], "excludes", "#{key}.txt"), ex)
+            end
+          '
+
+          node .github/scripts/ftp-seed-state.mjs \
+            --local-dir "app/public/wp-content/themes/lacadev-client" \
+            --exclude-file "$SEED_DIR/excludes/parent.txt" \
+            --out-state "$SEED_DIR/.ftp-deploy-sync-state-parent-v1.json" \
+            --out-filelist "$SEED_DIR/files-parent.txt" \
+            --prefix "lacadev-client/"
+
+          node .github/scripts/ftp-seed-state.mjs \
+            --local-dir "app/public/wp-content/themes/lacadev-client-child/dist" \
+            --exclude-file "$SEED_DIR/excludes/child-dist.txt" \
+            --out-state "$SEED_DIR/.ftp-deploy-sync-state-child-dist-v1.json" \
+            --out-filelist "$SEED_DIR/files-child-dist.txt" \
+            --prefix "lacadev-client-child/dist/"
+
+          node .github/scripts/ftp-seed-state.mjs \
+            --local-dir "app/public/wp-content/themes/lacadev-client-child" \
+            --exclude-file "$SEED_DIR/excludes/child.txt" \
+            --out-state "$SEED_DIR/.ftp-deploy-sync-state-child-v1.json" \
+            --out-filelist "$SEED_DIR/files-child-rest.txt" \
+            --prefix "lacadev-client-child/"
+
+          cat "$SEED_DIR/files-child-dist.txt" "$SEED_DIR/files-child-rest.txt" > "$SEED_DIR/files-child-all.txt"
+
+          (cd app/public/wp-content/themes && zip -q -@ "$SEED_DIR/artifacts/lacadev-client.zip" < "$SEED_DIR/files-parent.txt")
+          (cd app/public/wp-content/themes && zip -q -@ "$SEED_DIR/artifacts/lacadev-client-child.zip" < "$SEED_DIR/files-child-all.txt")
+          ls -lh "$SEED_DIR/artifacts/" "$SEED_DIR"/.ftp-deploy-sync-state-*.json
+
+      - name: Tải 2 file zip theme lên Artifact (seed_state)
+        if: inputs.seed_state == true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: giaphahagia-themes-seed
+          path: ${{ runner.temp }}/ftp-seed/artifacts/*.zip
+          retention-days: 3
+          if-no-files-found: error
+
+      # Chỉ đẩy 3 file trạng thái lên đúng thư mục server-dir qua FTPS bắt buộc (kiểm chứng chỉ nghiêm ngặt, không -k).
+      - name: Đẩy 3 file trạng thái lên hosting qua FTPS (seed_state)
+        id: seed_upload
+        if: inputs.seed_state == true && inputs.dry_run != true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          FTP_PORT: ${{ vars.FTP_PORT || 21 }}
+        run: |
+          SEED_DIR="$RUNNER_TEMP/ftp-seed"
+          CFG="$RUNNER_TEMP/curl-ftps.cfg"
+          trap 'rm -f "$CFG"' EXIT
+
+          # Ghi tài khoản vào file cấu hình riêng (quyền 600) để mật khẩu không lộ trên danh sách tiến trình.
+          umask 077
+          printf 'user = "%s:%s"\n' \
+            "$(printf '%s' "$FTP_USERNAME" | sed 's/\\/\\\\/g; s/"/\\"/g')" \
+            "$(printf '%s' "$FTP_PASSWORD" | sed 's/\\/\\\\/g; s/"/\\"/g')" > "$CFG"
+
+          scheme="ftp"
+          if [ "${FTP_PROTOCOL:-ftps}" = "ftps-legacy" ]; then
+            scheme="ftps"
+          fi
+
+          upload_state() {
+            local file="$1"
+            local remote_dir="$2"
+            local base
+            base="$(basename "$file")"
+            echo "Đẩy ${base} → ${remote_dir}"
+            curl -sS --fail-with-body --ssl-reqd --ftp-create-dirs --max-time 120 \
+              --config "$CFG" \
+              -T "$file" \
+              "${scheme}://${FTP_SERVER}:${FTP_PORT}${remote_dir}${base}"
+          }
+
+          upload_state "$SEED_DIR/.ftp-deploy-sync-state-parent-v1.json" "/public_html/wp-content/themes/lacadev-client/"
+          upload_state "$SEED_DIR/.ftp-deploy-sync-state-child-dist-v1.json" "/public_html/wp-content/themes/lacadev-client-child/dist/"
+          upload_state "$SEED_DIR/.ftp-deploy-sync-state-child-v1.json" "/public_html/wp-content/themes/lacadev-client-child/"
+          echo "Đã đẩy xong 3 file trạng thái qua FTPS."
 
       # Gửi hash SHA-256 của mọi file code vừa đẩy lên để giám sát file trên site biết
       # đây là thay đổi "do deploy". Danh sách đuôi file phải khớp FileWatch\Scope::CODE_EXTENSIONS.
       - name: Báo site danh sách file đã deploy
         id: manifest
-        if: success() && inputs.dry_run != true
+        if: success() && inputs.dry_run != true && inputs.seed_state != true
         continue-on-error: true
         env:
           LACA_DEPLOY_KEY: ${{ secrets.LACA_DEPLOY_KEY }}
@@ -266,10 +425,13 @@ jobs:
         run: |
           [ -z "$LACA_DEPLOY_KEY" ] && { echo "Không cấu hình LACA_DEPLOY_KEY, bỏ qua."; exit 0; }
           cd app/public
-          # Loại trừ khớp với "exclude" của bước FTP — file không deploy thì không khai trong manifest.
-          find wp-content/themes -type f -not -path '*/node_modules/*' -not -name '*.md' \
+          # Loại trừ khớp với "exclude" của 3 bước FTP — file không deploy thì không khai trong manifest.
+          find wp-content/themes/lacadev-client wp-content/themes/lacadev-client-child -type f \
+            -not -path '*/.git/*' -not -name '.git*' \
+            -not -path '*/node_modules/*' -not -name '*.md' \
             -not -path '*/doc/*' -not -path '*/theme-server/*' -not -name 'build-release.sh' \
             -not -name 'postcss.config.js' -not -name 'tailwind.config.js' -not -name '.eslintrc.js' \
+            -not -name '.ftp-deploy-sync-state*.json' \
             -not -path 'wp-content/themes/lacadev-client-child/resources/scripts/*' \
             -not -path 'wp-content/themes/lacadev-client-child/resources/styles/*' \
             -not -path 'wp-content/themes/lacadev-client-child/resources/build/*' \
@@ -295,7 +457,7 @@ jobs:
 
       - name: Kiểm tra site sau deploy
         id: health
-        if: success() && inputs.dry_run != true
+        if: success() && inputs.dry_run != true && inputs.seed_state != true
         run: |
           : > "$RUNNER_TEMP/health.txt"
           bad=0
@@ -315,7 +477,7 @@ jobs:
           exit "$bad"
 
       - name: Thông báo Discord
-        if: always()
+        if: always() && inputs.seed_state != true
         env:
           DISCORD_DEPLOY_WEBHOOK: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
@@ -324,7 +486,9 @@ jobs:
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
           CONFIG: ${{ steps.config.outcome }}
           LINT: ${{ steps.phplint.outcome }}
-          FTP: ${{ steps.ftp.outcome }}
+          FTP_PARENT: ${{ steps.ftp_parent.outcome }}
+          FTP_CHILD_DIST: ${{ steps.ftp_child_dist.outcome }}
+          FTP_CHILD: ${{ steps.ftp_child.outcome }}
           HEALTH: ${{ steps.health.outcome }}
           MANIFEST: ${{ steps.manifest.outcome }}
           DRY_RUN: ${{ inputs.dry_run == true }}
@@ -335,7 +499,7 @@ jobs:
             title="⛔ Chặn deploy: lỗi cấu hình FTP/FTPS / Deploy blocked: FTP config error"; color=15158332
           elif [ "$LINT" = "failure" ]; then
             title="⛔ Chặn deploy: lỗi cú pháp PHP / Deploy blocked: PHP syntax error"; color=15158332
-          elif [ "$FTP" = "failure" ]; then
+          elif [ "$FTP_PARENT" = "failure" ] || [ "$FTP_CHILD_DIST" = "failure" ] || [ "$FTP_CHILD" = "failure" ]; then
             title="❌ Deploy thất bại / Deploy failed"; color=15158332
           elif [ "$HEALTH" = "failure" ]; then
             title="🔥 Deploy xong nhưng site đang lỗi / Deployed but site is DOWN"; color=15158332

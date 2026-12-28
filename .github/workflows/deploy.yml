@@ -64,7 +64,7 @@ jobs:
           exit "$err"
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # cần lịch sử để liệt kê file thay đổi so với lần push trước
 

@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Khoá action bên thứ ba theo commit SHA để tránh tag bị dời.
       - name: Cài đặt PHP 8.3

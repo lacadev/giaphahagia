@@ -14,6 +14,10 @@ on:
         type: boolean
         default: false
 
+# Giới hạn quyền tối thiểu cho GITHUB_TOKEN (chỉ đọc mã nguồn).
+permissions:
+  contents: read
+
 # Không huỷ deploy đang chạy để tránh upload FTP dở dang trên hosting.
 concurrency:
   group: deploy-production
@@ -28,11 +32,16 @@ jobs:
     name: Build & Deploy child theme
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      DISCORD_DEPLOY_WEBHOOK: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
+    # Chỉ cho chạy từ master; điều kiện if một mình chưa đủ vì nhánh khác có thể tự sửa workflow.
+    # Lớp chặn thật nằm ở cấu hình Environment 'production' trên GitHub (Deployment branches = chỉ master)
+    # kết hợp chuyển 3 secret FTP vào Environment đó (secret cấp repo vẫn hoạt động trước khi chuyển).
+    if: github.ref == 'refs/heads/master'
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL || 'https://giaphahagia.io.vn' }}
 
     steps:
-      # Fail sớm trước khi checkout/cài đặt nếu thiếu cấu hình FTP bắt buộc.
+      # Fail sớm trước khi checkout/cài đặt nếu thiếu cấu hình FTP bắt buộc hoặc giao thức không mã hoá.
       # Không đoán thư mục gốc FTP để tránh ghi đè nhầm ngoài thư mục child theme.
       - name: Kiểm tra cấu hình deploy
         id: config
@@ -41,6 +50,7 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+          FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
         run: |
           err=0
           for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
@@ -49,6 +59,15 @@ jobs:
               err=1
             fi
           done
+
+          protocol="${FTP_PROTOCOL:-ftps}"
+          case "$protocol" in
+            ftps|ftps-legacy) ;;
+            *)
+              echo "::error::Chỉ cho phép FTPS để mật khẩu không bị gửi dạng chữ thường. Nếu hosting không hỗ trợ FTPS, cần chuyển sang SFTP/SSH. Giá trị hiện tại: ${protocol}"
+              err=1
+              ;;
+          esac
 
           if [ -z "$FTP_SERVER_DIR" ]; then
             echo "::error::Thiếu biến repository FTP_SERVER_DIR. Vào Settings → Secrets and variables → Actions → Variables, tạo FTP_SERVER_DIR = đường dẫn tới thư mục child theme trên FTP, ví dụ /public_html/wp-content/themes/lacadev-client-child/ (tài khoản FTP mở ở thư mục gốc hosting) hoặc /wp-content/themes/lacadev-client-child/ (tài khoản FTP mở thẳng vào public_html)."
@@ -81,8 +100,9 @@ jobs:
           fi
           cat "$RUNNER_TEMP/changes.txt" || true
 
+      # Khoá action bên thứ ba theo commit SHA để tránh tag bị dời.
       - name: Cài đặt PHP 8.3
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
@@ -169,16 +189,22 @@ jobs:
 
           exit "$missing"
 
-      # Chỉ đẩy child theme; không bật dangerous-clean-slate để giữ các file ngoài phạm vi state.
+      # Chỉ đẩy child theme qua FTPS đã xác thực chứng chỉ (security: strict).
+      # FTPS explicit dùng cổng 21; ftps-legacy thường dùng cổng 990 (đặt qua vars.FTP_PORT).
+      # Nếu chứng chỉ hosting không khớp tên miền FTP_SERVER (vd cPanel cấp theo hostname máy chủ),
+      # hãy đặt FTP_SERVER bằng hostname đó thay vì hạ security xuống loose.
+      # Không bật dangerous-clean-slate để giữ các file ngoài phạm vi state.
       # Giữ lại resources/data/** (ĐVHC), resources/images/** (favicon), dist/**, block-gutenberg/**, theme/**, app/**.
-      - name: Deploy child theme qua FTP
+      - name: Deploy child theme qua FTPS
         id: ftp
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: strict
           local-dir: ${{ env.THEME_DIR }}/
           server-dir: ${{ vars.FTP_SERVER_DIR }}
           state-name: .ftp-deploy-sync-state.json
@@ -242,10 +268,11 @@ jobs:
           cat "$RUNNER_TEMP/health.txt"
           exit "$bad"
 
-      # Thông báo Discord chỉ chạy khi repo đã khai báo secret DISCORD_DEPLOY_WEBHOOK.
+      # Chỉ nạp webhook Discord ở riêng bước này để các bước trước không thấy secret.
       - name: Thông báo Discord
-        if: always() && env.DISCORD_DEPLOY_WEBHOOK != ''
+        if: always()
         env:
+          DISCORD_DEPLOY_WEBHOOK: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
           COMMIT_MSG: ${{ github.event.head_commit.message || 'Chạy thủ công (workflow_dispatch)' }}
           AUTHOR: ${{ github.event.head_commit.author.name || github.actor }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -260,6 +287,8 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run == true }}
           JOB: ${{ job.status }}
         run: |
+          [ -z "$DISCORD_DEPLOY_WEBHOOK" ] && { echo "Không cấu hình Discord, bỏ qua."; exit 0; }
+
           if [ "$CONFIG" = "failure" ]; then
             title="⛔ Chặn deploy: thiếu cấu hình FTP / Deploy blocked: missing FTP config"; color=15158332
           elif [ "$LINT" = "failure" ]; then

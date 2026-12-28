@@ -1,0 +1,7 @@
+# Tự động mở PR cập nhật định kỳ các GitHub Actions đã khoá theo commit SHA.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

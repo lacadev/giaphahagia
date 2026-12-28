@@ -9,6 +9,10 @@ on:
       - '.github/workflows/**'
   workflow_dispatch:
 
+# Giới hạn quyền tối thiểu cho GITHUB_TOKEN (chỉ đọc mã nguồn).
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -26,8 +30,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Khoá action bên thứ ba theo commit SHA để tránh tag bị dời.
       - name: Cài đặt PHP 8.3
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none

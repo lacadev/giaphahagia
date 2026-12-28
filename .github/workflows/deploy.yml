@@ -1,0 +1,323 @@
+name: Deploy child theme (giaphahagia)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'app/public/wp-content/themes/lacadev-client-child/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (build & mô phỏng FTP, không upload lên hosting)'
+        required: false
+        type: boolean
+        default: false
+
+# Không huỷ deploy đang chạy để tránh upload FTP dở dang trên hosting.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  THEME_DIR: app/public/wp-content/themes/lacadev-client-child
+  SITE_URL: ${{ vars.SITE_URL || 'https://giaphahagia.io.vn' }}
+
+jobs:
+  deploy:
+    name: Build & Deploy child theme
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DISCORD_DEPLOY_WEBHOOK: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
+
+    steps:
+      # Fail sớm trước khi checkout/cài đặt nếu thiếu cấu hình FTP bắt buộc.
+      # Không đoán thư mục gốc FTP để tránh ghi đè nhầm ngoài thư mục child theme.
+      - name: Kiểm tra cấu hình deploy
+        id: config
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+        run: |
+          err=0
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Thiếu secret bắt buộc: ${name}"
+              err=1
+            fi
+          done
+
+          if [ -z "$FTP_SERVER_DIR" ]; then
+            echo "::error::Thiếu biến repository FTP_SERVER_DIR. Vào Settings → Secrets and variables → Actions → Variables, tạo FTP_SERVER_DIR = đường dẫn tới thư mục child theme trên FTP, ví dụ /public_html/wp-content/themes/lacadev-client-child/ (tài khoản FTP mở ở thư mục gốc hosting) hoặc /wp-content/themes/lacadev-client-child/ (tài khoản FTP mở thẳng vào public_html)."
+            err=1
+          else
+            case "$FTP_SERVER_DIR" in
+              *lacadev-client-child/) ;;
+              *)
+                echo "::error::FTP_SERVER_DIR phải kết thúc bằng 'lacadev-client-child/' (có dấu '/' cuối) để tránh đẩy file sai thư mục. Giá trị hiện tại: ${FTP_SERVER_DIR}"
+                err=1
+                ;;
+            esac
+          fi
+
+          exit "$err"
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Liệt kê file thay đổi
+        id: changes
+        run: |
+          before="${{ github.event.before }}"
+          if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            git diff --name-status "$before" "${{ github.sha }}" -- "${{ env.THEME_DIR }}" ".github/workflows/deploy.yml" > "$RUNNER_TEMP/changes.txt"
+          else
+            git diff-tree --no-commit-id --name-status -r "${{ github.sha }}" -- "${{ env.THEME_DIR }}" ".github/workflows/deploy.yml" > "$RUNNER_TEMP/changes.txt"
+          fi
+          cat "$RUNNER_TEMP/changes.txt" || true
+
+      - name: Cài đặt PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # Kiểm tra cú pháp toàn bộ PHP của child theme trước khi build/upload.
+      - name: Kiểm tra cú pháp PHP
+        id: phplint
+        run: |
+          : > "$RUNNER_TEMP/php-lint.txt"
+          while IFS= read -r -d '' f; do
+            out="$(php -l "$f" 2>&1)" || echo "$out" >> "$RUNNER_TEMP/php-lint.txt"
+          done < <(find "${{ env.THEME_DIR }}" -type f -name '*.php' \
+            -not -path '*/node_modules/*' \
+            -not -path '*/vendor/*' \
+            -print0)
+          if [ -s "$RUNNER_TEMP/php-lint.txt" ]; then
+            cat "$RUNNER_TEMP/php-lint.txt"
+            exit 1
+          fi
+          echo "PHP lint sạch."
+
+      - name: Cài đặt Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'yarn'
+          cache-dependency-path: ${{ env.THEME_DIR }}/yarn.lock
+
+      # config.json không track trong git nhưng webpack cần file này khi build.
+      - name: Tạo config.json & cài đặt thư viện
+        id: install
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          cp config.json.dist config.json
+          yarn install --frozen-lockfile
+
+      # Bất kỳ lỗi lint, typecheck hay unit test nào đều chặn deploy.
+      - name: Kiểm tra lint, typecheck & unit test
+        id: quality
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          yarn lint
+          yarn typecheck:giapha
+          yarn test:giapha
+
+      # Không chạy yarn critical vì cần site WordPress đang chạy thật.
+      # Critical CSS trên server giữ bản hiện có; lacadev_critical_css_path tự rơi về mặc định khi thiếu.
+      - name: Build tài nguyên child theme
+        id: build
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          yarn build:theme
+          yarn build:blocks
+          yarn build:giapha
+
+      # Xác nhận đầy đủ file build đầu ra trước khi đẩy lên hosting.
+      - name: Kiểm tra kết quả build
+        id: verify_build
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          missing=0
+          for f in \
+            "dist/styles/child.css" \
+            "dist/child.js" \
+            "dist/sw.js" \
+            "dist/giapha/app.js" \
+            "dist/giapha/app.css" \
+            "dist/giapha/app.asset.php" \
+            "dist/admin-gallery/index.asset.php" \
+            "resources/data/dvhc/meta.json"; do
+            if [ ! -s "$f" ]; then
+              echo "::error::Thiếu hoặc rỗng file build bắt buộc: $f"
+              missing=1
+            fi
+          done
+
+          block_count="$(find block-gutenberg -path '*/build/index.asset.php' -type f | wc -l | tr -d ' ')"
+          if [ "${block_count:-0}" -lt 1 ]; then
+            echo "::error::Không tìm thấy block-gutenberg/*/*/build/index.asset.php nào sau khi build."
+            missing=1
+          else
+            echo "Đã kiểm tra đủ file build (${block_count} Gutenberg blocks)."
+          fi
+
+          exit "$missing"
+
+      # Chỉ đẩy child theme; không bật dangerous-clean-slate để giữ các file ngoài phạm vi state.
+      # Giữ lại resources/data/** (ĐVHC), resources/images/** (favicon), dist/**, block-gutenberg/**, theme/**, app/**.
+      - name: Deploy child theme qua FTP
+        id: ftp
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: ${{ env.THEME_DIR }}/
+          server-dir: ${{ vars.FTP_SERVER_DIR }}
+          state-name: .ftp-deploy-sync-state.json
+          dry-run: ${{ inputs.dry_run == true }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.DS_Store
+            config.json
+            config.json.dist
+            package.json
+            yarn.lock
+            composer.lock
+            package-lock.json
+            postcss.config.js
+            tailwind.config.js
+            .eslintrc*
+            .stylelintrc*
+            .prettierrc*
+            .editorconfig
+            tsconfig*.json
+            **/*.scss
+            **/*.ts
+            **/*.tsx
+            **/*.map
+            **/*.test.*
+            **/__tests__/**
+            **/*.md
+            **/*.po~
+            doc/**
+            dist/bundle-report.html
+            resources/scripts/**
+            resources/styles/**
+            resources/build/**
+            app/src/GiaPha/Demo/tools/**
+
+      # Kiểm tra trang chủ, SPA gia phả và endpoint health nhẹ sau deploy thật.
+      - name: Kiểm tra site sau deploy
+        id: health
+        if: success() && inputs.dry_run != true
+        run: |
+          : > "$RUNNER_TEMP/health.txt"
+          bad=0
+          for path in "/" "/gia-pha/" "/wp-json/giapha/v1/health"; do
+            code="$(curl -s -o "$RUNNER_TEMP/page.html" -w '%{http_code}' \
+              -A 'Mozilla/5.0 (LacaDeploy healthcheck)' \
+              --max-time 30 \
+              "${SITE_URL%/}${path}?deploy_check=${{ github.run_id }}" || echo 000)"
+            if [ "$code" = "000" ] || [ "$code" -ge 500 ] || grep -qiE 'critical error|Fatal error|There has been a critical' "$RUNNER_TEMP/page.html"; then
+              echo "❌ ${path} → HTTP ${code}" >> "$RUNNER_TEMP/health.txt"
+              bad=1
+            elif [ "$code" = "404" ] && [ "$path" != "/" ]; then
+              echo "⚠️ ${path} → HTTP 404 (Có thể thiếu .htaccess / chưa lưu Permalinks)" >> "$RUNNER_TEMP/health.txt"
+              echo "::warning::${path} trả về HTTP 404 — Có thể thiếu .htaccess / chưa lưu Permalinks"
+            else
+              echo "✅ ${path} → HTTP ${code}" >> "$RUNNER_TEMP/health.txt"
+            fi
+          done
+          cat "$RUNNER_TEMP/health.txt"
+          exit "$bad"
+
+      # Thông báo Discord chỉ chạy khi repo đã khai báo secret DISCORD_DEPLOY_WEBHOOK.
+      - name: Thông báo Discord
+        if: always() && env.DISCORD_DEPLOY_WEBHOOK != ''
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message || 'Chạy thủ công (workflow_dispatch)' }}
+          AUTHOR: ${{ github.event.head_commit.author.name || github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          CONFIG: ${{ steps.config.outcome }}
+          LINT: ${{ steps.phplint.outcome }}
+          QUALITY: ${{ steps.quality.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          VERIFY: ${{ steps.verify_build.outcome }}
+          FTP: ${{ steps.ftp.outcome }}
+          HEALTH: ${{ steps.health.outcome }}
+          DRY_RUN: ${{ inputs.dry_run == true }}
+          JOB: ${{ job.status }}
+        run: |
+          if [ "$CONFIG" = "failure" ]; then
+            title="⛔ Chặn deploy: thiếu cấu hình FTP / Deploy blocked: missing FTP config"; color=15158332
+          elif [ "$LINT" = "failure" ]; then
+            title="⛔ Chặn deploy: lỗi cú pháp PHP / Deploy blocked: PHP syntax error"; color=15158332
+          elif [ "$QUALITY" = "failure" ]; then
+            title="⛔ Chặn deploy: lỗi lint, typecheck hoặc test / Quality check failed"; color=15158332
+          elif [ "$BUILD" = "failure" ] || [ "$VERIFY" = "failure" ]; then
+            title="❌ Deploy lỗi ở bước build / Build failed"; color=15158332
+          elif [ "$FTP" = "failure" ]; then
+            title="❌ Deploy thất bại khi upload FTP / FTP upload failed"; color=15158332
+          elif [ "$HEALTH" = "failure" ]; then
+            title="🔥 Deploy xong nhưng site đang lỗi / Deployed but site is DOWN"; color=15158332
+          elif [ "$JOB" = "success" ] && [ "$DRY_RUN" = "true" ]; then
+            title="🧪 Dry-run thành công (không upload) / Dry-run succeeded"; color=3447003
+          elif [ "$JOB" = "success" ]; then
+            title="✅ Deploy child theme thành công / Deploy succeeded"; color=3066993
+          elif [ "$JOB" = "cancelled" ]; then
+            title="⏹️ Deploy bị huỷ / Deploy cancelled"; color=9807270
+          else
+            title="❌ Deploy thất bại / Deploy failed"; color=15158332
+          fi
+
+          total="$(wc -l < "$RUNNER_TEMP/changes.txt" 2>/dev/null | tr -d ' ' || echo 0)"
+          files="$(head -n 25 "$RUNNER_TEMP/changes.txt" 2>/dev/null | sed -E 's#^A\t#➕ #; s#^M\t#✏️ #; s#^D\t#🗑️ #; s#^[A-Z]+\t#• #; s#app/public/wp-content/themes/lacadev-client-child/##' || true)"
+          if [ "${total:-0}" -gt 25 ]; then files="${files}"$'\n'"… +$((total - 25)) file"; fi
+
+          extra=""
+          if [ -s "$RUNNER_TEMP/php-lint.txt" ]; then
+            extra="$(head -c 900 "$RUNNER_TEMP/php-lint.txt")"
+          fi
+          health="$(cat "$RUNNER_TEMP/health.txt" 2>/dev/null || true)"
+          if [ "$DRY_RUN" = "true" ]; then
+            health="Bỏ qua (dry-run)"
+          fi
+
+          jq -n \
+            --arg title "$title" --argjson color "$color" \
+            --arg msg "$(printf '%s' "$COMMIT_MSG" | head -c 300)" \
+            --arg author "$AUTHOR" --arg sha "${GITHUB_SHA:0:7}" \
+            --arg run "$RUN_URL" --arg commit "$COMMIT_URL" --arg site "$SITE_URL" \
+            --arg files "${files:-—}" --arg total "${total:-0}" \
+            --arg lint "$extra" --arg health "${health:-—}" \
+            '{
+              username: "Laca Deploy",
+              allowed_mentions: {parse: []},
+              embeds: [{
+                title: $title, url: $run, color: $color,
+                description: ("**" + $msg + "**"),
+                fields: ([
+                  {name: "Commit", value: ("[`" + $sha + "`](" + $commit + ")"), inline: true},
+                  {name: "Người chạy / Actor", value: $author, inline: true},
+                  {name: "Site", value: $site, inline: true},
+                  {name: ("File thay đổi / Changed files (" + $total + ")"), value: ("```\n" + ($files | .[0:950]) + "\n```"), inline: false},
+                  {name: "Kiểm tra site / Health check", value: $health, inline: false}
+                ] + (if $lint != "" then [{name: "Lỗi PHP / PHP errors", value: ("```\n" + $lint + "\n```"), inline: false}] else [] end)),
+                footer: {text: "GitHub Actions"},
+                timestamp: (now | todate)
+              }]
+            }' > "$RUNNER_TEMP/discord.json"
+
+          curl -sS --fail-with-body --max-time 30 -H "Content-Type: application/json" --data-binary @"$RUNNER_TEMP/discord.json" "$DISCORD_DEPLOY_WEBHOOK" || echo "::warning::Không gửi được thông báo Discord"

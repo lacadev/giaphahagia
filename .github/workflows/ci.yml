@@ -1,0 +1,108 @@
+name: Child theme CI
+
+# Chỉ chạy khi mở PR vào master hoặc chạy tay; push vào master đã có deploy.yml kiểm tra.
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'app/public/wp-content/themes/lacadev-client-child/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  THEME_DIR: app/public/wp-content/themes/lacadev-client-child
+
+jobs:
+  ci:
+    name: Kiểm tra & Build child theme
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Cài đặt PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # Kiểm tra cú pháp toàn bộ file PHP trong child theme.
+      - name: Kiểm tra cú pháp PHP
+        run: |
+          : > "$RUNNER_TEMP/php-lint.txt"
+          while IFS= read -r -d '' f; do
+            out="$(php -l "$f" 2>&1)" || echo "$out" >> "$RUNNER_TEMP/php-lint.txt"
+          done < <(find "${{ env.THEME_DIR }}" -type f -name '*.php' \
+            -not -path '*/node_modules/*' \
+            -not -path '*/vendor/*' \
+            -print0)
+          if [ -s "$RUNNER_TEMP/php-lint.txt" ]; then
+            cat "$RUNNER_TEMP/php-lint.txt"
+            exit 1
+          fi
+          echo "PHP lint sạch."
+
+      - name: Cài đặt Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'yarn'
+          cache-dependency-path: ${{ env.THEME_DIR }}/yarn.lock
+
+      # Tạo config.json từ mẫu để webpack build được trong môi trường CI sạch.
+      - name: Tạo config.json & cài đặt thư viện
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          cp config.json.dist config.json
+          yarn install --frozen-lockfile
+
+      - name: Kiểm tra lint, typecheck & unit test
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          yarn lint
+          yarn typecheck:giapha
+          yarn test:giapha
+
+      # Không chạy yarn critical vì cần site WordPress đang chạy thật.
+      - name: Build tài nguyên child theme
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          yarn build:theme
+          yarn build:blocks
+          yarn build:giapha
+
+      # Xác nhận các file build chính sinh ra đầy đủ và không rỗng.
+      - name: Kiểm tra kết quả build
+        working-directory: ${{ env.THEME_DIR }}
+        run: |
+          missing=0
+          for f in \
+            "dist/styles/child.css" \
+            "dist/child.js" \
+            "dist/sw.js" \
+            "dist/giapha/app.js" \
+            "dist/giapha/app.css" \
+            "dist/giapha/app.asset.php" \
+            "dist/admin-gallery/index.asset.php" \
+            "resources/data/dvhc/meta.json"; do
+            if [ ! -s "$f" ]; then
+              echo "::error::Thiếu hoặc rỗng file build bắt buộc: $f"
+              missing=1
+            fi
+          done
+
+          block_count="$(find block-gutenberg -path '*/build/index.asset.php' -type f | wc -l | tr -d ' ')"
+          if [ "${block_count:-0}" -lt 1 ]; then
+            echo "::error::Không tìm thấy block-gutenberg/*/*/build/index.asset.php nào sau khi build."
+            missing=1
+          else
+            echo "Đã kiểm tra đủ file build (${block_count} Gutenberg blocks)."
+          fi
+
+          exit "$missing"

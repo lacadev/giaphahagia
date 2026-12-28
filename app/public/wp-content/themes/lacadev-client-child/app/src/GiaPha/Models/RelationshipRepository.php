@@ -119,7 +119,7 @@ final class RelationshipRepository
     }
 
     /**
-     * @param array{id?: string, type: string, person_a: string, person_b: string, note?: ?string, created_at?: ?string} $data
+     * @param array{id?: string, type: string, person_a: string, person_b: string, note?: ?string, status?: ?string, ended_year?: ?int, created_at?: ?string} $data
      * @return array<string, mixed>|WP_Error
      */
     public static function insert(array $data)
@@ -135,32 +135,44 @@ final class RelationshipRepository
             ? (string) $data['id']
             : wp_generate_uuid4();
 
-        $note = $data['note'] ?? null;
+        $type      = (string) $data['type'];
+        $note      = $data['note'] ?? null;
+        $status    = $type === 'marriage' && isset($data['status']) && in_array((string) $data['status'], Validator::MARRIAGE_STATUSES, true)
+            ? (string) $data['status']
+            : 'active';
+        $endedYear = ($type === 'marriage' && $status !== 'active' && isset($data['ended_year']) && is_numeric($data['ended_year']))
+            ? (int) $data['ended_year']
+            : null;
 
-        if ($note === null) {
-            $sql = $wpdb->prepare(
-                "INSERT INTO {$table} (id, type, person_a, person_b, note, created_at, updated_at)
-                 VALUES (%s, %s, %s, %s, NULL, %s, %s)",
-                $id,
-                (string) $data['type'],
-                (string) $data['person_a'],
-                (string) $data['person_b'],
-                $createdAt,
-                $now
-            );
-        } else {
-            $sql = $wpdb->prepare(
-                "INSERT INTO {$table} (id, type, person_a, person_b, note, created_at, updated_at)
-                 VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                $id,
-                (string) $data['type'],
-                (string) $data['person_a'],
-                (string) $data['person_b'],
-                (string) $note,
-                $createdAt,
-                $now
-            );
+        $cols = [
+            'id'         => ['%s', $id],
+            'type'       => ['%s', $type],
+            'person_a'   => ['%s', (string) $data['person_a']],
+            'person_b'   => ['%s', (string) $data['person_b']],
+            'note'       => ['%s', $note !== null ? (string) $note : null],
+            'status'     => ['%s', $status],
+            'ended_year' => ['%d', $endedYear],
+            'created_at' => ['%s', $createdAt],
+            'updated_at' => ['%s', $now],
+        ];
+
+        $colNames = [];
+        $ph       = [];
+        $vals     = [];
+        foreach ($cols as $col => [$fmt, $val]) {
+            $colNames[] = $col;
+            if ($val === null) {
+                $ph[] = 'NULL';
+            } else {
+                $ph[]   = $fmt;
+                $vals[] = $val;
+            }
         }
+
+        $sql = $wpdb->prepare(
+            sprintf('INSERT INTO %s (%s) VALUES (%s)', $table, implode(', ', $colNames), implode(', ', $ph)),
+            ...$vals
+        );
 
         $res = $wpdb->query($sql);
         if ($res === false) {
@@ -207,6 +219,20 @@ final class RelationshipRepository
             $values[] = $data['created_at'];
         }
 
+        if (array_key_exists('status', $data) && is_string($data['status'])) {
+            $sets[]   = 'status = %s';
+            $values[] = $data['status'];
+        }
+
+        if (array_key_exists('ended_year', $data)) {
+            if ($data['ended_year'] === null) {
+                $sets[] = 'ended_year = NULL';
+            } else {
+                $sets[]   = 'ended_year = %d';
+                $values[] = (int) $data['ended_year'];
+            }
+        }
+
         $values[]  = $id;
         $setClause = implode(', ', $sets);
         $sql       = $wpdb->prepare("UPDATE {$table} SET {$setClause} WHERE id = %s", ...$values);
@@ -245,17 +271,46 @@ final class RelationshipRepository
     }
 
     /**
+     * Định dạng quan hệ trả về REST API.
+     * Với khách chưa đăng nhập ($isGuest = true): hôn nhân `divorced` đổi sang `former`,
+     * không trả `ended_year`, và ẩn `note` nếu chứa chữ ly hôn/ly dị (lọc ngay ở server).
+     *
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    public static function formatForApi(array $row): array
+    public static function formatForApi(array $row, bool $isGuest = false): array
     {
+        $type      = (string) $row['type'];
+        $note      = isset($row['note']) ? (string) $row['note'] : null;
+        $status    = null;
+        $endedYear = null;
+
+        if ($type === 'marriage') {
+            $rawStatus = isset($row['status']) && is_string($row['status']) && $row['status'] !== ''
+                ? $row['status']
+                : 'active';
+            if ($isGuest) {
+                $status    = $rawStatus === 'divorced' ? 'former' : $rawStatus;
+                $endedYear = null;
+                if ($note !== null && Validator::noteMentionsDivorce($note)) {
+                    $note = null;
+                }
+            } else {
+                $status    = $rawStatus;
+                $endedYear = isset($row['ended_year']) && $row['ended_year'] !== null && $row['ended_year'] !== ''
+                    ? (int) $row['ended_year']
+                    : null;
+            }
+        }
+
         return [
             'id'         => (string) $row['id'],
-            'type'       => (string) $row['type'],
+            'type'       => $type,
             'person_a'   => (string) $row['person_a'],
             'person_b'   => (string) $row['person_b'],
-            'note'       => isset($row['note']) ? (string) $row['note'] : null,
+            'note'       => $note,
+            'status'     => $status,
+            'ended_year' => $endedYear,
             'created_at' => Validator::formatUtcIso(isset($row['created_at']) ? (string) $row['created_at'] : null),
             'updated_at' => Validator::formatUtcIso(isset($row['updated_at']) ? (string) $row['updated_at'] : null),
         ];

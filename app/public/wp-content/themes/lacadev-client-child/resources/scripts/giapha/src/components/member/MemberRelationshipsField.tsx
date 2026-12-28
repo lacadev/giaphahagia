@@ -7,16 +7,24 @@ import { useMemo } from 'react'
 
 import { formSectionVariants } from '@/components/member/memberFormStyles'
 import PersonSelector from '@/components/PersonSelector'
+import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
+import MarriageStatusFields from '@/components/relationship/MarriageStatusFields'
 import { useI18n } from '@/lib/i18n/useI18n'
-import type { Gender, Person, Relationship } from '@/types'
+import type { ChildKind, Gender, Person, Relationship } from '@/types'
 import {
   createEmptyDraftRow,
   expandDraftRelationships,
   findDuplicateTargetIds,
+  getRowChildKind,
   type DraftRelationshipRole,
   type DraftRelationshipRow
 } from '@/utils/memberForm/relationships'
 import { suggestNextSpouseOrder } from '@/utils/quickEditHelpers'
+import {
+  buildCoParentSpouseInputs,
+  CO_PARENT_UNKNOWN,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 
 interface MemberRelationshipsFieldProps {
   gender: Gender
@@ -24,6 +32,7 @@ interface MemberRelationshipsFieldProps {
   relationships: Relationship[]
   rows: DraftRelationshipRow[]
   onRowsChange: (rows: DraftRelationshipRow[]) => void
+  showCoParentErrors?: boolean
 }
 
 function getParentLabelKey(gender: Gender) {
@@ -43,7 +52,8 @@ export default function MemberRelationshipsField({
   persons,
   relationships,
   rows,
-  onRowsChange
+  onRowsChange,
+  showCoParentErrors = false
 }: MemberRelationshipsFieldProps) {
   const { t } = useI18n()
 
@@ -97,22 +107,32 @@ export default function MemberRelationshipsField({
     onRowsChange([...rows, createEmptyDraftRow(nextId)])
   }
 
-  const toggleCoParent = (row: DraftRelationshipRow, spouseId: string) => {
-    const exists = row.coParentIds.includes(spouseId)
-    const nextCoParents = exists
-      ? row.coParentIds.filter((id) => id !== spouseId)
-      : [...row.coParentIds, spouseId]
-    updateRow(row.rowId, { coParentIds: nextCoParents })
-  }
-
-  const otherSelectedIds = (currentRowId: string) => {
-    const set = new Set<string>()
-    for (const r of rows) {
-      if (r.rowId === currentRowId) continue
-      if (r.targetId) set.add(r.targetId)
-      for (const coId of r.coParentIds) set.add(coId)
+  const resolveDefaultCoParent = (
+    targetId: string | null,
+    childKind: ChildKind
+  ): { coParentIds: string[]; coParentSelection: string } => {
+    if (!targetId) return { coParentIds: [], coParentSelection: '' }
+    const anchor = personsById.get(targetId)
+    if (!anchor) return { coParentIds: [], coParentSelection: '' }
+    const spouses = buildCoParentSpouseInputs(
+      anchor.id,
+      relationships,
+      personsById
+    )
+    const rule = resolveCoParentRule({
+      anchor,
+      spouses,
+      childKind,
+      selectedValue: '',
+      allPersons: persons
+    })
+    if (rule.mode === 'auto' && rule.defaultValue) {
+      return {
+        coParentIds: [rule.defaultValue],
+        coParentSelection: rule.defaultValue
+      }
     }
-    return set
+    return { coParentIds: [], coParentSelection: '' }
   }
 
   return (
@@ -146,14 +166,18 @@ export default function MemberRelationshipsField({
       {rows.length > 0 && (
         <div className='space-y-4'>
           {rows.map((row, idx) => {
+            const targetAnchor = row.targetId
+              ? personsById.get(row.targetId) ?? null
+              : null
             const targetSpouses =
-              row.role === 'child_of' && row.targetId
-                ? spousesByPersonId.get(row.targetId) ?? []
+              row.role === 'child_of' && targetAnchor
+                ? buildCoParentSpouseInputs(
+                    targetAnchor.id,
+                    relationships,
+                    personsById
+                  )
                 : []
-            const alreadyInOtherRows = otherSelectedIds(row.rowId)
-            const selectableSpouses = targetSpouses.filter(
-              (s) => !alreadyInOtherRows.has(s.id)
-            )
+            const rowChildKind = getRowChildKind(row)
 
             return (
               <div
@@ -173,18 +197,15 @@ export default function MemberRelationshipsField({
                         onChange={(e) => {
                           const nextRole = e.target
                             .value as DraftRelationshipRole
-                          let nextCoParents: string[] = []
-                          if (nextRole === 'child_of' && row.targetId) {
-                            const candidates = (
-                              spousesByPersonId.get(row.targetId) ?? []
-                            ).filter((s) => !alreadyInOtherRows.has(s.id))
-                            if (candidates.length === 1) {
-                              nextCoParents = [candidates[0].id]
-                            }
-                          }
+                          const defaults =
+                            nextRole === 'child_of'
+                              ? resolveDefaultCoParent(row.targetId, 'ruot')
+                              : { coParentIds: [], coParentSelection: '' }
                           updateRow(row.rowId, {
                             role: nextRole,
-                            coParentIds: nextCoParents
+                            childKind: 'biological_child',
+                            childKindH1: 'ruot',
+                            ...defaults
                           })
                         }}
                         className='vui-select'>
@@ -193,30 +214,6 @@ export default function MemberRelationshipsField({
                         <option value='spouse_of'>{spouseLabel}</option>
                       </select>
                     </div>
-
-                    {row.role === 'child_of' && (
-                      <div className='vui-select-wrap'>
-                        <select
-                          id={`member-rel-kind-${idx}`}
-                          aria-label={t('relationshipDetails')}
-                          value={row.childKind}
-                          onChange={(e) =>
-                            updateRow(row.rowId, {
-                              childKind: e.target.value as
-                                | 'biological_child'
-                                | 'adopted_child'
-                            })
-                          }
-                          className='vui-select'>
-                          <option value='biological_child'>
-                            {t('biologicalChild')}
-                          </option>
-                          <option value='adopted_child'>
-                            {t('adoptedChild')}
-                          </option>
-                        </select>
-                      </div>
-                    )}
 
                     {row.role === 'spouse_of' && (
                       <div className='vui-select-wrap'>
@@ -254,18 +251,13 @@ export default function MemberRelationshipsField({
                           const existingSpouses = id
                             ? spousesByPersonId.get(id) ?? []
                             : []
-                          let nextCoParents: string[] = []
-                          if (row.role === 'child_of' && id) {
-                            const candidates = existingSpouses.filter(
-                              (s) => !alreadyInOtherRows.has(s.id)
-                            )
-                            if (candidates.length === 1) {
-                              nextCoParents = [candidates[0].id]
-                            }
-                          }
+                          const defaults =
+                            row.role === 'child_of'
+                              ? resolveDefaultCoParent(id, rowChildKind)
+                              : { coParentIds: [], coParentSelection: '' }
                           updateRow(row.rowId, {
                             targetId: id,
-                            coParentIds: nextCoParents,
+                            ...defaults,
                             ...(row.role === 'spouse_of'
                               ? {
                                   note: suggestNextSpouseOrder(
@@ -294,32 +286,58 @@ export default function MemberRelationshipsField({
                   </div>
                 </div>
 
-                {selectableSpouses.length > 0 && (
-                  <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3 text-sm'>
-                    <span className='font-medium text-ink-muted'>
-                      {t('memberFormAlsoChildOf')}
-                    </span>
-                    {selectableSpouses.map((spouse) => {
-                      const checkId = `member-rel-coparent-${row.rowId}-${spouse.id}`
-                      return (
-                        <label
-                          key={spouse.id}
-                          htmlFor={checkId}
-                          className='vui-check text-sm'>
-                          <input
-                            id={checkId}
-                            type='checkbox'
-                            className='vui-checkbox'
-                            checked={row.coParentIds.includes(spouse.id)}
-                            onChange={() => toggleCoParent(row, spouse.id)}
-                          />
-                          <span>
-                            {spouse.full_name}
-                            {spouse.birth_year ? ` (${spouse.birth_year})` : ''}
-                          </span>
-                        </label>
-                      )
-                    })}
+                {row.role === 'child_of' && targetAnchor && (
+                  <div className='mt-3 border-t border-line pt-3'>
+                    <ChildCoParentFields
+                      idPrefix={`member-rel-${row.rowId}`}
+                      anchor={targetAnchor}
+                      spouses={targetSpouses}
+                      allPersons={persons}
+                      childKind={rowChildKind}
+                      selectedValue={
+                        row.coParentSelection !== undefined
+                          ? row.coParentSelection
+                          : row.coParentIds[0] ?? ''
+                      }
+                      onChildKindChange={(nextKind, nextDefault) => {
+                        updateRow(row.rowId, {
+                          childKind:
+                            nextKind === 'nuoi'
+                              ? 'adopted_child'
+                              : 'biological_child',
+                          childKindH1: nextKind,
+                          coParentSelection: nextDefault,
+                          coParentIds:
+                            nextDefault && nextDefault !== CO_PARENT_UNKNOWN
+                              ? [nextDefault]
+                              : []
+                        })
+                      }}
+                      onSelectedValueChange={(val) => {
+                        updateRow(row.rowId, {
+                          coParentSelection: val,
+                          coParentIds:
+                            val && val !== CO_PARENT_UNKNOWN ? [val] : []
+                        })
+                      }}
+                      showError={showCoParentErrors}
+                    />
+                  </div>
+                )}
+
+                {row.role === 'spouse_of' && (
+                  <div className='mt-3 border-t border-line pt-3'>
+                    <MarriageStatusFields
+                      idPrefix={`member-rel-marriage-${row.rowId}`}
+                      status={row.marriageStatus ?? 'active'}
+                      endedYear={row.marriageEndedYear ?? ''}
+                      onStatusChange={(nextStatus) =>
+                        updateRow(row.rowId, { marriageStatus: nextStatus })
+                      }
+                      onEndedYearChange={(nextYear) =>
+                        updateRow(row.rowId, { marriageEndedYear: nextYear })
+                      }
+                    />
                   </div>
                 )}
               </div>

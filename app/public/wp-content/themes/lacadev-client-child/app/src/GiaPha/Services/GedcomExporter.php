@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace App\GiaPha\Services;
 
+use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\RelationshipRepository;
 
@@ -31,9 +32,10 @@ final class GedcomExporter
 
     public static function export(): string
     {
-        $rawPersons = PersonRepository::findAll();
-        $rawRels    = RelationshipRepository::findAll();
-        $maskLiving = PrivacyFilter::shouldMaskLiving();
+        $rawPersons     = PersonRepository::findAll();
+        $rawRels        = RelationshipRepository::findAll();
+        $maskLiving     = PrivacyFilter::shouldMaskLiving();
+        $canViewMembers = Capabilities::can(Capabilities::CAP_VIEW);
 
         $siteName = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
 
@@ -74,19 +76,26 @@ final class GedcomExporter
             if ($type === 'marriage') {
                 $pair = strcmp($pa, $pb) < 0 ? "{$pa}|{$pb}" : "{$pb}|{$pa}";
                 if (!isset($marriagePairs[$pair])) {
-                    $marriagePairs[$pair] = [$pa, $pb];
+                    $marriagePairs[$pair] = [
+                        'p1'         => $pa,
+                        'p2'         => $pb,
+                        'status'     => isset($r['status']) && is_string($r['status']) ? $r['status'] : 'active',
+                        'ended_year' => isset($r['ended_year']) && $r['ended_year'] !== null && $r['ended_year'] !== '' ? (int) $r['ended_year'] : null,
+                    ];
                 }
             } elseif ($type === 'biological_child' || $type === 'adopted_child') {
                 $parentsOf[$pb][] = $pa;
             }
         }
 
-        foreach ($marriagePairs as $pairKey => [$p1, $p2]) {
-            [$husb, $wife] = self::assignHusbWife($p1, $p2, $personById);
+        foreach ($marriagePairs as $pairKey => $m) {
+            [$husb, $wife] = self::assignHusbWife($m['p1'], $m['p2'], $personById);
             $families[$pairKey] = [
-                'husb'     => $husb,
-                'wife'     => $wife,
-                'children' => [],
+                'husb'       => $husb,
+                'wife'       => $wife,
+                'status'     => $m['status'],
+                'ended_year' => $m['ended_year'],
+                'children'   => [],
             ];
         }
 
@@ -243,6 +252,15 @@ final class GedcomExporter
             }
             if ($fam['wife'] !== null && isset($idToIndi[$fam['wife']])) {
                 $lines[] = '1 WIFE ' . $idToIndi[$fam['wife']];
+            }
+            if ($canViewMembers && (($fam['status'] ?? 'active') === 'divorced')) {
+                $endedYear = $fam['ended_year'] ?? null;
+                if (is_int($endedYear) && $endedYear >= 1000) {
+                    $lines[] = '1 DIV';
+                    $lines[] = '2 DATE ' . $endedYear;
+                } else {
+                    $lines[] = '1 DIV Y';
+                }
             }
             foreach ($fam['children'] as $cid) {
                 if (isset($idToIndi[$cid])) {

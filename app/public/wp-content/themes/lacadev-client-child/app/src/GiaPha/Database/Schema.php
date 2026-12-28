@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 final class Schema
 {
-    public const DB_VERSION = '1.3.2';
+    public const DB_VERSION = '1.4.0';
     public const OPTION_KEY = 'giapha_db_version';
 
     public static function personsTable(): string
@@ -214,6 +214,8 @@ final class Schema
             person_a CHAR(36) NOT NULL,
             person_b CHAR(36) NOT NULL,
             note TEXT NULL,
+            status VARCHAR(12) NOT NULL DEFAULT 'active',
+            ended_year SMALLINT NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (id),

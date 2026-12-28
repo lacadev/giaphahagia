@@ -89,11 +89,13 @@ final class RelationshipsController extends BaseController
             $a    = isset($body['person_a']) && is_string($body['person_a']) ? trim($body['person_a']) : '';
             $b    = isset($body['person_b']) && is_string($body['person_b']) ? trim($body['person_b']) : '';
             $type = isset($body['type']) && is_string($body['type']) ? trim($body['type']) : '';
+            $other = isset($body['other_parent_id']) && is_string($body['other_parent_id']) ? trim($body['other_parent_id']) : '';
             if (
                 $a === '' ||
                 $b === '' ||
                 !Capabilities::canEditPerson($uid, $a) ||
-                !Capabilities::canEditPerson($uid, $b)
+                !Capabilities::canEditPerson($uid, $b) ||
+                ($other !== '' && !Capabilities::canEditPerson($uid, $other))
             ) {
                 return new WP_Error(
                     'giapha_forbidden',
@@ -244,11 +246,13 @@ final class RelationshipsController extends BaseController
             $a    = isset($body['person_a']) && is_string($body['person_a']) ? trim($body['person_a']) : '';
             $b    = isset($body['person_b']) && is_string($body['person_b']) ? trim($body['person_b']) : '';
             $type = isset($body['type']) && is_string($body['type']) ? trim($body['type']) : '';
+            $other = isset($body['other_parent_id']) && is_string($body['other_parent_id']) ? trim($body['other_parent_id']) : '';
             if (
                 $a === '' ||
                 $b === '' ||
                 !Capabilities::canEditPerson($uid, $a) ||
-                !Capabilities::canEditPerson($uid, $b)
+                !Capabilities::canEditPerson($uid, $b) ||
+                ($other !== '' && !Capabilities::canEditPerson($uid, $other))
             ) {
                 return new WP_Error(
                     'giapha_forbidden',

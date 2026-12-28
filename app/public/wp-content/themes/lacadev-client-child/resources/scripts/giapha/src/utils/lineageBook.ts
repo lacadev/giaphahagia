@@ -1,11 +1,15 @@
-import { __ } from '@wordpress/i18n'
+import { __, sprintf } from '@wordpress/i18n'
 
-import { Gender } from '@/types'
+import { Gender, MarriageStatus, OUT_OF_WEDLOCK_NOTE } from '@/types'
 
 import { compareBirth } from './compareBirth'
 import { formatHouseholdRankLabel } from './kinship/householdRank'
 import { solarToLunar } from './lunarCalendar'
-import { spouseRoleLabel } from './spouseLabel'
+import {
+  isDivorcedOrFormer,
+  noteSuggestsDivorce,
+  spouseRoleLabel
+} from './spouseLabel'
 import { compareSpouses } from './treeHelpers'
 
 /**
@@ -54,6 +58,8 @@ export interface BookRelationshipRow {
   person_a: string
   person_b: string
   note?: string | null
+  status?: MarriageStatus | null
+  ended_year?: number | null
   created_at?: string | null
 }
 
@@ -64,12 +70,15 @@ export interface BookChildRef {
   person: LineageBookPerson
   ref: string | null
   adopted: boolean
+  outOfWedlock?: boolean
 }
 
 export interface BookSpouseChildrenGroup {
   spouse: LineageBookPerson | null
   roleLabel: string
   children: BookChildRef[]
+  /** Nhóm con ngoài giá thú (xếp riêng theo H4). */
+  outOfWedlock?: boolean
 }
 
 export interface BookEntry {
@@ -86,8 +95,13 @@ export interface BookEntry {
     label: SpouseLabel
     roleLabel: string
     inLaw: boolean
+    status?: MarriageStatus | null
   }>
-  children: Array<{ person: LineageBookPerson; adopted: boolean }>
+  children: Array<{
+    person: LineageBookPerson
+    adopted: boolean
+    outOfWedlock?: boolean
+  }>
   /** Danh sách vợ/chồng (kèm nhóm không rõ cha/mẹ còn lại nếu có) và các con theo từng nhóm. */
   childrenBySpouse: BookSpouseChildrenGroup[]
   deathLunar: {
@@ -309,6 +323,48 @@ function unknownCoParentLabel(gender: Gender): string {
   return __('Chưa rõ cha/mẹ còn lại', 'laca')
 }
 
+function outOfWedlockUnknownLabel(gender: Gender): string {
+  if (gender === 'male') return __('Con ngoài giá thú, chưa rõ mẹ', 'laca')
+  if (gender === 'female') return __('Con ngoài giá thú, chưa rõ cha', 'laca')
+  return __('Con ngoài giá thú, chưa rõ cha/mẹ', 'laca')
+}
+
+function outOfWedlockWithCoParentLabel(coParent: LineageBookPerson): string {
+  if (coParent.gender === 'female') {
+    return sprintf(
+      /* translators: %s: họ tên người mẹ */
+      __('Con với bà %s', 'laca'),
+      coParent.full_name
+    )
+  }
+  if (coParent.gender === 'male') {
+    return sprintf(
+      /* translators: %s: họ tên người cha */
+      __('Con với ông %s', 'laca'),
+      coParent.full_name
+    )
+  }
+  return sprintf(
+    /* translators: %s: họ tên người cha/mẹ còn lại */
+    __('Con với %s', 'laca'),
+    coParent.full_name
+  )
+}
+
+/**
+ * Bản in để ở nhà thờ họ (công khai): KHÔNG in chữ "ly hôn" / "ly dị".
+ * Nếu ghi chú hôn nhân nhập tay có chữ ly hôn/ly dị thì đổi về "Vợ trước"/"Chồng trước".
+ */
+function sanitizePublicBookSpouseNote(
+  note: string | null | undefined,
+  status: MarriageStatus | null | undefined
+): { note: string | null; status: MarriageStatus | null | undefined } {
+  if (note && noteSuggestsDivorce(note)) {
+    return { note: null, status: 'former' }
+  }
+  return { note: note ?? null, status }
+}
+
 /**
  * Groups the members into generations ordered by their parents, then builds
  * each member's entry (parents, spouses, children in birth order). Members
@@ -323,13 +379,20 @@ export function buildLineageBook(
 ): LineageBook {
   const persons = rawPersons.map(pickBookPerson)
   const byId = new Map(persons.map((p) => [p.id, p]))
-  const parentRows = new Map<string, Array<{ id: string; adopted: boolean }>>()
-  const childRows = new Map<string, Array<{ id: string; adopted: boolean }>>()
+  const parentRows = new Map<
+    string,
+    Array<{ id: string; adopted: boolean; outOfWedlock: boolean }>
+  >()
+  const childRows = new Map<
+    string,
+    Array<{ id: string; adopted: boolean; outOfWedlock: boolean }>
+  >()
   const spouseRows = new Map<
     string,
     Array<{
       id: string
       note?: string | null
+      status?: MarriageStatus | null
       createdAt: string
       relId: string
     }>
@@ -337,13 +400,16 @@ export function buildLineageBook(
   for (const r of relationships) {
     if (r.type === 'biological_child' || r.type === 'adopted_child') {
       const adopted = r.type === 'adopted_child'
+      const outOfWedlock =
+        !adopted && (r.note?.trim() ?? '') === OUT_OF_WEDLOCK_NOTE
       const list = parentRows.get(r.person_b) ?? []
-      list.push({ id: r.person_a, adopted })
+      list.push({ id: r.person_a, adopted, outOfWedlock })
       parentRows.set(r.person_b, list)
       const kids = childRows.get(r.person_a) ?? []
-      kids.push({ id: r.person_b, adopted })
+      kids.push({ id: r.person_b, adopted, outOfWedlock })
       childRows.set(r.person_a, kids)
     } else if (r.type === 'marriage') {
+      const sanitized = sanitizePublicBookSpouseNote(r.note, r.status)
       for (const [a, b] of [
         [r.person_a, r.person_b],
         [r.person_b, r.person_a]
@@ -352,7 +418,8 @@ export function buildLineageBook(
         if (!list.some((row) => row.id === b))
           list.push({
             id: b,
-            note: r.note ?? null,
+            note: sanitized.note,
+            status: sanitized.status ?? 'active',
             createdAt: r.created_at ?? '',
             relId: r.id
           })
@@ -424,16 +491,22 @@ export function buildLineageBook(
           Boolean(x.person)
         )
         .sort(compareSpouses)
-      return sorted.map(({ person: p, note }, idx) => ({
+      const hasDivorcedSpouse = sorted.some((row) =>
+        isDivorcedOrFormer(row.status)
+      )
+      return sorted.map(({ person: p, note, status }, idx) => ({
         person: p,
         label: spouseLabel(p.gender),
         roleLabel: spouseRoleLabel({
           note,
           spouseGender: p.gender,
           spouseCount: sorted.length,
-          orderIndex: idx
+          orderIndex: idx,
+          status,
+          hasDivorcedSpouse
         }),
-        inLaw: p.is_in_law
+        inLaw: p.is_in_law,
+        status: status ?? 'active'
       }))
     })()
 
@@ -443,12 +516,16 @@ export function buildLineageBook(
         (
           x
         ): x is {
-          row: { id: string; adopted: boolean }
+          row: { id: string; adopted: boolean; outOfWedlock: boolean }
           child: LineageBookPerson
         } => Boolean(x.child)
       )
       .sort((a, b) => byBirth(a.child, b.child))
-      .map((x) => ({ person: x.child, adopted: x.row.adopted }))
+      .map((x) => ({
+        person: x.child,
+        adopted: x.row.adopted,
+        outOfWedlock: x.row.outOfWedlock
+      }))
 
     const groupsBySpouseId = new Map<string, BookSpouseChildrenGroup>()
     const orderedGroups: BookSpouseChildrenGroup[] = []
@@ -463,6 +540,13 @@ export function buildLineageBook(
     }
 
     const extraCoParentGroups = new Map<string, BookSpouseChildrenGroup>()
+    const outOfWedlockGroups = new Map<string, BookSpouseChildrenGroup>()
+    const outOfWedlockUnknownGroup: BookSpouseChildrenGroup = {
+      spouse: null,
+      roleLabel: outOfWedlockUnknownLabel(person.gender),
+      children: [],
+      outOfWedlock: true
+    }
     const unknownGroup: BookSpouseChildrenGroup = {
       spouse: null,
       roleLabel: unknownCoParentLabel(person.gender),
@@ -473,11 +557,32 @@ export function buildLineageBook(
       const childRef: BookChildRef = {
         person: childItem.person,
         ref: refById.get(childItem.person.id) ?? null,
-        adopted: childItem.adopted
+        adopted: childItem.adopted,
+        outOfWedlock: childItem.outOfWedlock
       }
       const otherParents = (parentRows.get(childItem.person.id) ?? [])
         .map((row) => byId.get(row.id))
         .filter((p): p is LineageBookPerson => Boolean(p && p.id !== person.id))
+
+      if (childItem.outOfWedlock) {
+        if (otherParents.length > 0) {
+          const coParent = otherParents[0]
+          let grp = outOfWedlockGroups.get(coParent.id)
+          if (!grp) {
+            grp = {
+              spouse: coParent,
+              roleLabel: outOfWedlockWithCoParentLabel(coParent),
+              children: [],
+              outOfWedlock: true
+            }
+            outOfWedlockGroups.set(coParent.id, grp)
+          }
+          grp.children.push(childRef)
+        } else {
+          outOfWedlockUnknownGroup.children.push(childRef)
+        }
+        continue
+      }
 
       const matchedSpouse = otherParents.find((p) => groupsBySpouseId.has(p.id))
       if (matchedSpouse) {
@@ -498,9 +603,12 @@ export function buildLineageBook(
           extraCoParentGroups.set(coParent.id, grp)
         }
         grp.children.push(childRef)
-      } else if (spouses.length === 1) {
-        // Khi người này chỉ có đúng 1 vợ/chồng thì con không ghi cha/mẹ còn lại
-        // được gán vào vợ/chồng duy nhất đó (khớp logic GP-12/14).
+      } else if (
+        spouses.length === 1 &&
+        !isDivorcedOrFormer(spouses[0].status)
+      ) {
+        // Khi người này chỉ có đúng 1 vợ/chồng (không phải đã ly hôn) thì con không ghi
+        // cha/mẹ còn lại được gán vào vợ/chồng duy nhất đó (khớp logic GP-12/14).
         groupsBySpouseId.get(spouses[0].person.id)!.children.push(childRef)
       } else {
         unknownGroup.children.push(childRef)
@@ -509,8 +617,12 @@ export function buildLineageBook(
 
     const childrenBySpouse: BookSpouseChildrenGroup[] = [
       ...orderedGroups,
-      ...extraCoParentGroups.values()
+      ...extraCoParentGroups.values(),
+      ...outOfWedlockGroups.values()
     ]
+    if (outOfWedlockUnknownGroup.children.length > 0) {
+      childrenBySpouse.push(outOfWedlockUnknownGroup)
+    }
     if (unknownGroup.children.length > 0) {
       childrenBySpouse.push(unknownGroup)
     }

@@ -7,7 +7,13 @@ import type {
   ReorderChildrenItem,
   ReplaceRelationshipPayload
 } from '@/lib/api/endpoints'
-import type { Gender, Person, Relationship } from '@/types'
+import type {
+  ChildKind,
+  Gender,
+  MarriageStatus,
+  Person,
+  Relationship
+} from '@/types'
 import { solarToLunar } from '@/utils/lunarCalendar'
 
 export const QUICK_EDIT_STORAGE_KEY = 'gp_quick_edit_mode'
@@ -84,7 +90,11 @@ export interface QuickAddFormValues {
   isDeceased: boolean
   isInLaw: boolean
   otherParentId: string
+  otherParentUnknown?: boolean
+  childKind?: ChildKind
   spouseOrder: string
+  marriageStatus?: MarriageStatus
+  marriageEndedYear?: number | '' | null
 }
 
 /**
@@ -116,11 +126,31 @@ export function buildQuickAddPayload(
     kind,
     anchor_id: anchorId
   }
-  if (kind === 'child' && values.otherParentId.trim() !== '') {
-    relation.other_parent_id = values.otherParentId.trim()
+  if (kind === 'child') {
+    if (values.childKind) {
+      relation.child_kind = values.childKind
+    }
+    if (values.otherParentId.trim() !== '') {
+      relation.other_parent_id = values.otherParentId.trim()
+    }
+    if (values.otherParentUnknown) {
+      relation.other_parent_unknown = true
+    }
   }
-  if (kind === 'spouse' && values.spouseOrder.trim() !== '') {
-    relation.spouse_order = values.spouseOrder.trim()
+  if (kind === 'spouse') {
+    if (values.spouseOrder.trim() !== '') {
+      relation.spouse_order = values.spouseOrder.trim()
+    }
+    if (values.marriageStatus && values.marriageStatus !== 'active') {
+      relation.status = values.marriageStatus
+      if (
+        values.marriageEndedYear !== '' &&
+        values.marriageEndedYear != null &&
+        Number.isInteger(Number(values.marriageEndedYear))
+      ) {
+        relation.ended_year = Number(values.marriageEndedYear)
+      }
+    }
   }
 
   return { person, relation }
@@ -551,6 +581,7 @@ export type QuickUndoDescriptor =
   | {
       type: 'delete_created_relationship'
       relId: string
+      extraRelIds?: string[]
     }
 
 export interface QuickUndoApi {
@@ -595,7 +626,10 @@ export async function executeQuickUndo(
     case 'restore_deleted_relationship':
       if (!api.createRelationship)
         throw new Error('createRelationship unavailable')
-      await api.createRelationship({ ...descriptor.relationship })
+      await api.createRelationship({
+        ...descriptor.relationship,
+        skip_co_parent_rule: true
+      })
       return
     case 'restore_replaced_relationship':
       if (!api.replaceRelationship)
@@ -620,6 +654,11 @@ export async function executeQuickUndo(
       if (!api.deleteRelationship)
         throw new Error('deleteRelationship unavailable')
       await api.deleteRelationship(descriptor.relId)
+      if (descriptor.extraRelIds && descriptor.extraRelIds.length > 0) {
+        for (const extraId of descriptor.extraRelIds) {
+          await api.deleteRelationship(extraId)
+        }
+      }
       break
   }
 }

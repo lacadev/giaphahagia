@@ -536,12 +536,45 @@ export default function PersonQuickCard({
           quickInfo.childrenCount > 0) && (
           <div className='mt-2 space-y-1 border-t border-line pt-2 text-xs'>
             {quickInfo.parents.length > 0 && (
-              <p className='text-ink-muted'>
+              <div className='flex flex-wrap items-center gap-1.5 text-ink-muted'>
                 <span className='font-medium text-ink'>
                   {t('quickCardParents')}:{' '}
                 </span>
-                {quickInfo.parents.join(' – ')}
-              </p>
+                <span>{quickInfo.parents.join(' – ')}</span>
+                {quickInfo.parents.length === 1 && (
+                  <span
+                    data-testid='quick-card-unknown-parent'
+                    className='inline-flex items-center gap-1 rounded border border-dashed border-line-strong bg-fill/60 px-1.5 py-0.5 text-[11px] text-ink-muted'>
+                    <span>
+                      {quickInfo.singleParentGender === 'male'
+                        ? __('Mẹ: chưa rõ', 'laca')
+                        : quickInfo.singleParentGender === 'female'
+                        ? __('Cha: chưa rõ', 'laca')
+                        : __('Cha/mẹ còn lại: chưa rõ', 'laca')}
+                    </span>
+                    {effectiveCanEdit ? (
+                      <button
+                        type='button'
+                        onClick={() => {
+                          hoverCard.closeNow()
+                          openQuickEdit(person, 'relations')
+                        }}
+                        className='font-semibold text-primary hover:underline'>
+                        {__('Bổ sung', 'laca')}
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/dashboard/dong-gop?edit=${encodeURIComponent(
+                          person.id
+                        )}&field=missing_second_parent`}
+                        onClick={() => hoverCard.closeNow()}
+                        className='font-semibold text-primary hover:underline'>
+                        {__('Đề xuất bổ sung', 'laca')}
+                      </Link>
+                    )}
+                  </span>
+                )}
+              </div>
             )}
             {quickInfo.spouses.length > 0 && (
               <p className='text-ink-muted'>

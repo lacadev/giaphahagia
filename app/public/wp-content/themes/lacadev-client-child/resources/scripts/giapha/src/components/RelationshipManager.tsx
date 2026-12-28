@@ -132,11 +132,13 @@ export default function RelationshipManager({
   return (
     <div className='space-y-6'>
       <RelationshipList
+        personId={person.id}
         relationships={relationships}
         isAdmin={isAdmin}
         canEdit={canEdit}
         onPersonClick={handlePersonClick}
         onDelete={handleDelete}
+        onAddParent={() => setIsAdding(true)}
       />
 
       {canEdit && !isAdding && !isAddingBulk && !isAddingSpouse && (

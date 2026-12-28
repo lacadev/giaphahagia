@@ -40,6 +40,8 @@ export function buildRelationshipData(
         direction,
         targetPerson: target,
         note: r.note ?? null,
+        status: r.status ?? null,
+        endedYear: r.ended_year ?? null,
         createdAt: r.created_at
       })
     } else if (r.person_b === personId) {
@@ -57,6 +59,8 @@ export function buildRelationshipData(
         direction,
         targetPerson: target,
         note: r.note ?? null,
+        status: r.status ?? null,
+        endedYear: r.ended_year ?? null,
         createdAt: r.created_at
       })
     }

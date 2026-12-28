@@ -1,4 +1,17 @@
-import type { Gender, Person, Relationship, RelationshipType } from '@/types'
+import {
+  type ChildKind,
+  type Gender,
+  type MarriageStatus,
+  OUT_OF_WEDLOCK_NOTE,
+  type Person,
+  type Relationship,
+  type RelationshipType
+} from '@/types'
+import {
+  buildCoParentSpouseInputs,
+  CO_PARENT_UNKNOWN,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 import type { RelationshipDirection } from '@/utils/relationships/shared'
 import {
   type DatedPerson,
@@ -14,11 +27,19 @@ export interface DraftRelationshipRow {
   rowId: string
   role: DraftRelationshipRole
   childKind: 'biological_child' | 'adopted_child'
+  /** Phân loại H1 chi tiết hơn cho role === 'child_of' ('ruot' | 'nuoi' | 'roi'). */
+  childKindH1?: ChildKind
   targetId: string | null
   /** Vợ/chồng của targetId được tích thêm ở gợi ý "Cũng là con của". */
   coParentIds: string[]
+  /** Lựa chọn H1: '', CO_PARENT_UNKNOWN, hoặc UUID của cha/mẹ còn lại. */
+  coParentSelection?: string
   /** Thứ bậc / ghi chú hôn nhân (tuỳ chọn, mặc định rỗng cho vợ/chồng đầu tiên). */
   note?: string
+  /** Tình trạng hôn nhân khi role === 'spouse_of'. */
+  marriageStatus?: MarriageStatus
+  /** Năm kết thúc hôn nhân (chuỗi số tuỳ chọn). */
+  marriageEndedYear?: string
 }
 
 export interface ResolvedDraftRelationship {
@@ -26,6 +47,16 @@ export interface ResolvedDraftRelationship {
   relType: RelationshipType
   targetId: string
   note?: string
+  status?: MarriageStatus
+  endedYear?: number | null
+  childKind?: ChildKind
+  otherParentId?: string | null
+  otherParentUnknown?: boolean
+}
+
+export function getRowChildKind(row: DraftRelationshipRow): ChildKind {
+  if (row.childKindH1) return row.childKindH1
+  return row.childKind === 'adopted_child' ? 'nuoi' : 'ruot'
 }
 
 export function createEmptyDraftRow(rowId: string): DraftRelationshipRow {
@@ -33,10 +64,52 @@ export function createEmptyDraftRow(rowId: string): DraftRelationshipRow {
     rowId,
     role: 'child_of',
     childKind: 'biological_child',
+    childKindH1: 'ruot',
     targetId: null,
     coParentIds: [],
-    note: ''
+    coParentSelection: '',
+    note: '',
+    marriageStatus: 'active',
+    marriageEndedYear: ''
   }
+}
+
+/**
+ * Kiểm tra các dòng `child_of` theo luật chung H1 trước khi lưu thành viên mới.
+ * Trả về lỗi đầu tiên kèm `rowId` để focus đúng ô chọn.
+ */
+export function findDraftCoParentError(
+  rows: DraftRelationshipRow[],
+  persons: Person[],
+  relationships: Relationship[]
+): { rowId: string; message: string } | null {
+  const personsMap = new Map(persons.map((p) => [p.id, p]))
+  for (const row of rows) {
+    if (row.role !== 'child_of' || !row.targetId) continue
+    const anchor = personsMap.get(row.targetId)
+    if (!anchor) continue
+    const spouses = buildCoParentSpouseInputs(
+      anchor.id,
+      relationships,
+      personsMap
+    )
+    const kind = getRowChildKind(row)
+    const selected =
+      row.coParentSelection !== undefined
+        ? row.coParentSelection
+        : row.coParentIds[0] ?? ''
+    const rule = resolveCoParentRule({
+      anchor,
+      spouses,
+      childKind: kind,
+      selectedValue: selected,
+      allPersons: persons
+    })
+    if (rule.mode === 'required' && rule.error) {
+      return { rowId: row.rowId, message: rule.error }
+    }
+  }
+  return null
 }
 
 /**
@@ -62,26 +135,52 @@ export function expandDraftRelationships(
         targetId: row.targetId
       })
     } else if (row.role === 'child_of') {
+      const ck = getRowChildKind(row)
+      const relType: RelationshipType =
+        ck === 'nuoi' ? 'adopted_child' : 'biological_child'
+      const relNote = ck === 'roi' ? OUT_OF_WEDLOCK_NOTE : undefined
+      const sel = (row.coParentSelection ?? '').trim()
+      const otherUnknown = sel === CO_PARENT_UNKNOWN
+      const extraIds =
+        sel && sel !== CO_PARENT_UNKNOWN
+          ? [sel]
+          : row.coParentSelection === undefined
+          ? row.coParentIds
+          : []
+
       result.push({
         direction: 'parent',
-        relType: row.childKind,
-        targetId: row.targetId
+        relType,
+        targetId: row.targetId,
+        note: relNote,
+        childKind: ck,
+        otherParentUnknown: otherUnknown
       })
-      for (const coId of row.coParentIds) {
+      for (const coId of extraIds) {
         if (coId && coId !== row.targetId) {
           result.push({
             direction: 'parent',
-            relType: row.childKind,
-            targetId: coId
+            relType,
+            targetId: coId,
+            note: relNote,
+            childKind: ck
           })
         }
       }
     } else {
+      const status: MarriageStatus = row.marriageStatus ?? 'active'
+      const parsedEnded =
+        status !== 'active' && row.marriageEndedYear?.trim()
+          ? Number(row.marriageEndedYear.trim())
+          : null
       result.push({
         direction: 'spouse',
         relType: 'marriage',
         targetId: row.targetId,
-        note: row.note?.trim() || ''
+        note: row.note?.trim() || '',
+        status,
+        endedYear:
+          parsedEnded && Number.isInteger(parsedEnded) ? parsedEnded : null
       })
     }
   }

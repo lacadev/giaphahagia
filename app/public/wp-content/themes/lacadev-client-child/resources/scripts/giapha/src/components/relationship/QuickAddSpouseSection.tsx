@@ -6,7 +6,7 @@ import QuickAddSpouseForm from '@/components/relationship/QuickAddSpouseForm'
 import RelationshipErrorBanner from '@/components/relationship/RelationshipErrorBanner'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { Person } from '@/types'
+import type { MarriageStatus, Person } from '@/types'
 import { TextTooLongError } from '@/utils/limits'
 import { createSpouseWithMarriage } from '@/utils/relationshipMutations'
 import {
@@ -35,6 +35,8 @@ export default function QuickAddSpouseSection({
   const [newSpouseName, setNewSpouseName] = useState('')
   const [newSpouseBirthYear, setNewSpouseBirthYear] = useState('')
   const [newSpouseNote, setNewSpouseNote] = useState('')
+  const [marriageStatus, setMarriageStatus] = useState<MarriageStatus>('active')
+  const [marriageEndedYear, setMarriageEndedYear] = useState('')
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [orphanError, setOrphanError] = useState<string | null>(null)
@@ -48,6 +50,8 @@ export default function QuickAddSpouseSection({
     setNewSpouseName('')
     setNewSpouseBirthYear('')
     setNewSpouseNote('')
+    setMarriageStatus('active')
+    setMarriageEndedYear('')
   }
 
   const handleSave = async () => {
@@ -60,11 +64,20 @@ export default function QuickAddSpouseSection({
     setError(null)
     setOrphanError(null)
     try {
+      const parsedEndedYear =
+        marriageStatus !== 'active' && marriageEndedYear.trim() !== ''
+          ? Number(marriageEndedYear.trim())
+          : null
       const created = await createSpouseWithMarriage({
         person,
         name: newSpouseName,
         birthYear: newSpouseBirthYear,
-        note: newSpouseNote
+        note: newSpouseNote,
+        status: marriageStatus,
+        endedYear:
+          parsedEndedYear && Number.isInteger(parsedEndedYear)
+            ? parsedEndedYear
+            : null
       })
 
       await syncGenerations(
@@ -118,6 +131,10 @@ export default function QuickAddSpouseSection({
         onBirthYearChange={setNewSpouseBirthYear}
         newSpouseNote={newSpouseNote}
         onNoteChange={setNewSpouseNote}
+        marriageStatus={marriageStatus}
+        onMarriageStatusChange={setMarriageStatus}
+        marriageEndedYear={marriageEndedYear}
+        onMarriageEndedYearChange={setMarriageEndedYear}
         processing={processing}
         error={error}
         onSave={handleSave}

@@ -33,6 +33,34 @@ final class Validator
         'adopted_child',
     ];
 
+    public const MARRIAGE_STATUSES = [
+        'active',
+        'widowed',
+        'divorced',
+    ];
+
+    public const CHILD_KINDS = [
+        'ruot',
+        'nuoi',
+        'roi',
+    ];
+
+    /** Mã máy lưu ở cột note của quan hệ cha/mẹ→con cho con ngoài giá thú (không dịch). */
+    public const OUT_OF_WEDLOCK_NOTE = 'ngoai_gia_thu';
+
+    /**
+     * Kiểm tra ghi chú hôn nhân có nhắc chữ ly hôn / ly dị (không phân biệt hoa thường, có dấu) hay không.
+     * Dùng để lọc ghi chú lộ tình trạng ly hôn khỏi phản hồi dành cho khách chưa đăng nhập.
+     */
+    public static function noteMentionsDivorce(string $note): bool
+    {
+        if (trim($note) === '') {
+            return false;
+        }
+
+        return preg_match('/(?:ly\s*hôn|ly\s*dị|li\s*hôn|li\s*dị)/iu', $note) === 1;
+    }
+
     public const RECURRENCES = [
         'none',
         'yearly_solar',
@@ -398,10 +426,39 @@ final class Validator
     }
 
     /**
+     * Validate tình trạng hôn nhân (chỉ áp dụng cho type = marriage).
+     *
+     * @param mixed $value
+     * @return string|WP_Error
+     */
+    public static function validateMarriageStatus($value, string $field = 'status')
+    {
+        if ($value === null || $value === '') {
+            return 'active';
+        }
+        return self::validateEnum($value, self::MARRIAGE_STATUSES, $field);
+    }
+
+    /**
+     * Validate năm kết thúc hôn nhân (1000..năm hiện tại).
+     *
+     * @param mixed $value
+     * @return int|null|WP_Error
+     */
+    public static function validateEndedYear($value, string $field = 'ended_year')
+    {
+        $maxYear = max(2100, (int) gmdate('Y'));
+        // Giới hạn đúng theo năm hiện tại (theo giờ VN / UTC).
+        $currentYear = (int) gmdate('Y');
+        $limitYear   = min($maxYear, $currentYear);
+        return self::validateOptionalInt($value, $field, 1000, $limitYear);
+    }
+
+    /**
      * Validate payload tạo quan hệ.
      *
      * @param array<string, mixed> $input
-     * @return array{type: string, person_a: string, person_b: string, note: ?string}|WP_Error
+     * @return array{type: string, person_a: string, person_b: string, note: ?string, status: string, ended_year: ?int}|WP_Error
      */
     public static function validateRelationshipPayload(array $input)
     {
@@ -429,11 +486,33 @@ final class Validator
             return $note;
         }
 
+        if ($note === self::OUT_OF_WEDLOCK_NOTE && $type === 'marriage') {
+            return self::unprocessable('note', __('Ghi chú ngoài giá thú chỉ được dùng cho quan hệ cha mẹ – con.', 'laca'));
+        }
+
+        $status    = 'active';
+        $endedYear = null;
+        if ($type === 'marriage') {
+            $vStatus = self::validateMarriageStatus($input['status'] ?? null, 'status');
+            if ($vStatus instanceof WP_Error) {
+                return $vStatus;
+            }
+            $status = $vStatus;
+
+            $vEnded = self::validateEndedYear($input['ended_year'] ?? null, 'ended_year');
+            if ($vEnded instanceof WP_Error) {
+                return $vEnded;
+            }
+            $endedYear = $status === 'active' ? null : $vEnded;
+        }
+
         return [
-            'type'     => $type,
-            'person_a' => (string) $personA,
-            'person_b' => (string) $personB,
-            'note'     => $note,
+            'type'       => $type,
+            'person_a'   => (string) $personA,
+            'person_b'   => (string) $personB,
+            'note'       => $note,
+            'status'     => $status,
+            'ended_year' => $endedYear,
         ];
     }
 
@@ -621,6 +700,14 @@ final class Validator
     {
         return new WP_Error('giapha_invalid', $message, [
             'status' => 400,
+            'field'  => $field,
+        ]);
+    }
+
+    public static function unprocessable(string $field, string $message): WP_Error
+    {
+        return new WP_Error('giapha_unprocessable', $message, [
+            'status' => 422,
             'field'  => $field,
         ]);
     }

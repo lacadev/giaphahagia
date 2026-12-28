@@ -1,9 +1,16 @@
 import { __, sprintf } from '@wordpress/i18n'
 
-import type { BranchItem, Person, Relationship } from '@/types'
+import {
+  type BranchItem,
+  OUT_OF_WEDLOCK_NOTE,
+  type Person,
+  type Relationship
+} from '@/types'
 import { solarToLunar } from '@/utils/lunarCalendar'
+import { isDivorcedOrFormer, noteSuggestsDivorce } from '@/utils/spouseLabel'
 
 export type CompletenessIssueType =
+  | 'missing_single_spouse_parent'
   | 'missing_second_parent'
   | 'missing_birth_order'
   | 'deceased_missing_death_date'
@@ -11,26 +18,31 @@ export type CompletenessIssueType =
   | 'missing_spouse_with_children'
   | 'missing_birth_year'
   | 'suspect_over_105'
+  | 'divorce_note_marriage'
 
 /**
- * Trọng số cho từng loại kiểm tra mức độ hoàn thiện gia phả (GP-11 B).
+ * Trọng số cho từng loại kiểm tra mức độ hoàn thiện gia phả (GP-11 B + GP-16 H0/H5).
  * Công thức:
  *   Điểm hoàn thiện (%) = round( (Σ trọng số kiểm tra đạt) / (Σ trọng số kiểm tra áp dụng) * 100 )
  * Kiểm 1 (chưa rõ mẹ/cha), 3 (đã mất chưa có ngày giỗ), 4 (chưa xác nhận còn sống/đã mất)
- * có trọng số 2; các kiểm còn lại có trọng số 1.
+ * có trọng số 2; các kiểm còn lại có trọng số 1; nhóm rà soát ghi chú ly hôn có trọng số 0.
  */
 export const COMPLETENESS_WEIGHTS: Record<CompletenessIssueType, number> = {
+  missing_single_spouse_parent: 2,
   missing_second_parent: 2,
   missing_birth_order: 1,
   deceased_missing_death_date: 2,
   unconfirmed_life_status: 2,
   missing_spouse_with_children: 1,
   missing_birth_year: 1,
-  suspect_over_105: 1
+  suspect_over_105: 1,
+  divorce_note_marriage: 0
 }
 
 export const COMPLETENESS_ISSUE_ORDER: CompletenessIssueType[] = [
+  'missing_single_spouse_parent',
   'missing_second_parent',
+  'divorce_note_marriage',
   'deceased_missing_death_date',
   'unconfirmed_life_status',
   'missing_birth_order',
@@ -47,12 +59,16 @@ export interface CompletenessIssue {
   branchId: string | null
   lineagePath: string
   description: string
-  /** Khi type === 'missing_second_parent': cha/mẹ đã biết và danh sách vợ/chồng của họ để chọn nhanh. */
+  /** Khi type === 'missing_second_parent' | 'missing_single_spouse_parent'. */
   knownParent?: Person
   candidateSpouses?: Person[]
   missingParentRole?: 'mother' | 'father' | 'parent'
   /** Khi type === 'suspect_over_105': tuổi âm hiện tại. */
   lunarAge?: number
+  /** Khi type === 'divorce_note_marriage': quan hệ hôn nhân & người phối ngẫu. */
+  marriageRelId?: string
+  marriagePartner?: Person
+  marriageNote?: string | null
 }
 
 export interface BranchCompletenessScore {
@@ -142,8 +158,15 @@ export function isSuspectOver105(
 
 export function getIssueGroupTitle(type: CompletenessIssueType): string {
   switch (type) {
+    case 'missing_single_spouse_parent':
+      return __('Con chưa nối mẹ/cha, mà cha/mẹ chỉ có 1 vợ/chồng', 'laca')
     case 'missing_second_parent':
       return __('Chưa rõ mẹ / cha (con bà nào)', 'laca')
+    case 'divorce_note_marriage':
+      return __(
+        'Ghi chú vợ chồng có chữ ly hôn / ly dị / chồng trước / vợ trước',
+        'laca'
+      )
     case 'deceased_missing_death_date':
       return __('Đã mất nhưng chưa có ngày giỗ', 'laca')
     case 'unconfirmed_life_status':
@@ -208,8 +231,10 @@ export function computeCompleteness(
   }
 
   const parentsOf = new Map<string, string[]>()
+  const parentRelsOf = new Map<string, Relationship[]>()
   const childrenOf = new Map<string, string[]>()
   const spousesOf = new Map<string, string[]>()
+  const marriageRelsOf = new Map<string, Relationship[]>()
 
   const pushUnique = (map: Map<string, string[]>, key: string, val: string) => {
     const arr = map.get(key)
@@ -225,9 +250,18 @@ export function computeCompleteness(
     if (rel.type === 'biological_child' || rel.type === 'adopted_child') {
       pushUnique(childrenOf, rel.person_a, rel.person_b)
       pushUnique(parentsOf, rel.person_b, rel.person_a)
+      const pRels = parentRelsOf.get(rel.person_b) ?? []
+      pRels.push(rel)
+      parentRelsOf.set(rel.person_b, pRels)
     } else if (rel.type === 'marriage') {
       pushUnique(spousesOf, rel.person_a, rel.person_b)
       pushUnique(spousesOf, rel.person_b, rel.person_a)
+      const mA = marriageRelsOf.get(rel.person_a) ?? []
+      mA.push(rel)
+      marriageRelsOf.set(rel.person_a, mA)
+      const mB = marriageRelsOf.get(rel.person_b) ?? []
+      mB.push(rel)
+      marriageRelsOf.set(rel.person_b, mB)
     }
   }
 
@@ -360,7 +394,8 @@ export function computeCompleteness(
       continue
     }
 
-    // Kiểm 1: Chưa rõ mẹ/cha (có đúng 1 cha/mẹ mà cha/mẹ đó có >= 1 vợ/chồng ghi nhận)
+    // Kiểm 1: Chưa rõ mẹ/cha — tách nhóm H5 (cha/mẹ chỉ có 1 vợ/chồng chưa ly hôn) khỏi nhóm >= 2 vợ/chồng,
+    // và với con nuôi / con rơi đã chọn Chưa rõ thì ghi "Chưa rõ mẹ/cha" thay vì "con bà nào" (H4).
     if (pIds.length >= 2) {
       recordCheck(
         person,
@@ -373,17 +408,58 @@ export function computeCompleteness(
       const knownParentSpouses = (spousesOf.get(pIds[0]) ?? [])
         .map((id) => personMap.get(id))
         .filter((p): p is Person => Boolean(p))
-      if (knownParent && knownParentSpouses.length >= 1) {
+      const singleParentRel = (parentRelsOf.get(person.id) ?? [])[0]
+      const isAdoptedOrOutOfWedlock = Boolean(
+        singleParentRel &&
+          (singleParentRel.type === 'adopted_child' ||
+            (singleParentRel.note?.trim() ?? '') === OUT_OF_WEDLOCK_NOTE)
+      )
+
+      if (
+        knownParent &&
+        (knownParentSpouses.length >= 1 || isAdoptedOrOutOfWedlock)
+      ) {
         const missingParentRole: 'mother' | 'father' | 'parent' =
           knownParent.gender === 'male'
             ? 'mother'
             : knownParent.gender === 'female'
             ? 'father'
             : 'parent'
-        let desc: string
-        if (knownParentSpouses.length === 1) {
+
+        if (isAdoptedOrOutOfWedlock) {
+          const desc =
+            missingParentRole === 'mother'
+              ? __('Chưa rõ mẹ', 'laca')
+              : missingParentRole === 'father'
+              ? __('Chưa rõ cha', 'laca')
+              : __('Chưa rõ mẹ/cha', 'laca')
+          recordCheck(
+            person,
+            branchId,
+            COMPLETENESS_WEIGHTS.missing_second_parent,
+            false,
+            {
+              id: `${person.id}:missing_second_parent`,
+              type: 'missing_second_parent',
+              person,
+              knownParent,
+              candidateSpouses: [],
+              missingParentRole,
+              description: desc
+            }
+          )
+        } else if (knownParentSpouses.length === 1) {
           const soleSpouse = knownParentSpouses[0]
-          desc =
+          const soleMarriage = (marriageRelsOf.get(knownParent.id) ?? []).find(
+            (m) =>
+              (m.person_a === knownParent.id && m.person_b === soleSpouse.id) ||
+              (m.person_b === knownParent.id && m.person_a === soleSpouse.id)
+          )
+          const soleDivorced = isDivorcedOrFormer(soleMarriage?.status)
+          const issueType: CompletenessIssueType = soleDivorced
+            ? 'missing_second_parent'
+            : 'missing_single_spouse_parent'
+          const desc =
             missingParentRole === 'mother'
               ? sprintf(
                   /* translators: %s: sole wife's full name */
@@ -401,8 +477,23 @@ export function computeCompleteness(
                   __('Chưa nối với cha/mẹ còn lại — có thể là %s', 'laca'),
                   soleSpouse.full_name
                 )
+          recordCheck(
+            person,
+            branchId,
+            COMPLETENESS_WEIGHTS[issueType],
+            false,
+            {
+              id: `${person.id}:${issueType}`,
+              type: issueType,
+              person,
+              knownParent,
+              candidateSpouses: [soleSpouse],
+              missingParentRole,
+              description: desc
+            }
+          )
         } else {
-          desc =
+          const desc =
             missingParentRole === 'mother'
               ? sprintf(
                   /* translators: %s: father's full name */
@@ -420,22 +511,22 @@ export function computeCompleteness(
                   __('Chưa rõ cha/mẹ còn lại (đã ghi: %s)', 'laca'),
                   knownParent.full_name
                 )
-        }
-        recordCheck(
-          person,
-          branchId,
-          COMPLETENESS_WEIGHTS.missing_second_parent,
-          false,
-          {
-            id: `${person.id}:missing_second_parent`,
-            type: 'missing_second_parent',
+          recordCheck(
             person,
-            knownParent,
-            candidateSpouses: knownParentSpouses,
-            missingParentRole,
-            description: desc
-          }
-        )
+            branchId,
+            COMPLETENESS_WEIGHTS.missing_second_parent,
+            false,
+            {
+              id: `${person.id}:missing_second_parent`,
+              type: 'missing_second_parent',
+              person,
+              knownParent,
+              candidateSpouses: knownParentSpouses,
+              missingParentRole,
+              description: desc
+            }
+          )
+        }
       }
     }
 
@@ -557,6 +648,39 @@ export function computeCompleteness(
     )
   }
 
+  // Kiểm H0: Ghi chú vợ chồng có chữ ly hôn/ly dị/chồng trước/vợ trước nhưng chưa chuyển status = divorced
+  for (const rel of relationships) {
+    if (rel.type !== 'marriage') continue
+    if (isDivorcedOrFormer(rel.status)) continue
+    if (!noteSuggestsDivorce(rel.note)) continue
+    const pA = personMap.get(rel.person_a)
+    const pB = personMap.get(rel.person_b)
+    if (!pA || !pB) continue
+    const primary = !pA.is_in_law ? pA : !pB.is_in_law ? pB : pA
+    const partner = primary.id === pA.id ? pB : pA
+    const branchId = personBranches[primary.id] ?? null
+    issues.push({
+      id: `${rel.id}:divorce_note_marriage`,
+      type: 'divorce_note_marriage',
+      weight: COMPLETENESS_WEIGHTS.divorce_note_marriage,
+      person: primary,
+      branchId,
+      lineagePath: buildLineagePath(primary.id, personMap, parentsOf),
+      marriageRelId: rel.id,
+      marriagePartner: partner,
+      marriageNote: rel.note ?? null,
+      description: sprintf(
+        /* translators: 1: tên vợ/chồng, 2: ghi chú hôn nhân */
+        __(
+          'Hôn nhân với %1$s đang ghi chú "%2$s" (chưa đặt tình trạng Đã ly hôn)',
+          'laca'
+        ),
+        partner.full_name,
+        rel.note?.trim() ?? ''
+      )
+    })
+  }
+
   // Sắp xếp issues theo đời tăng dần, rồi theo tên tiếng Việt
   issues.sort((a, b) => {
     const ga = a.person.generation ?? 999
@@ -566,7 +690,9 @@ export function computeCompleteness(
   })
 
   const issuesByType: Record<CompletenessIssueType, CompletenessIssue[]> = {
+    missing_single_spouse_parent: [],
     missing_second_parent: [],
+    divorce_note_marriage: [],
     missing_birth_order: [],
     deceased_missing_death_date: [],
     unconfirmed_life_status: [],

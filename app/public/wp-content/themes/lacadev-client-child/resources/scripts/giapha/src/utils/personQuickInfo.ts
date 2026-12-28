@@ -1,5 +1,5 @@
 import { translate } from '@/lib/i18n/messages'
-import type { Person } from '@/types'
+import type { Gender, MarriageStatus, Person } from '@/types'
 import {
   formatDisplayDate,
   formatLunarDate,
@@ -7,13 +7,15 @@ import {
 } from '@/utils/dateHelpers'
 import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
 import { solarToLunar } from '@/utils/lunarCalendar'
-import { spouseRoleLabel } from '@/utils/spouseLabel'
+import { isDivorcedOrFormer, spouseRoleLabel } from '@/utils/spouseLabel'
 import { type AdjacencyLists, getNodeChildren } from '@/utils/treeHelpers'
 
 export interface QuickCardSpouse {
   id: string
   name: string
   label: string | null
+  status?: MarriageStatus | null
+  endedYear?: number | null
 }
 
 export interface PersonQuickInfo {
@@ -28,6 +30,7 @@ export interface PersonQuickInfo {
   generationLabel: string | null
   birthOrderLabel: string | null
   parents: string[]
+  singleParentGender?: Gender | null
   spouses: QuickCardSpouse[]
   childrenCount: number
   note: string | null
@@ -159,11 +162,15 @@ export function buildPersonQuickInfo(
     else inLawLabel = t('inLawOther')
   }
 
-  const parents = (adj.parentsByPersonId.get(person.id) ?? []).map(
-    (p) => p.full_name
-  )
+  const parentObjs = adj.parentsByPersonId.get(person.id) ?? []
+  const parents = parentObjs.map((p) => p.full_name)
+  const singleParentGender =
+    parentObjs.length === 1 ? parentObjs[0].gender : null
 
   const spouseEntries = adj.spousesByPersonId.get(person.id) ?? []
+  const hasDivorcedSpouse = spouseEntries.some((s) =>
+    isDivorcedOrFormer(s.status)
+  )
   const spouses: QuickCardSpouse[] = spouseEntries.map((s, idx) => ({
     id: s.person.id,
     name: s.person.full_name,
@@ -171,8 +178,12 @@ export function buildPersonQuickInfo(
       note: s.note,
       spouseGender: s.person.gender,
       spouseCount: spouseEntries.length,
-      orderIndex: idx
-    })
+      orderIndex: idx,
+      status: s.status,
+      hasDivorcedSpouse
+    }),
+    ...(s.status && s.status !== 'active' ? { status: s.status } : {}),
+    ...(s.endedYear != null ? { endedYear: s.endedYear } : {})
   }))
 
   const childrenCount = getNodeChildren(person.id, adj, spouseEntries).length
@@ -194,6 +205,7 @@ export function buildPersonQuickInfo(
     generationLabel,
     birthOrderLabel,
     parents,
+    singleParentGender,
     spouses,
     childrenCount,
     note: person.note?.trim() || null,

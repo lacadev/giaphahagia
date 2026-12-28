@@ -1,6 +1,11 @@
 import type { BulkChildRow } from '@/components/relationship/relationshipTypes'
 import { createBatch } from '@/lib/api/endpoints'
-import type { Person, Relationship } from '@/types'
+import {
+  type ChildKind,
+  OUT_OF_WEDLOCK_NOTE,
+  type Person,
+  type Relationship
+} from '@/types'
 import { vnToday } from '@/utils/dateHelpers'
 import { checkTextLength, MAX_NAME } from '@/utils/limits'
 import { memberSearchCache } from '@/utils/memberSearchCache'
@@ -71,10 +76,19 @@ export async function bulkCreateChildren(input: {
   children: BulkChildRow[]
   parentId: string
   otherParentId: string
+  otherParentUnknown?: boolean
+  childKind?: ChildKind
   parentGeneration: number | null
   parents: DatedPerson[]
 }): Promise<BulkCreateResult> {
-  const { children, parentId, otherParentId, parentGeneration } = input
+  const {
+    children,
+    parentId,
+    otherParentId,
+    otherParentUnknown = false,
+    childKind = 'ruot',
+    parentGeneration
+  } = input
 
   for (const child of children) {
     checkTextLength('fullName', child.name.trim(), MAX_NAME)
@@ -94,9 +108,16 @@ export async function bulkCreateChildren(input: {
   }
 
   const parentIds = [parentId]
-  if (otherParentId && otherParentId !== 'unknown') {
+  if (
+    otherParentId &&
+    otherParentId !== 'unknown' &&
+    otherParentId !== '__unknown__'
+  ) {
     parentIds.push(otherParentId)
   }
+
+  const relType = childKind === 'nuoi' ? 'adopted_child' : 'biological_child'
+  const relNote = childKind === 'roi' ? OUT_OF_WEDLOCK_NOTE : null
 
   const personsPayload: Array<Record<string, unknown>> = []
   const relsPayload: Array<Record<string, unknown>> = []
@@ -117,11 +138,17 @@ export async function bulkCreateChildren(input: {
     personsPayload.push(p)
 
     for (const pid of parentIds) {
-      relsPayload.push({
-        type: 'biological_child',
+      const relItem: Record<string, unknown> = {
+        type: relType,
         person_a: pid,
-        person_b: tempId
-      })
+        person_b: tempId,
+        child_kind: childKind
+      }
+      if (relNote) relItem.note = relNote
+      if (otherParentUnknown && parentIds.length === 1) {
+        relItem.other_parent_unknown = true
+      }
+      relsPayload.push(relItem)
     }
   })
 

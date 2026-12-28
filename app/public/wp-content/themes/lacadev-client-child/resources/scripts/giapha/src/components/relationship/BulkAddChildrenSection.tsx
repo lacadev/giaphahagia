@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import BulkAddChildrenForm from '@/components/relationship/BulkAddChildrenForm'
 import {
@@ -10,9 +10,14 @@ import {
 } from '@/components/relationship/relationshipTypes'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { Person } from '@/types'
+import type { ChildKind, Person } from '@/types'
 import { TextTooLongError } from '@/utils/limits'
 import { bulkCreateChildren } from '@/utils/relationshipMutations'
+import {
+  buildChildRelationPayload,
+  buildCoParentSpouseInputs,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 import {
   relationshipErrorKey,
   RelationshipValidationError
@@ -38,12 +43,49 @@ export default function BulkAddChildrenSection({
   const { persons, relationships } = useSnapshot()
   const personId = person.id
 
+  const [childKind, setChildKind] = useState<ChildKind>('ruot')
   const [selectedSpouseId, setSelectedSpouseId] = useState<string>('')
+  const [showCoParentError, setShowCoParentError] = useState(false)
   const [bulkChildren, setBulkChildren] = useState<BulkChildRow[]>([
     emptyBulkChildRow()
   ])
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const coParentSelectRef = useRef<HTMLSelectElement | null>(null)
+
+  const personsMap = useMemo(
+    () => new Map(persons.map((p) => [p.id, p])),
+    [persons]
+  )
+  const anchorSpouses = useMemo(
+    () => buildCoParentSpouseInputs(personId, relationships, personsMap),
+    [personId, relationships, personsMap]
+  )
+  const coParentRule = useMemo(
+    () =>
+      resolveCoParentRule({
+        anchor: person,
+        spouses: anchorSpouses,
+        childKind,
+        selectedValue: selectedSpouseId,
+        allPersons: persons
+      }),
+    [person, anchorSpouses, childKind, selectedSpouseId, persons]
+  )
+
+  useEffect(() => {
+    if (!open) return
+    const initRule = resolveCoParentRule({
+      anchor: person,
+      spouses: anchorSpouses,
+      childKind: 'ruot',
+      selectedValue: '',
+      allPersons: persons
+    })
+    setChildKind('ruot')
+    setSelectedSpouseId(initRule.defaultValue)
+    setShowCoParentError(false)
+  }, [open, person, anchorSpouses, persons])
 
   const showError = (message: string) => {
     setError(message)
@@ -57,22 +99,34 @@ export default function BulkAddChildrenSection({
       return
     }
 
+    if (coParentRule.mode === 'required' && coParentRule.error) {
+      setShowCoParentError(true)
+      coParentSelectRef.current?.focus()
+      return
+    }
+
     setProcessing(true)
     setError(null)
 
     try {
+      const childPayload = buildChildRelationPayload(
+        childKind,
+        coParentRule,
+        selectedSpouseId
+      )
+      const resolvedOtherId = childPayload.other_parent_id ?? ''
+      const otherParentObj = resolvedOtherId
+        ? personsMap.get(resolvedOtherId)
+        : undefined
       const { created, failures, createdPersons, createdRelationships } =
         await bulkCreateChildren({
           children: validChildren,
           parentId: personId,
-          otherParentId: selectedSpouseId,
+          otherParentId: resolvedOtherId,
+          otherParentUnknown: childPayload.other_parent_unknown,
+          childKind: childPayload.child_kind,
           parentGeneration: person.generation,
-          parents: [
-            person,
-            ...spouseOptions
-              .filter((s) => s.targetPerson.id === selectedSpouseId)
-              .map((s) => s.targetPerson)
-          ]
+          parents: otherParentObj ? [person, otherParentObj] : [person]
         })
 
       if (createdPersons && createdPersons.length > 0) {
@@ -136,17 +190,33 @@ export default function BulkAddChildrenSection({
         </div>
       )}
       <BulkAddChildrenForm
+        anchorPerson={person}
+        anchorSpouses={anchorSpouses}
+        allPersons={persons}
         spouseOptions={spouseOptions}
+        childKind={childKind}
+        onChildKindChange={(nextKind, nextDefault) => {
+          setChildKind(nextKind)
+          setSelectedSpouseId(nextDefault)
+          setShowCoParentError(false)
+        }}
         bulkChildren={bulkChildren}
         onBulkChildrenChange={setBulkChildren}
         selectedSpouseId={selectedSpouseId}
-        onSpouseChange={setSelectedSpouseId}
+        onSpouseChange={(val) => {
+          setSelectedSpouseId(val)
+          setShowCoParentError(false)
+        }}
+        showCoParentError={showCoParentError}
+        coParentSelectRef={coParentSelectRef}
         processing={processing}
         onSave={handleSave}
         onCancel={() => {
           onClose()
           setBulkChildren([emptyBulkChildRow()])
+          setChildKind('ruot')
           setSelectedSpouseId('')
+          setShowCoParentError(false)
         }}
       />
     </>

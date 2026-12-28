@@ -11,7 +11,7 @@ import {
   UserPlus,
   X
 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import AlbumPersonsPicker from '@/components/AlbumPersonsPicker'
 import { useUser } from '@/components/UserProvider'
@@ -24,7 +24,12 @@ import {
   postRejectSubmission
 } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { SubmissionItem } from '@/types'
+import type { ChildKind, SubmissionItem } from '@/types'
+import {
+  buildCoParentSpouseInputs,
+  CO_PARENT_UNKNOWN,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 
 type TabKey = 'new_person' | 'edit_person' | 'photos'
 
@@ -79,7 +84,15 @@ export default function ModerationPage() {
   const [droppedByAlbum, setDroppedByAlbum] = useState<
     Record<string, string[]>
   >({})
+  const [relCoParentOverrides, setRelCoParentOverrides] = useState<
+    Record<string, Record<number, string>>
+  >({})
   const [busyId, setBusyId] = useState<string | null>(null)
+
+  const personsMap = useMemo(
+    () => new Map(persons.map((p) => [p.id, p])),
+    [persons]
+  )
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -146,7 +159,37 @@ export default function ModerationPage() {
     setNotice(null)
     setError(null)
     try {
-      await postApproveSubmission(item.id, { force_overwrite: forceOverwrite })
+      let overridePayload: Record<string, unknown> | undefined
+      const overridesForItem = relCoParentOverrides[item.id]
+      if (
+        item.type === 'new_person' &&
+        overridesForItem &&
+        Array.isArray(item.payload?.relations)
+      ) {
+        const nextRels = (
+          item.payload.relations as Array<Record<string, unknown>>
+        ).map((rel, idx) => {
+          const picked = overridesForItem[idx]
+          if (picked === undefined || rel.relation !== 'child') return rel
+          const copy = { ...rel }
+          if (!copy.child_kind) {
+            copy.child_kind = copy.subtype === 'adopted_child' ? 'nuoi' : 'ruot'
+          }
+          if (picked === CO_PARENT_UNKNOWN || picked === '') {
+            delete copy.other_parent_id
+            copy.other_parent_unknown = true
+          } else {
+            copy.other_parent_id = picked
+            copy.other_parent_unknown = false
+          }
+          return copy
+        })
+        overridePayload = { relations: nextRels }
+      }
+      await postApproveSubmission(item.id, {
+        force_overwrite: forceOverwrite,
+        ...(overridePayload ? { override_payload: overridePayload } : {})
+      })
       setNotice(__('Đã duyệt và cập nhật vào gia phả.', 'laca'))
       await Promise.all([loadData(), refreshSnapshot(), refreshUser()])
     } catch (err) {
@@ -794,21 +837,126 @@ export default function ModerationPage() {
                           )}
                         </p>
                       ) : (
-                        <ul className='mt-1 list-disc space-y-1 pl-5 text-sm'>
-                          {relations.map((r, i) => (
-                            <li key={i}>
-                              {r.relation === 'parent'
-                                ? __('Là cha/mẹ của', 'laca')
-                                : r.relation === 'spouse'
-                                ? __('Là vợ/chồng của', 'laca')
-                                : __('Là con của', 'laca')}{' '}
-                              <strong>
-                                {String(
-                                  r.related_person_name || r.related_person_id
+                        <ul className='mt-1 list-disc space-y-2 pl-5 text-sm'>
+                          {relations.map((r, i) => {
+                            const isChild = r.relation === 'child'
+                            const anchorId = String(r.related_person_id ?? '')
+                            const anchor = isChild
+                              ? personsMap.get(anchorId) ?? null
+                              : null
+                            const anchorSpouses = anchor
+                              ? buildCoParentSpouseInputs(
+                                  anchor.id,
+                                  relationships,
+                                  personsMap
+                                )
+                              : []
+                            const childKind: ChildKind =
+                              r.child_kind === 'nuoi' ||
+                              r.child_kind === 'roi' ||
+                              r.child_kind === 'ruot'
+                                ? r.child_kind
+                                : r.subtype === 'adopted_child'
+                                ? 'nuoi'
+                                : 'ruot'
+                            const currentVal =
+                              relCoParentOverrides[item.id]?.[i] ??
+                              (typeof r.other_parent_id === 'string' &&
+                              r.other_parent_id
+                                ? r.other_parent_id
+                                : r.other_parent_unknown
+                                ? CO_PARENT_UNKNOWN
+                                : '')
+                            const coRule = anchor
+                              ? resolveCoParentRule({
+                                  anchor,
+                                  spouses: anchorSpouses,
+                                  childKind,
+                                  selectedValue: currentVal,
+                                  allPersons: persons
+                                })
+                              : null
+                            const showPicker =
+                              isChild &&
+                              anchor &&
+                              coRule &&
+                              coRule.mode === 'required'
+                            return (
+                              <li key={i} className='space-y-1.5'>
+                                <div>
+                                  {r.relation === 'parent'
+                                    ? __('Là cha/mẹ của', 'laca')
+                                    : r.relation === 'spouse'
+                                    ? __('Là vợ/chồng của', 'laca')
+                                    : childKind === 'nuoi'
+                                    ? __('Là con nuôi của', 'laca')
+                                    : childKind === 'roi'
+                                    ? __('Là con ngoài giá thú của', 'laca')
+                                    : __('Là con của', 'laca')}{' '}
+                                  <strong>
+                                    {String(
+                                      r.related_person_name ||
+                                        r.related_person_id
+                                    )}
+                                  </strong>
+                                  {typeof r.other_parent_name === 'string' &&
+                                    r.other_parent_name && (
+                                      <span className='text-ink-muted'>
+                                        {' '}
+                                        (
+                                        {sprintf(
+                                          /* translators: %s: họ tên mẹ/cha còn lại */
+                                          __('và %s', 'laca'),
+                                          r.other_parent_name
+                                        )}
+                                        )
+                                      </span>
+                                    )}
+                                </div>
+                                {showPicker && coRule && (
+                                  <div className='max-w-sm'>
+                                    <label
+                                      htmlFor={`mod-coparent-${item.id}-${i}`}
+                                      className='mb-1 block text-xs font-medium text-ink-muted'>
+                                      {sprintf(
+                                        /* translators: %s: Mẹ / Cha / Cha/mẹ còn lại */
+                                        __('Chọn %s khi duyệt:', 'laca'),
+                                        coRule.coParentRoleLabel.toLowerCase()
+                                      )}
+                                    </label>
+                                    <select
+                                      id={`mod-coparent-${item.id}-${i}`}
+                                      className='vui-select w-full text-xs'
+                                      value={currentVal}
+                                      onChange={(e) => {
+                                        const val = e.target.value
+                                        setRelCoParentOverrides((prev) => ({
+                                          ...prev,
+                                          [item.id]: {
+                                            ...(prev[item.id] ?? {}),
+                                            [i]: val
+                                          }
+                                        }))
+                                      }}>
+                                      <option value=''>
+                                        {__(
+                                          '— Giữ nguyên chưa rõ mẹ/cha —',
+                                          'laca'
+                                        )}
+                                      </option>
+                                      {coRule.options.map((opt) => (
+                                        <option
+                                          key={opt.value}
+                                          value={opt.value}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
                                 )}
-                              </strong>
-                            </li>
-                          ))}
+                              </li>
+                            )
+                          })}
                         </ul>
                       )}
                     </div>

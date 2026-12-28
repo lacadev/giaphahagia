@@ -40,14 +40,16 @@ final class SnapshotController extends BaseController
 
     public static function handle(WP_REST_Request $request): WP_REST_Response
     {
-        $canManage  = Capabilities::can(Capabilities::CAP_MANAGE);
-        $maskLiving = \App\GiaPha\Services\PrivacyFilter::shouldMaskLiving();
-        $scope      = $canManage ? 'private' : 'basic';
-        $version    = DataVersion::get();
-        $userId     = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
-        $sigDay     = gmdate('Y-m-d', strtotime('+1 day'));
-        $etagScope  = $maskLiving ? "{$scope}-masked" : $scope;
-        $etag       = DataVersion::buildEtag($version, $etagScope, $userId, $sigDay);
+        $canManage      = Capabilities::can(Capabilities::CAP_MANAGE);
+        $canViewMembers = Capabilities::can(Capabilities::CAP_VIEW);
+        $isGuest        = !$canViewMembers;
+        $maskLiving     = \App\GiaPha\Services\PrivacyFilter::shouldMaskLiving();
+        $scope          = $canManage ? 'private' : 'basic';
+        $version        = DataVersion::get();
+        $userId         = $canViewMembers ? get_current_user_id() : 0;
+        $sigDay         = gmdate('Y-m-d', strtotime('+1 day'));
+        $etagScope      = ($maskLiving ? "{$scope}-masked" : $scope) . ($isGuest ? '-guest' : '');
+        $etag           = DataVersion::buildEtag($version, $etagScope, $userId, $sigDay);
 
         $ifNoneMatch = $request->get_header('if_none_match');
         if (is_string($ifNoneMatch) && self::etagMatches($ifNoneMatch, $etag)) {
@@ -97,11 +99,10 @@ final class SnapshotController extends BaseController
 
         $relationships = [];
         foreach ($rawRelationships as $rel) {
-            $relationships[] = RelationshipRepository::formatForApi($rel);
+            $relationships[] = RelationshipRepository::formatForApi($rel, $isGuest);
         }
 
         $branchSnapshot = BranchService::getSnapshotData();
-        $canViewMembers = Capabilities::can(Capabilities::CAP_VIEW);
         $sourceSummary  = PersonSourceRepository::findSummaryMap($canViewMembers);
         $personAlbums   = GalleryAlbumRepository::findSnapshotSummaryMap($userId);
 

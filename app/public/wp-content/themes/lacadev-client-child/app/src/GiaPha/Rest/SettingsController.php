@@ -129,12 +129,14 @@ final class SettingsController extends BaseController
             return $body;
         }
 
-        $before   = SettingsRepository::get();
-        $oldStart = (int) ($before['generation_start'] ?? 1);
-        $oldCats  = (array) ($before['gallery_categories'] ?? []);
-        $saved    = SettingsRepository::saveOptions($body);
-        $newStart = (int) ($saved['generation_start'] ?? 1);
-        $newCats  = (array) ($saved['gallery_categories'] ?? []);
+        $before      = SettingsRepository::get();
+        $oldStart    = (int) ($before['generation_start'] ?? 1);
+        $oldCats     = (array) ($before['gallery_categories'] ?? []);
+        $oldDivDeath = !empty($before['include_divorced_in_death_calendar']);
+        $saved       = SettingsRepository::saveOptions($body);
+        $newStart    = (int) ($saved['generation_start'] ?? 1);
+        $newCats     = (array) ($saved['gallery_categories'] ?? []);
+        $newDivDeath = !empty($saved['include_divorced_in_death_calendar']);
 
         if ($newStart !== $oldStart) {
             \App\GiaPha\Services\GenerationService::syncAll($newStart);
@@ -158,6 +160,19 @@ final class SettingsController extends BaseController
                 ['gallery_categories' => $newCats],
                 'app'
             );
+            \App\GiaPha\Frontend\PublicShortcodes::flushCache();
+        }
+
+        if ($newDivDeath !== $oldDivDeath) {
+            \App\GiaPha\Services\AuditLog::record(
+                'settings',
+                '00000000-0000-0000-0000-000000000000',
+                'update',
+                ['include_divorced_in_death_calendar' => $oldDivDeath],
+                ['include_divorced_in_death_calendar' => $newDivDeath],
+                'app'
+            );
+            \App\GiaPha\Services\DeathAnniversaryService::flushCache();
             \App\GiaPha\Frontend\PublicShortcodes::flushCache();
         }
 

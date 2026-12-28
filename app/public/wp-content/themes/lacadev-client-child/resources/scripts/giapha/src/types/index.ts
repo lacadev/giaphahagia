@@ -1,5 +1,9 @@
 export type Gender = 'male' | 'female' | 'other'
 export type RelationshipType = 'marriage' | 'biological_child' | 'adopted_child'
+export type MarriageStatus = 'active' | 'widowed' | 'divorced' | 'former'
+export type ChildKind = 'ruot' | 'nuoi' | 'roi'
+/** Mã máy lưu ở cột note của quan hệ cha/mẹ→con cho con ngoài giá thú (không dịch). */
+export const OUT_OF_WEDLOCK_NOTE = 'ngoai_gia_thu' as const
 export type UserRole = 'admin' | 'editor' | 'member'
 export type AccountStatusType = 'pending' | 'active' | 'locked'
 export type GalleryStatus = 'pending' | 'approved' | 'rejected'
@@ -77,6 +81,8 @@ export interface Relationship {
   person_a: string // UUID
   person_b: string // UUID
   note?: string | null
+  status?: MarriageStatus | null
+  ended_year?: number | null
   created_at: string
   updated_at: string
 }

@@ -102,12 +102,21 @@ final class DataTransferService
 
         $relationships = [];
         foreach (is_array($relRows) ? $relRows : [] as $row) {
+            $type      = (string) $row['type'];
+            $status    = $type === 'marriage'
+                ? (isset($row['status']) && is_string($row['status']) && $row['status'] !== '' ? $row['status'] : 'active')
+                : null;
+            $endedYear = ($type === 'marriage' && isset($row['ended_year']) && $row['ended_year'] !== null && $row['ended_year'] !== '')
+                ? (int) $row['ended_year']
+                : null;
             $relationships[] = [
                 'id'         => (string) $row['id'],
-                'type'       => (string) $row['type'],
+                'type'       => $type,
                 'person_a'   => (string) $row['person_a'],
                 'person_b'   => (string) $row['person_b'],
                 'note'       => $row['note'] !== null ? (string) $row['note'] : null,
+                'status'     => $status,
+                'ended_year' => $endedYear,
                 'created_at' => Validator::formatUtcIso(isset($row['created_at']) ? (string) $row['created_at'] : null),
                 'updated_at' => Validator::formatUtcIso(isset($row['updated_at']) ? (string) $row['updated_at'] : null),
             ];
@@ -1025,19 +1034,42 @@ final class DataTransferService
         $id        = wp_generate_uuid4();
         $now       = gmdate('Y-m-d H:i:s');
         $createdAt = isset($data['created_at']) && is_string($data['created_at']) ? $data['created_at'] : $now;
+        $type      = (string) $data['type'];
+        $status    = $type === 'marriage' && isset($data['status']) && in_array((string) $data['status'], Validator::MARRIAGE_STATUSES, true)
+            ? (string) $data['status']
+            : 'active';
+        $endedYear = ($type === 'marriage' && $status !== 'active' && isset($data['ended_year']) && is_numeric($data['ended_year']))
+            ? (int) $data['ended_year']
+            : null;
 
-        $ok = $wpdb->insert(
-            $table,
-            [
-                'id'         => $id,
-                'type'       => (string) $data['type'],
-                'person_a'   => (string) $data['person_a'],
-                'person_b'   => (string) $data['person_b'],
-                'note'       => $data['note'] ?? null,
-                'created_at' => $createdAt,
-                'updated_at' => $now,
-            ],
-            ['%s', '%s', '%s', '%s', '%s', '%s', '%s']
+        $cols = [
+            'id'         => ['%s', $id],
+            'type'       => ['%s', $type],
+            'person_a'   => ['%s', (string) $data['person_a']],
+            'person_b'   => ['%s', (string) $data['person_b']],
+            'note'       => ['%s', isset($data['note']) && $data['note'] !== null ? (string) $data['note'] : null],
+            'status'     => ['%s', $status],
+            'ended_year' => ['%d', $endedYear],
+            'created_at' => ['%s', $createdAt],
+            'updated_at' => ['%s', $now],
+        ];
+        $colNames = [];
+        $ph       = [];
+        $vals     = [];
+        foreach ($cols as $col => [$fmt, $val]) {
+            $colNames[] = $col;
+            if ($val === null) {
+                $ph[] = 'NULL';
+            } else {
+                $ph[]   = $fmt;
+                $vals[] = $val;
+            }
+        }
+        $ok = $wpdb->query(
+            $wpdb->prepare(
+                sprintf('INSERT INTO %s (%s) VALUES (%s)', $table, implode(', ', $colNames), implode(', ', $ph)),
+                ...$vals
+            )
         );
 
         if ($ok === false) {

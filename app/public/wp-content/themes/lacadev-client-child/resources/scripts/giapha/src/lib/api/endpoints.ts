@@ -6,6 +6,7 @@ import type {
   AuditLogEntry,
   BackupItem,
   BranchItem,
+  ChildKind,
   DocumentItem,
   DocumentKind,
   DocumentPageItem,
@@ -15,6 +16,7 @@ import type {
   DvhcOldWardResolved,
   DvhcSyncStatus,
   DvhcUnit,
+  MarriageStatus,
   Person,
   PersonAlbumSummary,
   PersonSourceField,
@@ -41,6 +43,7 @@ export interface FamilySettingsData {
   kinship_terms: Record<string, string>
   gallery_categories?: string[]
   privacy_hide_living_for_guests?: boolean
+  include_divorced_in_death_calendar?: boolean
   generation_start?: number
   gallery_pending_ttl_days?: number
   submission_pending_ttl_days?: number
@@ -127,7 +130,11 @@ export interface QuickAddPayload {
     kind: QuickAddRelationKind
     anchor_id: string
     other_parent_id?: string | null
+    other_parent_unknown?: boolean
+    child_kind?: ChildKind
     spouse_order?: string | null
+    status?: MarriageStatus
+    ended_year?: number | null
   }
 }
 
@@ -224,6 +231,8 @@ export interface ReplaceRelationshipPayload {
   person_a: string
   person_b: string
   note?: string | null
+  status?: MarriageStatus
+  ended_year?: number | null
 }
 
 export interface ReplaceRelationshipResponse {

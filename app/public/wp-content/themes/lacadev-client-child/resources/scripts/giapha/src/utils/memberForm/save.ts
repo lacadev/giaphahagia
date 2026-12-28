@@ -194,17 +194,24 @@ export async function saveMember(
       const targetName =
         persons.find((p) => p.id === rel.targetId)?.full_name ?? ''
       try {
-        const { createdRelationship, targetUpdateError } =
+        const { createdRelationship, createdRelationships, targetUpdateError } =
           await addRelationshipWithTargetSync(nextPersons, nextRels, {
             personId: currentPersonId,
             selectedTargetId: rel.targetId,
             direction: rel.direction,
             relType: rel.relType,
             note: rel.note ?? '',
+            status: rel.status,
+            endedYear: rel.endedYear,
+            childKind: rel.childKind,
+            otherParentId: rel.otherParentId,
+            otherParentUnknown: rel.otherParentUnknown,
             person: createdPerson,
             acceptWarnings: true
           })
-        if (createdRelationship) {
+        if (createdRelationships && createdRelationships.length > 0) {
+          nextRels.push(...createdRelationships)
+        } else if (createdRelationship) {
           nextRels.push(createdRelationship)
         }
         if (targetUpdateError) {

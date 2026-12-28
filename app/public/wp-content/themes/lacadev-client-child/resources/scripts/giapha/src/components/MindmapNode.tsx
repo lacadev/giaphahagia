@@ -19,13 +19,14 @@ import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { Person, Relationship } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
 import { compactCardLifeLabel } from '@/utils/memberSearch'
-import { spouseRoleLabel } from '@/utils/spouseLabel'
+import { isDivorcedOrFormer, spouseRoleLabel } from '@/utils/spouseLabel'
 import {
   AdjacencyLists,
   childrenOffPath,
   extendPath,
   getFilteredTreeData,
-  groupChildrenBySpouse
+  groupChildrenBySpouse,
+  type SpouseData
 } from '@/utils/treeHelpers'
 
 export interface MindmapContextData {
@@ -104,11 +105,13 @@ function MobileSpouseRow({
   spouseData,
   spouseCount,
   orderIndex,
+  hasDivorcedSpouse,
   ctx
 }: {
-  spouseData: { person: Person; note?: string | null }
+  spouseData: SpouseData
   spouseCount: number
   orderIndex: number
+  hasDivorcedSpouse: boolean
   ctx: MindmapContextData
 }) {
   const { kinshipStore, hoverCard, activatePerson, highlightedPersonId } =
@@ -137,11 +140,14 @@ function MobileSpouseRow({
   const isTarget = kinshipRole === 'target'
   const isHighlighted = highlightedPersonId === person.id
 
+  const divorced = isDivorcedOrFormer(spouseData.status)
   const roleLabel = spouseRoleLabel({
     note: spouseData.note,
     spouseGender: person.gender,
     spouseCount,
-    orderIndex
+    orderIndex,
+    status: spouseData.status,
+    hasDivorcedSpouse
   })
 
   let ringClass = ''
@@ -154,6 +160,7 @@ function MobileSpouseRow({
       type='button'
       data-person-id={person.id}
       data-kinship-role={kinshipRole}
+      data-marriage-status={spouseData.status ?? 'active'}
       data-testid={`mindmap-mobile-spouse-${person.id}`}
       onClick={(e) => {
         e.stopPropagation()
@@ -191,6 +198,8 @@ function MobileSpouseRow({
           : `${roleLabel}: ${person.full_name}`
       }
       className={`flex min-h-11 w-full items-center gap-2 rounded-lg bg-fill/75 px-2.5 py-1.5 text-left transition-colors hover:bg-fill ${
+        divorced ? 'border border-dashed border-line-strong' : ''
+      } ${
         person.is_deceased ? 'opacity-85 grayscale-[0.25]' : ''
       } ${ringClass}`}>
       {ctx.showAvatar && (
@@ -232,7 +241,7 @@ function NodeCard({
 }: {
   person: Person
   ctx: MindmapContextData
-  spouses: { person: Person; note?: string | null }[]
+  spouses: SpouseData[]
   hasChildren: boolean
   childrenCount: number
   isExpanded: boolean
@@ -521,6 +530,9 @@ function NodeCard({
                 spouseData={spouseData}
                 spouseCount={spouses.length}
                 orderIndex={idx}
+                hasDivorcedSpouse={spouses.some((s) =>
+                  isDivorcedOrFormer(s.status)
+                )}
                 ctx={ctx}
               />
             ))}
@@ -551,11 +563,13 @@ function SpouseChipButton({
   spouseData,
   spouseCount,
   orderIndex,
+  hasDivorcedSpouse,
   ctx
 }: {
-  spouseData: { person: Person; note?: string | null }
+  spouseData: SpouseData
   spouseCount: number
   orderIndex: number
+  hasDivorcedSpouse: boolean
   ctx: MindmapContextData
 }) {
   const {
@@ -599,11 +613,14 @@ function SpouseChipButton({
   else if (isAnchor) ringClass = 'ring-2 ring-primary'
   else if (isTarget) ringClass = 'ring-2 ring-accent'
 
+  const divorced = isDivorcedOrFormer(spouseData.status)
   const roleLabel = spouseRoleLabel({
     note: spouseData.note,
     spouseGender: person.gender,
     spouseCount,
-    orderIndex
+    orderIndex,
+    status: spouseData.status,
+    hasDivorcedSpouse
   })
 
   const quickBtnLabel = effectiveCanEdit
@@ -625,7 +642,10 @@ function SpouseChipButton({
     <div
       data-person-id={person.id}
       data-kinship-role={kinshipRole}
-      className={`group/spouse relative flex min-w-[148px] max-w-[184px] items-center gap-1.5 rounded-md border border-line bg-fill px-2 py-1.5 transition-colors hover:border-primary ${
+      data-marriage-status={spouseData.status ?? 'active'}
+      className={`group/spouse relative flex min-w-[148px] max-w-[184px] items-center gap-1.5 rounded-md border bg-fill px-2 py-1.5 transition-colors hover:border-primary ${
+        divorced ? 'border-dashed border-line-strong' : 'border-line'
+      } ${
         person.is_deceased ? 'opacity-85 grayscale-[0.25]' : ''
       } ${ringClass}`}>
       <button
@@ -740,17 +760,26 @@ function SpouseChips({
   spouses,
   ctx
 }: {
-  spouses: { person: Person; note?: string | null }[]
+  spouses: SpouseData[]
   ctx: MindmapContextData
 }) {
+  const hasDivorcedSpouse = spouses.some((s) => isDivorcedOrFormer(s.status))
+  const allDivorced =
+    spouses.length > 0 && spouses.every((s) => isDivorcedOrFormer(s.status))
   return (
-    <div className='relative z-30 ml-1 flex flex-wrap gap-1.5 pl-2 before:absolute before:top-1/2 before:left-0 before:h-[70%] before:w-px before:-translate-y-1/2 before:bg-line'>
+    <div
+      className={`relative z-30 ml-1 flex flex-wrap gap-1.5 pl-2 before:absolute before:top-1/2 before:left-0 before:h-[70%] before:-translate-y-1/2 ${
+        allDivorced
+          ? 'before:border-l before:border-dashed before:border-line-strong'
+          : 'before:w-px before:bg-line'
+      }`}>
       {spouses.map((spouseData, idx) => (
         <SpouseChipButton
           key={spouseData.person.id}
           spouseData={spouseData}
           spouseCount={spouses.length}
           orderIndex={idx}
+          hasDivorcedSpouse={hasDivorcedSpouse}
           ctx={ctx}
         />
       ))}

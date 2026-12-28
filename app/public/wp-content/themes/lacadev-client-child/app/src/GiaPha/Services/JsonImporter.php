@@ -79,31 +79,23 @@ final class JsonImporter
             if (!is_array($rr)) {
                 return Validator::invalid("relationships.{$idx}", __('Dữ liệu quan hệ không hợp lệ.', 'laca'));
             }
-            $type = (string) ($rr['type'] ?? '');
-            if (!in_array($type, ['marriage', 'biological_child', 'adopted_child'], true)) {
-                return Validator::invalid("relationships.{$idx}.type", __('Loại quan hệ không hợp lệ.', 'laca'));
+            $validatedRel = Validator::validateRelationshipPayload($rr);
+            if ($validatedRel instanceof WP_Error) {
+                return $validatedRel;
             }
-            $pa = (string) ($rr['person_a'] ?? '');
-            $pb = (string) ($rr['person_b'] ?? '');
-            if (!Validator::isUuid($pa) || !Validator::isUuid($pb) || $pa === $pb) {
-                return Validator::invalid("relationships.{$idx}", __('Quan hệ có mã thành viên không hợp lệ.', 'laca'));
-            }
+            $pa   = $validatedRel['person_a'];
+            $pb   = $validatedRel['person_b'];
+            $type = $validatedRel['type'];
             if (!isset($personIds[$pa]) || !isset($personIds[$pb])) {
                 return Validator::invalid("relationships.{$idx}", __('Quan hệ trỏ tới thành viên không có trong tệp.', 'laca'));
             }
-            $note = null;
-            if (isset($rr['note']) && is_string($rr['note']) && trim($rr['note']) !== '') {
-                $cleanNote = Validator::sanitizeSingleLine($rr['note'], "relationships.{$idx}.note", 255, false);
-                if ($cleanNote instanceof WP_Error) {
-                    return $cleanNote;
-                }
-                $note = $cleanNote;
-            }
             $cleanRels[] = [
-                'type'     => $type,
-                'person_a' => $pa,
-                'person_b' => $pb,
-                'note'     => $note,
+                'type'       => $type,
+                'person_a'   => $pa,
+                'person_b'   => $pb,
+                'note'       => $validatedRel['note'],
+                'status'     => $validatedRel['status'],
+                'ended_year' => $validatedRel['ended_year'],
             ];
         }
 
@@ -213,19 +205,35 @@ final class JsonImporter
                     continue;
                 }
 
-                $rid = wp_generate_uuid4();
-                $ok  = $wpdb->insert(
-                    $rTable,
-                    [
-                        'id'         => $rid,
-                        'type'       => $type,
-                        'person_a'   => $pa,
-                        'person_b'   => $pb,
-                        'note'       => $r['note'],
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ],
-                    ['%s', '%s', '%s', '%s', '%s', '%s', '%s']
+                $rid  = wp_generate_uuid4();
+                $cols = [
+                    'id'         => ['%s', $rid],
+                    'type'       => ['%s', $type],
+                    'person_a'   => ['%s', $pa],
+                    'person_b'   => ['%s', $pb],
+                    'note'       => ['%s', $r['note']],
+                    'status'     => ['%s', (string) ($r['status'] ?? 'active')],
+                    'ended_year' => ['%d', $r['ended_year'] ?? null],
+                    'created_at' => ['%s', $now],
+                    'updated_at' => ['%s', $now],
+                ];
+                $colNames = [];
+                $ph       = [];
+                $vals     = [];
+                foreach ($cols as $col => [$fmt, $val]) {
+                    $colNames[] = $col;
+                    if ($val === null) {
+                        $ph[] = 'NULL';
+                    } else {
+                        $ph[]   = $fmt;
+                        $vals[] = $val;
+                    }
+                }
+                $ok = $wpdb->query(
+                    $wpdb->prepare(
+                        sprintf('INSERT INTO %s (%s) VALUES (%s)', $rTable, implode(', ', $colNames), implode(', ', $ph)),
+                        ...$vals
+                    )
                 );
                 if ($ok === false) {
                     return new WP_Error('giapha_server', __('Không thể chèn quan hệ khi nhập JSON.', 'laca'), ['status' => 500]);

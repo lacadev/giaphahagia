@@ -54,23 +54,14 @@ function isParentOf(
 }
 
 /**
- * A step-parent and the child of their spouse (not their own child): "Bố
- * dượng" / "Mẹ kế" and "Con riêng của vợ" / "Con riêng của chồng".
+ * A step-parent and the child of their spouse (not their own child):
+ * con gọi vợ sau của cha là "Dì" (mẹ kế), chồng sau của mẹ là "Dượng";
+ * chiều ngược lại gọi là "Con" (GP-16 H0).
  */
-function stepTerms(stepParent: PersonNode, parent: PersonNode) {
+function stepTerms(stepParent: PersonNode) {
   return {
-    stepParent: byGenderOf(
-      stepParent.gender,
-      'Bố dượng',
-      'Mẹ kế',
-      'Bố dượng/Mẹ kế'
-    ),
-    stepChild: byGenderOf(
-      parent.gender,
-      'Con riêng của chồng',
-      'Con riêng của vợ',
-      'Con riêng của vợ/chồng'
-    )
+    stepParent: byGenderOf(stepParent.gender, 'Dượng', 'Dì', 'Dượng/Dì'),
+    stepChild: 'Con'
   }
 }
 
@@ -126,7 +117,7 @@ function viaSpouseOfA(
 
     // B is the child of A's spouse but not A's own child.
     if (isParentOf(spouseA, personB, graph)) {
-      const step = stepTerms(personA, spouseA)
+      const step = stepTerms(personA)
       return {
         ...res,
         aCallsB: step.stepChild,
@@ -184,7 +175,7 @@ function viaSpouseOfB(
 
     // A is the child of B's spouse but not B's own child.
     if (isParentOf(spouseB, personA, graph)) {
-      const step = stepTerms(personB, spouseB)
+      const step = stepTerms(personB)
       return {
         ...res,
         aCallsB: step.stepParent,

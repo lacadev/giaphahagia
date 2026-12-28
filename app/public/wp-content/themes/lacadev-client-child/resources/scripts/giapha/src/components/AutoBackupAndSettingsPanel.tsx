@@ -51,6 +51,9 @@ export default function AutoBackupAndSettingsPanel() {
   const [hideLiving, setHideLiving] = useState<boolean>(
     Boolean(settings.privacy_hide_living_for_guests)
   )
+  const [includeDivorcedDeath, setIncludeDivorcedDeath] = useState<boolean>(
+    Boolean(settings.include_divorced_in_death_calendar)
+  )
   const [generationStart, setGenerationStart] = useState<number>(
     settings.generation_start ?? 1
   )
@@ -132,6 +135,9 @@ export default function AutoBackupAndSettingsPanel() {
 
   useEffect(() => {
     setHideLiving(Boolean(settings.privacy_hide_living_for_guests))
+    setIncludeDivorcedDeath(
+      Boolean(settings.include_divorced_in_death_calendar)
+    )
     setGenerationStart(settings.generation_start ?? 1)
     setCategoriesText((settings.gallery_categories ?? []).join('\n'))
     setTtlDays(settings.gallery_pending_ttl_days ?? 14)
@@ -142,6 +148,7 @@ export default function AutoBackupAndSettingsPanel() {
     setSeniorAge(settings.longevity_senior_age ?? 70)
   }, [
     settings.privacy_hide_living_for_guests,
+    settings.include_divorced_in_death_calendar,
     settings.generation_start,
     settings.gallery_categories,
     settings.gallery_pending_ttl_days,
@@ -215,6 +222,7 @@ export default function AutoBackupAndSettingsPanel() {
         .filter((n) => Number.isInteger(n) && n >= 50 && n <= 130)
       await updateSettingsOptions({
         privacy_hide_living_for_guests: hideLiving,
+        include_divorced_in_death_calendar: includeDivorcedDeath,
         generation_start: Math.max(
           1,
           Math.min(99, Math.trunc(generationStart) || 1)
@@ -439,6 +447,26 @@ export default function AutoBackupAndSettingsPanel() {
                 <span className='mt-1 block text-xs font-normal text-ink-muted'>
                   {__(
                     'Khi bật: khách chưa đăng nhập chỉ thấy họ tên, giới tính, đời và nhánh trên phả đồ; ngày tháng năm sinh, điện thoại, nơi ở, nghề nghiệp và ghi chú của người còn sống sẽ được ẩn hoàn toàn ngay từ máy chủ.',
+                    'laca'
+                  )}
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div className='rounded-xl border border-line bg-canvas p-4'>
+            <label className='vui-check items-start text-sm font-medium text-ink'>
+              <input
+                type='checkbox'
+                checked={includeDivorcedDeath}
+                onChange={(e) => setIncludeDivorcedDeath(e.target.checked)}
+                className='vui-checkbox mt-0.5'
+              />
+              <span>
+                {__('Đưa vợ/chồng đã ly hôn vào lịch giỗ', 'laca')}
+                <span className='mt-1 block text-xs font-normal text-ink-muted'>
+                  {__(
+                    'Mặc định tắt: vợ/chồng đã ly hôn không tự đưa vào lịch giỗ chung của dòng họ; trang cá nhân của người con vẫn hiển thị ngày giỗ cha/mẹ ruột.',
                     'laca'
                   )}
                 </span>

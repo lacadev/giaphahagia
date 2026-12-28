@@ -333,10 +333,12 @@ final class MemberService
                 continue;
             }
             $entry = [
-                'type'     => $rValidated['type'],
-                'person_a' => $rValidated['person_a'],
-                'person_b' => $rValidated['person_b'],
-                'note'     => $rValidated['note'],
+                'type'       => $rValidated['type'],
+                'person_a'   => $rValidated['person_a'],
+                'person_b'   => $rValidated['person_b'],
+                'note'       => $rValidated['note'],
+                'status'     => $rValidated['status'],
+                'ended_year' => $rValidated['ended_year'],
             ];
             if (isset($rel['id']) && is_string($rel['id']) && Validator::isUuid(trim($rel['id']))) {
                 $entry['id'] = trim($rel['id']);
@@ -560,10 +562,137 @@ final class MemberService
     }
 
     /**
-     * Thêm nhanh 1 thành viên kèm quan hệ (con / vợ chồng / cha mẹ / anh chị em) trong 1 Transaction (GP-10 B).
+     * Lấy danh sách vợ/chồng của 1 thành viên kèm tình trạng hôn nhân thực tế.
+     * `widowed` tự suy ra nếu vợ/chồng đã mất trong khi người neo còn sống (không tự ghi DB).
+     *
+     * @param array<string, mixed>|null $anchorRow
+     * @return array<int, array{id: string, status: string, effective_status: string, ended_year: ?int}>
+     */
+    public static function getSpousesForCoParentRule(string $anchorId, ?array $anchorRow = null): array
+    {
+        $anchor          = $anchorRow ?? PersonRepository::findById($anchorId);
+        $anchorDeceased  = !empty($anchor['is_deceased']);
+        $rels            = RelationshipRepository::findByPersonId($anchorId);
+        $out             = [];
+        $seen            = [];
+
+        foreach ($rels as $r) {
+            if ((string) ($r['type'] ?? '') !== 'marriage') {
+                continue;
+            }
+            $pa      = (string) $r['person_a'];
+            $pb      = (string) $r['person_b'];
+            $spId    = $pa === $anchorId ? $pb : ($pb === $anchorId ? $pa : '');
+            if ($spId === '' || isset($seen[$spId])) {
+                continue;
+            }
+            $seen[$spId] = true;
+            $spRow       = PersonRepository::findById($spId);
+            $spDeceased  = !empty($spRow['is_deceased']);
+            $dbStatus    = isset($r['status']) && is_string($r['status']) && $r['status'] !== ''
+                ? $r['status']
+                : 'active';
+            $effective = $dbStatus;
+            if ($dbStatus === 'active' && $spDeceased && !$anchorDeceased) {
+                $effective = 'widowed';
+            }
+            $endedYear = isset($r['ended_year']) && $r['ended_year'] !== null && $r['ended_year'] !== ''
+                ? (int) $r['ended_year']
+                : null;
+            $out[] = [
+                'id'               => $spId,
+                'status'           => $dbStatus,
+                'effective_status' => $effective,
+                'ended_year'       => $endedYear,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Áp dụng luật H3 xác định loại quan hệ con + cha/mẹ còn lại cho người neo.
+     *
+     * @param array<string, mixed>      $anchorRow
+     * @param string                    $childKind          'ruot'|'nuoi'|'roi'
+     * @param string|null               $otherParentId
+     * @param bool                      $otherParentUnknown
+     * @param string                    $errorField         Tên trường trả lỗi 422 (vd 'relation.other_parent_id')
+     * @return array{rel_type: string, rel_note: ?string, other_parent_id: ?string}|WP_Error
+     */
+    public static function resolveChildCoParent(
+        array $anchorRow,
+        string $childKind,
+        ?string $otherParentId,
+        bool $otherParentUnknown,
+        string $errorField = 'relation.other_parent_id'
+    ) {
+        if (!in_array($childKind, Validator::CHILD_KINDS, true)) {
+            return Validator::unprocessable('relation.child_kind', __('Loại con không hợp lệ.', 'laca'));
+        }
+
+        $anchorId   = (string) $anchorRow['id'];
+        $spouses    = self::getSpousesForCoParentRule($anchorId, $anchorRow);
+        $spouseIds  = array_column($spouses, 'id');
+        $spouseSet  = array_flip($spouseIds);
+
+        if ($otherParentId !== null && $otherParentId !== '') {
+            if (!Validator::isUuid($otherParentId)) {
+                return Validator::unprocessable($errorField, __('Mã cha/mẹ còn lại không hợp lệ.', 'laca'));
+            }
+            if ($otherParentId === $anchorId) {
+                return Validator::unprocessable($errorField, __('Cha và mẹ không thể là cùng một người.', 'laca'));
+            }
+            if (PersonRepository::findById($otherParentId) === null) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy cha/mẹ liên kết.', 'laca'), ['status' => 404]);
+            }
+
+            if ($childKind === 'ruot' || $childKind === 'nuoi') {
+                if (!isset($spouseSet[$otherParentId])) {
+                    return Validator::unprocessable(
+                        $errorField,
+                        __('Cha/mẹ còn lại phải là vợ hoặc chồng của thành viên gốc.', 'laca')
+                    );
+                }
+            } else {
+                // Con rơi: KHÔNG được là vợ/chồng chính thức của người neo
+                if (isset($spouseSet[$otherParentId])) {
+                    return Validator::unprocessable(
+                        $errorField,
+                        __('Con ngoài giá thú không thể chọn vợ hoặc chồng chính thức làm cha/mẹ còn lại.', 'laca')
+                    );
+                }
+            }
+        } else {
+            $otherParentId = null;
+        }
+
+        $resolvedOther = $otherParentId;
+
+        if ($childKind === 'ruot' && $resolvedOther === null && !$otherParentUnknown) {
+            if (count($spouses) === 1 && $spouses[0]['effective_status'] === 'active') {
+                $resolvedOther = $spouses[0]['id'];
+            } elseif (count($spouses) >= 1) {
+                // Có >= 2 vợ/chồng, HOẶC 1 vợ/chồng duy nhất đã ly hôn hoặc goá -> bắt chọn
+                return Validator::unprocessable($errorField, __('Vui lòng chọn mẹ/cha của người con.', 'laca'));
+            }
+        }
+
+        $relType = $childKind === 'nuoi' ? 'adopted_child' : 'biological_child';
+        $relNote = $childKind === 'roi' ? Validator::OUT_OF_WEDLOCK_NOTE : null;
+
+        return [
+            'rel_type'        => $relType,
+            'rel_note'        => $relNote,
+            'other_parent_id' => $resolvedOther,
+        ];
+    }
+
+    /**
+     * Thêm nhanh 1 thành viên kèm quan hệ (con / vợ chồng / cha mẹ / anh chị em) trong 1 Transaction (GP-10 B + GP-16 H0/H3).
      * Lỗi bất kỳ bước nào sẽ rollback toàn bộ, không để lại người mồ côi.
      *
-     * @param array<string, mixed> $input { person: array, relation: { kind, anchor_id, other_parent_id?, spouse_order? } }
+     * @param array<string, mixed> $input { person: array, relation: { kind, anchor_id, other_parent_id?, other_parent_unknown?, child_kind?, spouse_order?, status?, ended_year? } }
      * @return array{person: array<string, mixed>, relationships: array<int, array<string, mixed>>, relationship_ids: string[]}|WP_Error
      */
     public static function quickAdd(array $input, bool $canManagePrivate)
@@ -599,20 +728,39 @@ final class MemberService
         $otherParentId = null;
         if (isset($relationInput['other_parent_id']) && is_string($relationInput['other_parent_id']) && trim($relationInput['other_parent_id']) !== '') {
             $otherParentId = trim($relationInput['other_parent_id']);
-            if (!Validator::isUuid($otherParentId)) {
-                return Validator::invalid('relation.other_parent_id', __('Mã cha/mẹ còn lại không hợp lệ.', 'laca'));
+        }
+        $otherParentUnknown = Validator::validateBool($relationInput['other_parent_unknown'] ?? false);
+
+        $childKind = 'ruot';
+        if (isset($relationInput['child_kind']) && is_string($relationInput['child_kind']) && trim($relationInput['child_kind']) !== '') {
+            $vChildKind = Validator::validateEnum(trim($relationInput['child_kind']), Validator::CHILD_KINDS, 'relation.child_kind');
+            if ($vChildKind instanceof WP_Error) {
+                return $vChildKind;
             }
-            if ($otherParentId === $anchorId) {
-                return Validator::invalid('relation.other_parent_id', __('Cha và mẹ không thể là cùng một người.', 'laca'));
-            }
-            if (PersonRepository::findById($otherParentId) === null) {
-                return new WP_Error('giapha_not_found', __('Không tìm thấy cha/mẹ liên kết.', 'laca'), ['status' => 404]);
-            }
+            $childKind = $vChildKind;
         }
 
         $spouseOrder = Validator::sanitizeSingleLine($relationInput['spouse_order'] ?? null, 'relation.spouse_order', 100, false);
         if ($spouseOrder instanceof WP_Error) {
             return $spouseOrder;
+        }
+        if ($kind === 'spouse' && $spouseOrder === Validator::OUT_OF_WEDLOCK_NOTE) {
+            return Validator::invalid('relation.spouse_order', __('Ghi chú ngoài giá thú chỉ được dùng cho quan hệ cha mẹ – con.', 'laca'));
+        }
+
+        $marriageStatus    = 'active';
+        $marriageEndedYear = null;
+        if ($kind === 'spouse') {
+            $vStatus = Validator::validateMarriageStatus($relationInput['status'] ?? null, 'relation.status');
+            if ($vStatus instanceof WP_Error) {
+                return $vStatus;
+            }
+            $marriageStatus = $vStatus;
+            $vEnded         = Validator::validateEndedYear($relationInput['ended_year'] ?? null, 'relation.ended_year');
+            if ($vEnded instanceof WP_Error) {
+                return $vEnded;
+            }
+            $marriageEndedYear = $marriageStatus === 'active' ? null : $vEnded;
         }
 
         // Mặc định đánh dấu dâu/rể khi thêm vợ/chồng nếu client không truyền cờ riêng.
@@ -651,11 +799,23 @@ final class MemberService
             );
         }
 
-        if ($kind === 'child' && $otherParentId !== null) {
-            // Đảm bảo other_parent_id khác anchor và hợp lệ (đã kiểm tồn tại ở trên).
-            if ($otherParentId === $anchorId) {
-                return Validator::invalid('relation.other_parent_id', __('Cha và mẹ không thể là cùng một người.', 'laca'));
+        $childRelType   = 'biological_child';
+        $childRelNote   = null;
+        $resolvedOther  = $otherParentId;
+        if ($kind === 'child') {
+            $coParentCheck = self::resolveChildCoParent(
+                $anchor,
+                $childKind,
+                $otherParentId,
+                $otherParentUnknown,
+                'relation.other_parent_id'
+            );
+            if ($coParentCheck instanceof WP_Error) {
+                return $coParentCheck;
             }
+            $childRelType  = $coParentCheck['rel_type'];
+            $childRelNote  = $coParentCheck['rel_note'];
+            $resolvedOther = $coParentCheck['other_parent_id'];
         }
 
         $txResult = Transaction::run(static function () use (
@@ -663,8 +823,12 @@ final class MemberService
             $canManagePrivate,
             $kind,
             $anchorId,
-            $otherParentId,
+            $resolvedOther,
+            $childRelType,
+            $childRelNote,
             $spouseOrder,
+            $marriageStatus,
+            $marriageEndedYear,
             $anchorParentIds
         ) {
             $personRow = PersonRepository::insert($validated['person']);
@@ -689,25 +853,27 @@ final class MemberService
             $relsToCreate = [];
             if ($kind === 'child') {
                 $relsToCreate[] = [
-                    'type'     => 'biological_child',
+                    'type'     => $childRelType,
                     'person_a' => $anchorId,
                     'person_b' => $personId,
-                    'note'     => null,
+                    'note'     => $childRelNote,
                 ];
-                if ($otherParentId !== null) {
+                if ($resolvedOther !== null) {
                     $relsToCreate[] = [
-                        'type'     => 'biological_child',
-                        'person_a' => $otherParentId,
+                        'type'     => $childRelType,
+                        'person_a' => $resolvedOther,
                         'person_b' => $personId,
-                        'note'     => null,
+                        'note'     => $childRelNote,
                     ];
                 }
             } elseif ($kind === 'spouse') {
                 $relsToCreate[] = [
-                    'type'     => 'marriage',
-                    'person_a' => $anchorId,
-                    'person_b' => $personId,
-                    'note'     => $spouseOrder,
+                    'type'       => 'marriage',
+                    'person_a'   => $anchorId,
+                    'person_b'   => $personId,
+                    'note'       => $spouseOrder,
+                    'status'     => $marriageStatus,
+                    'ended_year' => $marriageEndedYear,
                 ];
             } elseif ($kind === 'parent') {
                 $relsToCreate[] = [
@@ -960,11 +1126,15 @@ final class MemberService
 
     /**
      * Tạo 1 mối quan hệ (kiểm tra tồn tại cả 2 người, khác nhau, chưa trùng 2 chiều với marriage).
+     * Khi `type` là quan hệ con và người con chưa có cha/mẹ nào khác, hỗ trợ `child_kind`,
+     * `other_parent_id`, `other_parent_unknown` để tạo đủ 1–2 quan hệ trong 1 transaction theo luật H3.
+     * Các luồng hệ thống (hoàn tác, khôi phục...) truyền `$enforceCoParentRule = false` hoặc
+     * `skip_co_parent_rule: true` để không bị chặn 422 và không tự sinh thêm quan hệ phụ.
      *
      * @param array<string, mixed> $input
      * @return array<string, mixed>|WP_Error
      */
-    public static function createRelationship(array $input)
+    public static function createRelationship(array $input, bool $enforceCoParentRule = true)
     {
         $validated = Validator::validateRelationshipPayload($input);
         if ($validated instanceof WP_Error) {
@@ -979,24 +1149,104 @@ final class MemberService
             return new WP_Error('giapha_duplicate', __('Mối quan hệ này đã tồn tại.', 'laca'), ['status' => 409]);
         }
 
-        if (
-            ($validated['type'] === 'biological_child' || $validated['type'] === 'adopted_child') &&
-            self::wouldCreateAncestorCycle($validated['person_a'], $validated['person_b'])
-        ) {
+        $isChildRel = ($validated['type'] === 'biological_child' || $validated['type'] === 'adopted_child');
+        if ($isChildRel && self::wouldCreateAncestorCycle($validated['person_a'], $validated['person_b'])) {
             return new WP_Error('giapha_cycle', __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
         }
 
-        return Transaction::run(static function () use ($validated) {
+        $skipCoParentRule = !$enforceCoParentRule || Validator::validateBool($input['skip_co_parent_rule'] ?? false);
+
+        $extraRelSpec = null;
+        if ($isChildRel && !$skipCoParentRule) {
+            // Đếm cha/mẹ hiện có của người con (ngoài person_a)
+            $childRels       = RelationshipRepository::findByPersonId($validated['person_b']);
+            $existingParents = [];
+            foreach ($childRels as $r) {
+                $rt = (string) ($r['type'] ?? '');
+                if (($rt === 'biological_child' || $rt === 'adopted_child') && (string) $r['person_b'] === $validated['person_b']) {
+                    $pId = (string) $r['person_a'];
+                    if ($pId !== $validated['person_a']) {
+                        $existingParents[$pId] = true;
+                    }
+                }
+            }
+
+            $hasExplicitOther = isset($input['other_parent_id']) && is_string($input['other_parent_id']) && trim($input['other_parent_id']) !== '';
+            $otherParentId    = $hasExplicitOther ? trim((string) $input['other_parent_id']) : null;
+            $otherUnknown     = Validator::validateBool($input['other_parent_unknown'] ?? false);
+
+            if (empty($existingParents) || $hasExplicitOther) {
+                $childKind = isset($input['child_kind']) && is_string($input['child_kind']) && trim($input['child_kind']) !== ''
+                    ? trim($input['child_kind'])
+                    : ($validated['type'] === 'adopted_child'
+                        ? 'nuoi'
+                        : ($validated['note'] === Validator::OUT_OF_WEDLOCK_NOTE ? 'roi' : 'ruot'));
+
+                $anchorRow = PersonRepository::findById($validated['person_a']);
+                if ($anchorRow !== null) {
+                    $coCheck = self::resolveChildCoParent(
+                        $anchorRow,
+                        $childKind,
+                        $otherParentId,
+                        $otherUnknown,
+                        'other_parent_id'
+                    );
+                    if ($coCheck instanceof WP_Error) {
+                        return $coCheck;
+                    }
+                    $validated['type'] = $coCheck['rel_type'];
+                    if ($coCheck['rel_note'] !== null) {
+                        $validated['note'] = $coCheck['rel_note'];
+                    }
+                    if ($coCheck['other_parent_id'] !== null && $coCheck['other_parent_id'] !== $validated['person_b']) {
+                        if (self::wouldCreateAncestorCycle($coCheck['other_parent_id'], $validated['person_b'])) {
+                            return new WP_Error('giapha_cycle', __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
+                        }
+                        if (!RelationshipRepository::existsDuplicate($validated['type'], $coCheck['other_parent_id'], $validated['person_b'])) {
+                            $extraRelSpec = [
+                                'type'     => $validated['type'],
+                                'person_a' => $coCheck['other_parent_id'],
+                                'person_b' => $validated['person_b'],
+                                'note'     => $validated['note'],
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+
+        $res = Transaction::run(static function () use ($validated, $extraRelSpec) {
             $row = RelationshipRepository::insert($validated);
             if ($row instanceof WP_Error) {
                 return $row;
             }
-
             AuditLog::record('relationship', (string) $row['id'], 'create', null, $row, 'app');
+
+            $created = [RelationshipRepository::formatForApi($row)];
+            if ($extraRelSpec !== null) {
+                $extraRow = RelationshipRepository::insert($extraRelSpec);
+                if ($extraRow instanceof WP_Error) {
+                    return $extraRow;
+                }
+                AuditLog::record('relationship', (string) $extraRow['id'], 'create', null, $extraRow, 'app');
+                $created[] = RelationshipRepository::formatForApi($extraRow);
+            }
+
             DataVersion::bump();
 
-            return RelationshipRepository::formatForApi($row);
+            $primary = $created[0];
+            if (count($created) > 1) {
+                $primary['created_relationships'] = $created;
+            }
+            return $primary;
         });
+
+        if (!($res instanceof WP_Error) && $isChildRel) {
+            GenerationService::syncAll();
+            PublicShortcodes::flushCache();
+        }
+
+        return $res;
     }
 
     /**
@@ -1089,6 +1339,40 @@ final class MemberService
             if ($note instanceof WP_Error) {
                 return $note;
             }
+            if ($note === Validator::OUT_OF_WEDLOCK_NOTE && $type === 'marriage') {
+                return Validator::invalid("relationships.{$idx}.note", __('Ghi chú ngoài giá thú chỉ được dùng cho quan hệ cha mẹ – con.', 'laca'));
+            }
+
+            $status    = 'active';
+            $endedYear = null;
+            if ($type === 'marriage') {
+                $vStatus = Validator::validateMarriageStatus($relItem['status'] ?? null, "relationships.{$idx}.status");
+                if ($vStatus instanceof WP_Error) {
+                    return $vStatus;
+                }
+                $status = $vStatus;
+                $vEnded = Validator::validateEndedYear($relItem['ended_year'] ?? null, "relationships.{$idx}.ended_year");
+                if ($vEnded instanceof WP_Error) {
+                    return $vEnded;
+                }
+                $endedYear = $status === 'active' ? null : $vEnded;
+            }
+
+            $childKind = null;
+            if (isset($relItem['child_kind']) && is_string($relItem['child_kind']) && trim($relItem['child_kind']) !== '') {
+                $vCk = Validator::validateEnum(trim($relItem['child_kind']), Validator::CHILD_KINDS, "relationships.{$idx}.child_kind");
+                if ($vCk instanceof WP_Error) {
+                    return $vCk;
+                }
+                $childKind = $vCk;
+                if ($childKind === 'nuoi') {
+                    $type = 'adopted_child';
+                } elseif ($childKind === 'roi') {
+                    $type = 'biological_child';
+                    $note = Validator::OUT_OF_WEDLOCK_NOTE;
+                }
+            }
+            $otherParentUnknown = Validator::validateBool($relItem['other_parent_unknown'] ?? false);
 
             if (!isset($tempIds[$personA])) {
                 $existingIdsToCheck[] = $personA;
@@ -1098,15 +1382,94 @@ final class MemberService
             }
 
             $preparedRels[] = [
-                'type'     => $type,
-                'person_a' => $personA,
-                'person_b' => $personB,
-                'note'     => $note,
+                'type'                 => $type,
+                'person_a'             => $personA,
+                'person_b'             => $personB,
+                'note'                 => $note,
+                'status'               => $status,
+                'ended_year'           => $endedYear,
+                'child_kind'           => $childKind,
+                'other_parent_unknown' => $otherParentUnknown,
             ];
         }
 
         if (!empty($existingIdsToCheck) && !PersonRepository::existsAll($existingIdsToCheck)) {
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên liên quan.', 'laca'), ['status' => 404]);
+        }
+
+        // Áp luật H3 cho các quan hệ con mới trong batch (person_a là người đã tồn tại)
+        $childRelsByChild = [];
+        foreach ($preparedRels as $idx => $rel) {
+            if ($rel['type'] === 'biological_child' || $rel['type'] === 'adopted_child') {
+                $childRelsByChild[$rel['person_b']][] = $idx;
+            }
+        }
+        $extraBatchRels = [];
+        foreach ($childRelsByChild as $childKey => $relIndices) {
+            $existingChildParents = [];
+            if (!isset($tempIds[$childKey])) {
+                foreach (RelationshipRepository::findByPersonId($childKey) as $er) {
+                    $rt = (string) ($er['type'] ?? '');
+                    if (($rt === 'biological_child' || $rt === 'adopted_child') && (string) $er['person_b'] === $childKey) {
+                        $existingChildParents[(string) $er['person_a']] = true;
+                    }
+                }
+            }
+
+            // Nếu trong batch có đúng 2 cha/mẹ cho con này và có gắn child_kind='roi', chặn chọn vợ/chồng chính thức
+            if (count($relIndices) === 2) {
+                $r0 = $preparedRels[$relIndices[0]];
+                $r1 = $preparedRels[$relIndices[1]];
+                $isRoi = ($r0['child_kind'] === 'roi' || $r1['child_kind'] === 'roi' || $r0['note'] === Validator::OUT_OF_WEDLOCK_NOTE || $r1['note'] === Validator::OUT_OF_WEDLOCK_NOTE);
+                if ($isRoi && !isset($tempIds[$r0['person_a']]) && !isset($tempIds[$r1['person_a']])) {
+                    $anchorSpouses = array_column(self::getSpousesForCoParentRule($r0['person_a']), 'id');
+                    if (in_array($r1['person_a'], $anchorSpouses, true)) {
+                        return Validator::unprocessable(
+                            'relation.other_parent_id',
+                            __('Con ngoài giá thú không thể chọn vợ hoặc chồng chính thức làm cha/mẹ còn lại.', 'laca')
+                        );
+                    }
+                }
+                continue;
+            }
+
+            // Nếu con chưa có cha/mẹ nào khác ngoài 1 quan hệ trong batch này và cha/mẹ đó là người đã tồn tại
+            if (count($relIndices) === 1 && empty($existingChildParents)) {
+                $r0 = $preparedRels[$relIndices[0]];
+                if (isset($tempIds[$r0['person_a']])) {
+                    continue;
+                }
+                $anchorRow = PersonRepository::findById($r0['person_a']);
+                if ($anchorRow === null) {
+                    continue;
+                }
+                $ck = $r0['child_kind'] ?? ($r0['type'] === 'adopted_child'
+                    ? 'nuoi'
+                    : ($r0['note'] === Validator::OUT_OF_WEDLOCK_NOTE ? 'roi' : 'ruot'));
+                $coCheck = self::resolveChildCoParent(
+                    $anchorRow,
+                    $ck,
+                    null,
+                    (bool) $r0['other_parent_unknown'],
+                    'relation.other_parent_id'
+                );
+                if ($coCheck instanceof WP_Error) {
+                    return $coCheck;
+                }
+                if ($coCheck['other_parent_id'] !== null) {
+                    $extraBatchRels[] = [
+                        'type'       => $coCheck['rel_type'],
+                        'person_a'   => $coCheck['other_parent_id'],
+                        'person_b'   => $r0['person_b'],
+                        'note'       => $coCheck['rel_note'],
+                        'status'     => 'active',
+                        'ended_year' => null,
+                    ];
+                }
+            }
+        }
+        foreach ($extraBatchRels as $extra) {
+            $preparedRels[] = $extra;
         }
 
         return Transaction::run(static function () use ($validatedPersons, $preparedRels, $canManagePrivate) {
@@ -1149,10 +1512,12 @@ final class MemberService
                 }
 
                 $row = RelationshipRepository::insert([
-                    'type'     => $rel['type'],
-                    'person_a' => $realA,
-                    'person_b' => $realB,
-                    'note'     => $rel['note'],
+                    'type'       => $rel['type'],
+                    'person_a'   => $realA,
+                    'person_b'   => $realB,
+                    'note'       => $rel['note'],
+                    'status'     => $rel['status'] ?? 'active',
+                    'ended_year' => $rel['ended_year'] ?? null,
                 ]);
                 if ($row instanceof WP_Error) {
                     return $row;
@@ -1192,6 +1557,9 @@ final class MemberService
             if ($note instanceof WP_Error) {
                 return $note;
             }
+            if ($note === Validator::OUT_OF_WEDLOCK_NOTE && (string) ($existing['type'] ?? '') === 'marriage') {
+                return Validator::invalid('note', __('Ghi chú ngoài giá thú chỉ được dùng cho quan hệ cha mẹ – con.', 'laca'));
+            }
             $updateData['note'] = $note;
         }
 
@@ -1204,6 +1572,32 @@ final class MemberService
                 return Validator::invalid('created_at', __('Mốc thời gian không hợp lệ.', 'laca'));
             }
             $updateData['created_at'] = $mysqlDt;
+        }
+
+        if ((string) ($existing['type'] ?? '') === 'marriage') {
+            $effectiveStatus = isset($existing['status']) && is_string($existing['status']) && $existing['status'] !== ''
+                ? $existing['status']
+                : 'active';
+
+            if (array_key_exists('status', $input)) {
+                $vStatus = Validator::validateMarriageStatus($input['status'], 'status');
+                if ($vStatus instanceof WP_Error) {
+                    return $vStatus;
+                }
+                $updateData['status'] = $vStatus;
+                $effectiveStatus      = $vStatus;
+                if ($vStatus === 'active') {
+                    $updateData['ended_year'] = null;
+                }
+            }
+
+            if (array_key_exists('ended_year', $input)) {
+                $vEnded = Validator::validateEndedYear($input['ended_year'], 'ended_year');
+                if ($vEnded instanceof WP_Error) {
+                    return $vEnded;
+                }
+                $updateData['ended_year'] = $effectiveStatus === 'active' ? null : $vEnded;
+            }
         }
 
         if (empty($updateData)) {

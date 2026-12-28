@@ -7,7 +7,11 @@ import {
   lunarYearName,
   solarToLunar
 } from '@/utils/lunarCalendar'
-import { isPureRankSpouseNote, spouseRoleLabel } from '@/utils/spouseLabel'
+import {
+  isDivorcedOrFormer,
+  isPureRankSpouseNote,
+  spouseRoleLabel
+} from '@/utils/spouseLabel'
 import { compareSpouses } from '@/utils/treeHelpers'
 import type { Person, Relationship } from '@/types'
 
@@ -103,6 +107,7 @@ function resolvePartnerSpouseRank(
         id: sid,
         person: { birth_year: p?.birth_year ?? null },
         note: rel?.note ?? null,
+        status: rel?.status ?? 'active',
         createdAt: rel?.created_at ?? '',
         relId: rel?.id ?? sid
       }
@@ -113,12 +118,18 @@ function resolvePartnerSpouseRank(
     0,
     ordered.findIndex((item) => item.id === person.id)
   )
+  const currentEntry = ordered[orderIndex]
+  const hasDivorcedSpouse = ordered.some((item) =>
+    isDivorcedOrFormer(item.status)
+  )
   const spouseCount = Math.max(1, partnerSpouseIds.length)
   const label = spouseRoleLabel({
     note,
     spouseGender: person.gender,
     spouseCount,
-    orderIndex
+    orderIndex,
+    status: currentEntry?.status,
+    hasDivorcedSpouse
   })
   return { label, partnerSpouseCount: spouseCount, note }
 }

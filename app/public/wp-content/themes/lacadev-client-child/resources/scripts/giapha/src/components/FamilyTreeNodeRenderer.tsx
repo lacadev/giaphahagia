@@ -8,15 +8,15 @@ import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
-import { spouseRoleLabel } from '@/utils/spouseLabel'
+import { isDivorcedOrFormer, spouseRoleLabel } from '@/utils/spouseLabel'
 import type { CollapseStore } from '@/utils/treeCollapseStore'
-import type { SpouseBranchGroup } from '@/utils/treeHelpers'
+import type { SpouseBranchGroup, SpouseData } from '@/utils/treeHelpers'
 
 import FamilyNodeCard from './FamilyNodeCard'
 
 interface TreeData {
   person: Person | null
-  spouses: { person: Person; note?: string | null }[]
+  spouses: SpouseData[]
   children: { id: string }[]
   spouseGroups?: SpouseBranchGroup[]
 }
@@ -112,8 +112,15 @@ const SpouseBranchNode = memo(function SpouseBranchNode({
         data-level={halfLevel}>
         {group.spouse ? (
           <div
+            data-marriage-status={group.spouse.status ?? 'active'}
             className={`relative z-10 flex h-full items-stretch ${
-              ctx.showAvatar ? 'rounded-lg border border-line bg-raised' : ''
+              ctx.showAvatar
+                ? isDivorcedOrFormer(group.spouse.status)
+                  ? 'rounded-lg border border-dashed border-line-strong bg-raised/90'
+                  : 'rounded-lg border border-line bg-raised'
+                : isDivorcedOrFormer(group.spouse.status)
+                ? 'rounded-lg border border-dashed border-line-strong'
+                : ''
             }`}>
             <FamilyNodeCard
               isRingVisible
@@ -246,22 +253,37 @@ const TreeNode = memo(function TreeNode({
           {/* 0–1 vợ/chồng: giữ nguyên bố cục thẻ ghép ngang.
               ≥ 2 vợ/chồng: tách mỗi vợ/chồng thành nhánh riêng bên dưới. */}
           {!isMultiSpouse &&
-            data.spouses.map((spouseData, idx) => (
-              <div key={spouseData.person.id} className='relative flex'>
-                <FamilyNodeCard
-                  isRingVisible
-                  person={spouseData.person}
-                  badgeLabel={spouseRoleLabel({
-                    note: spouseData.note,
-                    spouseGender: spouseData.person.gender,
-                    spouseCount: data.spouses.length,
-                    orderIndex: idx
-                  })}
-                  level={level}
-                  canEdit={ctx.canEdit}
-                />
-              </div>
-            ))}
+            data.spouses.map((spouseData, idx) => {
+              const divorced = isDivorcedOrFormer(spouseData.status)
+              const hasDivorcedSpouse = data.spouses.some((s) =>
+                isDivorcedOrFormer(s.status)
+              )
+              return (
+                <div
+                  key={spouseData.person.id}
+                  data-marriage-status={spouseData.status ?? 'active'}
+                  className={`relative flex ${
+                    divorced
+                      ? 'border-l-2 border-dashed border-line-strong'
+                      : ''
+                  }`}>
+                  <FamilyNodeCard
+                    isRingVisible={!divorced}
+                    person={spouseData.person}
+                    badgeLabel={spouseRoleLabel({
+                      note: spouseData.note,
+                      spouseGender: spouseData.person.gender,
+                      spouseCount: data.spouses.length,
+                      orderIndex: idx,
+                      status: spouseData.status,
+                      hasDivorcedSpouse
+                    })}
+                    level={level}
+                    canEdit={ctx.canEdit}
+                  />
+                </div>
+              )
+            })}
 
           {/* Expand/Collapse Toggle – centered on the row */}
           {!ctx.hideExpandButtons && hasSubtree && (

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import AddRelationshipForm, {
   type PickerPerson
@@ -8,8 +8,18 @@ import AddRelationshipForm, {
 import RelationshipErrorBanner from '@/components/relationship/RelationshipErrorBanner'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { Person, RelationshipType } from '@/types'
+import type {
+  ChildKind,
+  MarriageStatus,
+  Person,
+  RelationshipType
+} from '@/types'
 import { addRelationshipWithTargetSync } from '@/utils/relationshipMutations'
+import {
+  buildChildRelationPayload,
+  buildCoParentSpouseInputs,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 import { syncGenerations } from '@/utils/syncGenerations'
 import {
   RELATIONSHIP_WARNING_KEYS,
@@ -43,11 +53,88 @@ export default function AddRelationshipSection({
     'parent' | 'child' | 'spouse'
   >('parent')
   const [newRelNote, setNewRelNote] = useState('')
+  const [childKind, setChildKind] = useState<ChildKind>('ruot')
+  const [otherParentId, setOtherParentId] = useState('')
+  const [showCoParentError, setShowCoParentError] = useState(false)
+  const [marriageStatus, setMarriageStatus] = useState<MarriageStatus>('active')
+  const [marriageEndedYear, setMarriageEndedYear] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pendingWarning, setPendingWarning] = useState<string | null>(null)
+  const coParentSelectRef = useRef<HTMLSelectElement | null>(null)
+
+  const personsMap = useMemo(
+    () => new Map(persons.map((p) => [p.id, p])),
+    [persons]
+  )
+  const selfHasAnyParent = useMemo(
+    () =>
+      relationships.some(
+        (r) =>
+          (r.type === 'biological_child' || r.type === 'adopted_child') &&
+          r.person_b === personId
+      ),
+    [relationships, personId]
+  )
+  const anchorSpouses = useMemo(
+    () => buildCoParentSpouseInputs(personId, relationships, personsMap),
+    [personId, relationships, personsMap]
+  )
+  const selectedParentPerson = useMemo(
+    () =>
+      newRelDirection === 'parent' && selectedTargetId
+        ? personsMap.get(selectedTargetId) ?? null
+        : null,
+    [newRelDirection, selectedTargetId, personsMap]
+  )
+  const selectedParentSpouses = useMemo(
+    () =>
+      selectedParentPerson
+        ? buildCoParentSpouseInputs(
+            selectedParentPerson.id,
+            relationships,
+            personsMap
+          )
+        : [],
+    [selectedParentPerson, relationships, personsMap]
+  )
+  const coParentRule = useMemo(
+    () =>
+      resolveCoParentRule({
+        anchor: person,
+        spouses: anchorSpouses,
+        childKind,
+        selectedValue: otherParentId,
+        allPersons: persons
+      }),
+    [person, anchorSpouses, childKind, otherParentId, persons]
+  )
+  const parentDirectionRule = useMemo(() => {
+    if (
+      newRelDirection !== 'parent' ||
+      selfHasAnyParent ||
+      !selectedParentPerson
+    ) {
+      return null
+    }
+    return resolveCoParentRule({
+      anchor: selectedParentPerson,
+      spouses: selectedParentSpouses,
+      childKind,
+      selectedValue: otherParentId,
+      allPersons: persons
+    })
+  }, [
+    newRelDirection,
+    selfHasAnyParent,
+    selectedParentPerson,
+    selectedParentSpouses,
+    childKind,
+    otherParentId,
+    persons
+  ])
 
   const showError = (message: string) => {
     setError(message)
@@ -79,29 +166,145 @@ export default function AddRelationshipSection({
   const handleTargetSelect = (p: PickerPerson) => {
     setSelectedTargetId(p.id)
     setSearchTerm(p.full_name)
+    setShowCoParentError(false)
+    if (newRelDirection === 'parent' && !selfHasAnyParent) {
+      const fullTarget = personsMap.get(p.id)
+      if (fullTarget) {
+        const targetSpouses = buildCoParentSpouseInputs(
+          fullTarget.id,
+          relationships,
+          personsMap
+        )
+        const rule = resolveCoParentRule({
+          anchor: fullTarget,
+          spouses: targetSpouses,
+          childKind: 'ruot',
+          selectedValue: '',
+          allPersons: persons
+        })
+        setChildKind('ruot')
+        setOtherParentId(rule.defaultValue)
+      }
+    }
+  }
+
+  const handleDirectionChange = (next: 'parent' | 'child' | 'spouse') => {
+    setNewRelDirection(next)
+    setShowCoParentError(false)
+    if (next === 'child') {
+      const rule = resolveCoParentRule({
+        anchor: person,
+        spouses: anchorSpouses,
+        childKind: 'ruot',
+        selectedValue: '',
+        allPersons: persons
+      })
+      setChildKind('ruot')
+      setOtherParentId(rule.defaultValue)
+    } else if (next === 'parent' && !selfHasAnyParent && selectedTargetId) {
+      const fullTarget = personsMap.get(selectedTargetId)
+      if (fullTarget) {
+        const targetSpouses = buildCoParentSpouseInputs(
+          fullTarget.id,
+          relationships,
+          personsMap
+        )
+        const rule = resolveCoParentRule({
+          anchor: fullTarget,
+          spouses: targetSpouses,
+          childKind: 'ruot',
+          selectedValue: '',
+          allPersons: persons
+        })
+        setChildKind('ruot')
+        setOtherParentId(rule.defaultValue)
+      }
+    }
   }
 
   const handleSave = async (acceptWarnings = false) => {
     if (!selectedTargetId) return
+
+    if (newRelDirection === 'child') {
+      // Nếu người con đã có cha/mẹ khác rồi thì không chặn; nếu chưa có cha/mẹ thì bắt theo H1
+      const targetHasOtherParent = relationships.some(
+        (r) =>
+          (r.type === 'biological_child' || r.type === 'adopted_child') &&
+          r.person_b === selectedTargetId &&
+          r.person_a !== personId
+      )
+      if (
+        !targetHasOtherParent &&
+        coParentRule.mode === 'required' &&
+        coParentRule.error
+      ) {
+        setShowCoParentError(true)
+        coParentSelectRef.current?.focus()
+        return
+      }
+    } else if (
+      newRelDirection === 'parent' &&
+      !selfHasAnyParent &&
+      parentDirectionRule
+    ) {
+      if (
+        parentDirectionRule.mode === 'required' &&
+        parentDirectionRule.error
+      ) {
+        setShowCoParentError(true)
+        coParentSelectRef.current?.focus()
+        return
+      }
+    }
+
     setProcessing(true)
     setError(null)
     setPendingWarning(null)
 
     try {
-      const { createdRelationship, targetUpdateError } =
+      const activeRule =
+        newRelDirection === 'child'
+          ? coParentRule
+          : newRelDirection === 'parent' && !selfHasAnyParent
+          ? parentDirectionRule
+          : null
+      const childPayload = activeRule
+        ? buildChildRelationPayload(childKind, activeRule, otherParentId)
+        : null
+      const parsedEndedYear =
+        newRelDirection === 'spouse' &&
+        marriageStatus !== 'active' &&
+        marriageEndedYear.trim() !== ''
+          ? Number(marriageEndedYear.trim())
+          : null
+
+      const { createdRelationship, createdRelationships, targetUpdateError } =
         await addRelationshipWithTargetSync(persons, relationships, {
           personId,
           selectedTargetId,
           direction: newRelDirection,
-          relType: newRelType,
-          note: newRelNote,
+          relType: childPayload ? childPayload.type : newRelType,
+          note: childPayload?.note ?? newRelNote,
+          status: newRelDirection === 'spouse' ? marriageStatus : undefined,
+          endedYear:
+            parsedEndedYear && Number.isInteger(parsedEndedYear)
+              ? parsedEndedYear
+              : null,
+          childKind: childPayload?.child_kind,
+          otherParentId: childPayload?.other_parent_id ?? null,
+          otherParentUnknown: childPayload?.other_parent_unknown ?? false,
           person,
           acceptWarnings
         })
 
-      const nextRels = createdRelationship
-        ? [...relationships, createdRelationship]
-        : relationships
+      const addedRels =
+        createdRelationships && createdRelationships.length > 0
+          ? createdRelationships
+          : createdRelationship
+          ? [createdRelationship]
+          : []
+      const nextRels =
+        addedRels.length > 0 ? [...relationships, ...addedRels] : relationships
       const syncRes = await syncGenerations(persons, nextRels)
 
       const warnings: string[] = []
@@ -169,12 +372,35 @@ export default function AddRelationshipSection({
         </div>
       )}
       <AddRelationshipForm
+        anchorPerson={person}
+        anchorSpouses={anchorSpouses}
+        selfHasAnyParent={selfHasAnyParent}
+        selectedParentPerson={selectedParentPerson}
+        selectedParentSpouses={selectedParentSpouses}
+        allPersons={allPersons}
         newRelNote={newRelNote}
         onNoteChange={setNewRelNote}
         newRelDirection={newRelDirection}
-        onDirectionChange={setNewRelDirection}
+        onDirectionChange={handleDirectionChange}
         newRelType={newRelType}
         onTypeChange={setNewRelType}
+        childKind={childKind}
+        onChildKindChange={(nextKind, nextDefault) => {
+          setChildKind(nextKind)
+          setOtherParentId(nextDefault)
+          setShowCoParentError(false)
+        }}
+        otherParentId={otherParentId}
+        onOtherParentChange={(val) => {
+          setOtherParentId(val)
+          setShowCoParentError(false)
+        }}
+        showCoParentError={showCoParentError}
+        coParentSelectRef={coParentSelectRef}
+        marriageStatus={marriageStatus}
+        onMarriageStatusChange={setMarriageStatus}
+        marriageEndedYear={marriageEndedYear}
+        onMarriageEndedYearChange={setMarriageEndedYear}
         searchTerm={searchTerm}
         onSearchTermChange={setSearchTerm}
         searchResults={searchResults}
@@ -188,6 +414,11 @@ export default function AddRelationshipSection({
           setSelectedTargetId(null)
           setSearchTerm('')
           setNewRelNote('')
+          setChildKind('ruot')
+          setOtherParentId('')
+          setShowCoParentError(false)
+          setMarriageStatus('active')
+          setMarriageEndedYear('')
         }}
       />
     </>

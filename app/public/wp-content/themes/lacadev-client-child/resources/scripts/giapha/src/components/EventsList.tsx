@@ -32,6 +32,7 @@ import {
   CustomEventRecord,
   FamilyEvent,
   filterVisibleEvents,
+  getExcludedDivorcedInLawIds,
   isUpcomingEvent
 } from '@/utils/eventHelpers'
 import {
@@ -80,7 +81,7 @@ export default function EventsList({
   const router = useRouter()
   const { t } = useI18n()
   const { isGuest, settings } = useUser()
-  const { persons: fullPersons } = useSnapshot()
+  const { persons: fullPersons, relationships } = useSnapshot()
   const [filter, setFilter] = useState<
     | 'all'
     | 'birthday'
@@ -183,9 +184,17 @@ export default function EventsList({
     return { solar: solarStr, lunar: lunarStr }
   })
 
+  const excludedDeathPersonIds = useMemo(() => {
+    if (settings.include_divorced_in_death_calendar) return undefined
+    return getExcludedDivorcedInLawIds(fullPersons, relationships)
+  }, [settings.include_divorced_in_death_calendar, fullPersons, relationships])
+
   const allEvents = useMemo(
-    () => computeEvents(persons, customEvents, vnToday()),
-    [persons, customEvents]
+    () =>
+      computeEvents(persons, customEvents, vnToday(), {
+        excludedDeathPersonIds
+      }),
+    [persons, customEvents, excludedDeathPersonIds]
   )
 
   const visibleEvents = useMemo(

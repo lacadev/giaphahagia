@@ -316,10 +316,12 @@ final class AuditLog
                         continue;
                     }
                     $insRel = RelationshipRepository::insert([
-                        'type'     => $rType,
-                        'person_a' => $pa,
-                        'person_b' => $pb,
-                        'note'     => isset($rel['note']) && is_string($rel['note']) ? $rel['note'] : null,
+                        'type'       => $rType,
+                        'person_a'   => $pa,
+                        'person_b'   => $pb,
+                        'note'       => isset($rel['note']) && is_string($rel['note']) ? $rel['note'] : null,
+                        'status'     => isset($rel['status']) && is_string($rel['status']) ? $rel['status'] : 'active',
+                        'ended_year' => isset($rel['ended_year']) && is_numeric($rel['ended_year']) ? (int) $rel['ended_year'] : null,
                     ]);
                     if (!($insRel instanceof WP_Error)) {
                         $restoredRels++;

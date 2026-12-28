@@ -135,15 +135,15 @@ describe('computeCompleteness', () => {
       { currentLunarYear: 2026 }
     )
 
-    const missingSecond = report.issuesByType.missing_second_parent
-    expect(missingSecond.map((i) => i.person.id)).toEqual(['an'])
-    expect(missingSecond[0].description).toBe(
+    const missingSingle = report.issuesByType.missing_single_spouse_parent
+    expect(missingSingle.map((i) => i.person.id)).toEqual(['an'])
+    expect(missingSingle[0].description).toBe(
       'Chưa nối với mẹ — có thể là bà Ngô Thị Hường'
     )
-    expect(missingSecond[0].candidateSpouses?.map((s) => s.id)).toEqual([
+    expect(missingSingle[0].candidateSpouses?.map((s) => s.id)).toEqual([
       'huong'
     ])
-    expect(missingSecond[0].weight).toBe(2)
+    expect(missingSingle[0].weight).toBe(2)
 
     // loneParent is reported under missing_spouse_with_children, NOT loneChild under missing_second_parent
     expect(

@@ -1,6 +1,8 @@
 'use client'
 
+import MarriageStatusFields from '@/components/relationship/MarriageStatusFields'
 import { useI18n } from '@/lib/i18n/useI18n'
+import type { MarriageStatus } from '@/types'
 import { MAX_NAME, MAX_NOTE } from '@/utils/limits'
 
 interface QuickAddSpouseFormProps {
@@ -11,6 +13,10 @@ interface QuickAddSpouseFormProps {
   onBirthYearChange: (value: string) => void
   newSpouseNote: string
   onNoteChange: (value: string) => void
+  marriageStatus?: MarriageStatus
+  onMarriageStatusChange?: (status: MarriageStatus) => void
+  marriageEndedYear?: string
+  onMarriageEndedYearChange?: (year: string) => void
   processing: boolean
   error: string | null
   onSave: () => void
@@ -25,6 +31,10 @@ export default function QuickAddSpouseForm({
   onBirthYearChange,
   newSpouseNote,
   onNoteChange,
+  marriageStatus = 'active',
+  onMarriageStatusChange,
+  marriageEndedYear = '',
+  onMarriageEndedYearChange,
   processing,
   error,
   onSave,
@@ -84,6 +94,17 @@ export default function QuickAddSpouseForm({
             className='vui-input w-full'
           />
         </div>
+
+        {onMarriageStatusChange && onMarriageEndedYearChange && (
+          <MarriageStatusFields
+            idPrefix='quick-spouse-marriage'
+            status={marriageStatus}
+            endedYear={marriageEndedYear}
+            onStatusChange={onMarriageStatusChange}
+            onEndedYearChange={onMarriageEndedYearChange}
+            disabled={processing}
+          />
+        )}
 
         <p className='mt-1 text-sm text-ink-muted italic'>
           {t('autoGenderNote', {

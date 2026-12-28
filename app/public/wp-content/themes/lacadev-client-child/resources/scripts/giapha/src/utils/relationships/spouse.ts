@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/api/client'
 import { createBatch } from '@/lib/api/endpoints'
-import type { Person, Relationship } from '@/types'
+import type { MarriageStatus, Person, Relationship } from '@/types'
 import { checkTextLength, MAX_NAME, MAX_NOTE } from '@/utils/limits'
 import { memberSearchCache } from '@/utils/memberSearchCache'
 import { RelationshipValidationError } from '@/utils/relationshipValidation'
@@ -13,6 +13,8 @@ export interface SpouseInput {
   name: string
   birthYear: string
   note: string
+  status?: MarriageStatus
+  endedYear?: number | null
 }
 
 export interface CreateSpouseResult {
@@ -24,7 +26,9 @@ export async function createSpouseWithMarriage({
   person,
   name,
   birthYear,
-  note
+  note,
+  status = 'active',
+  endedYear = null
 }: SpouseInput): Promise<CreateSpouseResult> {
   const fullName = name.trim()
   const relationshipNote = note.trim()
@@ -61,7 +65,9 @@ export async function createSpouseWithMarriage({
           type: 'marriage',
           person_a: person.id,
           person_b: 'spouse_0',
-          note: relationshipNote || null
+          note: relationshipNote || null,
+          status,
+          ended_year: status !== 'active' ? endedYear : null
         }
       ]
     })

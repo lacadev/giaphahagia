@@ -30,6 +30,7 @@ import {
 import {
   createEmptyDraftRow,
   expandDraftRelationships,
+  findDraftCoParentError,
   toRelationshipCandidate,
   type DraftRelationshipRow
 } from '@/utils/memberForm/relationships'
@@ -240,7 +241,22 @@ export default function MemberForm({
   }
   const leave = () => (onCancel ? onCancel() : router.back())
 
+  const [showCoParentErrors, setShowCoParentErrors] = useState(false)
   const submit = (confirmed: boolean) => {
+    if (!isEditing) {
+      const coErr = findDraftCoParentError(
+        draftRelationshipRows,
+        persons,
+        relationships
+      )
+      if (coErr) {
+        setShowCoParentErrors(true)
+        const el = document.getElementById(`member-rel-${coErr.rowId}-coparent`)
+        el?.focus()
+        return
+      }
+      setShowCoParentErrors(false)
+    }
     void submitMemberForm({
       confirmed,
       persons,
@@ -422,7 +438,11 @@ export default function MemberForm({
           persons={persons}
           relationships={relationships}
           rows={draftRelationshipRows}
-          onRowsChange={setDraftRelationshipRows}
+          onRowsChange={(nextRows) => {
+            setDraftRelationshipRows(nextRows)
+            setShowCoParentErrors(false)
+          }}
+          showCoParentErrors={showCoParentErrors}
         />
       )}
 

@@ -21,7 +21,8 @@ import {
   bulkLinkParent,
   createRelationship,
   deleteRelationship,
-  updatePerson
+  updatePerson,
+  updateRelationship
 } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { getFilteredBranchPersonIds } from '@/utils/branchHelpers'
@@ -35,6 +36,7 @@ import {
 } from '@/utils/completeness'
 import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
 import { memberSearchCache } from '@/utils/memberSearchCache'
+import { stripDivorceFromNote } from '@/utils/spouseLabel'
 
 interface InlineUndoState {
   message: string
@@ -86,6 +88,15 @@ export default function CompletenessPage() {
     checked: boolean
   }> | null>(null)
   const [bulkBusy, setBulkBusy] = useState(false)
+  const [bulkDivorcePreview, setBulkDivorcePreview] = useState<Array<{
+    issueId: string
+    relId: string
+    personName: string
+    partnerName: string
+    note: string
+    checked: boolean
+  }> | null>(null)
+  const [bulkDivorceBusy, setBulkDivorceBusy] = useState(false)
 
   const [undoToast, setUndoToast] = useState<InlineUndoState | null>(null)
   const [undoBusy, setUndoBusy] = useState(false)
@@ -306,6 +317,146 @@ export default function CompletenessPage() {
       )
     } finally {
       setBulkBusy(false)
+    }
+  }
+
+  const handleConvertMarriageToDivorced = async (issue: CompletenessIssue) => {
+    const relId = issue.marriageRelId
+    if (!relId || busyIssueId) return
+    const partnerName = issue.marriagePartner?.full_name ?? ''
+    if (
+      !window.confirm(
+        sprintf(
+          /* translators: 1: tên thành viên, 2: tên vợ/chồng */
+          __(
+            'Chuyển hôn nhân giữa %1$s và %2$s sang tình trạng "Đã ly hôn"? (Không xoá quan hệ và không ảnh hưởng con cái.)',
+            'laca'
+          ),
+          issue.person.full_name,
+          partnerName
+        )
+      )
+    ) {
+      return
+    }
+    setBusyIssueId(issue.id)
+    setActionError(null)
+    const oldNote = issue.marriageNote ?? null
+    const cleanedNote = stripDivorceFromNote(oldNote)
+    const noteChanged = cleanedNote !== oldNote
+    try {
+      const payload: Record<string, unknown> = { status: 'divorced' }
+      if (noteChanged) {
+        payload.note = cleanedNote
+      }
+      await updateRelationship(relId, payload)
+      memberSearchCache.clear()
+      await refresh()
+      showUndo(
+        sprintf(
+          /* translators: 1: tên thành viên, 2: tên vợ/chồng */
+          __(
+            'Đã chuyển hôn nhân %1$s – %2$s sang tình trạng Đã ly hôn.',
+            'laca'
+          ),
+          issue.person.full_name,
+          partnerName
+        ),
+        async () => {
+          const undoPayload: Record<string, unknown> = { status: 'active' }
+          if (noteChanged) {
+            undoPayload.note = oldNote
+          }
+          await updateRelationship(relId, undoPayload)
+        }
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể cập nhật tình trạng hôn nhân.', 'laca')
+      )
+    } finally {
+      setBusyIssueId(null)
+    }
+  }
+
+  const openBulkDivorcePreview = (items: CompletenessIssue[]) => {
+    const rows = items
+      .filter((i) => i.marriageRelId && i.marriagePartner)
+      .map((i) => ({
+        issueId: i.id,
+        relId: i.marriageRelId!,
+        personName: i.person.full_name,
+        partnerName: i.marriagePartner!.full_name,
+        note: i.marriageNote ?? '',
+        checked: true
+      }))
+    if (rows.length > 0) {
+      setBulkDivorcePreview(rows)
+    }
+  }
+
+  const handleConfirmBulkDivorce = async () => {
+    if (!bulkDivorcePreview || bulkDivorceBusy) return
+    const selected = bulkDivorcePreview.filter((r) => r.checked)
+    if (selected.length === 0) {
+      setBulkDivorcePreview(null)
+      return
+    }
+    setBulkDivorceBusy(true)
+    setActionError(null)
+    try {
+      const updatedRows: Array<{
+        relId: string
+        oldNote: string | null
+        noteChanged: boolean
+      }> = []
+      for (const row of selected) {
+        const oldNote = row.note !== '' ? row.note : null
+        const cleanedNote = stripDivorceFromNote(oldNote)
+        const noteChanged = cleanedNote !== oldNote
+        const payload: Record<string, unknown> = { status: 'divorced' }
+        if (noteChanged) {
+          payload.note = cleanedNote
+        }
+        await updateRelationship(row.relId, payload)
+        updatedRows.push({ relId: row.relId, oldNote, noteChanged })
+      }
+      memberSearchCache.clear()
+      await refresh()
+      setBulkDivorcePreview(null)
+      showUndo(
+        sprintf(
+          /* translators: %d: số quan hệ hôn nhân đã chuyển */
+          __(
+            'Đã chuyển %d quan hệ hôn nhân sang tình trạng Đã ly hôn.',
+            'laca'
+          ),
+          updatedRows.length
+        ),
+        updatedRows.length > 0
+          ? async () => {
+              for (const item of updatedRows) {
+                const undoPayload: Record<string, unknown> = {
+                  status: 'active'
+                }
+                if (item.noteChanged) {
+                  undoPayload.note = item.oldNote
+                }
+                await updateRelationship(item.relId, undoPayload)
+              }
+            }
+          : undefined
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể chuyển hàng loạt tình trạng hôn nhân.', 'laca')
+      )
+    } finally {
+      setBulkDivorceBusy(false)
     }
   }
 
@@ -639,14 +790,13 @@ export default function CompletenessPage() {
         <div className='space-y-6'>
           {groupedVisible.map(({ type, items }) => {
             const singleSpouseItems =
-              type === 'missing_second_parent'
+              type === 'missing_single_spouse_parent'
                 ? items.filter(
                     (i) => i.candidateSpouses && i.candidateSpouses.length === 1
                   )
                 : []
-            const allSingleAreMothers =
-              singleSpouseItems.length > 0 &&
-              singleSpouseItems.every((i) => i.missingParentRole === 'mother')
+            const divorceNoteItems =
+              type === 'divorce_note_marriage' ? items : []
 
             return (
               <section
@@ -671,17 +821,27 @@ export default function CompletenessPage() {
                       data-variant='secondary'>
                       <Link2 className='size-4' aria-hidden='true' />
                       <span>
-                        {allSingleAreMothers
-                          ? sprintf(
-                              /* translators: %d: số người con chỉ có 1 ứng viên mẹ */
-                              __('Nối mẹ cho %d người con', 'laca'),
-                              singleSpouseItems.length
-                            )
-                          : sprintf(
-                              /* translators: %d: số người con chỉ có 1 ứng viên mẹ/cha */
-                              __('Nối mẹ/cha cho %d người con', 'laca'),
-                              singleSpouseItems.length
-                            )}
+                        {sprintf(
+                          /* translators: %d: số cặp con cần nối */
+                          __('Nối tất cả (%d)', 'laca'),
+                          singleSpouseItems.length
+                        )}
+                      </span>
+                    </button>
+                  )}
+                  {isAdmin && divorceNoteItems.length > 0 && (
+                    <button
+                      type='button'
+                      data-testid='bulk-convert-divorce-btn'
+                      onClick={() => openBulkDivorcePreview(divorceNoteItems)}
+                      className='vui-btn min-h-11 text-xs sm:text-sm'
+                      data-variant='secondary'>
+                      <span>
+                        {sprintf(
+                          /* translators: %d: số quan hệ hôn nhân cần chuyển */
+                          __('Chuyển cả nhóm (%d)', 'laca'),
+                          divorceNoteItems.length
+                        )}
                       </span>
                     </button>
                   )}
@@ -755,7 +915,8 @@ export default function CompletenessPage() {
                                 {__('Tôi biết, đề xuất bổ sung', 'laca')}
                               </span>
                             </Link>
-                          ) : issue.type === 'missing_second_parent' &&
+                          ) : (issue.type === 'missing_single_spouse_parent' ||
+                              issue.type === 'missing_second_parent') &&
                             issue.candidateSpouses &&
                             issue.candidateSpouses.length === 1 ? (
                             <button
@@ -790,6 +951,25 @@ export default function CompletenessPage() {
                                       /* translators: %s: tên vợ/chồng */
                                       __('Nối với %s', 'laca'),
                                       issue.candidateSpouses[0].full_name
+                                    )}
+                              </span>
+                            </button>
+                          ) : issue.type === 'divorce_note_marriage' ? (
+                            <button
+                              type='button'
+                              disabled={isBusy}
+                              data-testid={`convert-divorce-btn-${issue.marriageRelId}`}
+                              onClick={() =>
+                                void handleConvertMarriageToDivorced(issue)
+                              }
+                              className='vui-btn min-h-11 text-sm'
+                              data-variant='primary'>
+                              <span>
+                                {isBusy
+                                  ? __('Đang chuyển…', 'laca')
+                                  : __(
+                                      'Chuyển sang tình trạng Đã ly hôn',
+                                      'laca'
                                     )}
                               </span>
                             </button>
@@ -1147,6 +1327,108 @@ export default function CompletenessPage() {
                       : __('Xác nhận nối', 'laca')}
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Hộp xem trước chuyển hàng loạt sang Đã ly hôn (GP-16 H0) */}
+      {typeof document !== 'undefined' &&
+        bulkDivorcePreview &&
+        createPortal(
+          <div className='fixed inset-0 z-60 flex items-end justify-center p-0 sm:items-center sm:p-4'>
+            <button
+              type='button'
+              tabIndex={-1}
+              aria-label={__('Đóng hộp xác nhận', 'laca')}
+              disabled={bulkDivorceBusy}
+              onClick={() => setBulkDivorcePreview(null)}
+              className='fixed inset-0 cursor-default border-0 bg-black/50'
+            />
+            <div
+              role='dialog'
+              aria-modal='true'
+              aria-labelledby='bulk-divorce-preview-title'
+              className='vui-card relative z-10 flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-raised shadow-2xl sm:rounded-xl'>
+              <div className='flex items-start justify-between gap-3 border-b border-line px-5 py-4'>
+                <div>
+                  <h2
+                    id='bulk-divorce-preview-title'
+                    className='font-display text-lg font-bold text-ink'>
+                    {__('Xác nhận chuyển sang tình trạng Đã ly hôn', 'laca')}
+                  </h2>
+                  <p className='mt-0.5 text-sm text-ink-muted'>
+                    {__(
+                      'Chỉ đánh dấu tình trạng hôn nhân, không xoá quan hệ vợ chồng và không ảnh hưởng quan hệ cha mẹ – con.',
+                      'laca'
+                    )}
+                  </p>
+                </div>
+                <button
+                  type='button'
+                  disabled={bulkDivorceBusy}
+                  onClick={() => setBulkDivorcePreview(null)}
+                  aria-label={__('Đóng', 'laca')}
+                  className='vui-btn shrink-0'
+                  data-variant='quiet'
+                  data-size='sm'
+                  data-icon>
+                  <X className='size-4' aria-hidden='true' />
+                </button>
+              </div>
+              <ul className='min-h-0 flex-1 divide-y divide-line overflow-y-auto px-5 py-2'>
+                {bulkDivorcePreview.map((row) => (
+                  <li key={row.issueId} className='py-2.5'>
+                    <label className='vui-check min-h-11 text-sm'>
+                      <input
+                        type='checkbox'
+                        checked={row.checked}
+                        disabled={bulkDivorceBusy}
+                        onChange={(e) =>
+                          setBulkDivorcePreview((prev) =>
+                            prev
+                              ? prev.map((r) =>
+                                  r.issueId === row.issueId
+                                    ? { ...r, checked: e.target.checked }
+                                    : r
+                                )
+                              : prev
+                          )
+                        }
+                        className='vui-checkbox size-5'
+                      />
+                      <span className='text-ink'>
+                        <strong>{row.personName}</strong> –{' '}
+                        <strong>{row.partnerName}</strong>
+                        {row.note ? ` (${row.note})` : ''}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <div className='flex items-center justify-end gap-2 border-t border-line bg-raised px-5 py-3'>
+                <button
+                  type='button'
+                  disabled={bulkDivorceBusy}
+                  onClick={() => setBulkDivorcePreview(null)}
+                  className='vui-btn min-h-11 text-sm'
+                  data-variant='secondary'>
+                  {__('Huỷ', 'laca')}
+                </button>
+                <button
+                  type='button'
+                  disabled={
+                    bulkDivorceBusy ||
+                    bulkDivorcePreview.filter((r) => r.checked).length === 0
+                  }
+                  onClick={() => void handleConfirmBulkDivorce()}
+                  className='vui-btn min-h-11 text-sm'
+                  data-variant='primary'>
+                  {bulkDivorceBusy
+                    ? __('Đang chuyển…', 'laca')
+                    : __('Xác nhận chuyển', 'laca')}
+                </button>
               </div>
             </div>
           </div>,

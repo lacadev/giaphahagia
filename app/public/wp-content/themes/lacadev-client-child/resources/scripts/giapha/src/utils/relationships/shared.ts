@@ -1,4 +1,10 @@
-import { Person, Relationship, RelationshipType } from '@/types'
+import {
+  ChildKind,
+  MarriageStatus,
+  Person,
+  Relationship,
+  RelationshipType
+} from '@/types'
 import { PersonNotUpdatedError } from '@/utils/writeErrors'
 
 export type RelationshipDirection = 'parent' | 'child' | 'spouse'
@@ -10,12 +16,21 @@ export interface NewRelationshipInput {
   relType: RelationshipType
   note: string
   person: Person
+  /** Tình trạng hôn nhân (chỉ dùng khi direction === 'spouse'). */
+  status?: MarriageStatus
+  /** Năm kết thúc hôn nhân (tuỳ chọn, chỉ dùng khi status !== 'active'). */
+  endedYear?: number | null
+  /** Luật H1/H3 cho quan hệ con. */
+  childKind?: ChildKind
+  otherParentId?: string | null
+  otherParentUnknown?: boolean
   /** Save even when the link only looks wrong (RelationshipWarningError). */
   acceptWarnings?: boolean
 }
 
 export interface AddRelationshipResult {
   createdRelationship?: Relationship
+  createdRelationships?: Relationship[]
   // Set when the relationship was saved but filling in the target's
   // in-law flag failed; the caller shows it as a warning.
   // A PersonNotUpdatedError means no row changed (the person is gone or the

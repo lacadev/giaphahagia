@@ -1,5 +1,42 @@
 import { formatIsoDay, vnToday, type Translate } from '@/utils/dateHelpers'
 import { lunarAnniversaryInYear, solarToLunar } from '@/utils/lunarCalendar'
+import { isDivorcedOrFormer } from '@/utils/spouseLabel'
+
+/**
+ * Trả về tập ID các dâu/rể chỉ có quan hệ hôn nhân đã ly hôn (không còn cuộc hôn nhân
+ * đang chung sống hoặc goá nào khác) để loại khỏi lịch giỗ chung khi công tắc tắt.
+ */
+export function getExcludedDivorcedInLawIds(
+  persons: ReadonlyArray<{ id: string; is_in_law?: boolean }>,
+  relationships: ReadonlyArray<{
+    type: string
+    person_a: string
+    person_b: string
+    status?: string | null
+  }>
+): Set<string> {
+  const hasDivorced = new Set<string>()
+  const hasActive = new Set<string>()
+
+  for (const r of relationships) {
+    if (r.type !== 'marriage') continue
+    if (isDivorcedOrFormer(r.status)) {
+      hasDivorced.add(r.person_a)
+      hasDivorced.add(r.person_b)
+    } else {
+      hasActive.add(r.person_a)
+      hasActive.add(r.person_b)
+    }
+  }
+
+  const excluded = new Set<string>()
+  for (const p of persons) {
+    if (p.is_in_law && hasDivorced.has(p.id) && !hasActive.has(p.id)) {
+      excluded.add(p.id)
+    }
+  }
+  return excluded
+}
 
 export type EventType = 'birthday' | 'death_anniversary' | 'custom_event'
 
@@ -137,9 +174,13 @@ export function computeEvents(
     death_lunar_month: number | null
     death_lunar_day: number | null
     is_deceased: boolean
+    is_in_law?: boolean
   }[],
   customEvents: CustomEventRecord[] = [],
-  now: Date = vnToday()
+  now: Date = vnToday(),
+  options?: {
+    excludedDeathPersonIds?: ReadonlySet<string>
+  }
 ): FamilyEvent[] {
   // `now` is a calendar day (year/month/day in local fields); the default is
   // today in Vietnam, the same day the lunar date on the page uses.
@@ -195,6 +236,7 @@ export function computeEvents(
     // ── Death anniversary (lunar) ────────────────────────────────────
     if (
       p.is_deceased &&
+      !options?.excludedDeathPersonIds?.has(p.id) &&
       ((p.death_lunar_month && p.death_lunar_day) ||
         (p.death_month && p.death_day))
     ) {

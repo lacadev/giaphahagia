@@ -41,7 +41,18 @@ export async function addRelationshipWithTargetSync(
   relationships: Relationship[],
   input: NewRelationshipInput
 ): Promise<AddRelationshipResult> {
-  const { personId, selectedTargetId, direction, relType, note } = input
+  const {
+    personId,
+    selectedTargetId,
+    direction,
+    relType,
+    note,
+    status,
+    endedYear,
+    childKind,
+    otherParentId,
+    otherParentUnknown
+  } = input
 
   let personA = personId
   let personB = selectedTargetId
@@ -56,7 +67,8 @@ export async function addRelationshipWithTargetSync(
 
   let type: RelationshipType = 'biological_child'
   if (direction === 'spouse') type = 'marriage'
-  else if (relType === 'adopted_child') type = 'adopted_child'
+  else if (relType === 'adopted_child' || childKind === 'nuoi')
+    type = 'adopted_child'
 
   const candidate = { person_a: personA, person_b: personB, type }
   const invalid = validateRelationship(persons, relationships, candidate)
@@ -65,10 +77,25 @@ export async function addRelationshipWithTargetSync(
   if (warning && !input.acceptWarnings)
     throw new RelationshipWarningError(warning)
 
-  const createdRelationship = await createRelationship({
+  const apiPayload: Record<string, unknown> = {
     ...candidate,
     note: note ? note : null
-  })
+  }
+  if (direction === 'spouse') {
+    if (status) apiPayload.status = status
+    if (endedYear != null) apiPayload.ended_year = endedYear
+  } else {
+    if (childKind) apiPayload.child_kind = childKind
+    if (otherParentId) apiPayload.other_parent_id = otherParentId
+    if (otherParentUnknown) apiPayload.other_parent_unknown = true
+  }
+
+  const createdRaw = (await createRelationship(apiPayload)) as Relationship & {
+    created_relationships?: Relationship[]
+  }
+  const createdRelationships = Array.isArray(createdRaw.created_relationships)
+    ? createdRaw.created_relationships
+    : [createdRaw]
 
   const targetPerson = persons.find((p) => p.id === selectedTargetId)
   const targetUpdateError = await autoUpdateTargetProperties(
@@ -78,7 +105,11 @@ export async function addRelationshipWithTargetSync(
     input.person
   )
 
-  return { createdRelationship, targetUpdateError }
+  return {
+    createdRelationship: createdRaw,
+    createdRelationships,
+    targetUpdateError
+  }
 }
 
 async function autoUpdateTargetProperties(

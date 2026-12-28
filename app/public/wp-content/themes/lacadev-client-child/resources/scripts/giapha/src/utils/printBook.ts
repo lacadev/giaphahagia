@@ -14,6 +14,7 @@ import {
   type LineageBookPerson
 } from './lineageBook'
 import { lunarYearName, solarToLunar } from './lunarCalendar'
+import { isDivorcedOrFormer } from './spouseLabel'
 
 export type PrintTemplateId = 'a' | 'b' | 'c' | 'd' | 'e' | 'f'
 export type PrintColorMode = 'mau' | 'den'
@@ -480,8 +481,13 @@ function lunarMonthLabels(): readonly string[] {
 
 /**
  * Lịch giỗ 12 tháng âm lịch cho cả người trong họ và dâu/rể đã mất có ngày giỗ.
+ * Mặc định không đưa vợ/chồng đã ly hôn vào lịch giỗ chung (trừ khi includeDivorced = true).
  */
-export function buildDeathCalendar(entries: BookEntry[]): DeathCalendar {
+export function buildDeathCalendar(
+  entries: BookEntry[],
+  options?: { includeDivorced?: boolean }
+): DeathCalendar {
+  const includeDivorced = Boolean(options?.includeDivorced)
   const labels = lunarMonthLabels()
   const months: DeathCalendarMonth[] = labels.map((label, idx) => ({
     month: idx + 1,
@@ -522,6 +528,9 @@ export function buildDeathCalendar(entries: BookEntry[]): DeathCalendar {
     pushPerson(entry.person, entry.ref, null, false)
     for (const sp of entry.spouses) {
       if (sp.inLaw) {
+        if (!includeDivorced && isDivorcedOrFormer(sp.status)) {
+          continue
+        }
         pushPerson(
           sp.person,
           entry.ref,

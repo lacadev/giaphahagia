@@ -5,10 +5,12 @@ import { UserPlus, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
+import MarriageStatusFields from '@/components/relationship/MarriageStatusFields'
 import { useMemberListView } from '@/context/useMemberListView'
 import { quickAddPerson, type QuickAddRelationKind } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { Gender, Person } from '@/types'
+import type { ChildKind, Gender, MarriageStatus, Person } from '@/types'
 import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
 import { memberSearchCache } from '@/utils/memberSearchCache'
 import {
@@ -18,7 +20,10 @@ import {
   suggestNextBirthOrder,
   suggestNextSpouseOrder
 } from '@/utils/quickEditHelpers'
-import { spouseRoleLabel } from '@/utils/spouseLabel'
+import {
+  buildChildRelationPayload,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 import type { AdjacencyLists } from '@/utils/treeHelpers'
 
 interface QuickAddModalProps {
@@ -28,7 +33,7 @@ interface QuickAddModalProps {
 export default function QuickAddModal({ adj }: QuickAddModalProps) {
   const { quickAddModal, closeQuickAdd, showUndoToast, focusPersonOnCanvas } =
     useMemberListView()
-  const { refresh } = useSnapshot()
+  const { persons, refresh } = useSnapshot()
 
   const anchor = quickAddModal?.anchor ?? null
   const kind: QuickAddRelationKind = quickAddModal?.kind ?? 'child'
@@ -57,12 +62,17 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
   const [birthYear, setBirthYear] = useState<number | ''>('')
   const [isDeceased, setIsDeceased] = useState(false)
   const [isInLaw, setIsInLaw] = useState(true)
+  const [childKind, setChildKind] = useState<ChildKind>('ruot')
   const [otherParentId, setOtherParentId] = useState('')
+  const [showCoParentError, setShowCoParentError] = useState(false)
   const [spouseOrder, setSpouseOrder] = useState('')
+  const [marriageStatus, setMarriageStatus] = useState<MarriageStatus>('active')
+  const [marriageEndedYear, setMarriageEndedYear] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [addedCount, setAddedCount] = useState(0)
   const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const coParentSelectRef = useRef<HTMLSelectElement | null>(null)
 
   useEffect(() => {
     if (!quickAddModal || !anchor) return
@@ -80,9 +90,32 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
       kind === 'child' || kind === 'sibling'
         ? suggestNextBirthOrder(existingChildren)
         : ''
-    const defaultSpouse =
+    const defaultRule =
+      kind === 'child'
+        ? resolveCoParentRule({
+            anchor,
+            spouses,
+            childKind: 'ruot',
+            selectedValue: '',
+            allPersons: persons
+          })
+        : null
+    const preferredSpouse =
       kind === 'child'
         ? pickDefaultOtherParentId(spouses, quickAddModal.defaultOtherParentId)
+        : ''
+    const defaultSpouse =
+      kind === 'child'
+        ? quickAddModal.defaultOtherParentId &&
+          spouses.some(
+            (s) => s.person.id === quickAddModal.defaultOtherParentId
+          )
+          ? quickAddModal.defaultOtherParentId
+          : defaultRule?.mode === 'auto'
+          ? defaultRule.defaultValue
+          : preferredSpouse && defaultRule?.mode !== 'required'
+          ? preferredSpouse
+          : ''
         : ''
 
     setFullName(prefix)
@@ -91,12 +124,16 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
     setBirthYear('')
     setIsDeceased(false)
     setIsInLaw(kind === 'spouse')
+    setChildKind('ruot')
     setOtherParentId(defaultSpouse)
+    setShowCoParentError(false)
     setSpouseOrder(
       kind === 'spouse'
         ? suggestNextSpouseOrder(spouses.length, defaultGender)
         : ''
     )
+    setMarriageStatus('active')
+    setMarriageEndedYear('')
     setError(null)
     setAddedCount(0)
 
@@ -121,11 +158,20 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [quickAddModal, saving, closeQuickAdd])
 
+  const coParentRule = useMemo(() => {
+    if (!anchor || kind !== 'child') return null
+    return resolveCoParentRule({
+      anchor,
+      spouses,
+      childKind,
+      selectedValue: otherParentId,
+      allPersons: persons
+    })
+  }, [anchor, kind, spouses, childKind, otherParentId, persons])
+
   if (typeof document === 'undefined' || !quickAddModal || !anchor) {
     return null
   }
-
-  const mustChooseOtherParent = kind === 'child' && spouses.length >= 2
 
   const modalHeading = (() => {
     if (kind === 'child') {
@@ -155,18 +201,26 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
       nameInputRef.current?.focus()
       return
     }
-    if (mustChooseOtherParent && otherParentId === '') {
-      setError(
-        __(
-          'Vui lòng chọn mẹ/cha của người con (hoặc chọn "Chưa rõ mẹ/cha").',
-          'laca'
-        )
-      )
+    if (
+      kind === 'child' &&
+      coParentRule?.mode === 'required' &&
+      coParentRule.error
+    ) {
+      setShowCoParentError(true)
+      coParentSelectRef.current?.focus()
       return
     }
 
     setSaving(true)
     try {
+      const childPayload =
+        kind === 'child' && coParentRule
+          ? buildChildRelationPayload(childKind, coParentRule, otherParentId)
+          : null
+      const parsedEndedYear =
+        marriageStatus !== 'active' && marriageEndedYear.trim() !== ''
+          ? Number(marriageEndedYear.trim())
+          : null
       const payload = buildQuickAddPayload(kind, anchor.id, {
         fullName: cleanName,
         gender,
@@ -174,8 +228,17 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
         birthYear,
         isDeceased,
         isInLaw,
-        otherParentId: otherParentId === '__none__' ? '' : otherParentId,
-        spouseOrder
+        childKind: childPayload?.child_kind,
+        otherParentId: childPayload?.other_parent_id ?? '',
+        otherParentUnknown: childPayload?.other_parent_unknown ?? false,
+        spouseOrder,
+        marriageStatus: kind === 'spouse' ? marriageStatus : undefined,
+        marriageEndedYear:
+          kind === 'spouse' &&
+          parsedEndedYear &&
+          Number.isInteger(parsedEndedYear)
+            ? parsedEndedYear
+            : null
       })
       const created = await quickAddPerson(payload)
       memberSearchCache.clear()
@@ -292,113 +355,74 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
             void handleSubmit(false)
           }}
           className='space-y-4'>
-          {kind === 'child' && spouses.length === 1 && (
-            <label className='vui-check min-h-11 rounded-lg border border-line bg-fill/40 px-3 py-2 text-sm'>
-              <input
-                type='checkbox'
-                data-testid='qa-single-spouse-checkbox'
-                checked={otherParentId === spouses[0].person.id}
-                onChange={(e) =>
-                  setOtherParentId(
-                    e.target.checked ? spouses[0].person.id : '__none__'
-                  )
-                }
-                className='vui-checkbox size-5'
-              />
-              <span>
-                {spouses[0].person.gender === 'female'
-                  ? sprintf(
-                      /* translators: %s: tên người mẹ */
-                      __('Là con của bà %s', 'laca'),
-                      spouses[0].person.full_name
-                    )
-                  : spouses[0].person.gender === 'male'
-                  ? sprintf(
-                      /* translators: %s: tên người cha */
-                      __('Là con của ông %s', 'laca'),
-                      spouses[0].person.full_name
-                    )
-                  : sprintf(
-                      /* translators: %s: tên vợ/chồng */
-                      __('Cũng là con của %s', 'laca'),
-                      spouses[0].person.full_name
-                    )}
-              </span>
-            </label>
-          )}
-
-          {kind === 'child' && spouses.length >= 2 && (
-            <div>
-              <label
-                htmlFor='qa-other-parent'
-                className='mb-1 block text-sm font-medium text-ink'>
-                {anchor.gender === 'female'
-                  ? __('Cha của người con', 'laca')
-                  : __('Mẹ của người con', 'laca')}
-                <span className='text-danger'> *</span>
-              </label>
-              <select
-                id='qa-other-parent'
-                value={otherParentId}
-                onChange={(e) => setOtherParentId(e.target.value)}
-                className='vui-select w-full'>
-                <option value=''>
-                  {__('— Chọn mẹ/cha của người con —', 'laca')}
-                </option>
-                {spouses.map((s, idx) => {
-                  const lbl = spouseRoleLabel({
-                    note: s.note,
-                    spouseGender: s.person.gender,
-                    spouseCount: spouses.length,
-                    orderIndex: idx
-                  })
-                  return (
-                    <option key={s.person.id} value={s.person.id}>
-                      {`${s.person.full_name} (${lbl})`}
-                    </option>
-                  )
-                })}
-                <option value='__none__'>
-                  {__('Chưa rõ (chỉ gắn với người này)', 'laca')}
-                </option>
-              </select>
-            </div>
+          {kind === 'child' && (
+            <ChildCoParentFields
+              ref={coParentSelectRef}
+              idPrefix='qa'
+              anchor={anchor}
+              spouses={spouses}
+              allPersons={persons}
+              childKind={childKind}
+              selectedValue={otherParentId}
+              onChildKindChange={(nextKind, nextDefault) => {
+                setChildKind(nextKind)
+                setOtherParentId(nextDefault)
+                setShowCoParentError(false)
+              }}
+              onSelectedValueChange={(val) => {
+                setOtherParentId(val)
+                setShowCoParentError(false)
+              }}
+              showError={showCoParentError}
+              disabled={saving}
+              singleSpouseCheckboxTestId='qa-single-spouse-checkbox'
+            />
           )}
 
           {kind === 'spouse' && (
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              <div>
-                <label
-                  htmlFor='qa-spouse-order'
-                  className='mb-1 block text-sm font-medium text-ink'>
-                  {__('Thứ bậc hôn nhân', 'laca')}
-                </label>
-                <select
-                  id='qa-spouse-order'
-                  value={spouseOrder}
-                  onChange={(e) => setSpouseOrder(e.target.value)}
-                  className='vui-select w-full'>
-                  <option value=''>{__('— Không ghi —', 'laca')}</option>
-                  <option value='Vợ cả'>{__('Vợ cả', 'laca')}</option>
-                  <option value='Vợ hai'>{__('Vợ hai', 'laca')}</option>
-                  <option value='Vợ ba'>{__('Vợ ba', 'laca')}</option>
-                  <option value='Vợ kế'>{__('Vợ kế', 'laca')}</option>
-                  <option value='Chồng'>{__('Chồng', 'laca')}</option>
-                </select>
+            <div className='space-y-3'>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <div>
+                  <label
+                    htmlFor='qa-spouse-order'
+                    className='mb-1 block text-sm font-medium text-ink'>
+                    {__('Thứ bậc hôn nhân', 'laca')}
+                  </label>
+                  <select
+                    id='qa-spouse-order'
+                    value={spouseOrder}
+                    onChange={(e) => setSpouseOrder(e.target.value)}
+                    className='vui-select w-full'>
+                    <option value=''>{__('— Không ghi —', 'laca')}</option>
+                    <option value='Vợ cả'>{__('Vợ cả', 'laca')}</option>
+                    <option value='Vợ hai'>{__('Vợ hai', 'laca')}</option>
+                    <option value='Vợ ba'>{__('Vợ ba', 'laca')}</option>
+                    <option value='Vợ kế'>{__('Vợ kế', 'laca')}</option>
+                    <option value='Chồng'>{__('Chồng', 'laca')}</option>
+                  </select>
+                </div>
+                <div className='flex items-end pb-2'>
+                  <label className='vui-check text-sm'>
+                    <input
+                      type='checkbox'
+                      checked={isInLaw}
+                      onChange={(e) => setIsInLaw(e.target.checked)}
+                      className='vui-checkbox'
+                    />
+                    <span>
+                      {__('Là dâu/rể (không cùng huyết thống)', 'laca')}
+                    </span>
+                  </label>
+                </div>
               </div>
-              <div className='flex items-end pb-2'>
-                <label className='vui-check text-sm'>
-                  <input
-                    type='checkbox'
-                    checked={isInLaw}
-                    onChange={(e) => setIsInLaw(e.target.checked)}
-                    className='vui-checkbox'
-                  />
-                  <span>
-                    {__('Là dâu/rể (không cùng huyết thống)', 'laca')}
-                  </span>
-                </label>
-              </div>
+              <MarriageStatusFields
+                idPrefix='qa-marriage'
+                status={marriageStatus}
+                endedYear={marriageEndedYear}
+                onStatusChange={setMarriageStatus}
+                onEndedYearChange={setMarriageEndedYear}
+                disabled={saving}
+              />
             </div>
           )}
 

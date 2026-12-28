@@ -86,7 +86,8 @@ final class SettingsRepository
             'introduction'                      => $introduction,
             'kinship_terms'                     => $kinshipTerms,
             'gallery_categories'                => $galleryCategories,
-            'privacy_hide_living_for_guests'    => !empty($raw['privacy_hide_living_for_guests']),
+            'privacy_hide_living_for_guests'     => !empty($raw['privacy_hide_living_for_guests']),
+            'include_divorced_in_death_calendar' => !empty($raw['include_divorced_in_death_calendar']),
             'generation_start'                  => max(1, min(99, absint($raw['generation_start'] ?? 1) ?: 1)),
             'gallery_pending_ttl_days'          => max(1, min(365, (int) ($raw['gallery_pending_ttl_days'] ?? 14))),
             'submission_pending_ttl_days'       => max(1, min(365, (int) ($raw['submission_pending_ttl_days'] ?? 30))),
@@ -113,7 +114,8 @@ final class SettingsRepository
                 ? new stdClass()
                 : $settings['kinship_terms'],
             'gallery_categories'                => $settings['gallery_categories'],
-            'privacy_hide_living_for_guests'    => (bool) $settings['privacy_hide_living_for_guests'],
+            'privacy_hide_living_for_guests'     => (bool) $settings['privacy_hide_living_for_guests'],
+            'include_divorced_in_death_calendar' => (bool) $settings['include_divorced_in_death_calendar'],
             'generation_start'                  => (int) $settings['generation_start'],
             'gallery_pending_ttl_days'          => (int) $settings['gallery_pending_ttl_days'],
             'submission_pending_ttl_days'       => (int) $settings['submission_pending_ttl_days'],
@@ -155,6 +157,9 @@ final class SettingsRepository
 
         if (array_key_exists('privacy_hide_living_for_guests', $patch)) {
             $settings['privacy_hide_living_for_guests'] = rest_sanitize_boolean($patch['privacy_hide_living_for_guests']);
+        }
+        if (array_key_exists('include_divorced_in_death_calendar', $patch)) {
+            $settings['include_divorced_in_death_calendar'] = rest_sanitize_boolean($patch['include_divorced_in_death_calendar']);
         }
         if (array_key_exists('generation_start', $patch)) {
             $settings['generation_start'] = max(1, min(99, absint($patch['generation_start']) ?: 1));

@@ -3,24 +3,29 @@ import {
   type TranslationKey,
   type TranslationValues
 } from '@/lib/i18n/messages'
-import { Person, Relationship } from '@/types'
+import { MarriageStatus, Person, Relationship } from '@/types'
 
 import { compareBirth } from './compareBirth'
-import { spouseRoleLabel } from './spouseLabel'
+import { isDivorcedOrFormer, spouseRoleLabel } from './spouseLabel'
 
 export interface SpouseData {
   person: Person
   note?: string | null
+  status?: MarriageStatus | null
+  endedYear?: number | null
+  relId?: string
 }
 
 export interface SpouseOrderKey {
   person: { birth_year?: number | null }
   note?: string | null
+  status?: MarriageStatus | null
+  endedYear?: number | null
   createdAt: string
   relId: string
 }
 
-interface SpouseEntry extends SpouseData, SpouseOrderKey {
+interface SpouseEntry extends Omit<SpouseData, 'relId'>, SpouseOrderKey {
   person: Person
 }
 
@@ -68,13 +73,17 @@ export function spouseRankFromNote(note?: string | null): number {
 
 /**
  * Spouses in a stable order that does not depend on random ids: rank parsed
- * from the marriage note first, then spouse's birth year (unknown last), then
- * when the marriage was added, then its id.
+ * from the marriage note first, then divorced/former spouses before current
+ * spouses (when no explicit rank), then spouse's birth year (unknown last),
+ * then when the marriage was added, then its id.
  */
 export function compareSpouses(a: SpouseOrderKey, b: SpouseOrderKey): number {
   const ra = spouseRankFromNote(a.note)
   const rb = spouseRankFromNote(b.note)
   if (ra !== rb) return ra < rb ? -1 : 1
+  const da = isDivorcedOrFormer(a.status) ? 0 : 1
+  const db = isDivorcedOrFormer(b.status) ? 0 : 1
+  if (da !== db) return da < db ? -1 : 1
   const ya = a.person.birth_year ?? Infinity
   const yb = b.person.birth_year ?? Infinity
   if (ya !== yb) return ya < yb ? -1 : 1
@@ -116,7 +125,13 @@ export function buildAdjacencyLists(
       if (!spouses.has(r.person_a)) spouses.set(r.person_a, [])
       if (!spouses.has(r.person_b)) spouses.set(r.person_b, [])
 
-      const meta = { note: r.note, createdAt: r.created_at ?? '', relId: r.id }
+      const meta = {
+        note: r.note,
+        status: r.status ?? 'active',
+        endedYear: r.ended_year ?? null,
+        createdAt: r.created_at ?? '',
+        relId: r.id
+      }
       const pB = personsMap.get(r.person_b)
       if (pB) spouses.get(r.person_a)?.push({ person: pB, ...meta })
 
@@ -158,7 +173,13 @@ export function buildAdjacencyLists(
     list.sort(compareSpouses)
     spousesByPersonId.set(
       id,
-      list.map(({ person, note }) => ({ person, note }))
+      list.map(({ person, note, status, endedYear, relId }) => ({
+        person,
+        note,
+        status,
+        endedYear,
+        relId
+      }))
     )
   })
 
@@ -214,13 +235,16 @@ const defaultTranslate = (
 function formatSpouseBranchLabel(
   spouse: SpouseData,
   orderIndex: number,
-  spouseCount: number
+  spouseCount: number,
+  hasDivorcedSpouse: boolean
 ): string {
   return spouseRoleLabel({
     note: spouse.note,
     spouseGender: spouse.person.gender,
     spouseCount,
-    orderIndex
+    orderIndex,
+    status: spouse.status,
+    hasDivorcedSpouse
   })
 }
 
@@ -302,9 +326,15 @@ export function groupChildrenBySpouse(
     })
 
     const filtered = filterAllowed(groupChildren).sort(compareBirth)
+    const hasDivorcedSpouse = spouses.some((s) => isDivorcedOrFormer(s.status))
     groups.push({
       spouse: spouseData,
-      label: formatSpouseBranchLabel(spouseData, idx, spouses.length),
+      label: formatSpouseBranchLabel(
+        spouseData,
+        idx,
+        spouses.length,
+        hasDivorcedSpouse
+      ),
       children: filtered
     })
   })

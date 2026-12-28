@@ -3,16 +3,24 @@ import { CheckCircle2, Plus, Trash2, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
+import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
 import { fetchGuestToken, postGuestSubmission } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { useSearchParams } from '@/shims/next/navigation'
-import type { Gender, Person } from '@/types'
+import type { ChildKind, Gender, Person } from '@/types'
 import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
+import {
+  buildChildRelationPayload,
+  buildCoParentSpouseInputs,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
 
 interface DraftRel {
   relation: 'child' | 'parent' | 'spouse'
   related_person_id: string
   subtype: 'biological_child' | 'adopted_child'
+  child_kind?: ChildKind
+  other_parent_id?: string
 }
 
 export default function ContributeMemberPage() {
@@ -84,8 +92,14 @@ export default function ContributeMemberPage() {
   const [hpWebsite, setHpWebsite] = useState('')
   const [formToken, setFormToken] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [showRelCoParentErrors, setShowRelCoParentErrors] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [doneCode, setDoneCode] = useState<string | null>(null)
+
+  const personsMap = useMemo(
+    () => new Map(persons.map((p) => [p.id, p])),
+    [persons]
+  )
 
   useEffect(() => {
     if (targetPerson) {
@@ -255,7 +269,82 @@ export default function ContributeMemberPage() {
         })
         setDoneCode(res.code)
       } else {
-        const cleanRels = relations.filter((r) => r.related_person_id)
+        // Kiểm tra luật H1 cho từng dòng "Là con của X" trước khi gửi
+        for (let idx = 0; idx < relations.length; idx++) {
+          const r = relations[idx]
+          if (r.relation !== 'child' || !r.related_person_id) continue
+          const anchor = personsMap.get(r.related_person_id)
+          if (!anchor) continue
+          const spouses = buildCoParentSpouseInputs(
+            anchor.id,
+            relationships,
+            personsMap
+          )
+          const rule = resolveCoParentRule({
+            anchor,
+            spouses,
+            childKind: r.child_kind ?? 'ruot',
+            selectedValue: r.other_parent_id ?? '',
+            allPersons: persons
+          })
+          if (rule.mode === 'required' && rule.error) {
+            setShowRelCoParentErrors(true)
+            setSubmitting(false)
+            document.getElementById(`contrib-rel-${idx}-coparent`)?.focus()
+            return
+          }
+        }
+
+        const cleanRels = relations
+          .filter((r) => r.related_person_id)
+          .map((r) => {
+            if (r.relation !== 'child') {
+              return {
+                relation: r.relation,
+                related_person_id: r.related_person_id,
+                subtype: r.subtype
+              }
+            }
+            const anchor = personsMap.get(r.related_person_id)
+            const ck: ChildKind = r.child_kind ?? 'ruot'
+            if (!anchor) {
+              return {
+                relation: r.relation,
+                related_person_id: r.related_person_id,
+                subtype: ck === 'nuoi' ? 'adopted_child' : 'biological_child',
+                child_kind: ck
+              }
+            }
+            const spouses = buildCoParentSpouseInputs(
+              anchor.id,
+              relationships,
+              personsMap
+            )
+            const rule = resolveCoParentRule({
+              anchor,
+              spouses,
+              childKind: ck,
+              selectedValue: r.other_parent_id ?? '',
+              allPersons: persons
+            })
+            const childPayload = buildChildRelationPayload(
+              ck,
+              rule,
+              r.other_parent_id
+            )
+            return {
+              relation: 'child',
+              related_person_id: r.related_person_id,
+              subtype: childPayload.type,
+              child_kind: childPayload.child_kind,
+              ...(childPayload.other_parent_id
+                ? { other_parent_id: childPayload.other_parent_id }
+                : {}),
+              ...(childPayload.other_parent_unknown
+                ? { other_parent_unknown: true }
+                : {})
+            }
+          })
         if (avatarFile) {
           const fd = new FormData()
           fd.append('type', 'new_person')
@@ -700,66 +789,153 @@ export default function ContributeMemberPage() {
                 <span>{__('Thêm quan hệ', 'laca')}</span>
               </button>
             </div>
-            {relations.map((rel, idx) => (
-              <div
-                key={idx}
-                className='grid grid-cols-1 gap-2 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[1fr_1.4fr_auto]'>
-                <select
-                  className='vui-input'
-                  value={rel.relation}
-                  onChange={(e) =>
-                    setRelations((prev) =>
-                      prev.map((r, i) =>
-                        i === idx
-                          ? {
-                              ...r,
-                              relation: e.target.value as DraftRel['relation']
-                            }
-                          : r
-                      )
-                    )
-                  }>
-                  <option value='child'>{__('Là con của', 'laca')}</option>
-                  <option value='parent'>{__('Là cha/mẹ của', 'laca')}</option>
-                  <option value='spouse'>
-                    {__('Là vợ/chồng của', 'laca')}
-                  </option>
-                </select>
-                <select
-                  className='vui-input'
-                  value={rel.related_person_id}
-                  onChange={(e) =>
-                    setRelations((prev) =>
-                      prev.map((r, i) =>
-                        i === idx
-                          ? { ...r, related_person_id: e.target.value }
-                          : r
-                      )
-                    )
-                  }>
-                  <option value=''>
-                    {__('Chọn thành viên có sẵn…', 'laca')}
-                  </option>
-                  {sortedPersons.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.full_name}
-                      {p.generation ? ` (Đời ${p.generation})` : ''}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type='button'
-                  className='vui-btn'
-                  data-variant='outline'
-                  data-size='sm'
-                  onClick={() =>
-                    setRelations((prev) => prev.filter((_, i) => i !== idx))
-                  }
-                  aria-label={__('Xoá quan hệ', 'laca')}>
-                  <Trash2 className='size-4' aria-hidden='true' />
-                </button>
-              </div>
-            ))}
+            {relations.map((rel, idx) => {
+              const anchor =
+                rel.relation === 'child' && rel.related_person_id
+                  ? personsMap.get(rel.related_person_id) ?? null
+                  : null
+              const anchorSpouses = anchor
+                ? buildCoParentSpouseInputs(
+                    anchor.id,
+                    relationships,
+                    personsMap
+                  )
+                : []
+              return (
+                <div
+                  key={idx}
+                  className='space-y-3 rounded-xl border border-line bg-canvas p-3'>
+                  <div className='grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.4fr_auto]'>
+                    <select
+                      className='vui-input'
+                      value={rel.relation}
+                      onChange={(e) => {
+                        const nextRel = e.target.value as DraftRel['relation']
+                        setRelations((prev) =>
+                          prev.map((r, i) =>
+                            i === idx
+                              ? {
+                                  ...r,
+                                  relation: nextRel,
+                                  child_kind: 'ruot',
+                                  other_parent_id: ''
+                                }
+                              : r
+                          )
+                        )
+                        setShowRelCoParentErrors(false)
+                      }}>
+                      <option value='child'>{__('Là con của', 'laca')}</option>
+                      <option value='parent'>
+                        {__('Là cha/mẹ của', 'laca')}
+                      </option>
+                      <option value='spouse'>
+                        {__('Là vợ/chồng của', 'laca')}
+                      </option>
+                    </select>
+                    <select
+                      className='vui-input'
+                      value={rel.related_person_id}
+                      onChange={(e) => {
+                        const nextId = e.target.value
+                        let defaultOther = ''
+                        if (rel.relation === 'child' && nextId) {
+                          const target = personsMap.get(nextId)
+                          if (target) {
+                            const sp = buildCoParentSpouseInputs(
+                              target.id,
+                              relationships,
+                              personsMap
+                            )
+                            const rule = resolveCoParentRule({
+                              anchor: target,
+                              spouses: sp,
+                              childKind: rel.child_kind ?? 'ruot',
+                              selectedValue: '',
+                              allPersons: persons
+                            })
+                            defaultOther = rule.defaultValue
+                          }
+                        }
+                        setRelations((prev) =>
+                          prev.map((r, i) =>
+                            i === idx
+                              ? {
+                                  ...r,
+                                  related_person_id: nextId,
+                                  other_parent_id: defaultOther
+                                }
+                              : r
+                          )
+                        )
+                        setShowRelCoParentErrors(false)
+                      }}>
+                      <option value=''>
+                        {__('Chọn thành viên có sẵn…', 'laca')}
+                      </option>
+                      {sortedPersons.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.full_name}
+                          {p.generation ? ` (Đời ${p.generation})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type='button'
+                      className='vui-btn'
+                      data-variant='outline'
+                      data-size='sm'
+                      onClick={() =>
+                        setRelations((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label={__('Xoá quan hệ', 'laca')}>
+                      <Trash2 className='size-4' aria-hidden='true' />
+                    </button>
+                  </div>
+
+                  {rel.relation === 'child' && anchor && (
+                    <div className='border-t border-line pt-3'>
+                      <ChildCoParentFields
+                        idPrefix={`contrib-rel-${idx}`}
+                        anchor={anchor}
+                        spouses={anchorSpouses}
+                        allPersons={persons}
+                        childKind={rel.child_kind ?? 'ruot'}
+                        selectedValue={rel.other_parent_id ?? ''}
+                        onChildKindChange={(nextKind, nextDefault) => {
+                          setRelations((prev) =>
+                            prev.map((r, i) =>
+                              i === idx
+                                ? {
+                                    ...r,
+                                    child_kind: nextKind,
+                                    subtype:
+                                      nextKind === 'nuoi'
+                                        ? 'adopted_child'
+                                        : 'biological_child',
+                                    other_parent_id: nextDefault
+                                  }
+                                : r
+                            )
+                          )
+                          setShowRelCoParentErrors(false)
+                        }}
+                        onSelectedValueChange={(val) => {
+                          setRelations((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, other_parent_id: val } : r
+                            )
+                          )
+                          setShowRelCoParentErrors(false)
+                        }}
+                        showError={showRelCoParentErrors}
+                        disabled={submitting}
+                      />
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
 

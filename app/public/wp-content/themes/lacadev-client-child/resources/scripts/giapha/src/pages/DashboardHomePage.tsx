@@ -50,7 +50,8 @@ import {
   type CustomEventRecord,
   eventHref,
   filterVisibleEvents,
-  formatLunarDateLabel
+  formatLunarDateLabel,
+  getExcludedDivorcedInLawIds
 } from '@/utils/eventHelpers'
 import { createLatestGuard } from '@/utils/latestOnly'
 import { computeLongevityReport } from '@/utils/longevity'
@@ -136,11 +137,21 @@ export default function DashboardHomePage() {
   useEffect(() => registerRefreshHandler(loadEvents), [loadEvents])
 
   const upcomingEvents = useMemo(() => {
-    const allEvents = computeEvents(persons, customEvents, vnToday())
+    const excludedDeathPersonIds = settings.include_divorced_in_death_calendar
+      ? undefined
+      : getExcludedDivorcedInLawIds(persons, relationships)
+    const allEvents = computeEvents(persons, customEvents, vnToday(), {
+      excludedDeathPersonIds
+    })
     return filterVisibleEvents(allEvents).filter(
       (e) => e.daysUntil >= 0 && e.daysUntil <= 30
     )
-  }, [persons, customEvents])
+  }, [
+    persons,
+    relationships,
+    customEvents,
+    settings.include_divorced_in_death_calendar
+  ])
 
   const lunar = useMemo(() => getTodayLunar(t), [t])
 

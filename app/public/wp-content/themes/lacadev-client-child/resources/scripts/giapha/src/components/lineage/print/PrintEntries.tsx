@@ -100,13 +100,13 @@ function SpouseChildrenBox({
 }) {
   const sp = group.spouse
   const spYears = sp ? formatLifeYears(sp) : ''
-  const spMeta = sp ? formatSpouseMeta(sp) : null
+  const spMeta = sp && !group.outOfWedlock ? formatSpouseMeta(sp) : null
 
   return (
     <div className='gp-spouse'>
       <div className='gp-spouse-head'>
         <span className='gp-role'>{group.roleLabel}</span>
-        {sp && (
+        {sp && !group.outOfWedlock && (
           <>
             {sp.full_name}
             {sp.is_deceased && <LotusIcon />}
@@ -146,6 +146,12 @@ function SpouseChildrenBox({
                       <span className='gp-muted'>
                         {' '}
                         {__('(con nuôi)', 'laca')}
+                      </span>
+                    )}
+                    {child.outOfWedlock && (
+                      <span className='gp-muted'>
+                        {' '}
+                        {__('(con ngoài giá thú)', 'laca')}
                       </span>
                     )}
                   </span>
@@ -462,7 +468,9 @@ function FamilyBlock({
             key={grp.spouse?.id ?? `unknown-${idx}`}
             className='gp-fam-table'>
             <caption>
-              {grp.spouse
+              {grp.outOfWedlock
+                ? grp.roleLabel
+                : grp.spouse
                 ? sprintf(
                     /* translators: 1: vai vợ/chồng, 2: họ tên */
                     __('Con với %1$s %2$s', 'laca'),
@@ -494,6 +502,12 @@ function FamilyBlock({
                       <span className='gp-muted'>
                         {' '}
                         {__('(con nuôi)', 'laca')}
+                      </span>
+                    )}
+                    {child.outOfWedlock && (
+                      <span className='gp-muted'>
+                        {' '}
+                        {__('(con ngoài giá thú)', 'laca')}
                       </span>
                     )}
                   </td>
@@ -575,6 +589,10 @@ function DictEntry({
                   <span key={c.person.id}>
                     {ci > 0 && ', '}
                     {c.person.full_name}
+                    {c.adopted ? ` ${__('(con nuôi)', 'laca')}` : ''}
+                    {c.outOfWedlock
+                      ? ` ${__('(con ngoài giá thú)', 'laca')}`
+                      : ''}
                     {c.ref && (
                       <>
                         {' '}

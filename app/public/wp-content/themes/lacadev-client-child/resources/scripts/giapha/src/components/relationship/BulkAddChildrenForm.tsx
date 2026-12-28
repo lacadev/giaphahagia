@@ -1,32 +1,49 @@
 'use client'
 
 import { X } from 'lucide-react'
+import type { RefObject } from 'react'
 
+import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
 import {
   BulkChildRow,
   emptyBulkChildRow,
   EnrichedRelationship
 } from '@/components/relationship/relationshipTypes'
 import { useI18n } from '@/lib/i18n/useI18n'
+import type { ChildKind, Person } from '@/types'
 import { MAX_NAME } from '@/utils/limits'
+import type { CoParentSpouseInput } from '@/utils/relationships/coParent'
 
 interface BulkAddChildrenFormProps {
-  spouseOptions: EnrichedRelationship[]
+  anchorPerson: Person
+  anchorSpouses: CoParentSpouseInput[]
+  allPersons: Person[]
+  spouseOptions?: EnrichedRelationship[]
+  childKind: ChildKind
+  onChildKindChange: (kind: ChildKind, nextDefault: string) => void
   bulkChildren: BulkChildRow[]
   onBulkChildrenChange: (rows: BulkChildRow[]) => void
   selectedSpouseId: string
   onSpouseChange: (value: string) => void
+  showCoParentError?: boolean
+  coParentSelectRef?: RefObject<HTMLSelectElement | null>
   processing: boolean
   onSave: () => void
   onCancel: () => void
 }
 
 export default function BulkAddChildrenForm({
-  spouseOptions,
+  anchorPerson,
+  anchorSpouses,
+  allPersons,
+  childKind,
+  onChildKindChange,
   bulkChildren,
   onBulkChildrenChange,
   selectedSpouseId,
   onSpouseChange,
+  showCoParentError = false,
+  coParentSelectRef,
   processing,
   onSave,
   onCancel
@@ -62,26 +79,19 @@ export default function BulkAddChildrenForm({
       </h4>
 
       <div className='space-y-4'>
-        <div className='vui-field'>
-          <label htmlFor='bulk-spouse' className='vui-label'>
-            {t('otherParent')}
-          </label>
-          <div className='vui-select-wrap'>
-            <select
-              id='bulk-spouse'
-              name='bulk-spouse'
-              value={selectedSpouseId}
-              onChange={(e) => onSpouseChange(e.target.value)}
-              className='vui-select w-full'>
-              <option value='unknown'>{t('unknownOtherParent')}</option>
-              {spouseOptions.map((rel) => (
-                <option key={rel.id} value={rel.targetPerson.id}>
-                  {rel.targetPerson.full_name} {rel.note ? `(${rel.note})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <ChildCoParentFields
+          ref={coParentSelectRef}
+          idPrefix='bulk'
+          anchor={anchorPerson}
+          spouses={anchorSpouses}
+          allPersons={allPersons}
+          childKind={childKind}
+          selectedValue={selectedSpouseId}
+          onChildKindChange={onChildKindChange}
+          onSelectedValueChange={onSpouseChange}
+          showError={showCoParentError}
+          disabled={processing}
+        />
 
         <div className='space-y-3'>
           <span className='vui-label block'>{t('childrenList')}</span>

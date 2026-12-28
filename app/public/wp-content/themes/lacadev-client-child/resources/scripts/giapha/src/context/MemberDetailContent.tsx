@@ -30,6 +30,7 @@ import PersonAvatarCircle from '@/components/PersonAvatarCircle'
 import PersonSourcesSection from '@/components/PersonSourcesSection'
 import QuickEditModal from '@/components/quick/QuickEditModal'
 import RelationshipManager from '@/components/RelationshipManager'
+import { useUser } from '@/components/UserProvider'
 import ViewOnTreeLink from '@/components/ViewOnTreeLink'
 import {
   containerVariants,
@@ -56,7 +57,7 @@ import {
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { PersonAuditHistory } from '@/pages/AuditLogPage'
-import type { Person } from '@/types'
+import { type MarriageStatus, OUT_OF_WEDLOCK_NOTE, type Person } from '@/types'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import { memberSearchCache } from '@/utils/memberSearchCache'
 import {
@@ -64,6 +65,11 @@ import {
   executeQuickUndo,
   type QuickUndoDescriptor
 } from '@/utils/quickEditHelpers'
+import {
+  formatMarriageStatusBadge,
+  isDivorcedOrFormer,
+  spouseRoleLabel
+} from '@/utils/spouseLabel'
 import { compareSpouses } from '@/utils/treeHelpers'
 import {
   calculateAge,
@@ -93,12 +99,20 @@ function MiniTreeNode({
   person,
   isSelf = false,
   inModal,
-  onSelect
+  onSelect,
+  badge,
+  subBadge,
+  dashed = false,
+  marriageStatus
 }: {
   person: Person
   isSelf?: boolean
   inModal: boolean
   onSelect: (id: string) => void
+  badge?: string | null
+  subBadge?: string | null
+  dashed?: boolean
+  marriageStatus?: MarriageStatus | null
 }) {
   const { t } = useI18n()
   const span = formatLifeSpan(person, t)
@@ -106,9 +120,21 @@ function MiniTreeNode({
     <>
       <PersonAvatarCircle person={person} size='md' showLotus />
       <span className='min-w-0 flex-1'>
-        <span className='block truncate font-semibold text-ink'>
-          {person.full_name}
+        <span className='flex flex-wrap items-center gap-1'>
+          <span className='truncate font-semibold text-ink'>
+            {person.full_name}
+          </span>
+          {badge && (
+            <span className='shrink-0 rounded bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink-muted'>
+              {badge}
+            </span>
+          )}
         </span>
+        {subBadge && (
+          <span className='mt-0.5 block truncate text-[11px] text-ink-muted'>
+            {subBadge}
+          </span>
+        )}
         <span className='mt-0.5 flex items-center gap-1 text-xs text-ink-muted'>
           <Calendar className='size-3.5 shrink-0' aria-hidden='true' />
           <span className='truncate'>{span}</span>
@@ -116,6 +142,8 @@ function MiniTreeNode({
       </span>
     </>
   )
+
+  const dashedClass = dashed ? '!border-dashed !border-line-strong' : ''
 
   if (isSelf) {
     return (
@@ -129,8 +157,9 @@ function MiniTreeNode({
     return (
       <button
         type='button'
+        data-marriage-status={marriageStatus ?? undefined}
         onClick={() => onSelect(person.id)}
-        className='gp-kin-node gp-focus'>
+        className={`gp-kin-node gp-focus ${dashedClass}`}>
         {inner}
       </button>
     )
@@ -139,7 +168,8 @@ function MiniTreeNode({
   return (
     <Link
       href={`/dashboard/members/${person.id}`}
-      className='gp-kin-node gp-focus no-underline'>
+      data-marriage-status={marriageStatus ?? undefined}
+      className={`gp-kin-node gp-focus no-underline ${dashedClass}`}>
       {inner}
     </Link>
   )
@@ -152,6 +182,7 @@ export default function MemberDetailContent({
   canEdit = false
 }: MemberDetailContentProps) {
   const { t } = useI18n()
+  const { isGuest } = useUser()
   const listCtx = useContext(MemberListContext)
   const inModal = listCtx !== undefined
   const { persons, relationships, refresh } = useSnapshot()
@@ -230,10 +261,16 @@ export default function MemberDetailContent({
     const sEntries: Array<{
       person: Person
       note?: string | null
+      status?: MarriageStatus | null
+      endedYear?: number | null
       createdAt: string
       relId: string
     }> = []
-    const cList: Person[] = []
+    const cList: Array<{
+      person: Person
+      adopted: boolean
+      outOfWedlock: boolean
+    }> = []
     const sMap = new Map<string, string[]>()
 
     for (const r of relationships) {
@@ -248,6 +285,8 @@ export default function MemberDetailContent({
             sEntries.push({
               person: other,
               note: r.note ?? null,
+              status: r.status ?? 'active',
+              endedYear: r.ended_year ?? null,
               createdAt: r.created_at ?? '',
               relId: r.id
             })
@@ -258,6 +297,8 @@ export default function MemberDetailContent({
             sEntries.push({
               person: other,
               note: r.note ?? null,
+              status: r.status ?? 'active',
+              endedYear: r.ended_year ?? null,
               createdAt: r.created_at ?? '',
               relId: r.id
             })
@@ -269,13 +310,32 @@ export default function MemberDetailContent({
           if (par) pList.push(par)
         } else if (r.person_a === person.id) {
           const ch = map.get(r.person_b)
-          if (ch) cList.push(ch)
+          if (ch) {
+            cList.push({
+              person: ch,
+              adopted: r.type === 'adopted_child',
+              outOfWedlock:
+                r.type === 'biological_child' &&
+                (r.note?.trim() ?? '') === OUT_OF_WEDLOCK_NOTE
+            })
+          }
         }
       }
     }
 
     sEntries.sort(compareSpouses)
-    const sList = sEntries.map((e) => e.person)
+    const hasDivorcedSpouse = sEntries.some((e) => isDivorcedOrFormer(e.status))
+    const sList = sEntries.map((e, idx) => ({
+      ...e,
+      roleLabel: spouseRoleLabel({
+        note: e.note,
+        spouseGender: e.person.gender,
+        spouseCount: sEntries.length,
+        orderIndex: idx,
+        status: e.status,
+        hasDivorcedSpouse
+      })
+    }))
 
     pList.sort((a, b) =>
       a.gender === 'male' && b.gender !== 'male'
@@ -286,8 +346,8 @@ export default function MemberDetailContent({
     )
     cList.sort(
       (a, b) =>
-        (a.birth_order ?? 999) - (b.birth_order ?? 999) ||
-        (a.birth_year ?? 9999) - (b.birth_year ?? 9999)
+        (a.person.birth_order ?? 999) - (b.person.birth_order ?? 999) ||
+        (a.person.birth_year ?? 9999) - (b.person.birth_year ?? 9999)
     )
 
     return {
@@ -683,7 +743,7 @@ export default function MemberDetailContent({
           {t('family')}
         </h2>
 
-        <div className='gp-kin-tree'>
+        <div className='gp-kin-tree' data-testid='family-box-tree'>
           {parents.length > 0 && (
             <>
               <div className='gp-kin-level'>
@@ -695,6 +755,49 @@ export default function MemberDetailContent({
                     onSelect={handleSelectRelative}
                   />
                 ))}
+                {parents.length === 1 && (
+                  <div
+                    data-testid='unknown-parent-placeholder'
+                    className='gp-kin-node flex-col items-start justify-center gap-1.5 !border-dashed !border-line-strong !bg-fill/40 text-ink-muted'>
+                    <span className='text-sm font-medium text-ink-muted'>
+                      {parents[0].gender === 'male'
+                        ? __('Mẹ: chưa rõ', 'laca')
+                        : parents[0].gender === 'female'
+                        ? __('Cha: chưa rõ', 'laca')
+                        : __('Cha/mẹ còn lại: chưa rõ', 'laca')}
+                    </span>
+                    {canEdit ? (
+                      <button
+                        type='button'
+                        data-testid='unknown-parent-add-btn'
+                        onClick={() => {
+                          if (listCtx) {
+                            listCtx.setMemberModalId(null)
+                            listCtx.openQuickEdit(person, 'relations')
+                          } else {
+                            setStandaloneQuickTab('relations')
+                          }
+                        }}
+                        className='vui-btn text-xs'
+                        data-variant='secondary'
+                        data-size='sm'>
+                        {__('Bổ sung', 'laca')}
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/dashboard/dong-gop?edit=${encodeURIComponent(
+                          person.id
+                        )}&field=missing_second_parent`}
+                        onClick={() => listCtx?.setMemberModalId(null)}
+                        data-testid='unknown-parent-suggest-link'
+                        className='vui-btn text-xs no-underline'
+                        data-variant='secondary'
+                        data-size='sm'>
+                        {__('Đề xuất bổ sung', 'laca')}
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
               <span className='gp-kin-vline' aria-hidden='true' />
             </>
@@ -707,14 +810,26 @@ export default function MemberDetailContent({
               inModal={inModal}
               onSelect={handleSelectRelative}
             />
-            {spouses.map((s) => (
-              <MiniTreeNode
-                key={s.id}
-                person={s}
-                inModal={inModal}
-                onSelect={handleSelectRelative}
-              />
-            ))}
+            {spouses.map((s) => {
+              const divorced = isDivorcedOrFormer(s.status)
+              const statusText = formatMarriageStatusBadge(
+                s.status,
+                s.endedYear,
+                isGuest
+              )
+              return (
+                <MiniTreeNode
+                  key={s.person.id}
+                  person={s.person}
+                  inModal={inModal}
+                  onSelect={handleSelectRelative}
+                  badge={s.roleLabel}
+                  subBadge={statusText}
+                  dashed={divorced}
+                  marriageStatus={s.status}
+                />
+              )
+            })}
           </div>
 
           {children.length > 0 && (
@@ -723,10 +838,17 @@ export default function MemberDetailContent({
               <div className='gp-kin-level'>
                 {visibleChildren.map((c) => (
                   <MiniTreeNode
-                    key={c.id}
-                    person={c}
+                    key={c.person.id}
+                    person={c.person}
                     inModal={inModal}
                     onSelect={handleSelectRelative}
+                    badge={
+                      c.adopted
+                        ? __('Con nuôi', 'laca')
+                        : c.outOfWedlock
+                        ? __('Con rơi', 'laca')
+                        : null
+                    }
                   />
                 ))}
               </div>

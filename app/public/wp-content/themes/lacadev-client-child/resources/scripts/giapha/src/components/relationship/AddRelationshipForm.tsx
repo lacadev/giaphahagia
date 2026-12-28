@@ -1,20 +1,39 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, type RefObject } from 'react'
 
+import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
+import MarriageStatusFields from '@/components/relationship/MarriageStatusFields'
 import { useI18n } from '@/lib/i18n/useI18n'
-import { Person, RelationshipType } from '@/types'
+import { ChildKind, MarriageStatus, Person, RelationshipType } from '@/types'
 import { formatDisplayDate } from '@/utils/dateHelpers'
 import { MAX_NOTE } from '@/utils/limits'
 import { isImeComposing, pickerKeyNavigation } from '@/utils/pickerNavigation'
+import type { CoParentSpouseInput } from '@/utils/relationships/coParent'
 
 interface AddRelationshipFormProps {
+  anchorPerson?: Person
+  anchorSpouses?: CoParentSpouseInput[]
+  selfHasAnyParent?: boolean
+  selectedParentPerson?: Person | null
+  selectedParentSpouses?: CoParentSpouseInput[]
+  allPersons?: PickerPerson[]
   newRelNote: string
   onNoteChange: (value: string) => void
   newRelDirection: 'parent' | 'child' | 'spouse'
   onDirectionChange: (value: 'parent' | 'child' | 'spouse') => void
   newRelType: RelationshipType
   onTypeChange: (value: RelationshipType) => void
+  childKind?: ChildKind
+  onChildKindChange?: (kind: ChildKind, nextDefault: string) => void
+  otherParentId?: string
+  onOtherParentChange?: (val: string) => void
+  showCoParentError?: boolean
+  coParentSelectRef?: RefObject<HTMLSelectElement | null>
+  marriageStatus?: MarriageStatus
+  onMarriageStatusChange?: (status: MarriageStatus) => void
+  marriageEndedYear?: string
+  onMarriageEndedYearChange?: (year: string) => void
   searchTerm: string
   onSearchTermChange: (value: string) => void
   searchResults: PickerPerson[]
@@ -39,12 +58,28 @@ export type PickerPerson = Pick<
 >
 
 export default function AddRelationshipForm({
+  anchorPerson,
+  anchorSpouses = [],
+  selfHasAnyParent = false,
+  selectedParentPerson = null,
+  selectedParentSpouses = [],
+  allPersons = [],
   newRelNote,
   onNoteChange,
   newRelDirection,
   onDirectionChange,
   newRelType,
   onTypeChange,
+  childKind = 'ruot',
+  onChildKindChange,
+  otherParentId = '',
+  onOtherParentChange,
+  showCoParentError = false,
+  coParentSelectRef,
+  marriageStatus = 'active',
+  onMarriageStatusChange,
+  marriageEndedYear = '',
+  onMarriageEndedYearChange,
   searchTerm,
   onSearchTermChange,
   searchResults,
@@ -130,8 +165,8 @@ export default function AddRelationshipForm({
           </div>
         </div>
 
-        {/* Child Type Sub-selection */}
-        {(newRelDirection === 'child' || newRelDirection === 'parent') && (
+        {/* Child Type Sub-selection (chỉ hiện select cũ khi con đã có ít nhất 1 cha/mẹ) */}
+        {newRelDirection === 'parent' && selfHasAnyParent && (
           <div className='vui-field'>
             <label htmlFor='rel-type' className='vui-label'>
               {t('relationshipDetails')}
@@ -151,6 +186,38 @@ export default function AddRelationshipForm({
             </div>
           </div>
         )}
+
+        {newRelDirection === 'child' &&
+          anchorPerson &&
+          onChildKindChange &&
+          onOtherParentChange && (
+            <ChildCoParentFields
+              ref={coParentSelectRef}
+              idPrefix='add-rel'
+              anchor={anchorPerson}
+              spouses={anchorSpouses}
+              allPersons={allPersons}
+              childKind={childKind}
+              selectedValue={otherParentId}
+              onChildKindChange={onChildKindChange}
+              onSelectedValueChange={onOtherParentChange}
+              showError={showCoParentError}
+              disabled={processing}
+            />
+          )}
+
+        {newRelDirection === 'spouse' &&
+          onMarriageStatusChange &&
+          onMarriageEndedYearChange && (
+            <MarriageStatusFields
+              idPrefix='add-rel-marriage'
+              status={marriageStatus}
+              endedYear={marriageEndedYear}
+              onStatusChange={onMarriageStatusChange}
+              onEndedYearChange={onMarriageEndedYearChange}
+              disabled={processing}
+            />
+          )}
 
         <div className='vui-field'>
           <label htmlFor='rel-search' className='vui-label'>
@@ -244,6 +311,27 @@ export default function AddRelationshipForm({
             </p>
           )}
         </div>
+
+        {/* Hướng Cha/Mẹ khi người con chưa có cha/mẹ nào: áp luật H1 theo người cha/mẹ vừa chọn */}
+        {newRelDirection === 'parent' &&
+          !selfHasAnyParent &&
+          selectedParentPerson &&
+          onChildKindChange &&
+          onOtherParentChange && (
+            <ChildCoParentFields
+              ref={coParentSelectRef}
+              idPrefix='add-rel-parent'
+              anchor={selectedParentPerson}
+              spouses={selectedParentSpouses}
+              allPersons={allPersons}
+              childKind={childKind}
+              selectedValue={otherParentId}
+              onChildKindChange={onChildKindChange}
+              onSelectedValueChange={onOtherParentChange}
+              showError={showCoParentError}
+              disabled={processing}
+            />
+          )}
 
         <div className='flex gap-2 pt-2'>
           <button

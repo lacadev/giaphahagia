@@ -18,6 +18,8 @@ namespace App\GiaPha\Services;
 
 use App\GiaPha\Models\EventRepository;
 use App\GiaPha\Models\PersonRepository;
+use App\GiaPha\Models\RelationshipRepository;
+use App\GiaPha\Models\SettingsRepository;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -312,6 +314,57 @@ final class DeathAnniversaryService
     }
 
     /**
+     * Danh sách ID dâu/rể có quan hệ hôn nhân đã ly hôn (và không còn cuộc hôn nhân nào khác
+     * đang chung sống hoặc goá) — bị loại khỏi lịch giỗ chung khi cài đặt mặc định tắt.
+     *
+     * @param array<int, array<string, mixed>> $persons
+     * @param array<int, array<string, mixed>> $relationships
+     * @return array<string, true>
+     */
+    public static function excludedDivorcedInLawIds(array $persons, array $relationships): array
+    {
+        $hasDivorced = [];
+        $hasActive   = [];
+
+        foreach ($relationships as $rel) {
+            if ((string) ($rel['type'] ?? '') !== 'marriage') {
+                continue;
+            }
+            $status = (string) ($rel['status'] ?? 'active');
+            $pa     = (string) ($rel['person_a'] ?? '');
+            $pb     = (string) ($rel['person_b'] ?? '');
+            if ($status === 'divorced' || $status === 'former') {
+                if ($pa !== '') {
+                    $hasDivorced[$pa] = true;
+                }
+                if ($pb !== '') {
+                    $hasDivorced[$pb] = true;
+                }
+            } else {
+                if ($pa !== '') {
+                    $hasActive[$pa] = true;
+                }
+                if ($pb !== '') {
+                    $hasActive[$pb] = true;
+                }
+            }
+        }
+
+        $excluded = [];
+        foreach ($persons as $p) {
+            $pid = (string) ($p['id'] ?? '');
+            if ($pid === '' || empty($p['is_in_law'])) {
+                continue;
+            }
+            if (isset($hasDivorced[$pid]) && !isset($hasActive[$pid])) {
+                $excluded[$pid] = true;
+            }
+        }
+
+        return $excluded;
+    }
+
+    /**
      * Xoá cache lịch giỗ của phiên bản dữ liệu hiện tại cho các năm lân cận.
      */
     public static function flushCache(): void
@@ -320,6 +373,8 @@ final class DeathAnniversaryService
         $year = self::currentVnYear();
         for ($y = $year - 2; $y <= $year + 2; $y++) {
             delete_transient(self::TRANSIENT_PREFIX . $ver . '_' . $y);
+            delete_transient(self::TRANSIENT_PREFIX . $ver . '_' . $y . '_d0');
+            delete_transient(self::TRANSIENT_PREFIX . $ver . '_' . $y . '_d1');
         }
     }
 
@@ -343,8 +398,9 @@ final class DeathAnniversaryService
      */
     private static function getCachedPersonMilestones(int $solarYear): array
     {
-        $cacheKey = self::TRANSIENT_PREFIX . DataVersion::get() . '_' . $solarYear;
-        $cached   = get_transient($cacheKey);
+        $includeDivorced = !empty(SettingsRepository::get()['include_divorced_in_death_calendar']);
+        $cacheKey        = self::TRANSIENT_PREFIX . DataVersion::get() . '_' . $solarYear . ($includeDivorced ? '_d1' : '_d0');
+        $cached          = get_transient($cacheKey);
         if (
             is_array($cached)
             && isset($cached['items'], $cached['unknown'])
@@ -354,11 +410,18 @@ final class DeathAnniversaryService
             return $cached;
         }
 
-        $rows    = PersonRepository::findDeceasedForCalendar();
-        $items   = [];
-        $unknown = [];
+        $rows        = PersonRepository::findDeceasedForCalendar();
+        $excludedIds = $includeDivorced
+            ? []
+            : self::excludedDivorcedInLawIds($rows, RelationshipRepository::findAll());
+        $items       = [];
+        $unknown     = [];
 
         foreach ($rows as $row) {
+            $pid = (string) ($row['id'] ?? '');
+            if ($pid !== '' && isset($excludedIds[$pid])) {
+                continue;
+            }
             $res = self::computePersonForYear($row, $solarYear);
             foreach ($res['items'] as $item) {
                 $items[] = $item;

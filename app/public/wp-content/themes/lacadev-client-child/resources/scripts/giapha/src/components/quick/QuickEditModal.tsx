@@ -18,6 +18,8 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import PersonSelector from '@/components/PersonSelector'
+import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
+import MarriageStatusFields from '@/components/relationship/MarriageStatusFields'
 import {
   MemberListContext,
   type QuickEditTab
@@ -31,7 +33,13 @@ import {
   updateRelationship
 } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { Gender, Person, Relationship } from '@/types'
+import type {
+  ChildKind,
+  Gender,
+  MarriageStatus,
+  Person,
+  Relationship
+} from '@/types'
 import { compareBirth } from '@/utils/compareBirth'
 import {
   formatBirthOrderHint,
@@ -46,7 +54,16 @@ import {
   type QuickInfoFormValues,
   type QuickUndoDescriptor
 } from '@/utils/quickEditHelpers'
-import { SPOUSE_ORDER_PRESETS, spouseRoleLabel } from '@/utils/spouseLabel'
+import {
+  buildChildRelationPayload,
+  buildCoParentSpouseInputs,
+  resolveCoParentRule
+} from '@/utils/relationships/coParent'
+import {
+  isDivorcedOrFormer,
+  SPOUSE_ORDER_PRESETS,
+  spouseRoleLabel
+} from '@/utils/spouseLabel'
 import { compareSpouses } from '@/utils/treeHelpers'
 
 interface QuickEditModalProps {
@@ -167,8 +184,18 @@ export default function QuickEditModal({
   const [addKind, setAddKind] = useState<AddExistingKind>('spouse_of')
   const [addTargetId, setAddTargetId] = useState<string | null>(null)
   const [addSpouseNote, setAddSpouseNote] = useState('')
+  const [addMarriageStatus, setAddMarriageStatus] =
+    useState<MarriageStatus>('active')
+  const [addMarriageEndedYear, setAddMarriageEndedYear] = useState('')
+  const [addChildKind, setAddChildKind] = useState<ChildKind>('ruot')
+  const [addOtherParentId, setAddOtherParentId] = useState('')
+  const [showAddCoParentError, setShowAddCoParentError] = useState(false)
+  const [endedYearDrafts, setEndedYearDrafts] = useState<
+    Record<string, string>
+  >({})
 
   const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const addCoParentRef = useRef<HTMLSelectElement | null>(null)
 
   useEffect(() => {
     if (!person) return
@@ -185,6 +212,12 @@ export default function QuickEditModal({
     setShowAddExisting(false)
     setAddTargetId(null)
     setAddSpouseNote('')
+    setAddMarriageStatus('active')
+    setAddMarriageEndedYear('')
+    setAddChildKind('ruot')
+    setAddOtherParentId('')
+    setShowAddCoParentError(false)
+    setEndedYearDrafts({})
     if (requestedTab === 'info') {
       const tmr = window.setTimeout(() => nameInputRef.current?.focus(), 30)
       return () => window.clearTimeout(tmr)
@@ -255,12 +288,14 @@ export default function QuickEditModal({
         {
           person: a.other,
           note: a.rel.note ?? null,
+          status: a.rel.status ?? 'active',
           createdAt: a.rel.created_at ?? '',
           relId: a.rel.id
         },
         {
           person: b.other,
           note: b.rel.note ?? null,
+          status: b.rel.status ?? 'active',
           createdAt: b.rel.created_at ?? '',
           relId: b.rel.id
         }
@@ -276,6 +311,61 @@ export default function QuickEditModal({
     if (!person) return persons
     return persons.filter((p) => p.id !== person.id)
   }, [persons, person])
+
+  const anchorSpousesForAdd = useMemo(
+    () =>
+      person
+        ? buildCoParentSpouseInputs(person.id, relationships, personsById)
+        : [],
+    [person, relationships, personsById]
+  )
+  const addTargetPerson = useMemo(
+    () => (addTargetId ? personsById.get(addTargetId) ?? null : null),
+    [addTargetId, personsById]
+  )
+  const targetSpousesForChildOf = useMemo(
+    () =>
+      addKind === 'child_of' && addTargetPerson
+        ? buildCoParentSpouseInputs(
+            addTargetPerson.id,
+            relationships,
+            personsById
+          )
+        : [],
+    [addKind, addTargetPerson, relationships, personsById]
+  )
+  const addChildRule = useMemo(() => {
+    if (!person) return null
+    if (addKind === 'parent_of') {
+      return resolveCoParentRule({
+        anchor: person,
+        spouses: anchorSpousesForAdd,
+        childKind: addChildKind,
+        selectedValue: addOtherParentId,
+        allPersons: persons
+      })
+    }
+    if (addKind === 'child_of' && parentLinks.length === 0 && addTargetPerson) {
+      return resolveCoParentRule({
+        anchor: addTargetPerson,
+        spouses: targetSpousesForChildOf,
+        childKind: addChildKind,
+        selectedValue: addOtherParentId,
+        allPersons: persons
+      })
+    }
+    return null
+  }, [
+    person,
+    addKind,
+    anchorSpousesForAdd,
+    parentLinks.length,
+    addTargetPerson,
+    targetSpousesForChildOf,
+    addChildKind,
+    addOtherParentId,
+    persons
+  ])
 
   if (typeof document === 'undefined' || !person) {
     return null
@@ -473,6 +563,48 @@ export default function QuickEditModal({
     }
   }
 
+  const handleUpdateMarriageStatus = async (
+    rel: Relationship,
+    nextStatus: MarriageStatus,
+    rawYear?: string
+  ) => {
+    if (busy) return
+    const parsedYear =
+      nextStatus !== 'active' && rawYear && rawYear.trim() !== ''
+        ? Number(rawYear.trim())
+        : null
+    if (
+      rawYear &&
+      rawYear.trim() !== '' &&
+      nextStatus !== 'active' &&
+      (!Number.isInteger(parsedYear) ||
+        (parsedYear ?? 0) < 1000 ||
+        (parsedYear ?? 0) > new Date().getFullYear())
+    ) {
+      setRelError(__('Năm kết thúc hôn nhân không hợp lệ.', 'laca'))
+      return
+    }
+    setBusy(true)
+    setRelError(null)
+    try {
+      await updateRelationship(rel.id, {
+        status: nextStatus,
+        ended_year: nextStatus === 'active' ? null : parsedYear
+      })
+      memberSearchCache.clear()
+      await refresh()
+      notifyHighlight(person.id)
+    } catch (err) {
+      setRelError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể cập nhật tình trạng hôn nhân.', 'laca')
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const handleMoveChild = async (index: number, delta: -1 | 1) => {
     if (busy) return
     const targetIdx = index + delta
@@ -613,41 +745,125 @@ export default function QuickEditModal({
 
   const handleAddExistingRelationship = async () => {
     if (busy || !addTargetId) return
+
+    if (addKind === 'parent_of' && addChildRule) {
+      const targetHasOtherParent = relationships.some(
+        (r) =>
+          (r.type === 'biological_child' || r.type === 'adopted_child') &&
+          r.person_b === addTargetId &&
+          r.person_a !== person.id
+      )
+      if (
+        !targetHasOtherParent &&
+        addChildRule.mode === 'required' &&
+        addChildRule.error
+      ) {
+        setShowAddCoParentError(true)
+        addCoParentRef.current?.focus()
+        return
+      }
+    } else if (
+      addKind === 'child_of' &&
+      parentLinks.length === 0 &&
+      addChildRule
+    ) {
+      if (addChildRule.mode === 'required' && addChildRule.error) {
+        setShowAddCoParentError(true)
+        addCoParentRef.current?.focus()
+        return
+      }
+    }
+
     setBusy(true)
     setRelError(null)
     try {
       let payload: Record<string, unknown>
       if (addKind === 'spouse_of') {
+        const parsedEnded =
+          addMarriageStatus !== 'active' && addMarriageEndedYear.trim() !== ''
+            ? Number(addMarriageEndedYear.trim())
+            : null
         payload = {
           type: 'marriage',
           person_a: person.id,
           person_b: addTargetId,
-          note: addSpouseNote.trim() || null
+          note: addSpouseNote.trim() || null,
+          status: addMarriageStatus,
+          ended_year:
+            parsedEnded && Number.isInteger(parsedEnded) ? parsedEnded : null
         }
       } else if (addKind === 'child_of') {
+        const childPayload =
+          parentLinks.length === 0 && addChildRule
+            ? buildChildRelationPayload(
+                addChildKind,
+                addChildRule,
+                addOtherParentId
+              )
+            : null
         payload = {
-          type: 'biological_child',
+          type: childPayload?.type ?? 'biological_child',
           person_a: addTargetId,
-          person_b: person.id
+          person_b: person.id,
+          ...(childPayload
+            ? {
+                note: childPayload.note ?? null,
+                child_kind: childPayload.child_kind,
+                ...(childPayload.other_parent_id
+                  ? { other_parent_id: childPayload.other_parent_id }
+                  : {}),
+                ...(childPayload.other_parent_unknown
+                  ? { other_parent_unknown: true }
+                  : {})
+              }
+            : {})
         }
       } else {
+        const childPayload = addChildRule
+          ? buildChildRelationPayload(
+              addChildKind,
+              addChildRule,
+              addOtherParentId
+            )
+          : null
         payload = {
-          type: 'biological_child',
+          type: childPayload?.type ?? 'biological_child',
           person_a: person.id,
-          person_b: addTargetId
+          person_b: addTargetId,
+          note: childPayload?.note ?? null,
+          child_kind: childPayload?.child_kind ?? 'ruot',
+          ...(childPayload?.other_parent_id
+            ? { other_parent_id: childPayload.other_parent_id }
+            : {}),
+          ...(childPayload?.other_parent_unknown
+            ? { other_parent_unknown: true }
+            : {})
         }
       }
 
-      const created = await createRelationship(payload)
+      const created = (await createRelationship(payload)) as Relationship & {
+        created_relationships?: Relationship[]
+      }
+      const extraRelIds = Array.isArray(created.created_relationships)
+        ? created.created_relationships
+            .map((r) => r.id)
+            .filter((id) => id !== created.id)
+        : []
       memberSearchCache.clear()
       await refresh()
       setShowAddExisting(false)
       setAddTargetId(null)
       setAddSpouseNote('')
+      setAddMarriageStatus('active')
+      setAddMarriageEndedYear('')
+      setAddChildKind('ruot')
+      setAddOtherParentId('')
+      setShowAddCoParentError(false)
       notifyHighlight(person.id)
       notifyUndo(__('Đã nối quan hệ mới.', 'laca'), {
         type: 'delete_created_relationship',
-        relId: created.id
+        relId: created.id,
+        ...(extraRelIds.length > 0 ? { extraRelIds } : {})
       })
     } catch (err) {
       setRelError(
@@ -1266,12 +1482,24 @@ export default function QuickEditModal({
                       const selectVal = isCustomNote
                         ? '__custom__'
                         : currentNote
+                      const hasDivorcedSpouse = spouseLinks.some((s) =>
+                        isDivorcedOrFormer(s.rel.status)
+                      )
                       const displayLabel = spouseRoleLabel({
                         note: rel.note,
                         spouseGender: other.gender,
                         spouseCount: spouseLinks.length,
-                        orderIndex: idx
+                        orderIndex: idx,
+                        status: rel.status,
+                        hasDivorcedSpouse
                       })
+                      const currentMarriageStatus: MarriageStatus =
+                        rel.status === 'widowed' || rel.status === 'divorced'
+                          ? rel.status
+                          : 'active'
+                      const yearDraft =
+                        endedYearDrafts[rel.id] ??
+                        (rel.ended_year != null ? String(rel.ended_year) : '')
 
                       return (
                         <li
@@ -1373,6 +1601,57 @@ export default function QuickEditModal({
                               </div>
                             )}
                           </div>
+
+                          {editable && (
+                            <div className='mt-2 flex flex-wrap items-center gap-2 border-t border-line/60 pt-2'>
+                              <MarriageStatusFields
+                                idPrefix={`qe-marriage-${rel.id}`}
+                                status={currentMarriageStatus}
+                                endedYear={yearDraft}
+                                onStatusChange={(nextStatus) => {
+                                  if (nextStatus === 'active') {
+                                    setEndedYearDrafts((prev) => ({
+                                      ...prev,
+                                      [rel.id]: ''
+                                    }))
+                                  }
+                                  void handleUpdateMarriageStatus(
+                                    rel,
+                                    nextStatus,
+                                    nextStatus === 'active' ? '' : yearDraft
+                                  )
+                                }}
+                                onEndedYearChange={(val) =>
+                                  setEndedYearDrafts((prev) => ({
+                                    ...prev,
+                                    [rel.id]: val
+                                  }))
+                                }
+                                disabled={busy}
+                                compact
+                              />
+                              {currentMarriageStatus !== 'active' &&
+                                yearDraft !==
+                                  (rel.ended_year != null
+                                    ? String(rel.ended_year)
+                                    : '') && (
+                                  <button
+                                    type='button'
+                                    disabled={busy}
+                                    onClick={() =>
+                                      void handleUpdateMarriageStatus(
+                                        rel,
+                                        currentMarriageStatus,
+                                        yearDraft
+                                      )
+                                    }
+                                    className='vui-btn min-h-10 px-2.5 text-xs'
+                                    data-variant='primary'>
+                                    {__('Lưu năm', 'laca')}
+                                  </button>
+                                )}
+                            </div>
+                          )}
 
                           {editable && isCustomNote && (
                             <div className='mt-2 flex items-center gap-2'>
@@ -1751,8 +2030,45 @@ export default function QuickEditModal({
                         data-testid='quick-rel-add-kind'
                         value={addKind}
                         onChange={(e) => {
-                          setAddKind(e.target.value as AddExistingKind)
+                          const nextKind = e.target.value as AddExistingKind
+                          setAddKind(nextKind)
                           setAddSpouseNote('')
+                          setAddMarriageStatus('active')
+                          setAddMarriageEndedYear('')
+                          setShowAddCoParentError(false)
+                          if (nextKind === 'parent_of') {
+                            const initRule = resolveCoParentRule({
+                              anchor: person,
+                              spouses: anchorSpousesForAdd,
+                              childKind: 'ruot',
+                              selectedValue: '',
+                              allPersons: persons
+                            })
+                            setAddChildKind('ruot')
+                            setAddOtherParentId(initRule.defaultValue)
+                          } else if (
+                            nextKind === 'child_of' &&
+                            parentLinks.length === 0 &&
+                            addTargetId
+                          ) {
+                            const targetP = personsById.get(addTargetId)
+                            if (targetP) {
+                              const targetSp = buildCoParentSpouseInputs(
+                                targetP.id,
+                                relationships,
+                                personsById
+                              )
+                              const initRule = resolveCoParentRule({
+                                anchor: targetP,
+                                spouses: targetSp,
+                                childKind: 'ruot',
+                                selectedValue: '',
+                                allPersons: persons
+                              })
+                              setAddChildKind('ruot')
+                              setAddOtherParentId(initRule.defaultValue)
+                            }
+                          }
                         }}
                         className='vui-select min-h-11 w-full text-sm'>
                         <option value='spouse_of'>
@@ -1774,6 +2090,7 @@ export default function QuickEditModal({
                       selectedId={addTargetId}
                       onSelect={(id) => {
                         setAddTargetId(id)
+                        setShowAddCoParentError(false)
                         if (addKind === 'spouse_of' && id) {
                           const target = personsById.get(id)
                           setAddSpouseNote(
@@ -1782,6 +2099,28 @@ export default function QuickEditModal({
                               target?.gender ?? 'female'
                             )
                           )
+                        } else if (
+                          addKind === 'child_of' &&
+                          parentLinks.length === 0 &&
+                          id
+                        ) {
+                          const targetP = personsById.get(id)
+                          if (targetP) {
+                            const targetSp = buildCoParentSpouseInputs(
+                              targetP.id,
+                              relationships,
+                              personsById
+                            )
+                            const initRule = resolveCoParentRule({
+                              anchor: targetP,
+                              spouses: targetSp,
+                              childKind: 'ruot',
+                              selectedValue: '',
+                              allPersons: persons
+                            })
+                            setAddChildKind('ruot')
+                            setAddOtherParentId(initRule.defaultValue)
+                          }
                         }
                       }}
                       placeholder={__('Chọn thành viên đã có…', 'laca')}
@@ -1789,28 +2128,88 @@ export default function QuickEditModal({
                     />
 
                     {addKind === 'spouse_of' && (
-                      <div>
-                        <label
-                          htmlFor='qe-add-spouse-note'
-                          className='mb-1 block text-xs font-medium text-ink-muted'>
-                          {__('Thứ bậc hôn nhân (tuỳ chọn)', 'laca')}
-                        </label>
-                        <select
-                          id='qe-add-spouse-note'
-                          value={addSpouseNote}
-                          onChange={(e) => setAddSpouseNote(e.target.value)}
-                          className='vui-select min-h-11 w-full text-sm'>
-                          <option value=''>
-                            {__('— Không ghi —', 'laca')}
-                          </option>
-                          <option value='Vợ cả'>{__('Vợ cả', 'laca')}</option>
-                          <option value='Vợ hai'>{__('Vợ hai', 'laca')}</option>
-                          <option value='Vợ ba'>{__('Vợ ba', 'laca')}</option>
-                          <option value='Vợ kế'>{__('Vợ kế', 'laca')}</option>
-                          <option value='Chồng'>{__('Chồng', 'laca')}</option>
-                        </select>
+                      <div className='space-y-3'>
+                        <div>
+                          <label
+                            htmlFor='qe-add-spouse-note'
+                            className='mb-1 block text-xs font-medium text-ink-muted'>
+                            {__('Thứ bậc hôn nhân (tuỳ chọn)', 'laca')}
+                          </label>
+                          <select
+                            id='qe-add-spouse-note'
+                            value={addSpouseNote}
+                            onChange={(e) => setAddSpouseNote(e.target.value)}
+                            className='vui-select min-h-11 w-full text-sm'>
+                            <option value=''>
+                              {__('— Không ghi —', 'laca')}
+                            </option>
+                            <option value='Vợ cả'>{__('Vợ cả', 'laca')}</option>
+                            <option value='Vợ hai'>
+                              {__('Vợ hai', 'laca')}
+                            </option>
+                            <option value='Vợ ba'>{__('Vợ ba', 'laca')}</option>
+                            <option value='Vợ kế'>{__('Vợ kế', 'laca')}</option>
+                            <option value='Chồng'>{__('Chồng', 'laca')}</option>
+                          </select>
+                        </div>
+                        <MarriageStatusFields
+                          idPrefix='qe-add-marriage'
+                          status={addMarriageStatus}
+                          endedYear={addMarriageEndedYear}
+                          onStatusChange={setAddMarriageStatus}
+                          onEndedYearChange={setAddMarriageEndedYear}
+                          disabled={busy}
+                        />
                       </div>
                     )}
+
+                    {addKind === 'parent_of' && (
+                      <ChildCoParentFields
+                        ref={addCoParentRef}
+                        idPrefix='qe-add-child'
+                        anchor={person}
+                        spouses={anchorSpousesForAdd}
+                        allPersons={persons}
+                        childKind={addChildKind}
+                        selectedValue={addOtherParentId}
+                        onChildKindChange={(nextKind, nextDefault) => {
+                          setAddChildKind(nextKind)
+                          setAddOtherParentId(nextDefault)
+                          setShowAddCoParentError(false)
+                        }}
+                        onSelectedValueChange={(val) => {
+                          setAddOtherParentId(val)
+                          setShowAddCoParentError(false)
+                        }}
+                        showError={showAddCoParentError}
+                        disabled={busy}
+                      />
+                    )}
+
+                    {addKind === 'child_of' &&
+                      parentLinks.length === 0 &&
+                      addTargetPerson && (
+                        <ChildCoParentFields
+                          ref={addCoParentRef}
+                          idPrefix='qe-add-parent'
+                          anchor={addTargetPerson}
+                          spouses={targetSpousesForChildOf}
+                          allPersons={persons}
+                          childKind={addChildKind}
+                          selectedValue={addOtherParentId}
+                          onChildKindChange={(nextKind, nextDefault) => {
+                            setAddChildKind(nextKind)
+                            setAddOtherParentId(nextDefault)
+                            setShowAddCoParentError(false)
+                          }}
+                          onSelectedValueChange={(val) => {
+                            setAddOtherParentId(val)
+                            setShowAddCoParentError(false)
+                          }}
+                          showError={showAddCoParentError}
+                          disabled={busy}
+                        />
+                      )}
 
                     <div className='flex justify-end gap-2'>
                       <button

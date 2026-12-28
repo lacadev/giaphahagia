@@ -457,6 +457,60 @@ final class GalleryAlbumRepository
     }
 
     /**
+     * @return string[]
+     */
+    public static function findAlbumIdsByPersonId(string $personId): array
+    {
+        if (!Validator::isUuid($personId)) {
+            return [];
+        }
+        global $wpdb;
+        $table = Schema::galleryAlbumPersonsTable();
+        $cols  = $wpdb->get_col(
+            $wpdb->prepare("SELECT album_id FROM {$table} WHERE person_id = %s", $personId)
+        );
+        return is_array($cols) ? array_values(array_map('strval', $cols)) : [];
+    }
+
+    /**
+     * Khôi phục liên kết album ảnh của thành viên (chỉ gắn các album còn tồn tại).
+     *
+     * @param string[] $albumIds
+     */
+    public static function restoreAlbumPersons(string $personId, array $albumIds): void
+    {
+        if (!Validator::isUuid($personId) || $albumIds === []) {
+            return;
+        }
+        $clean = array_values(array_unique(array_filter(
+            $albumIds,
+            static fn($id): bool => is_string($id) && Validator::isUuid($id)
+        )));
+        if ($clean === []) {
+            return;
+        }
+        global $wpdb;
+        $albumsTable  = Schema::galleryAlbumsTable();
+        $linkTable    = Schema::galleryAlbumPersonsTable();
+        $placeholders = implode(', ', array_fill(0, count($clean), '%s'));
+        $existingIds  = $wpdb->get_col(
+            $wpdb->prepare("SELECT id FROM {$albumsTable} WHERE id IN ({$placeholders})", ...$clean)
+        );
+        if (!is_array($existingIds)) {
+            return;
+        }
+        foreach ($existingIds as $aid) {
+            $wpdb->query(
+                $wpdb->prepare(
+                    "INSERT IGNORE INTO {$linkTable} (album_id, person_id) VALUES (%s, %s)",
+                    (string) $aid,
+                    $personId
+                )
+            );
+        }
+    }
+
+    /**
      * Nạp danh sách người gắn với nhiều album bằng 1 truy vấn (0 N+1).
      *
      * @param string[] $albumIds

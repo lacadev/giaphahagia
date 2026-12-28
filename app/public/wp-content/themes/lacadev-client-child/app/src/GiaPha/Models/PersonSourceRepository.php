@@ -229,6 +229,91 @@ final class PersonSourceRepository
     }
 
     /**
+     * Đọc các dòng thô wp_gp_person_sources để đóng gói khôi phục khi xoá thành viên (GP-12 E.3).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function findRawByPersonId(string $personId): array
+    {
+        if (!Validator::isUuid($personId)) {
+            return [];
+        }
+        global $wpdb;
+        $table = Schema::personSourcesTable();
+        $rows  = $wpdb->get_results(
+            $wpdb->prepare("SELECT * FROM {$table} WHERE person_id = %s ORDER BY created_at ASC, id ASC", $personId),
+            ARRAY_A
+        );
+        return is_array($rows) ? $rows : [];
+    }
+
+    /**
+     * Khôi phục các dòng nguồn tư liệu cho thành viên (chỉ khôi phục tài liệu còn tồn tại).
+     *
+     * @param array<int, array<string, mixed>> $rows
+     */
+    public static function restoreRawRows(string $personId, array $rows): void
+    {
+        if (!Validator::isUuid($personId) || $rows === []) {
+            return;
+        }
+        global $wpdb;
+        $srcTable  = Schema::personSourcesTable();
+        $docTable  = Schema::documentsTable();
+        $pageTable = Schema::documentPagesTable();
+        $now       = current_time('mysql', true);
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $docId = isset($row['document_id']) && is_string($row['document_id']) ? trim($row['document_id']) : '';
+            if (!Validator::isUuid($docId)) {
+                continue;
+            }
+            $docExists = $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$docTable} WHERE id = %s LIMIT 1", $docId));
+            if ($docExists === null) {
+                continue;
+            }
+            $pageId = isset($row['page_id']) && is_string($row['page_id']) && Validator::isUuid(trim($row['page_id']))
+                ? trim($row['page_id'])
+                : null;
+            if ($pageId !== null) {
+                $pageExists = $wpdb->get_var(
+                    $wpdb->prepare("SELECT 1 FROM {$pageTable} WHERE id = %s AND document_id = %s LIMIT 1", $pageId, $docId)
+                );
+                if ($pageExists === null) {
+                    $pageId = null;
+                }
+            }
+            $field = isset($row['field']) && is_string($row['field']) && in_array($row['field'], self::FIELDS, true)
+                ? $row['field']
+                : 'all';
+            $quote = isset($row['quote']) && is_string($row['quote']) && trim($row['quote']) !== ''
+                ? mb_substr(trim($row['quote']), 0, 1000)
+                : null;
+            $id = isset($row['id']) && is_string($row['id']) && Validator::isUuid(trim($row['id']))
+                ? trim($row['id'])
+                : wp_generate_uuid4();
+
+            $wpdb->query(
+                $wpdb->prepare(
+                    "INSERT IGNORE INTO {$srcTable} (id, person_id, document_id, page_id, field, quote, created_at, updated_at)
+                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                    $id,
+                    $personId,
+                    $docId,
+                    $pageId,
+                    $field,
+                    $quote,
+                    $now,
+                    $now
+                )
+            );
+        }
+    }
+
+    /**
      * Gắn nhiều thành viên vào 1 trang tư liệu cùng lúc (bỏ qua cặp đã trùng person+page+field).
      *
      * @param string[] $personIds

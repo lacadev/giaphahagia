@@ -23,9 +23,13 @@ final class CronScheduler
     public const HOOK_PRUNE_AUDIT          = 'giapha_cron_prune_audit';
     public const HOOK_EXPIRE_SUBMISSIONS   = 'giapha_cron_expire_submissions';
     public const HOOK_PRUNE_PENDING_PHOTOS = 'giapha_cron_prune_pending_gallery';
-    public const HOOK_ANNIVERSARY_REMINDER = 'giapha_cron_anniversary_reminders';
-    public const HOOK_AUTO_BACKUP          = 'giapha_cron_auto_backup';
-    public const HOOK_DVHC_SYNC            = 'giapha_cron_dvhc_sync';
+    public const HOOK_ANNIVERSARY_REMINDER  = 'giapha_cron_anniversary_reminders';
+    public const HOOK_AUTO_BACKUP           = 'giapha_cron_auto_backup';
+    public const HOOK_DVHC_SYNC             = 'giapha_cron_dvhc_sync';
+    public const HOOK_DELETE_MEDIA_DEFERRED = 'giapha_cron_delete_media_deferred';
+
+    private const DEFERRED_MEDIA_TRANSIENT_PREFIX = 'giapha_deferred_media_';
+    public const DEFERRED_MEDIA_DELAY_SECONDS     = 15 * MINUTE_IN_SECONDS;
 
     public static function register(): void
     {
@@ -38,6 +42,7 @@ final class CronScheduler
         add_action(self::HOOK_ANNIVERSARY_REMINDER, [self::class, 'runAnniversaryReminders']);
         add_action(self::HOOK_AUTO_BACKUP, [self::class, 'runAutoBackup']);
         add_action(self::HOOK_DVHC_SYNC, [self::class, 'runDvhcSync']);
+        add_action(self::HOOK_DELETE_MEDIA_DEFERRED, [self::class, 'runDeferredMediaDelete'], 10, 1);
     }
 
     /**
@@ -120,6 +125,63 @@ final class CronScheduler
         if (class_exists(DvhcSyncService::class) && method_exists(DvhcSyncService::class, 'syncNow')) {
             DvhcSyncService::syncNow();
         }
+    }
+
+    /**
+     * Hẹn xoá ảnh đại diện/ảnh mộ sau 15 phút để hỗ trợ Hoàn tác xoá thành viên (GP-12 E.3).
+     *
+     * @param string[] $relativePaths
+     */
+    public static function scheduleDeferredMediaDelete(string $personId, array $relativePaths): bool
+    {
+        $clean = array_values(array_unique(array_filter(
+            $relativePaths,
+            static fn($p): bool => is_string($p) && trim($p) !== ''
+        )));
+        if ($clean === []) {
+            return false;
+        }
+
+        set_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId, $clean, DAY_IN_SECONDS);
+        wp_clear_scheduled_hook(self::HOOK_DELETE_MEDIA_DEFERRED, [$personId]);
+        $scheduled = wp_schedule_single_event(
+            time() + self::DEFERRED_MEDIA_DELAY_SECONDS,
+            self::HOOK_DELETE_MEDIA_DEFERRED,
+            [$personId]
+        );
+        return $scheduled !== false;
+    }
+
+    /**
+     * Huỷ hẹn xoá ảnh khi thành viên được khôi phục trong thời hạn Hoàn tác.
+     */
+    public static function cancelDeferredMediaDelete(string $personId): bool
+    {
+        $hadScheduled = wp_next_scheduled(self::HOOK_DELETE_MEDIA_DEFERRED, [$personId]) !== false;
+        wp_clear_scheduled_hook(self::HOOK_DELETE_MEDIA_DEFERRED, [$personId]);
+        delete_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
+        return $hadScheduled;
+    }
+
+    public static function runDeferredMediaDelete(string $personId): void
+    {
+        if (!is_string($personId) || $personId === '') {
+            return;
+        }
+        // An toàn kép: nếu thành viên đã được khôi phục trước khi cron chạy thì giữ nguyên ảnh.
+        if (\App\GiaPha\Models\PersonRepository::exists($personId)) {
+            delete_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
+            return;
+        }
+        $paths = get_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
+        if (is_array($paths)) {
+            foreach ($paths as $relPath) {
+                if (is_string($relPath) && $relPath !== '') {
+                    MediaStorage::deleteFile($relPath);
+                }
+            }
+        }
+        delete_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
     }
 
     private static function nextVnTime(\DateTimeImmutable $nowVn, int $hour, int $minute): int

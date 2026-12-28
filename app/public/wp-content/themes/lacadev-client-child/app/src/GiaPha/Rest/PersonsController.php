@@ -43,6 +43,22 @@ final class PersonsController extends BaseController
             ],
         ]);
 
+        register_rest_route(self::REST_NAMESPACE, '/persons/reorder-children', [
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'reorderChildren'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
+            ],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/persons/restore', [
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'restore'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
+            ],
+        ]);
+
         register_rest_route(self::REST_NAMESPACE, '/persons/generations', [
             [
                 'methods'             => WP_REST_Server::CREATABLE,
@@ -224,7 +240,115 @@ final class PersonsController extends BaseController
         }
 
         $requireUnlinked = Validator::validateBool($request->get_param('require_unlinked'));
-        return self::respond(MemberService::deletePerson($id, $requireUnlinked), 200);
+        $includePrivate  = Capabilities::can(Capabilities::CAP_MANAGE);
+        return self::respond(MemberService::deletePerson($id, $requireUnlinked, $includePrivate), 200);
+    }
+
+    /**
+     * Đổi thứ tự sinh (birth_order) các con trong 1 transaction (GP-12 E.2).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function reorderChildren(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $uid = get_current_user_id();
+        if (!Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
+            $idsToCheck = [];
+            if (isset($body['items']) && is_array($body['items'])) {
+                foreach ($body['items'] as $it) {
+                    if (is_array($it) && isset($it['id']) && is_string($it['id'])) {
+                        $idsToCheck[] = trim($it['id']);
+                    }
+                }
+            } elseif (isset($body['ordered_ids']) && is_array($body['ordered_ids'])) {
+                foreach ($body['ordered_ids'] as $rawId) {
+                    if (is_string($rawId)) {
+                        $idsToCheck[] = trim($rawId);
+                    }
+                }
+            }
+            if ($idsToCheck === []) {
+                return Validator::invalid('ordered_ids', __('Thiếu danh sách thứ tự con cần cập nhật.', 'laca'));
+            }
+            foreach ($idsToCheck as $pid) {
+                if (!Capabilities::canEditPerson($uid, $pid)) {
+                    return new WP_Error(
+                        'giapha_forbidden',
+                        __('Bạn chỉ có quyền sắp xếp thứ tự con thuộc chi mình quản lý.', 'laca'),
+                        ['status' => 403]
+                    );
+                }
+            }
+        }
+
+        return self::respond(MemberService::reorderChildren($body), 200);
+    }
+
+    /**
+     * Khôi phục thành viên vừa xoá (cùng quyền với xoá, giữ nguyên id, huỷ hẹn xoá ảnh, GP-12 E.3).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function restore(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $uid = get_current_user_id();
+        if (!Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
+            $personRaw = isset($body['person']) && is_array($body['person']) ? $body['person'] : [];
+            $pid       = isset($personRaw['id']) && is_string($personRaw['id']) ? trim($personRaw['id']) : '';
+            $relsRaw   = isset($body['relationships']) && is_array($body['relationships']) ? $body['relationships'] : [];
+            if ($pid === '' || $relsRaw === []) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Trưởng chi chỉ có thể khôi phục thành viên có quan hệ thuộc chi mình quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+            $linkedInBranch = false;
+            foreach ($relsRaw as $rel) {
+                if (!is_array($rel)) {
+                    continue;
+                }
+                $a    = isset($rel['person_a']) && is_string($rel['person_a']) ? trim($rel['person_a']) : '';
+                $b    = isset($rel['person_b']) && is_string($rel['person_b']) ? trim($rel['person_b']) : '';
+                $type = isset($rel['type']) && is_string($rel['type']) ? trim($rel['type']) : '';
+                $otherId = $a === $pid ? $b : ($b === $pid ? $a : '');
+                if ($otherId === '' || !Capabilities::canEditPerson($uid, $otherId)) {
+                    return new WP_Error(
+                        'giapha_forbidden',
+                        __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'),
+                        ['status' => 403]
+                    );
+                }
+                if (($type === 'biological_child' || $type === 'adopted_child') && $b === $otherId && BranchService::isFounder($otherId)) {
+                    return new WP_Error(
+                        'giapha_forbidden',
+                        __('Không thể khôi phục quan hệ cha/mẹ cho người khởi chi.', 'laca'),
+                        ['status' => 403]
+                    );
+                }
+                $linkedInBranch = true;
+            }
+            if (!$linkedInBranch) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Bạn không có quyền khôi phục thành viên này.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+        }
+
+        $canManagePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
+        return self::respond(MemberService::restorePerson($body, $canManagePrivate), 201);
     }
 
     /**

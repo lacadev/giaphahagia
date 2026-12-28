@@ -307,6 +307,60 @@ final class PersonRepository
     }
 
     /**
+     * @return string[]
+     */
+    public static function findGalleryItemIdsByPersonId(string $personId): array
+    {
+        if (!Validator::isUuid($personId)) {
+            return [];
+        }
+        global $wpdb;
+        $table = Schema::galleryPersonsTable();
+        $cols  = $wpdb->get_col(
+            $wpdb->prepare("SELECT gallery_item_id FROM {$table} WHERE person_id = %s", $personId)
+        );
+        return is_array($cols) ? array_values(array_map('strval', $cols)) : [];
+    }
+
+    /**
+     * Khôi phục thẻ ảnh đã gắn với thành viên (bỏ qua ảnh đã bị xoá).
+     *
+     * @param string[] $galleryItemIds
+     */
+    public static function restoreGalleryItemIds(string $personId, array $galleryItemIds): void
+    {
+        if (!Validator::isUuid($personId) || $galleryItemIds === []) {
+            return;
+        }
+        $clean = array_values(array_unique(array_filter(
+            $galleryItemIds,
+            static fn($id): bool => is_string($id) && Validator::isUuid($id)
+        )));
+        if ($clean === []) {
+            return;
+        }
+        global $wpdb;
+        $galleryTable = Schema::galleryTable();
+        $tagsTable    = Schema::galleryPersonsTable();
+        $placeholders = implode(', ', array_fill(0, count($clean), '%s'));
+        $existingIds  = $wpdb->get_col(
+            $wpdb->prepare("SELECT id FROM {$galleryTable} WHERE id IN ({$placeholders})", ...$clean)
+        );
+        if (!is_array($existingIds)) {
+            return;
+        }
+        foreach ($existingIds as $gid) {
+            $wpdb->query(
+                $wpdb->prepare(
+                    "INSERT IGNORE INTO {$tagsTable} (gallery_item_id, person_id) VALUES (%s, %s)",
+                    (string) $gid,
+                    $personId
+                )
+            );
+        }
+    }
+
+    /**
      * Cập nhật lại cột search_text cho toàn bộ thành viên hiện có (phục vụ `wp giapha reindex`).
      */
     public static function reindexAllSearchText(): int

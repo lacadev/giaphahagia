@@ -119,16 +119,19 @@ final class RelationshipRepository
     }
 
     /**
-     * @param array{id?: string, type: string, person_a: string, person_b: string, note?: ?string} $data
+     * @param array{id?: string, type: string, person_a: string, person_b: string, note?: ?string, created_at?: ?string} $data
      * @return array<string, mixed>|WP_Error
      */
     public static function insert(array $data)
     {
         global $wpdb;
 
-        $table = Schema::relationshipsTable();
-        $now   = current_time('mysql', true);
-        $id    = isset($data['id']) && Validator::isUuid($data['id'])
+        $table     = Schema::relationshipsTable();
+        $now       = current_time('mysql', true);
+        $createdAt = isset($data['created_at']) && is_string($data['created_at']) && $data['created_at'] !== ''
+            ? (Validator::parseIsoToMysqlUtc($data['created_at']) ?? $data['created_at'])
+            : $now;
+        $id        = isset($data['id']) && Validator::isUuid($data['id'])
             ? (string) $data['id']
             : wp_generate_uuid4();
 
@@ -142,7 +145,7 @@ final class RelationshipRepository
                 (string) $data['type'],
                 (string) $data['person_a'],
                 (string) $data['person_b'],
-                $now,
+                $createdAt,
                 $now
             );
         } else {
@@ -154,7 +157,7 @@ final class RelationshipRepository
                 (string) $data['person_a'],
                 (string) $data['person_b'],
                 (string) $note,
-                $now,
+                $createdAt,
                 $now
             );
         }

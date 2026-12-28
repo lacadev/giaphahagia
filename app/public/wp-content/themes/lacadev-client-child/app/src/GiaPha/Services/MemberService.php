@@ -169,12 +169,13 @@ final class MemberService
     }
 
     /**
-     * Xoá thành viên cùng toàn bộ quan hệ, dữ liệu riêng tư và tag gallery trong 1 transaction.
-     * Nếu $requireUnlinked = true và thành viên còn quan hệ thì trả 409 giapha_conflict.
+     * Xoá thành viên cùng toàn bộ quan hệ, dữ liệu riêng tư, nguồn tư liệu, liên kết album và tag gallery
+     * trong 1 transaction. Trả kèm gói khôi phục cho nút Hoàn tác (10 giây); file ảnh đại diện/ảnh mộ
+     * được hẹn xoá sau 15 phút qua WP-Cron để khôi phục còn nguyên ảnh (GP-12 E.3).
      *
-     * @return array{deleted: bool, id: string}|WP_Error
+     * @return array{deleted: bool, id: string, restore: array<string, mixed>}|WP_Error
      */
-    public static function deletePerson(string $id, bool $requireUnlinked = false)
+    public static function deletePerson(string $id, bool $requireUnlinked = false, bool $includePrivate = false)
     {
         if (!Validator::isUuid($id)) {
             return Validator::invalid('id', __('Mã thành viên không hợp lệ.', 'laca'));
@@ -185,14 +186,14 @@ final class MemberService
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
         }
 
-        $oldAvatarPath = isset($existing['avatar_path']) && is_string($existing['avatar_path'])
+        $oldAvatarPath = isset($existing['avatar_path']) && is_string($existing['avatar_path']) && $existing['avatar_path'] !== ''
             ? $existing['avatar_path']
             : null;
-        $oldGravePhotoPath = isset($existing['grave_photo_path']) && is_string($existing['grave_photo_path'])
+        $oldGravePhotoPath = isset($existing['grave_photo_path']) && is_string($existing['grave_photo_path']) && $existing['grave_photo_path'] !== ''
             ? $existing['grave_photo_path']
             : null;
 
-        $result = Transaction::run(static function () use ($id, $existing, $requireUnlinked) {
+        $result = Transaction::run(static function () use ($id, $existing, $requireUnlinked, $includePrivate) {
             $existingRels = RelationshipRepository::findByPersonId($id);
             if ($requireUnlinked && count($existingRels) > 0) {
                 return new WP_Error(
@@ -201,6 +202,11 @@ final class MemberService
                     ['status' => 409]
                 );
             }
+
+            $existingPrivate        = $includePrivate ? PrivateDetailsRepository::findByPersonId($id) : null;
+            $existingSources        = PersonSourceRepository::findRawByPersonId($id);
+            $existingAlbumIds       = GalleryAlbumRepository::findAlbumIdsByPersonId($id);
+            $existingGalleryItemIds = PersonRepository::findGalleryItemIdsByPersonId($id);
 
             RelationshipRepository::deleteByPersonId($id);
             PrivateDetailsRepository::deleteByPersonId($id);
@@ -218,24 +224,339 @@ final class MemberService
             AuditLog::record('person', $id, 'delete', $beforeWithRels, null, 'app');
             DataVersion::bump();
 
+            $restoreBundle = [
+                'person'           => $existing,
+                'relationships'    => $existingRels,
+                'person_sources'   => $existingSources,
+                'album_ids'        => $existingAlbumIds,
+                'gallery_item_ids' => $existingGalleryItemIds,
+            ];
+            if ($includePrivate) {
+                $restoreBundle['private'] = $existingPrivate;
+            }
+
             return [
                 'deleted' => true,
                 'id'      => $id,
+                'restore' => $restoreBundle,
             ];
         });
 
         if (!($result instanceof WP_Error)) {
-            if ($oldAvatarPath !== null) {
-                MediaStorage::deleteFile($oldAvatarPath);
-            }
-            if ($oldGravePhotoPath !== null) {
-                MediaStorage::deleteFile($oldGravePhotoPath);
+            $mediaToDefer = array_values(array_filter([$oldAvatarPath, $oldGravePhotoPath]));
+            if ($mediaToDefer !== []) {
+                CronScheduler::scheduleDeferredMediaDelete($id, $mediaToDefer);
             }
             GenerationService::syncAll();
             PublicShortcodes::flushCache();
         }
 
         return $result;
+    }
+
+    /**
+     * Khôi phục thành viên vừa xoá (giữ nguyên UUID, quan hệ, nguồn tư liệu, liên kết album, thẻ ảnh,
+     * thông tin riêng tư nếu có cap giapha_manage) trong 1 transaction và huỷ hẹn xoá ảnh (GP-12 E.3).
+     *
+     * @param array<string, mixed> $bundle
+     * @return array{restored: bool, person: array<string, mixed>, relationships_restored: int}|WP_Error
+     */
+    public static function restorePerson(array $bundle, bool $canManagePrivate)
+    {
+        $personRaw = isset($bundle['person']) && is_array($bundle['person']) ? $bundle['person'] : null;
+        if ($personRaw === null) {
+            return Validator::invalid('person', __('Thiếu dữ liệu thành viên cần khôi phục.', 'laca'));
+        }
+
+        $id = isset($personRaw['id']) && is_string($personRaw['id']) ? trim($personRaw['id']) : '';
+        if (!Validator::isUuid($id)) {
+            return Validator::invalid('person.id', __('Mã thành viên cần khôi phục không hợp lệ.', 'laca'));
+        }
+
+        if (PersonRepository::exists($id)) {
+            return new WP_Error(
+                'giapha_duplicate',
+                __('Thành viên với mã này đã tồn tại trong gia phả.', 'laca'),
+                ['status' => 409]
+            );
+        }
+
+        $validated = Validator::validatePersonPayload($personRaw, false, false);
+        if ($validated instanceof WP_Error) {
+            return $validated;
+        }
+        $personData = $validated['person'];
+
+        // Giữ lại đường dẫn ảnh an toàn (không chứa ..) để ảnh đại diện/ảnh mộ phục hồi nguyên vẹn.
+        foreach (['avatar_path' => 'avatars', 'grave_photo_path' => 'graves'] as $col => $bucket) {
+            if (isset($personRaw[$col]) && is_string($personRaw[$col])) {
+                $relPath = trim($personRaw[$col]);
+                if (
+                    $relPath !== '' &&
+                    strpos($relPath, '..') === false &&
+                    preg_match('#^' . $bucket . '/[a-zA-Z0-9._/-]+$#', $relPath) === 1
+                ) {
+                    $personData[$col] = $relPath;
+                }
+            }
+        }
+        if (array_key_exists('status_confirmed', $personRaw)) {
+            $personData['status_confirmed'] = Validator::validateBool($personRaw['status_confirmed']) ? 1 : 0;
+        }
+
+        // Validate private details nếu người khôi phục có quyền giapha_manage
+        $privateData = null;
+        if ($canManagePrivate && isset($bundle['private']) && is_array($bundle['private'])) {
+            $privValidated = Validator::validatePersonPayload($bundle['private'], true, true);
+            if (!($privValidated instanceof WP_Error) && isset($privValidated['private'])) {
+                $privateData = $privValidated['private'];
+            }
+        }
+
+        // Chuẩn bị danh sách quan hệ cần khôi phục
+        $relsRaw      = isset($bundle['relationships']) && is_array($bundle['relationships']) ? $bundle['relationships'] : [];
+        $preparedRels = [];
+        foreach ($relsRaw as $idx => $rel) {
+            if (!is_array($rel)) {
+                continue;
+            }
+            $rValidated = Validator::validateRelationshipPayload($rel);
+            if ($rValidated instanceof WP_Error) {
+                return $rValidated;
+            }
+            if ($rValidated['person_a'] !== $id && $rValidated['person_b'] !== $id) {
+                return Validator::invalid("relationships.{$idx}", __('Mối quan hệ khôi phục không liên kết với thành viên này.', 'laca'));
+            }
+            $otherId = $rValidated['person_a'] === $id ? $rValidated['person_b'] : $rValidated['person_a'];
+            if (!PersonRepository::exists($otherId)) {
+                // Người kia đã bị xoá trong lúc chờ Hoàn tác -> bỏ qua quan hệ này thay vì lỗi toàn bộ.
+                continue;
+            }
+            $entry = [
+                'type'     => $rValidated['type'],
+                'person_a' => $rValidated['person_a'],
+                'person_b' => $rValidated['person_b'],
+                'note'     => $rValidated['note'],
+            ];
+            if (isset($rel['id']) && is_string($rel['id']) && Validator::isUuid(trim($rel['id']))) {
+                $entry['id'] = trim($rel['id']);
+            }
+            if (isset($rel['created_at']) && is_string($rel['created_at']) && trim($rel['created_at']) !== '') {
+                $entry['created_at'] = trim($rel['created_at']);
+            }
+            $preparedRels[] = $entry;
+        }
+
+        $sourcesRaw        = isset($bundle['person_sources']) && is_array($bundle['person_sources']) ? $bundle['person_sources'] : [];
+        $albumIdsRaw       = isset($bundle['album_ids']) && is_array($bundle['album_ids']) ? $bundle['album_ids'] : [];
+        $galleryItemIdsRaw = isset($bundle['gallery_item_ids']) && is_array($bundle['gallery_item_ids']) ? $bundle['gallery_item_ids'] : [];
+
+        $txResult = Transaction::run(static function () use (
+            $id,
+            $personData,
+            $privateData,
+            $preparedRels,
+            $sourcesRaw,
+            $albumIdsRaw,
+            $galleryItemIdsRaw
+        ) {
+            if (PersonRepository::exists($id)) {
+                return new WP_Error(
+                    'giapha_duplicate',
+                    __('Thành viên với mã này đã tồn tại trong gia phả.', 'laca'),
+                    ['status' => 409]
+                );
+            }
+
+            $inserted = PersonRepository::insert($personData, $id);
+            if ($inserted instanceof WP_Error) {
+                return $inserted;
+            }
+
+            if ($privateData !== null) {
+                $savedPriv = PrivateDetailsRepository::upsert($id, $privateData);
+                if (!$savedPriv) {
+                    return new WP_Error('giapha_server', __('Không thể khôi phục thông tin riêng tư.', 'laca'), ['status' => 500]);
+                }
+            }
+
+            $restoredRels = [];
+            foreach ($preparedRels as $spec) {
+                if (RelationshipRepository::existsDuplicate($spec['type'], $spec['person_a'], $spec['person_b'])) {
+                    continue;
+                }
+                if (
+                    ($spec['type'] === 'biological_child' || $spec['type'] === 'adopted_child') &&
+                    self::wouldCreateAncestorCycle($spec['person_a'], $spec['person_b'])
+                ) {
+                    return new WP_Error('giapha_cycle', __('Quan hệ khôi phục tạo vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
+                }
+                $relRow = RelationshipRepository::insert($spec);
+                if ($relRow instanceof WP_Error) {
+                    return $relRow;
+                }
+                $restoredRels[] = $relRow;
+            }
+
+            PersonSourceRepository::restoreRawRows($id, $sourcesRaw);
+            GalleryAlbumRepository::restoreAlbumPersons($id, $albumIdsRaw);
+            PersonRepository::restoreGalleryItemIds($id, $galleryItemIdsRaw);
+
+            $auditAfter                  = $inserted;
+            $auditAfter['relationships'] = $restoredRels;
+            AuditLog::record('person', $id, 'restore', null, $auditAfter, 'app');
+            DataVersion::bump();
+
+            return [
+                'row'                    => $inserted,
+                'relationships_restored' => count($restoredRels),
+            ];
+        });
+
+        if ($txResult instanceof WP_Error) {
+            return $txResult;
+        }
+
+        CronScheduler::cancelDeferredMediaDelete($id);
+        GenerationService::syncAll();
+        PublicShortcodes::flushCache();
+
+        $freshRow      = PersonRepository::findById($id) ?? $txResult['row'];
+        $uid           = get_current_user_id();
+        $private       = $canManagePrivate ? PrivateDetailsRepository::findByPersonId($id) : null;
+        $avatarUrl     = MediaStorage::signUrl(isset($freshRow['avatar_path']) ? (string) $freshRow['avatar_path'] : null, $uid);
+        $gravePhotoUrl = MediaStorage::signUrl(isset($freshRow['grave_photo_path']) ? (string) $freshRow['grave_photo_path'] : null, $uid);
+
+        return [
+            'restored'               => true,
+            'person'                 => PrivacyFilter::maskPerson(PersonRepository::formatForApi($freshRow, $private, $avatarUrl, $gravePhotoUrl)),
+            'relationships_restored' => $txResult['relationships_restored'],
+        ];
+    }
+
+    /**
+     * Cập nhật thứ tự sinh (birth_order) cho danh sách con trong 1 transaction (GP-12 E.2).
+     * Hỗ trợ truyền `ordered_ids` (gán 1..N) hoặc `items: [{ id, birth_order }]` (dùng cả cho Hoàn tác).
+     *
+     * @param array<string, mixed> $input
+     * @return array{updated: int, items: array<int, array{id: string, birth_order: ?int}>, previous: array<int, array{id: string, birth_order: ?int}>}|WP_Error
+     */
+    public static function reorderChildren(array $input)
+    {
+        $items = [];
+        if (isset($input['items']) && is_array($input['items'])) {
+            foreach ($input['items'] as $idx => $item) {
+                if (!is_array($item)) {
+                    return Validator::invalid("items.{$idx}", __('Mục cập nhật thứ tự không hợp lệ.', 'laca'));
+                }
+                $pid = isset($item['id']) && is_string($item['id']) ? trim($item['id']) : '';
+                if (!Validator::isUuid($pid)) {
+                    return Validator::invalid("items.{$idx}.id", __('Mã thành viên không hợp lệ.', 'laca'));
+                }
+                $bo = $item['birth_order'] ?? null;
+                if ($bo !== null && $bo !== '') {
+                    if (!is_numeric($bo) || (int) $bo < 1 || (int) $bo > 100) {
+                        return Validator::invalid("items.{$idx}.birth_order", __('Thứ tự trong nhà phải từ 1 đến 100.', 'laca'));
+                    }
+                    $bo = (int) $bo;
+                } else {
+                    $bo = null;
+                }
+                $items[] = ['id' => $pid, 'birth_order' => $bo];
+            }
+        } elseif (isset($input['ordered_ids']) && is_array($input['ordered_ids'])) {
+            foreach ($input['ordered_ids'] as $idx => $rawId) {
+                $pid = is_string($rawId) ? trim($rawId) : '';
+                if (!Validator::isUuid($pid)) {
+                    return Validator::invalid("ordered_ids.{$idx}", __('Mã thành viên không hợp lệ.', 'laca'));
+                }
+                $items[] = ['id' => $pid, 'birth_order' => $idx + 1];
+            }
+        } else {
+            return Validator::invalid('ordered_ids', __('Thiếu danh sách thứ tự con cần cập nhật.', 'laca'));
+        }
+
+        if ($items === []) {
+            return Validator::invalid('ordered_ids', __('Danh sách thứ tự con không được rỗng.', 'laca'));
+        }
+        if (count($items) > 100) {
+            return new WP_Error('giapha_too_large', __('Số lượng thành viên vượt quá giới hạn.', 'laca'), ['status' => 413]);
+        }
+
+        $seen = [];
+        foreach ($items as $it) {
+            if (isset($seen[$it['id']])) {
+                return Validator::invalid('ordered_ids', __('Danh sách chứa thành viên bị trùng.', 'laca'));
+            }
+            $seen[$it['id']] = true;
+        }
+
+        return Transaction::run(static function () use ($items) {
+            $previous = [];
+            foreach ($items as $it) {
+                $existing = PersonRepository::findById($it['id']);
+                if ($existing === null) {
+                    return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên cần đổi thứ tự.', 'laca'), ['status' => 404]);
+                }
+                $prevOrder = isset($existing['birth_order']) && $existing['birth_order'] !== null && $existing['birth_order'] !== ''
+                    ? (int) $existing['birth_order']
+                    : null;
+                $previous[] = [
+                    'id'          => $it['id'],
+                    'birth_order' => $prevOrder,
+                ];
+
+                $updated = PersonRepository::update($it['id'], ['birth_order' => $it['birth_order']]);
+                if ($updated instanceof WP_Error) {
+                    return $updated;
+                }
+                AuditLog::record('person', $it['id'], 'update', $existing, $updated, 'app');
+            }
+
+            DataVersion::bump();
+            return [
+                'updated'  => count($items),
+                'items'    => $items,
+                'previous' => $previous,
+            ];
+        });
+    }
+
+    /**
+     * Kiểm tra xem việc gắn `$parentId` làm cha/mẹ của `$childId` có tạo vòng lặp tổ tiên hay không.
+     */
+    public static function wouldCreateAncestorCycle(string $parentId, string $childId, ?string $ignoreRelId = null): bool
+    {
+        if ($parentId === $childId) {
+            return true;
+        }
+        $allRels = RelationshipRepository::findAll();
+        $parentsOf = [];
+        foreach ($allRels as $r) {
+            if ($ignoreRelId !== null && (string) ($r['id'] ?? '') === $ignoreRelId) {
+                continue;
+            }
+            $t = (string) ($r['type'] ?? '');
+            if ($t === 'biological_child' || $t === 'adopted_child') {
+                $parentsOf[(string) $r['person_b']][] = (string) $r['person_a'];
+            }
+        }
+
+        $queue   = [$parentId];
+        $visited = [$parentId => true];
+        while ($queue !== []) {
+            $cur = array_shift($queue);
+            foreach ($parentsOf[$cur] ?? [] as $anc) {
+                if ($anc === $childId) {
+                    return true;
+                }
+                if (!isset($visited[$anc])) {
+                    $visited[$anc] = true;
+                    $queue[]       = $anc;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -658,6 +979,13 @@ final class MemberService
             return new WP_Error('giapha_duplicate', __('Mối quan hệ này đã tồn tại.', 'laca'), ['status' => 409]);
         }
 
+        if (
+            ($validated['type'] === 'biological_child' || $validated['type'] === 'adopted_child') &&
+            self::wouldCreateAncestorCycle($validated['person_a'], $validated['person_b'])
+        ) {
+            return new WP_Error('giapha_cycle', __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
+        }
+
         return Transaction::run(static function () use ($validated) {
             $row = RelationshipRepository::insert($validated);
             if ($row instanceof WP_Error) {
@@ -896,6 +1224,189 @@ final class MemberService
     }
 
     /**
+     * Thay thế 1 mối quan hệ cũ bằng mối quan hệ mới trong 1 transaction nguyên tử (GP-12 E.2).
+     * Chặn trùng lặp và vòng lặp tổ tiên; bất kỳ lỗi nào sẽ rollback giữ nguyên quan hệ cũ.
+     *
+     * @param array<string, mixed> $input { old_id, type, person_a, person_b, note? }
+     * @return array{deleted_id: string, old_relationship: array<string, mixed>, relationship: array<string, mixed>}|WP_Error
+     */
+    public static function replaceRelationship(array $input)
+    {
+        $oldId = isset($input['old_id']) && is_string($input['old_id']) ? trim($input['old_id']) : '';
+        if (!Validator::isUuid($oldId)) {
+            return Validator::invalid('old_id', __('Mã mối quan hệ cũ không hợp lệ.', 'laca'));
+        }
+
+        $existing = RelationshipRepository::findById($oldId);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy mối quan hệ cần thay thế.', 'laca'), ['status' => 404]);
+        }
+
+        $validated = Validator::validateRelationshipPayload($input);
+        if ($validated instanceof WP_Error) {
+            return $validated;
+        }
+
+        if (!PersonRepository::existsAll([$validated['person_a'], $validated['person_b']])) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên liên quan.', 'laca'), ['status' => 404]);
+        }
+
+        if (
+            ($validated['type'] === 'biological_child' || $validated['type'] === 'adopted_child') &&
+            self::wouldCreateAncestorCycle($validated['person_a'], $validated['person_b'], $oldId)
+        ) {
+            return new WP_Error('giapha_cycle', __('Không thể đổi mối quan hệ vì sẽ tạo vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
+        }
+
+        $txResult = Transaction::run(static function () use ($oldId, $existing, $validated) {
+            $deleted = RelationshipRepository::delete($oldId);
+            if (!$deleted) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy mối quan hệ cần thay thế.', 'laca'), ['status' => 404]);
+            }
+
+            if (RelationshipRepository::existsDuplicate($validated['type'], $validated['person_a'], $validated['person_b'])) {
+                return new WP_Error('giapha_duplicate', __('Mối quan hệ mới đã tồn tại.', 'laca'), ['status' => 409]);
+            }
+
+            $inserted = RelationshipRepository::insert($validated);
+            if ($inserted instanceof WP_Error) {
+                return $inserted;
+            }
+
+            AuditLog::record('relationship', $oldId, 'delete', $existing, null, 'app');
+            AuditLog::record('relationship', (string) $inserted['id'], 'create', null, $inserted, 'app');
+            DataVersion::bump();
+
+            return [
+                'deleted_id'       => $oldId,
+                'old_relationship' => RelationshipRepository::formatForApi($existing),
+                'relationship'     => RelationshipRepository::formatForApi($inserted),
+            ];
+        });
+
+        if (!($txResult instanceof WP_Error)) {
+            GenerationService::syncAll();
+            PublicShortcodes::flushCache();
+        }
+
+        return $txResult;
+    }
+
+    /**
+     * Nối hàng loạt quan hệ cha/mẹ – con có kiểm soát (chỉ cap giapha_manage, GP-12 F.3).
+     * Chạy trong 1 transaction: bỏ qua cặp đã có quan hệ, chặn vòng lặp tổ tiên, ghi audit từng dòng.
+     *
+     * @param array<string, mixed> $input { items: Array<{ parent_id, child_id, type? }> }
+     * @return array{created_count: int, skipped_count: int, created_ids: string[], relationships: array<int, array<string, mixed>>}|WP_Error
+     */
+    public static function bulkLinkParent(array $input)
+    {
+        $rawItems = isset($input['items']) && is_array($input['items']) ? $input['items'] : null;
+        if ($rawItems === null || $rawItems === []) {
+            return Validator::invalid('items', __('Danh sách cần nối không được rỗng.', 'laca'));
+        }
+        if (count($rawItems) > 200) {
+            return new WP_Error('giapha_too_large', __('Số lượng dòng vượt quá giới hạn 200 mỗi lượt.', 'laca'), ['status' => 413]);
+        }
+
+        $prepared   = [];
+        $idsToCheck = [];
+        foreach ($rawItems as $idx => $item) {
+            if (!is_array($item)) {
+                return Validator::invalid("items.{$idx}", __('Mục nối quan hệ không hợp lệ.', 'laca'));
+            }
+            $parentId = isset($item['parent_id']) && is_string($item['parent_id']) ? trim($item['parent_id']) : '';
+            $childId  = isset($item['child_id']) && is_string($item['child_id']) ? trim($item['child_id']) : '';
+            if (!Validator::isUuid($parentId)) {
+                return Validator::invalid("items.{$idx}.parent_id", __('Mã cha/mẹ không hợp lệ.', 'laca'));
+            }
+            if (!Validator::isUuid($childId)) {
+                return Validator::invalid("items.{$idx}.child_id", __('Mã người con không hợp lệ.', 'laca'));
+            }
+            if ($parentId === $childId) {
+                return Validator::invalid("items.{$idx}.child_id", __('Không thể tự nối quan hệ với chính mình.', 'laca'));
+            }
+            $type = isset($item['type']) && $item['type'] === 'adopted_child'
+                ? 'adopted_child'
+                : 'biological_child';
+
+            $idsToCheck[] = $parentId;
+            $idsToCheck[] = $childId;
+            $prepared[]   = [
+                'parent_id' => $parentId,
+                'child_id'  => $childId,
+                'type'      => $type,
+            ];
+        }
+
+        $txResult = Transaction::run(static function () use ($prepared, $idsToCheck) {
+            if (!PersonRepository::existsAll($idsToCheck)) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy một hoặc nhiều thành viên trong danh sách.', 'laca'), ['status' => 404]);
+            }
+
+            $created     = [];
+            $createdIds  = [];
+            $skipped     = 0;
+            $seenInBatch = [];
+
+            foreach ($prepared as $item) {
+                $pairKey = $item['parent_id'] . ':' . $item['child_id'];
+                if (isset($seenInBatch[$pairKey])) {
+                    $skipped++;
+                    continue;
+                }
+                $seenInBatch[$pairKey] = true;
+
+                // Bỏ qua nếu đã tồn tại quan hệ cha/mẹ - con giữa cặp này (kể cả con ruột hoặc con nuôi).
+                if (
+                    RelationshipRepository::existsDuplicate('biological_child', $item['parent_id'], $item['child_id']) ||
+                    RelationshipRepository::existsDuplicate('adopted_child', $item['parent_id'], $item['child_id'])
+                ) {
+                    $skipped++;
+                    continue;
+                }
+
+                if (self::wouldCreateAncestorCycle($item['parent_id'], $item['child_id'])) {
+                    return new WP_Error('giapha_cycle', __('Không thể nối vì sẽ tạo vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
+                }
+
+                $row = RelationshipRepository::insert([
+                    'type'     => $item['type'],
+                    'person_a' => $item['parent_id'],
+                    'person_b' => $item['child_id'],
+                    'note'     => null,
+                ]);
+                if ($row instanceof WP_Error) {
+                    return $row;
+                }
+
+                $relId        = (string) $row['id'];
+                $createdIds[] = $relId;
+                $created[]    = RelationshipRepository::formatForApi($row);
+                AuditLog::record('relationship', $relId, 'create', null, $row, 'app');
+            }
+
+            if ($createdIds !== []) {
+                DataVersion::bump();
+            }
+
+            return [
+                'created_count' => count($createdIds),
+                'skipped_count' => $skipped,
+                'created_ids'   => $createdIds,
+                'relationships' => $created,
+            ];
+        });
+
+        if (!($txResult instanceof WP_Error) && ($txResult['created_count'] ?? 0) > 0) {
+            GenerationService::syncAll();
+            PublicShortcodes::flushCache();
+        }
+
+        return $txResult;
+    }
+
+    /**
      * @return array{deleted: bool, id: string}|WP_Error
      */
     public static function deleteRelationship(string $id)
@@ -909,7 +1420,7 @@ final class MemberService
             return new WP_Error('giapha_not_found', __('Không tìm thấy mối quan hệ.', 'laca'), ['status' => 404]);
         }
 
-        return Transaction::run(static function () use ($id, $existing) {
+        $result = Transaction::run(static function () use ($id, $existing) {
             $deleted = RelationshipRepository::delete($id);
             if (!$deleted) {
                 return new WP_Error('giapha_not_found', __('Không tìm thấy mối quan hệ.', 'laca'), ['status' => 404]);
@@ -923,5 +1434,12 @@ final class MemberService
                 'id'      => $id,
             ];
         });
+
+        if (!($result instanceof WP_Error)) {
+            GenerationService::syncAll();
+            PublicShortcodes::flushCache();
+        }
+
+        return $result;
     }
 }

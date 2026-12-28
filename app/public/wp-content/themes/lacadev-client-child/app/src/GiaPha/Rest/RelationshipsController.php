@@ -42,6 +42,22 @@ final class RelationshipsController extends BaseController
             ],
         ]);
 
+        register_rest_route(self::REST_NAMESPACE, '/relationships/replace', [
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'replace'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
+            ],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/relationships/bulk-link-parent', [
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'bulkLinkParent'],
+                'permission_callback' => [self::class, 'requireManage'],
+            ],
+        ]);
+
         register_rest_route(self::REST_NAMESPACE, '/relationships/(?P<id>' . self::UUID_PATTERN . ')', [
             [
                 'methods'             => 'PATCH',
@@ -197,5 +213,74 @@ final class RelationshipsController extends BaseController
         }
 
         return self::respond(MemberService::deleteRelationship($id), 200);
+    }
+
+    /**
+     * Thay thế 1 mối quan hệ cũ bằng 1 mối quan hệ mới trong cùng 1 transaction (GP-12 E.2).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function replace(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        $uid = get_current_user_id();
+        if (!Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
+            $oldId = isset($body['old_id']) && is_string($body['old_id']) ? trim($body['old_id']) : '';
+            $old   = $oldId !== '' ? RelationshipRepository::findById($oldId) : null;
+            if ($old === null) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy mối quan hệ cần thay thế.', 'laca'), ['status' => 404]);
+            }
+            if (
+                !Capabilities::canEditPerson($uid, (string) $old['person_a']) ||
+                !Capabilities::canEditPerson($uid, (string) $old['person_b'])
+            ) {
+                return new WP_Error('giapha_forbidden', __('Bạn không có quyền sửa mối quan hệ ngoài chi của mình.', 'laca'), ['status' => 403]);
+            }
+
+            $a    = isset($body['person_a']) && is_string($body['person_a']) ? trim($body['person_a']) : '';
+            $b    = isset($body['person_b']) && is_string($body['person_b']) ? trim($body['person_b']) : '';
+            $type = isset($body['type']) && is_string($body['type']) ? trim($body['type']) : '';
+            if (
+                $a === '' ||
+                $b === '' ||
+                !Capabilities::canEditPerson($uid, $a) ||
+                !Capabilities::canEditPerson($uid, $b)
+            ) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Cả hai thành viên trong mối quan hệ mới phải thuộc chi bạn quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+            if (($type === 'biological_child' || $type === 'adopted_child') && BranchService::isFounder($b)) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Không thể gắn cha/mẹ cho người khởi chi vì nằm ngoài phạm vi chi của bạn.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+        }
+
+        return self::respond(MemberService::replaceRelationship($body), 200);
+    }
+
+    /**
+     * Nối hàng loạt quan hệ cha/mẹ – con cho các trường hợp cha/mẹ chỉ có 1 vợ/chồng (GP-12 F.3).
+     * Chỉ dành cho quản trị viên (cap giapha_manage).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function bulkLinkParent(WP_REST_Request $request)
+    {
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+
+        return self::respond(MemberService::bulkLinkParent($body), 200);
     }
 }

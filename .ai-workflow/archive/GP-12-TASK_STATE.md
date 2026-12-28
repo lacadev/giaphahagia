@@ -265,6 +265,26 @@ PARTF_TEARDOWN_OK {"persons":84,"relationships":131,"branches":1}
 - `quick-edit-info-1440.png`, `quick-edit-info-390.png`, `quick-edit-relations-1440.png`, `quick-edit-list-1440.png`
 - `completeness-single-spouse-1440.png`, `completeness-bulk-preview-1440.png`
 
+---
+
+### Commit & push
+- **Quét secret trước khi commit:** chỉ khớp tên biến/khoá cấu hình (`secret_key` trong `GuestGuard.php` và ghi chú trong `GP-11-TASK_STATE.md`), **0 giá trị bí mật thật**.
+- **Loại trừ (`.gitignore`):** `/app/giapha-backups/`, `/app/public/wp-content/ai1wm-backups/`, `/info/`, `/.ai-workflow/data/`, `*.po~`, không commit thư mục `dist/` hay file test tạm.
+- **Danh sách 5 commit mới (`git log --oneline 3e0082b..HEAD`):**
+```text
+563ae63 chore: update AI workflow state for GP-12
+953f70d chore(i18n): update laca translations template
+928ea2a feat(giapha): add quick edit modal and single-spouse parent linking
+da9eadd feat(giapha): add relationship replace, child reorder and person restore
+30a4b8a chore(git): ignore all-in-one migration backups
+```
+- **Kiểm tra sau commit:** full build (`build:theme`, `build:blocks`, `build:giapha`, `critical`) + lint (`lint:scripts` 0 errors, `lint:styles` 0 errors) đều exit 0; `git status --short` sạch trước khi push.
+- **Kết quả `git push origin master`:**
+```text
+To github.com:lacadev/giaphahagia.git
+   3e0082b..563ae63  master -> master
+```
+
 ## REVIEW_FEEDBACK
 
 ## FINAL_REPORT

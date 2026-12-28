@@ -517,9 +517,9 @@ select {
     print-color-adjust: exact;
   }
 
-  img,
-  li,
-  section > div {
+  .lineage-book img,
+  .lineage-book li,
+  .lineage-book section > div {
     break-inside: avoid;
   }
 

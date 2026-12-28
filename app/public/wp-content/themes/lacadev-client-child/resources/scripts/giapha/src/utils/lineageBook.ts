@@ -1,6 +1,9 @@
+import { __ } from '@wordpress/i18n'
+
 import { Gender } from '@/types'
 
 import { compareBirth } from './compareBirth'
+import { formatHouseholdRankLabel } from './kinship/householdRank'
 import { solarToLunar } from './lunarCalendar'
 import { spouseRoleLabel } from './spouseLabel'
 import { compareSpouses } from './treeHelpers'
@@ -12,7 +15,11 @@ import { compareSpouses } from './treeHelpers'
  * return.
  */
 
-/** The person columns the book reads (see BOOK_PERSON_COLUMNS). */
+/**
+ * The person columns the book reads (see BOOK_PERSON_COLUMNS).
+ * TUYỆT ĐỐI không thêm các trường riêng tư (phone_number, occupation,
+ * current_residence, email, address) vào kiểu này.
+ */
 export interface LineageBookPerson {
   id: string
   full_name: string
@@ -20,9 +27,11 @@ export interface LineageBookPerson {
   birth_year: number | null
   birth_month: number | null
   birth_day: number | null
+  birth_time?: string | null
   death_year: number | null
   death_month: number | null
   death_day: number | null
+  death_time?: string | null
   death_lunar_year: number | null
   death_lunar_month: number | null
   death_lunar_day: number | null
@@ -34,6 +43,9 @@ export interface LineageBookPerson {
   note: string | null
   /** Missing on databases not upgraded yet. */
   burial_place?: string | null
+  grave_area?: string | null
+  grave_row?: string | null
+  grave_number?: string | null
 }
 
 export interface BookRelationshipRow {
@@ -48,10 +60,26 @@ export interface BookRelationshipRow {
 export type ParentLabel = 'father' | 'mother' | 'parent'
 export type SpouseLabel = 'wife' | 'husband' | 'spouse'
 
+export interface BookChildRef {
+  person: LineageBookPerson
+  ref: string | null
+  adopted: boolean
+}
+
+export interface BookSpouseChildrenGroup {
+  spouse: LineageBookPerson | null
+  roleLabel: string
+  children: BookChildRef[]
+}
+
 export interface BookEntry {
   person: LineageBookPerson
   /** 1-based position inside its own section. */
   ordinal: number
+  /** Số mục dạng "XII.3" hoặc "?.3" khi chưa rõ đời. */
+  ref: string
+  /** Nhãn thứ bậc con trong nhà ("Thứ Hai (con đầu)", "Thứ Ba"…), null nếu không có. */
+  orderLabel: string | null
   parents: Array<{ person: LineageBookPerson; label: ParentLabel }>
   spouses: Array<{
     person: LineageBookPerson
@@ -60,6 +88,8 @@ export interface BookEntry {
     inLaw: boolean
   }>
   children: Array<{ person: LineageBookPerson; adopted: boolean }>
+  /** Danh sách vợ/chồng (kèm nhóm không rõ cha/mẹ còn lại nếu có) và các con theo từng nhóm. */
+  childrenBySpouse: BookSpouseChildrenGroup[]
   deathLunar: {
     day: number
     month: number
@@ -81,6 +111,85 @@ export interface LineageBook {
   unknown: BookEntry[]
   /** Most common first name token, or null when there is no clear one. */
   surname: string | null
+}
+
+export interface BuildLineageBookOptions {
+  /**
+   * Khi bật (dùng cho bản in sách), dâu/rể có vợ/chồng trong họ sẽ không tạo
+   * mục đánh số riêng mà hiển thị trong mục của người phối ngẫu.
+   */
+  excludeInLawsAsEntries?: boolean
+}
+
+const ROMAN_PAIRS: ReadonlyArray<readonly [number, string]> = [
+  [1000, 'M'],
+  [900, 'CM'],
+  [500, 'D'],
+  [400, 'CD'],
+  [100, 'C'],
+  [90, 'XC'],
+  [50, 'L'],
+  [40, 'XL'],
+  [10, 'X'],
+  [9, 'IX'],
+  [5, 'V'],
+  [4, 'IV'],
+  [1, 'I']
+]
+
+/** Đổi số nguyên dương sang chữ số La Mã (1 → "I", 12 → "XII", 99 → "XCIX"). */
+export function toRoman(n: number): string {
+  if (!Number.isInteger(n) || n <= 0) return String(n)
+  let rem = n
+  let out = ''
+  for (const [val, sym] of ROMAN_PAIRS) {
+    while (rem >= val) {
+      out += sym
+      rem -= val
+    }
+  }
+  return out
+}
+
+/** Số mục trong sách gia phả: "XII.3", hoặc "?.3" nếu chưa rõ đời. */
+export function bookRef(generation: number | null, ordinal: number): string {
+  if (generation != null && Number.isInteger(generation) && generation >= 1) {
+    return `${toRoman(generation)}.${ordinal}`
+  }
+  return `?.${ordinal}`
+}
+
+/**
+ * Lọc chỉ giữ các trường được phép của LineageBookPerson để đảm bảo không
+ * mang theo thông tin riêng tư (SĐT, nghề nghiệp, nơi ở, email) vào sách in.
+ */
+export function pickBookPerson(person: LineageBookPerson): LineageBookPerson {
+  return {
+    id: person.id,
+    full_name: person.full_name,
+    gender: person.gender,
+    birth_year: person.birth_year ?? null,
+    birth_month: person.birth_month ?? null,
+    birth_day: person.birth_day ?? null,
+    birth_time: person.birth_time ?? null,
+    death_year: person.death_year ?? null,
+    death_month: person.death_month ?? null,
+    death_day: person.death_day ?? null,
+    death_time: person.death_time ?? null,
+    death_lunar_year: person.death_lunar_year ?? null,
+    death_lunar_month: person.death_lunar_month ?? null,
+    death_lunar_day: person.death_lunar_day ?? null,
+    is_deceased: Boolean(person.is_deceased),
+    is_in_law: Boolean(person.is_in_law),
+    birth_order: person.birth_order ?? null,
+    generation: person.generation ?? null,
+    other_names: person.other_names ?? null,
+    note: person.note ?? null,
+    burial_place: person.burial_place ?? null,
+    grave_area: person.grave_area ?? null,
+    grave_row: person.grave_row ?? null,
+    grave_number: person.grave_number ?? null
+  }
 }
 
 const parentLabel = (gender: Gender): ParentLabel =>
@@ -194,6 +303,12 @@ export function mostCommonSurname(persons: LineageBookPerson[]): string | null {
   return [...candidates].sort((a, b) => a.localeCompare(b, 'vi'))[0]
 }
 
+function unknownCoParentLabel(gender: Gender): string {
+  if (gender === 'male') return __('Chưa rõ mẹ', 'laca')
+  if (gender === 'female') return __('Chưa rõ cha', 'laca')
+  return __('Chưa rõ cha/mẹ còn lại', 'laca')
+}
+
 /**
  * Groups the members into generations ordered by their parents, then builds
  * each member's entry (parents, spouses, children in birth order). Members
@@ -202,9 +317,11 @@ export function mostCommonSurname(persons: LineageBookPerson[]): string | null {
  * parent in the tree come last, by birth date then name.
  */
 export function buildLineageBook(
-  persons: LineageBookPerson[],
-  relationships: BookRelationshipRow[]
+  rawPersons: LineageBookPerson[],
+  relationships: BookRelationshipRow[],
+  options: BuildLineageBookOptions = {}
 ): LineageBook {
+  const persons = rawPersons.map(pickBookPerson)
   const byId = new Map(persons.map((p) => [p.id, p]))
   const parentRows = new Map<string, Array<{ id: string; adopted: boolean }>>()
   const childRows = new Map<string, Array<{ id: string; adopted: boolean }>>()
@@ -244,61 +361,28 @@ export function buildLineageBook(
     }
   }
 
-  const entryFor = (person: LineageBookPerson, ordinal: number): BookEntry => ({
-    person,
-    ordinal,
-    parents: (parentRows.get(person.id) ?? [])
-      .map((row) => byId.get(row.id))
-      .filter((p): p is LineageBookPerson => Boolean(p))
-      .sort(
-        (a, b) =>
-          (a.gender === 'male' ? 0 : a.gender === 'female' ? 1 : 2) -
-            (b.gender === 'male' ? 0 : b.gender === 'female' ? 1 : 2) ||
-          a.id.localeCompare(b.id)
-      )
-      .map((p) => ({ person: p, label: parentLabel(p.gender) })),
-    spouses: (() => {
-      const sorted = (spouseRows.get(person.id) ?? [])
-        .map((row) => ({ ...row, person: byId.get(row.id) }))
-        .filter((x): x is typeof x & { person: LineageBookPerson } =>
-          Boolean(x.person)
-        )
-        .sort(compareSpouses)
-      return sorted.map(({ person: p, note }, idx) => ({
-        person: p,
-        label: spouseLabel(p.gender),
-        roleLabel: spouseRoleLabel({
-          note,
-          spouseGender: p.gender,
-          spouseCount: sorted.length,
-          orderIndex: idx
-        }),
-        inLaw: p.is_in_law
-      }))
-    })(),
-    children: (childRows.get(person.id) ?? [])
-      .map((row) => ({ row, child: byId.get(row.id) }))
-      .filter(
-        (
-          x
-        ): x is {
-          row: { id: string; adopted: boolean }
-          child: LineageBookPerson
-        } => Boolean(x.child)
-      )
-      .sort((a, b) => byBirth(a.child, b.child))
-      .map((x) => ({ person: x.child, adopted: x.row.adopted })),
-    deathLunar: deathLunarDate(person),
-    burialPlace: burialPlaceOf(person)
-  })
+  const hasBloodSpouse = (id: string): boolean =>
+    (spouseRows.get(id) ?? []).some((row) => {
+      const sp = byId.get(row.id)
+      return Boolean(sp && !sp.is_in_law)
+    })
 
-  const withGeneration = persons.filter((p) => p.generation != null)
+  const entryPersons = options.excludeInLawsAsEntries
+    ? persons.filter((p) => !p.is_in_law || !hasBloodSpouse(p.id))
+    : persons
+
+  const withGeneration = entryPersons.filter((p) => p.generation != null)
   const generationsNumbers = [
     ...new Set(withGeneration.map((p) => p.generation as number))
   ].sort((a, b) => a - b)
 
-  const generations: BookGeneration[] = []
+  const orderedByGen: Array<{
+    generation: number
+    members: LineageBookPerson[]
+  }> = []
   const previousOrder = new Map<string, number>()
+  const refById = new Map<string, string>()
+
   for (const generation of generationsNumbers) {
     const members = withGeneration.filter((p) => p.generation === generation)
     const ordered = members
@@ -318,19 +402,153 @@ export function buildLineageBook(
         (a, b) => a.parentOrder - b.parentOrder || byBirth(a.person, b.person)
       )
       .map((x) => x.person)
-    const order = new Map<string, number>()
-    const entries = ordered.map((person, i) => {
-      order.set(person.id, i)
-      return entryFor(person, i + 1)
+    ordered.forEach((person, i) => {
+      previousOrder.set(person.id, i)
+      refById.set(person.id, bookRef(generation, i + 1))
     })
-    order.forEach((v, k) => previousOrder.set(k, v))
-    generations.push({ generation, entries })
+    orderedByGen.push({ generation, members: ordered })
   }
 
-  const unknown = persons
+  const orderedUnknown = entryPersons
     .filter((p) => p.generation == null)
     .sort(byBirth)
-    .map((person, i) => entryFor(person, i + 1))
+  orderedUnknown.forEach((person, i) => {
+    refById.set(person.id, bookRef(null, i + 1))
+  })
+
+  const entryFor = (person: LineageBookPerson, ordinal: number): BookEntry => {
+    const spouses = (() => {
+      const sorted = (spouseRows.get(person.id) ?? [])
+        .map((row) => ({ ...row, person: byId.get(row.id) }))
+        .filter((x): x is typeof x & { person: LineageBookPerson } =>
+          Boolean(x.person)
+        )
+        .sort(compareSpouses)
+      return sorted.map(({ person: p, note }, idx) => ({
+        person: p,
+        label: spouseLabel(p.gender),
+        roleLabel: spouseRoleLabel({
+          note,
+          spouseGender: p.gender,
+          spouseCount: sorted.length,
+          orderIndex: idx
+        }),
+        inLaw: p.is_in_law
+      }))
+    })()
+
+    const children = (childRows.get(person.id) ?? [])
+      .map((row) => ({ row, child: byId.get(row.id) }))
+      .filter(
+        (
+          x
+        ): x is {
+          row: { id: string; adopted: boolean }
+          child: LineageBookPerson
+        } => Boolean(x.child)
+      )
+      .sort((a, b) => byBirth(a.child, b.child))
+      .map((x) => ({ person: x.child, adopted: x.row.adopted }))
+
+    const groupsBySpouseId = new Map<string, BookSpouseChildrenGroup>()
+    const orderedGroups: BookSpouseChildrenGroup[] = []
+    for (const sp of spouses) {
+      const grp: BookSpouseChildrenGroup = {
+        spouse: sp.person,
+        roleLabel: sp.roleLabel,
+        children: []
+      }
+      groupsBySpouseId.set(sp.person.id, grp)
+      orderedGroups.push(grp)
+    }
+
+    const extraCoParentGroups = new Map<string, BookSpouseChildrenGroup>()
+    const unknownGroup: BookSpouseChildrenGroup = {
+      spouse: null,
+      roleLabel: unknownCoParentLabel(person.gender),
+      children: []
+    }
+
+    for (const childItem of children) {
+      const childRef: BookChildRef = {
+        person: childItem.person,
+        ref: refById.get(childItem.person.id) ?? null,
+        adopted: childItem.adopted
+      }
+      const otherParents = (parentRows.get(childItem.person.id) ?? [])
+        .map((row) => byId.get(row.id))
+        .filter((p): p is LineageBookPerson => Boolean(p && p.id !== person.id))
+
+      const matchedSpouse = otherParents.find((p) => groupsBySpouseId.has(p.id))
+      if (matchedSpouse) {
+        groupsBySpouseId.get(matchedSpouse.id)!.children.push(childRef)
+      } else if (otherParents.length > 0) {
+        const coParent = otherParents[0]
+        let grp = extraCoParentGroups.get(coParent.id)
+        if (!grp) {
+          grp = {
+            spouse: coParent,
+            roleLabel: spouseRoleLabel({
+              spouseGender: coParent.gender,
+              spouseCount: 1,
+              orderIndex: 0
+            }),
+            children: []
+          }
+          extraCoParentGroups.set(coParent.id, grp)
+        }
+        grp.children.push(childRef)
+      } else if (spouses.length === 1) {
+        // Khi người này chỉ có đúng 1 vợ/chồng thì con không ghi cha/mẹ còn lại
+        // được gán vào vợ/chồng duy nhất đó (khớp logic GP-12/14).
+        groupsBySpouseId.get(spouses[0].person.id)!.children.push(childRef)
+      } else {
+        unknownGroup.children.push(childRef)
+      }
+    }
+
+    const childrenBySpouse: BookSpouseChildrenGroup[] = [
+      ...orderedGroups,
+      ...extraCoParentGroups.values()
+    ]
+    if (unknownGroup.children.length > 0) {
+      childrenBySpouse.push(unknownGroup)
+    }
+    for (const grp of childrenBySpouse) {
+      grp.children.sort((a, b) => byBirth(a.person, b.person))
+    }
+
+    return {
+      person,
+      ordinal,
+      ref: refById.get(person.id) ?? bookRef(person.generation, ordinal),
+      orderLabel: formatHouseholdRankLabel(person.birth_order),
+      parents: (parentRows.get(person.id) ?? [])
+        .map((row) => byId.get(row.id))
+        .filter((p): p is LineageBookPerson => Boolean(p))
+        .sort(
+          (a, b) =>
+            (a.gender === 'male' ? 0 : a.gender === 'female' ? 1 : 2) -
+              (b.gender === 'male' ? 0 : b.gender === 'female' ? 1 : 2) ||
+            a.id.localeCompare(b.id)
+        )
+        .map((p) => ({ person: p, label: parentLabel(p.gender) })),
+      spouses,
+      children,
+      childrenBySpouse,
+      deathLunar: deathLunarDate(person),
+      burialPlace: burialPlaceOf(person)
+    }
+  }
+
+  const generations: BookGeneration[] = orderedByGen.map(
+    ({ generation, members }) => ({
+      generation,
+      entries: members.map((person, i) => entryFor(person, i + 1))
+    })
+  )
+
+  const unknown = orderedUnknown.map((person, i) => entryFor(person, i + 1))
 
   return {
     generations,

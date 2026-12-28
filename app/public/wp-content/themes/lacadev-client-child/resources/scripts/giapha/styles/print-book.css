@@ -1,0 +1,1194 @@
+/* ===== GP-15: CSS in sách gia phả (6 mẫu A–F), toàn bộ nằm trong phạm vi .gp-print ===== */
+
+.gp-print {
+  /* Dùng lại token sáng từ app.css để bản xem trước và bản in luôn sắc nét trên giấy trắng */
+  --gp-p-canvas: #fbf7ef;
+  --gp-p-raised: #fffdf8;
+  --gp-p-sunken: #f3ead9;
+  --gp-p-border: #e7dccb;
+  --gp-p-border-strong: #d6c6ab;
+  --gp-p-text: #2a211b;
+  --gp-p-muted: #6b5d52;
+  --gp-p-primary: #8a1c1c;
+  --gp-p-accent: #7f5a1a;
+  --gp-p-gold: #b07d2b;
+  --gp-p-sans: var(--vui-font-family-sans, 'Be Vietnam Pro', system-ui, sans-serif);
+  --gp-p-display: var(--vui-font-family-display, 'Quicksand', 'Be Vietnam Pro', sans-serif);
+
+  /* 3 màu riêng cho bìa (duy nhất ngoài token app.css) */
+  --gp-print-cover-gold: #c9a25a;
+  --gp-print-cover-title: #e9c77f;
+  --gp-print-cover-ink: #f4e6c4;
+
+  color: var(--gp-p-text);
+  font-family: var(--gp-p-sans);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Chế độ in đen trắng: mọi màu nhấn về đen/xám, nền giấy trắng */
+.gp-print[data-in='den'] {
+  --gp-p-primary: #1f1f1f;
+  --gp-p-accent: #3d3d3d;
+  --gp-p-gold: #8a8a8a;
+  --gp-p-border-strong: #bdbdbd;
+  --gp-p-border: #dcdcdc;
+  --gp-p-sunken: #efefef;
+  --gp-p-canvas: #f6f6f6;
+  --gp-p-text: #111111;
+  --gp-p-muted: #555555;
+  --gp-print-cover-gold: #9a9a9a;
+  --gp-print-cover-title: #111111;
+  --gp-print-cover-ink: #111111;
+}
+
+/* Bàn xám xem trước trên màn hình */
+.gp-print-desk {
+  background: #d9d4cb;
+  padding: 24px 12px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 60vh;
+}
+
+.gp-print-stage {
+  display: block;
+  width: 210mm;
+}
+
+.gp-print {
+  display: grid;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* Tờ giấy A4 khi xem trước */
+.gp-print .gp-sheet {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.1);
+  padding: 20mm 18mm 18mm 24mm;
+  font-size: 11.5pt;
+  line-height: 1.55;
+  color: var(--gp-p-text);
+  box-sizing: border-box;
+}
+
+.gp-print h1,
+.gp-print h2,
+.gp-print h3,
+.gp-print h4 {
+  margin: 0;
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  color: var(--gp-p-text);
+}
+
+.gp-print p {
+  margin: 0 0 3mm;
+}
+
+.gp-print .gp-muted {
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-ref {
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  color: var(--gp-p-primary);
+  white-space: nowrap;
+}
+
+.gp-print .gp-lotus {
+  display: inline-block;
+  width: 10pt;
+  height: 10pt;
+  vertical-align: -1pt;
+  color: var(--gp-p-gold);
+}
+
+.gp-print .gp-rule {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  color: var(--gp-p-gold);
+  margin: 5mm 0;
+}
+
+.gp-print .gp-rule::before,
+.gp-print .gp-rule::after {
+  content: '';
+  flex: 1;
+  height: 0.6pt;
+  background: currentColor;
+}
+
+.gp-print .gp-rule i {
+  display: block;
+  width: 5pt;
+  height: 5pt;
+  rotate: 45deg;
+  background: currentColor;
+}
+
+/* ——— 1. Bìa ——— */
+.gp-print .gp-sheet--cover {
+  height: 297mm;
+  min-height: 297mm;
+  max-height: 297mm;
+  overflow: hidden;
+  padding: 0;
+  background: var(--gp-p-primary);
+  color: var(--gp-print-cover-ink);
+}
+
+.gp-print[data-in='den'] .gp-sheet--cover {
+  background: #ffffff;
+  color: #111111;
+}
+
+.gp-print .gp-cover-frame {
+  position: absolute;
+  inset: 11mm;
+  border: 1.2pt solid var(--gp-print-cover-gold);
+  outline: 0.5pt solid var(--gp-print-cover-gold);
+  outline-offset: -2.6mm;
+  pointer-events: none;
+}
+
+.gp-print .gp-cover-band {
+  position: absolute;
+  left: 11mm;
+  right: 11mm;
+  height: 13mm;
+  color: var(--gp-print-cover-gold);
+}
+
+.gp-print .gp-cover-band--top {
+  top: 11mm;
+}
+
+.gp-print .gp-cover-band--bottom {
+  bottom: 11mm;
+}
+
+.gp-print .gp-drum {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  overflow: hidden;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.gp-print .gp-drum > div {
+  position: absolute;
+  inset: 0;
+}
+
+.gp-print .gp-cover-drum {
+  top: 50%;
+  width: 140mm;
+  height: 140mm;
+  color: var(--gp-print-cover-gold);
+  opacity: 0.28;
+  border: 1pt solid var(--gp-print-cover-gold);
+}
+
+.gp-print[data-in='den'] .gp-cover-drum {
+  opacity: 0.3;
+}
+
+.gp-print .gp-cover-body {
+  position: absolute;
+  inset: 30mm 22mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.gp-print .gp-cover-seal {
+  width: 26mm;
+  height: 26mm;
+  margin-top: 14mm;
+}
+
+.gp-print[data-in='den'] .gp-cover-seal {
+  filter: grayscale(1);
+}
+
+.gp-print .gp-cover-kicker {
+  margin-top: 12mm;
+  font-size: 12pt;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+}
+
+.gp-print .gp-cover-title {
+  margin-top: 4mm;
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  font-size: 54pt;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  color: var(--gp-print-cover-title);
+}
+
+.gp-print .gp-cover-sub {
+  margin-top: 6mm;
+  font-size: 13pt;
+}
+
+.gp-print .gp-cover-branch {
+  margin-top: 3mm;
+  font-size: 12pt;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.gp-print .gp-cover-foot {
+  margin-top: auto;
+  font-size: 11pt;
+  line-height: 1.7;
+}
+
+.gp-print .gp-cover-foot b {
+  display: block;
+  font-family: var(--gp-p-display);
+  font-size: 13pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ——— 2. Lời nói đầu ——— */
+.gp-print .gp-page-title {
+  text-align: center;
+  font-size: 20pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gp-p-primary);
+}
+
+.gp-print .gp-page-title + .gp-rule {
+  margin-top: 3mm;
+}
+
+.gp-print .gp-prose {
+  text-align: justify;
+  hyphens: auto;
+  font-size: 12pt;
+  line-height: 1.7;
+}
+
+.gp-print .gp-prose--dropcap p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  font-size: 34pt;
+  line-height: 0.9;
+  padding: 1mm 2mm 0 0;
+  color: var(--gp-p-primary);
+}
+
+.gp-print .gp-howto {
+  margin-top: 7mm;
+  padding: 4mm 5mm;
+  background: var(--gp-p-canvas);
+  border-left: 1.4pt solid var(--gp-p-gold);
+  font-size: 10.5pt;
+  line-height: 1.6;
+}
+
+.gp-print .gp-howto h2 {
+  font-size: 12pt;
+  color: var(--gp-p-primary);
+  margin-bottom: 1.5mm;
+}
+
+.gp-print .gp-sign {
+  margin-top: 7mm;
+  text-align: right;
+  font-style: italic;
+  color: var(--gp-p-muted);
+}
+
+/* ——— 3. Phả đồ ——— */
+.gp-print .gp-tree-wrap {
+  margin-top: 4mm;
+}
+
+.gp-print .gp-tree-wrap + .gp-tree-wrap {
+  margin-top: 8mm;
+  padding-top: 4mm;
+  border-top: 0.6pt dashed var(--gp-p-border-strong);
+}
+
+.gp-print .gp-tree-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.gp-print .gp-tree-table thead {
+  display: table-header-group;
+}
+
+.gp-print .gp-tree-table thead th {
+  padding: 0 0 1.5mm;
+  border-bottom: 0.8pt solid var(--gp-p-primary);
+  text-align: left;
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  font-size: 9pt;
+  color: var(--gp-p-primary);
+}
+
+.gp-print .gp-tree-table tbody td {
+  padding: 1.5mm 0 0;
+}
+
+.gp-print .gp-tree {
+  --col: calc((210mm - 42mm) / var(--cols, 5));
+  font-size: 9.2pt;
+  line-height: 1.35;
+}
+
+.gp-print .gp-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gp-print .gp-tree ul ul {
+  margin-left: calc(var(--col) - 4mm);
+}
+
+.gp-print .gp-tree li {
+  position: relative;
+  padding: 0.9mm 0 0.9mm 4mm;
+  white-space: normal;
+}
+
+.gp-print .gp-tree ul ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 0.6pt solid var(--gp-p-border-strong);
+}
+
+.gp-print .gp-tree ul ul > li:last-child::before {
+  bottom: auto;
+  height: 3.4mm;
+}
+
+.gp-print .gp-tree ul ul > li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 3.4mm;
+  width: 3mm;
+  border-top: 0.6pt solid var(--gp-p-border-strong);
+}
+
+.gp-print .gp-tree .gp-ref {
+  font-size: 8.5pt;
+  margin-right: 1mm;
+}
+
+.gp-print .gp-tree em {
+  font-style: normal;
+  color: var(--gp-p-muted);
+  font-size: 8.5pt;
+}
+
+.gp-print .gp-tree-note {
+  margin-top: 4mm;
+  font-size: 9pt;
+  color: var(--gp-p-muted);
+}
+
+/* ——— 4. Mở chương (A, B, D, E) ——— */
+.gp-print .gp-sheet--opener {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gp-print .gp-opener {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12mm 0;
+}
+
+.gp-print .gp-opener-drum {
+  top: 42%;
+  width: 120mm;
+  height: 120mm;
+  color: var(--gp-p-gold);
+  opacity: 0.16;
+}
+
+.gp-print .gp-opener-kicker {
+  position: relative;
+  font-size: 11pt;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-opener-title {
+  position: relative;
+  margin-top: 4mm;
+  font-size: 44pt;
+  letter-spacing: 0.04em;
+  color: var(--gp-p-primary);
+  line-height: 1.1;
+}
+
+.gp-print .gp-opener-lead {
+  position: relative;
+  max-width: 130mm;
+  margin-top: 5mm;
+  font-size: 12pt;
+}
+
+.gp-print .gp-opener-list {
+  position: relative;
+  margin-top: 8mm;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2mm 8mm;
+  font-size: 11pt;
+  text-align: left;
+  width: 100%;
+  max-width: 148mm;
+}
+
+.gp-print .gp-opener-list--single {
+  grid-template-columns: 1fr;
+  width: auto;
+}
+
+.gp-print .gp-opener-list-item {
+  display: grid;
+  grid-template-columns: 18mm 1fr;
+  gap: 1.5mm;
+}
+
+.gp-print .gp-opener-b-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(36mm, 1fr));
+  gap: 3mm;
+  width: 100%;
+  margin-top: 4mm;
+}
+
+/* ——— 5. Mẫu A / E / D: một cột ——— */
+.gp-print .gp-entry {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  column-gap: 5mm;
+  padding: 5mm 0;
+  border-top: 0.6pt solid var(--gp-p-border);
+  break-inside: avoid;
+}
+
+.gp-print .gp-entry:first-of-type {
+  border-top: 0;
+  padding-top: 2mm;
+}
+
+.gp-print .gp-entry-ref {
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  font-size: 17pt;
+  line-height: 1.1;
+  color: var(--gp-p-primary);
+  text-align: right;
+  padding-right: 4mm;
+  border-right: 1.2pt solid var(--gp-p-gold);
+}
+
+.gp-print .gp-entry-ref small {
+  display: block;
+  margin-top: 1mm;
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gp-p-muted);
+  text-transform: uppercase;
+}
+
+.gp-print .gp-entry-name {
+  font-size: 16pt;
+  line-height: 1.2;
+}
+
+.gp-print .gp-entry-name .gp-lotus {
+  margin-left: 1.5mm;
+}
+
+.gp-print .gp-entry-years {
+  font-family: var(--gp-p-sans);
+  font-weight: 500;
+  font-size: 11pt;
+  color: var(--gp-p-muted);
+  margin-left: 2mm;
+}
+
+.gp-print .gp-entry-lineage {
+  margin-top: 1mm;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-dl {
+  display: grid;
+  grid-template-columns: 24mm 1fr;
+  gap: 0.8mm 3mm;
+  margin: 2.5mm 0 0;
+}
+
+.gp-print .gp-dl dt {
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-dl dd {
+  margin: 0;
+}
+
+.gp-print .gp-spouse {
+  margin-top: 3mm;
+  padding: 2.5mm 3.5mm;
+  background: var(--gp-p-canvas);
+  border-left: 1.2pt solid var(--gp-p-gold);
+  break-inside: avoid;
+}
+
+.gp-print .gp-spouse-head {
+  font-weight: 600;
+}
+
+.gp-print .gp-spouse-head .gp-role {
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  color: var(--gp-p-primary);
+  margin-right: 1.5mm;
+}
+
+.gp-print .gp-kids {
+  list-style: none;
+  margin: 1.5mm 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6mm;
+}
+
+.gp-print .gp-kids li {
+  display: grid;
+  grid-template-columns: 6mm 1fr auto;
+  gap: 2mm;
+}
+
+.gp-print .gp-kids .gp-n {
+  color: var(--gp-p-muted);
+  text-align: right;
+}
+
+.gp-print .gp-note {
+  margin-top: 2.5mm;
+  font-style: italic;
+  color: var(--gp-p-muted);
+  white-space: pre-line;
+}
+
+/* Mẫu D: sách gọn (3 dòng) */
+.gp-print[data-v='d'] .gp-entry {
+  padding: 3.5mm 0;
+  grid-template-columns: 18mm 1fr;
+}
+
+.gp-print[data-v='d'] .gp-entry-ref {
+  font-size: 14pt;
+}
+
+.gp-print[data-v='d'] .gp-entry-name {
+  font-size: 13.5pt;
+}
+
+.gp-print .gp-compact-line {
+  margin-top: 0.8mm;
+}
+
+/* ——— 6. Mẫu B: theo gia đình ——— */
+.gp-print .gp-fam {
+  margin-top: 4mm;
+  break-inside: avoid;
+}
+
+.gp-print .gp-fam + .gp-fam {
+  margin-top: 7mm;
+}
+
+.gp-print .gp-fam-head {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 1.2pt solid var(--gp-p-primary);
+  break-after: avoid;
+}
+
+.gp-print .gp-fam-head h3 {
+  font-size: 14pt;
+}
+
+.gp-print .gp-fam-couple {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 4mm;
+  margin-top: 3mm;
+}
+
+.gp-print .gp-fam-card {
+  padding: 2.5mm 3.5mm;
+  border: 0.6pt solid var(--gp-p-border-strong);
+  border-radius: 2mm;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  break-inside: avoid;
+}
+
+.gp-print .gp-fam-card h4 {
+  font-size: 12pt;
+}
+
+.gp-print .gp-fam-card .gp-role {
+  display: block;
+  font-size: 8.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-fam-table {
+  width: 100%;
+  margin-top: 3mm;
+  border-collapse: collapse;
+  font-size: 10pt;
+}
+
+.gp-print .gp-fam-table thead {
+  display: table-header-group;
+}
+
+.gp-print .gp-fam-table caption {
+  text-align: left;
+  padding: 1mm 0;
+  font-weight: 600;
+  color: var(--gp-p-accent);
+  break-after: avoid;
+}
+
+.gp-print .gp-fam-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 8.5pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gp-p-muted);
+  border-bottom: 0.6pt solid var(--gp-p-border-strong);
+  padding: 1mm 1.5mm;
+}
+
+.gp-print .gp-fam-table td {
+  padding: 1.2mm 1.5mm;
+  border-bottom: 0.4pt solid var(--gp-p-border);
+  vertical-align: top;
+}
+
+.gp-print .gp-fam-table td:first-child,
+.gp-print .gp-fam-table th:first-child {
+  width: 9mm;
+  text-align: center;
+}
+
+.gp-print .gp-fam-table td:last-child,
+.gp-print .gp-fam-table th:last-child {
+  width: 16mm;
+  text-align: right;
+}
+
+/* ——— 7. Mẫu C: bản gọn hai cột ——— */
+.gp-print .gp-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2mm 4mm;
+  margin: 0 0 4.5mm;
+  padding: 3.5mm 5mm;
+  background: var(--gp-p-canvas);
+  border-top: 1.2pt solid var(--gp-p-primary);
+  border-bottom: 0.6pt solid var(--gp-p-gold);
+  break-after: avoid;
+}
+
+.gp-print .gp-band--cont {
+  margin-top: 6mm;
+}
+
+.gp-print .gp-band h2 {
+  font-size: 18pt;
+  color: var(--gp-p-primary);
+}
+
+.gp-print .gp-band p {
+  margin: 0;
+  font-size: 10pt;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-dict {
+  column-count: 2;
+  column-gap: 7mm;
+  column-rule: 0.4pt solid var(--gp-p-border);
+  font-size: 9.8pt;
+  line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.gp-print .gp-dict p {
+  margin: 0 0 2.4mm;
+  break-inside: avoid;
+}
+
+.gp-print .gp-dict .gp-nm {
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* ——— 8. Mẫu F: danh sách theo đời ——— */
+.gp-print .gp-lst-gen {
+  margin: 0 0 3mm;
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 1.2pt solid var(--gp-p-primary);
+  break-after: avoid;
+}
+
+.gp-print .gp-lst-gen--cont {
+  margin-top: 7mm;
+}
+
+.gp-print .gp-lst-gen h2 {
+  font-size: 17pt;
+  color: var(--gp-p-primary);
+}
+
+.gp-print .gp-lst-gen span {
+  font-size: 10pt;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-lst-group {
+  margin: 0 0 4.5mm;
+}
+
+.gp-print .gp-lst-group--small {
+  break-inside: avoid;
+}
+
+.gp-print .gp-lst-parents {
+  margin: 0 0 1.5mm;
+  font-size: 11pt;
+  break-after: avoid;
+}
+
+.gp-print .gp-lst-parents b {
+  font-weight: 600;
+}
+
+.gp-print .gp-lst {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 10.5pt;
+  line-height: 1.4;
+}
+
+.gp-print .gp-lst thead {
+  display: table-header-group;
+}
+
+.gp-print .gp-lst th {
+  text-align: left;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gp-p-muted);
+  padding: 1.2mm 1.5mm;
+  border-bottom: 0.6pt solid var(--gp-p-border-strong);
+}
+
+.gp-print .gp-lst td {
+  padding: 1.5mm 1.5mm;
+  border-bottom: 0.4pt solid var(--gp-p-border);
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.gp-print .gp-lst tr {
+  break-inside: avoid;
+}
+
+.gp-print .gp-lst tbody tr:nth-child(even) td {
+  background: var(--gp-p-canvas);
+}
+
+.gp-print .gp-lst td.gp-n {
+  text-align: right;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-lst .gp-nm {
+  font-weight: 600;
+}
+
+.gp-print .gp-lst .gp-sub {
+  display: block;
+  font-size: 9pt;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-lst td.gp-y {
+  white-space: nowrap;
+}
+
+/* ——— 9. Lịch giỗ ——— */
+.gp-print .gp-months {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm 8mm;
+  margin-top: 3mm;
+}
+
+.gp-print .gp-month {
+  break-inside: avoid;
+}
+
+.gp-print .gp-month h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12pt;
+  color: var(--gp-p-primary);
+  border-bottom: 0.6pt solid var(--gp-p-gold);
+  padding-bottom: 1mm;
+  margin-bottom: 1.2mm;
+}
+
+.gp-print .gp-month h3 small {
+  font-family: var(--gp-p-sans);
+  font-weight: 400;
+  font-size: 8.5pt;
+  color: var(--gp-p-muted);
+}
+
+.gp-print .gp-month ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 10pt;
+  line-height: 1.5;
+}
+
+.gp-print .gp-month li {
+  display: grid;
+  grid-template-columns: 9mm 1fr auto;
+  gap: 2mm;
+}
+
+.gp-print .gp-month li b {
+  font-family: var(--gp-p-display);
+  color: var(--gp-p-text);
+  text-align: right;
+}
+
+.gp-print .gp-month .gp-empty {
+  color: var(--gp-p-muted);
+  font-style: italic;
+  font-size: 9.5pt;
+  margin: 0;
+}
+
+/* ——— 10. Mộ phần ——— */
+.gp-print .gp-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  margin-top: 3mm;
+}
+
+.gp-print .gp-tbl thead {
+  display: table-header-group;
+}
+
+.gp-print .gp-tbl th {
+  text-align: left;
+  font-size: 8.5pt;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gp-p-muted);
+  font-weight: 600;
+  border-bottom: 0.8pt solid var(--gp-p-primary);
+  padding: 1.5mm 2mm;
+}
+
+.gp-print .gp-tbl td {
+  padding: 1.6mm 2mm;
+  border-bottom: 0.4pt solid var(--gp-p-border);
+  vertical-align: top;
+}
+
+.gp-print .gp-tbl tr {
+  break-inside: avoid;
+}
+
+.gp-print .gp-tbl tr.gp-grp td {
+  padding-top: 4mm;
+  font-family: var(--gp-p-display);
+  font-weight: 700;
+  color: var(--gp-p-accent);
+  border-bottom: 0.6pt solid var(--gp-p-gold);
+}
+
+/* ——— 11. Chỉ mục tên (không số trang) ——— */
+.gp-print .gp-index {
+  column-count: 2;
+  column-gap: 8mm;
+  font-size: 10pt;
+  line-height: 1.6;
+  margin-top: 3mm;
+}
+
+.gp-print .gp-index h3 {
+  font-size: 13pt;
+  color: var(--gp-p-primary);
+  margin: 2.5mm 0 1mm;
+  break-after: avoid;
+}
+
+.gp-print .gp-index h3:first-child {
+  margin-top: 0;
+}
+
+.gp-print .gp-index-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5mm;
+  break-inside: avoid;
+}
+
+.gp-print .gp-index-row .gp-dots {
+  flex: 1;
+  min-width: 6mm;
+  border-bottom: 0.6pt dotted var(--gp-p-border-strong);
+  translate: 0 -1mm;
+}
+
+/* ——— Quy tắc in A4 & named pages ——— */
+@page gp-cover {
+  size: A4;
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@page gp-cover:first {
+  margin: 0;
+}
+
+@page gp-cover:left {
+  margin: 0;
+}
+
+@page gp-cover:right {
+  margin: 0;
+}
+
+@page gp-opener {
+  size: A4;
+  margin: 20mm 18mm 18mm 18mm;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@page gp-opener:left {
+  margin-left: 18mm;
+  margin-right: 24mm;
+}
+
+@page gp-opener:right {
+  margin-left: 24mm;
+  margin-right: 18mm;
+}
+
+@page gp-body {
+  size: A4;
+  margin: 20mm 18mm 18mm 18mm;
+}
+
+@page gp-body:left {
+  margin-left: 18mm;
+  margin-right: 24mm;
+}
+
+@page gp-body:right {
+  margin-left: 24mm;
+  margin-right: 18mm;
+}
+
+@media print {
+  .gp-print,
+  .gp-print * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .page-enter {
+    animation: none !important;
+  }
+
+  .gp-print-desk {
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .gp-print-stage {
+    zoom: 1 !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0 !important;
+  }
+
+  .gp-print {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 0 !important;
+  }
+
+  .gp-print .gp-sheet {
+    /* Mọi trang ruột đều có lề 18mm + 24mm → vùng in rộng đúng 168mm.
+       Đặt cố định 168mm để Chromium không dùng chiều rộng 210mm của trang bìa (margin: 0) cho trang ruột. */
+    width: 168mm !important;
+    max-width: 168mm !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+  }
+
+  .gp-print .gp-tree {
+    --col: calc(168mm / var(--cols, 5));
+  }
+
+  /* Bìa luôn trọn đúng 1 trang A4 (210mm × 297mm) không lề và không số trang. */
+  .gp-print .gp-sheet--cover {
+    page: gp-cover;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    height: 296.8mm !important;
+    min-height: 296.8mm !important;
+    max-height: 296.8mm !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: var(--gp-p-primary) !important;
+    break-after: page;
+  }
+
+  .gp-print[data-in='den'] .gp-sheet--cover {
+    background: #ffffff !important;
+  }
+
+  /* Trang mở chương (A, B, D, E) */
+  .gp-print .gp-sheet--opener {
+    page: gp-opener;
+    min-height: 248mm !important;
+    break-before: page;
+    break-after: page;
+  }
+
+  /* Các phần nội dung chạy tự nhiên theo named page tương ứng */
+  .gp-print .gp-sheet--intro {
+    page: gp-intro;
+    break-before: page;
+  }
+
+  .gp-print .gp-sheet--chart {
+    page: gp-chart;
+    break-before: page;
+  }
+
+  .gp-print .gp-sheet--pk {
+    page: gp-pk;
+    break-before: page;
+  }
+
+  .gp-print .gp-sheet--pk-flow {
+    page: gp-pk;
+    break-before: auto;
+  }
+
+  .gp-print .gp-sheet--gio {
+    page: gp-gio;
+    break-before: page;
+  }
+
+  .gp-print .gp-sheet--mo {
+    page: gp-mo;
+    break-before: page;
+  }
+
+  .gp-print .gp-sheet--idx {
+    page: gp-idx;
+    break-before: page;
+  }
+
+  .gp-print h1,
+  .gp-print h2,
+  .gp-print h3,
+  .gp-print .gp-band,
+  .gp-print .gp-lst-gen,
+  .gp-print .gp-lst-parents {
+    break-after: avoid;
+  }
+
+  /* Không áp break-inside: avoid lên toàn bộ bảng dài B/F để tránh trang trống */
+  .gp-print .gp-fam--long {
+    break-inside: auto;
+  }
+}

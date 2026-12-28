@@ -230,6 +230,7 @@ export function getMessages() {
     lineageBookDescription: __("Bản in gia phả theo đời để đọc và biếu họ hàng: mỗi người kèm cha mẹ, vợ/chồng, con và ngày giỗ âm lịch.", 'laca'),
     lineageBookDescriptionShort: __("Đọc và in gia phả thành sách theo từng đời", 'laca'),
     lineageBookPrint: __("In phả ký", 'laca'),
+    lineagePrintTitle: __("In gia phả", 'laca'),
     /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
     lineageBookGenerationCount: _x("{count} đời", "lineageBookGenerationCount", 'laca'),
     /* translators: giữ nguyên các biến trong {ngoặc nhọn} */

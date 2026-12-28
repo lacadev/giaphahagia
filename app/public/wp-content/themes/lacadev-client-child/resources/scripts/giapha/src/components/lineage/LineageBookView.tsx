@@ -1,7 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n'
+import { Printer } from 'lucide-react'
 import Link from 'next/link'
 
-import PrintButton from '@/components/PrintButton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Motif } from '@/components/ui/motif'
 import { Seal } from '@/components/ui/seal'
@@ -29,6 +29,7 @@ export default function LineageBookView({
   printedOn,
   isAdmin,
   branchRootName = null,
+  branchRootId = null,
   t
 }: {
   book: LineageBook
@@ -37,6 +38,7 @@ export default function LineageBookView({
   printedOn: string
   isAdmin: boolean
   branchRootName?: string | null
+  branchRootId?: string | null
   t: Translate
 }) {
   const title = book.surname
@@ -108,7 +110,19 @@ export default function LineageBookView({
             )}
           </div>
           {total > 0 && (
-            <PrintButton title={title} label={t('lineageBookPrint')} />
+            <Link
+              href={
+                branchRootId
+                  ? `/dashboard/lineage/print?chi=${encodeURIComponent(
+                      branchRootId
+                    )}`
+                  : '/dashboard/lineage/print'
+              }
+              className='vui-btn flex-1 sm:flex-none print:hidden'
+              data-variant='secondary'>
+              <Printer className='size-4' aria-hidden='true' />
+              {__('In gia phả / Lưu PDF', 'laca')}
+            </Link>
           )}
         </div>
       </header>

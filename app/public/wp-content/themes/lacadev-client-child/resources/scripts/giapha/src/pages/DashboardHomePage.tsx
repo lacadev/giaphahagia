@@ -19,6 +19,7 @@ import {
   ListOrdered,
   MapPin,
   Network,
+  Printer,
   ScrollText,
   Star,
   UserPlus,
@@ -199,6 +200,15 @@ export default function DashboardHomePage() {
       description: t('lineageBookDescriptionShort'),
       icon: BookOpen,
       href: '/dashboard/lineage/book'
+    },
+    {
+      title: t('lineagePrintTitle'),
+      description: __(
+        'Xuất sách PDF với 6 mẫu in trang nghiêm, chọn cả họ hoặc từng chi',
+        'laca'
+      ),
+      icon: Printer,
+      href: '/dashboard/lineage/print'
     },
     {
       title: __('Tư liệu gốc', 'laca'),

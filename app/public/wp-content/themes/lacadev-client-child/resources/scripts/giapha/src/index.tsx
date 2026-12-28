@@ -9,6 +9,7 @@ import { SnapshotProvider } from '@/lib/store/SnapshotProvider'
 import Router from '@/router/Router'
 
 import '../styles/app.css'
+import '../styles/print-book.css'
 
 function App() {
   const config = getAppConfig()

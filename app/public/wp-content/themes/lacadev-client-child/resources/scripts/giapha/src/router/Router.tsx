@@ -25,6 +25,7 @@ const GravesPage = lazy(() => import('@/pages/GravesPage'))
 const KinshipPage = lazy(() => import('@/pages/KinshipPage'))
 const LineageBookPage = lazy(() => import('@/pages/LineageBookPage'))
 const LineagePage = lazy(() => import('@/pages/LineagePage'))
+const LineagePrintPage = lazy(() => import('@/pages/LineagePrintPage'))
 const LongevityPage = lazy(() => import('@/pages/LongevityPage'))
 const MemberDetailPage = lazy(() => import('@/pages/MemberDetailPage'))
 const MemberEditPage = lazy(() => import('@/pages/MemberEditPage'))
@@ -89,6 +90,9 @@ function matchDashboardContent(pathname: string): ReactNode {
   }
   if (pathname === '/dashboard/lineage/book') {
     return <LineageBookPage />
+  }
+  if (pathname === '/dashboard/lineage/print') {
+    return <LineagePrintPage />
   }
   if (pathname === '/dashboard/users') {
     return (

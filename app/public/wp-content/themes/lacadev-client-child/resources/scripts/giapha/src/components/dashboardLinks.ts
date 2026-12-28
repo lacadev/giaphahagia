@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   ListOrdered,
   Network,
+  Printer,
   ScrollText,
   Users,
   type LucideIcon
@@ -30,6 +31,11 @@ export const MENU_LINKS: DashboardLink[] = [
     href: '/dashboard/lineage/book',
     icon: BookOpen,
     labelKey: 'lineageBookTitle'
+  },
+  {
+    href: '/dashboard/lineage/print',
+    icon: Printer,
+    labelKey: 'lineagePrintTitle'
   },
   { href: '/dashboard/kinship', icon: GitMerge, labelKey: 'kinship' },
   { href: '/dashboard/stats', icon: BarChart2, labelKey: 'statistics' }

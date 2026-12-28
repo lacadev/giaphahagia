@@ -71,6 +71,11 @@ D10 `context/MemberDetailContent.tsx:287-291` tự xếp con bằng `birth_order
 
 Xong A → E: ghi EXECUTION_LOG, đổi dòng đầu thành `# STATUS: READY_FOR_REVIEW`, dừng, không commit.
 
+
+### G. Việc nhỏ dời từ review GP-15
+G1 `utils/printBook.ts` `buildFamilyGroups`: nhóm "Chưa rõ cha mẹ trong sách" đang gắn cho cả cụ tổ (đời đầu của sách) và trưởng chi khi in theo chi. Sửa: người thuộc đời nhỏ nhất trong sách → nhãn "Đời đầu trong sách"; khi in theo chi, người gốc chi → "Trưởng chi". Chỉ giữ "Chưa rõ cha mẹ trong sách" cho người ở đời sau mà không có cha mẹ trong phạm vi. Test cả 3 ca.
+G2 PDF mẫu A/D/E khoảng 8,5 MB (B/C/F khoảng 1,5 MB): tìm nguyên nhân (nghi hoa văn trống đồng ở mỗi trang mở chương bị raster), giảm dưới 3 MB mà không đổi hình thức. Ghi số MB trước/sau.
+
 ## EXECUTION_LOG
 
 ## REVIEW_FEEDBACK

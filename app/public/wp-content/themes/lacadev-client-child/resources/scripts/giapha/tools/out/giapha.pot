@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-27T12:21:30+0000\n"
+"POT-Creation-Date: 2026-12-28T03:03:36+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -4695,7 +4695,49 @@ msgstr ""
 msgid "Theo đời (Giảm dần)"
 msgstr ""
 
+msgid "Đã cập nhật \"%s\"."
+msgstr ""
+
+msgid "Không thể lưu thay đổi."
+msgstr ""
+
+msgid "Sửa tại chỗ tên %s"
+msgstr ""
+
+msgid "Sửa họ tên tại chỗ"
+msgstr ""
+
+msgid "Sửa năm sinh"
+msgstr ""
+
+msgid "+ Sinh"
+msgstr ""
+
+msgid "Sửa năm mất"
+msgstr ""
+
+msgid "? Mất"
+msgstr ""
+
+msgid "Thứ tự trong nhà"
+msgstr ""
+
+msgid "Sửa thứ tự trong nhà"
+msgstr ""
+
+msgid "+ Thứ tự"
+msgstr ""
+
+msgid "Bấm để đánh dấu còn sống"
+msgstr ""
+
+msgid "Bấm để đánh dấu đã mất"
+msgstr ""
+
 msgid "Thêm con cho %s"
+msgstr ""
+
+msgid "Sửa nhanh thông tin %s"
 msgstr ""
 
 msgid "Chỉ xem chi"
@@ -4956,6 +4998,24 @@ msgstr ""
 msgid "Giờ sinh (tùy chọn)"
 msgstr ""
 
+msgid "Thứ bậc hôn nhân"
+msgstr ""
+
+msgid "— Không ghi —"
+msgstr ""
+
+msgid "Vợ cả"
+msgstr ""
+
+msgid "Vợ hai"
+msgstr ""
+
+msgid "Vợ ba"
+msgstr ""
+
+msgid "Vợ kế"
+msgstr ""
+
 msgid "Đã đánh dấu \"%s\" còn sống."
 msgstr ""
 
@@ -4977,13 +5037,19 @@ msgstr ""
 msgid "Đóng bảng thao tác nhanh"
 msgstr ""
 
-msgid "Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Thao tác này không thể hoàn tác."
+msgid "Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Bạn có thể bấm Hoàn tác trong 10 giây sau khi xoá."
 msgstr ""
 
 msgid "Đang xoá…"
 msgstr ""
 
-msgid "Xoá vĩnh viễn"
+msgid "Xoá thành viên"
+msgstr ""
+
+msgid "Sửa thông tin nhanh"
+msgstr ""
+
+msgid "Sửa quan hệ"
 msgstr ""
 
 msgid "Thêm cha/mẹ"
@@ -4999,9 +5065,6 @@ msgid "Đánh dấu đã mất"
 msgstr ""
 
 msgid "Sửa đầy đủ"
-msgstr ""
-
-msgid "Xoá thành viên"
 msgstr ""
 
 msgid "Đề xuất thêm con"
@@ -5094,6 +5157,15 @@ msgstr ""
 msgid "Đã thêm %d người — tiếp tục nhập người kế tiếp."
 msgstr ""
 
+msgid "Là con của bà %s"
+msgstr ""
+
+msgid "Là con của ông %s"
+msgstr ""
+
+msgid "Cũng là con của %s"
+msgstr ""
+
 msgid "Cha của người con"
 msgstr ""
 
@@ -5104,18 +5176,6 @@ msgid "— Chọn mẹ/cha của người con —"
 msgstr ""
 
 msgid "Chưa rõ (chỉ gắn với người này)"
-msgstr ""
-
-msgid "Thứ bậc hôn nhân"
-msgstr ""
-
-msgid "Vợ cả"
-msgstr ""
-
-msgid "Vợ kế"
-msgstr ""
-
-msgid "Không ghi"
 msgstr ""
 
 msgid "Là dâu/rể (không cùng huyết thống)"
@@ -5161,6 +5221,180 @@ msgid "Âm lịch tương ứng: %1$d/%2$d/%3$d"
 msgstr ""
 
 msgid "Lưu đã mất"
+msgstr ""
+
+msgid "Đã cập nhật thông tin \"%s\"."
+msgstr ""
+
+msgid "Không thể lưu thay đổi. Vui lòng thử lại."
+msgstr ""
+
+msgid "Đã gỡ quan hệ giữa %1$s và %2$s."
+msgstr ""
+
+msgid "Không thể gỡ mối quan hệ này."
+msgstr ""
+
+msgid "Đã đổi người liên kết trong quan hệ."
+msgstr ""
+
+msgid "Không thể đổi người trong quan hệ."
+msgstr ""
+
+msgid "Đã cập nhật thứ bậc hôn nhân."
+msgstr ""
+
+msgid "Không thể cập nhật thứ bậc."
+msgstr ""
+
+msgid "Đã đổi thứ tự các con."
+msgstr ""
+
+msgid "Không thể đổi thứ tự con."
+msgstr ""
+
+msgid "Đã đổi cha/mẹ còn lại cho \"%s\"."
+msgstr ""
+
+msgid "Đã gỡ cha/mẹ còn lại của \"%s\"."
+msgstr ""
+
+msgid "Đã gắn cha/mẹ còn lại cho \"%s\"."
+msgstr ""
+
+msgid "Không thể đổi cha/mẹ cho người con này."
+msgstr ""
+
+msgid "Đã nối quan hệ mới."
+msgstr ""
+
+msgid "Không thể tạo mối quan hệ này."
+msgstr ""
+
+msgid "Đóng hộp sửa nhanh"
+msgstr ""
+
+msgid "Mục chỉnh sửa nhanh"
+msgstr ""
+
+msgid "Thông tin"
+msgstr ""
+
+msgid "Quan hệ (%d)"
+msgstr ""
+
+msgid "Tên khác / Tự / Huý"
+msgstr ""
+
+msgid "Là dâu/rể"
+msgstr ""
+
+msgid "Ngày / Tháng / Năm sinh (dương lịch)"
+msgstr ""
+
+msgid "Ngày / Tháng / Năm mất (dương lịch)"
+msgstr ""
+
+msgid "Âm lịch tự tính: %1$d/%2$d/%3$d"
+msgstr ""
+
+msgid "Chưa ghi nhận cha mẹ."
+msgstr ""
+
+msgid "Mẹ"
+msgstr ""
+
+msgid "Cha"
+msgstr ""
+
+msgid "Đổi người"
+msgstr ""
+
+msgid "Gỡ"
+msgstr ""
+
+msgid "Gỡ quan hệ cha/mẹ – con giữa %1$s và %2$s? Hai người vẫn còn trong gia phả."
+msgstr ""
+
+msgid "Xác nhận gỡ"
+msgstr ""
+
+msgid "Chọn cha/mẹ mới…"
+msgstr ""
+
+msgid "Lưu đổi"
+msgstr ""
+
+msgid "Vợ / Chồng"
+msgstr ""
+
+msgid "Chưa ghi nhận vợ/chồng."
+msgstr ""
+
+msgid "Thứ bậc của %s"
+msgstr ""
+
+msgid "Tự ghi…"
+msgstr ""
+
+msgid "VD: Chồng trước, Đã ly hôn…"
+msgstr ""
+
+msgid "Gỡ quan hệ vợ chồng giữa %1$s và %2$s? Hai người vẫn còn trong gia phả."
+msgstr ""
+
+msgid "Chọn vợ/chồng mới…"
+msgstr ""
+
+msgid "Chưa ghi nhận người con nào."
+msgstr ""
+
+msgid "Đưa %s lên trước"
+msgstr ""
+
+msgid "Đưa %s xuống sau"
+msgstr ""
+
+msgid "Con của ông:"
+msgstr ""
+
+msgid "Con của bà:"
+msgstr ""
+
+msgid "— Chưa rõ —"
+msgstr ""
+
+msgid "Thêm quan hệ có sẵn"
+msgstr ""
+
+msgid "Nối với người đã có trong gia phả"
+msgstr ""
+
+msgid "%s là…"
+msgstr ""
+
+msgid "Vợ / Chồng của…"
+msgstr ""
+
+msgid "Cha / Mẹ của…"
+msgstr ""
+
+msgid "Con của…"
+msgstr ""
+
+msgid "Chọn thành viên đã có…"
+msgstr ""
+
+msgid "Thứ bậc hôn nhân (tuỳ chọn)"
+msgstr ""
+
+msgid "Đang nối…"
+msgstr ""
+
+msgid "Nối quan hệ"
+msgstr ""
+
+msgid "Mở form đầy đủ"
 msgstr ""
 
 msgid "Chỉnh sửa nhanh"
@@ -5223,6 +5457,12 @@ msgstr ""
 msgid "Bỏ qua"
 msgstr ""
 
+msgid "Quan hệ"
+msgstr ""
+
+msgid "Thao tác khác"
+msgstr ""
+
 msgid "Báo đã mất"
 msgstr ""
 
@@ -5281,9 +5521,6 @@ msgid "Từ chối"
 msgstr ""
 
 msgid "Gộp trùng"
-msgstr ""
-
-msgid "Quan hệ"
 msgstr ""
 
 msgid "Sự kiện"
@@ -5451,10 +5688,16 @@ msgstr ""
 msgid "Không thể hoàn tác."
 msgstr ""
 
-msgid "Đã bổ sung quan hệ cha/mẹ cho %1$s (%2$s)."
+msgid "Đã nối quan hệ cha/mẹ cho %1$s (%2$s)."
 msgstr ""
 
 msgid "Không thể bổ sung quan hệ cha/mẹ."
+msgstr ""
+
+msgid "Đã nối cha/mẹ cho %d người con."
+msgstr ""
+
+msgid "Không thể nối hàng loạt. Vui lòng thử lại."
 msgstr ""
 
 msgid "Đã cập nhật thứ tự con %2$d cho %1$s."
@@ -5511,7 +5754,22 @@ msgstr ""
 msgid "Thông tin gia phả ở nhóm này đã rất đầy đủ."
 msgstr ""
 
+msgid "Nối mẹ cho %d người con"
+msgstr ""
+
+msgid "Nối mẹ/cha cho %d người con"
+msgstr ""
+
 msgid "Tôi biết, đề xuất bổ sung"
+msgstr ""
+
+msgid "Nối với bà %s"
+msgstr ""
+
+msgid "Nối với ông %s"
+msgstr ""
+
+msgid "Nối với %s"
 msgstr ""
 
 msgid "Chọn mẹ / cha"
@@ -5551,6 +5809,27 @@ msgid "Sửa đủ"
 msgstr ""
 
 msgid "Mở trang chi tiết"
+msgstr ""
+
+msgid "Đóng hộp xem trước"
+msgstr ""
+
+msgid "Xem trước danh sách nối mẹ / cha"
+msgstr ""
+
+msgid "Chỉ liệt kê con của người có đúng 1 vợ/chồng. Bạn có thể bỏ chọn những dòng không muốn nối (ví dụ con riêng)."
+msgstr ""
+
+msgid "bà %s"
+msgstr ""
+
+msgid "ông %s"
+msgstr ""
+
+msgid "Đã chọn %1$d / %2$d dòng"
+msgstr ""
+
+msgid "Xác nhận nối"
 msgstr ""
 
 msgid "Gửi đóng góp thất bại. Vui lòng thử lại."
@@ -6228,6 +6507,15 @@ msgstr ""
 msgid "Tuổi âm hiện tại là %d tuổi nhưng vẫn ghi còn sống"
 msgstr ""
 
+msgid "Chưa nối với mẹ — có thể là bà %s"
+msgstr ""
+
+msgid "Chưa nối với cha — có thể là ông %s"
+msgstr ""
+
+msgid "Chưa nối với cha/mẹ còn lại — có thể là %s"
+msgstr ""
+
 msgid "Chưa rõ con bà nào (cha: %s)"
 msgstr ""
 
@@ -6321,6 +6609,39 @@ msgstr ""
 msgid "→ gọi là %s"
 msgstr ""
 
+msgid "Thứ tự phải là số nguyên từ 1 đến 100."
+msgstr ""
+
+msgid "Năm sinh không hợp lệ (1000–2100)."
+msgstr ""
+
+msgid "Tháng sinh phải từ 1 đến 12."
+msgstr ""
+
+msgid "Ngày sinh phải từ 1 đến 31."
+msgstr ""
+
+msgid "Năm mất không hợp lệ (1000–2100)."
+msgstr ""
+
+msgid "Tháng mất phải từ 1 đến 12."
+msgstr ""
+
+msgid "Ngày mất phải từ 1 đến 31."
+msgstr ""
+
+msgid "Họ và tên không được để trống."
+msgstr ""
+
+msgid "Thứ tự phải từ 1 đến 100."
+msgstr ""
+
+msgid "Năm sinh phải từ 1000 đến 2100."
+msgstr ""
+
+msgid "Năm mất phải từ 1000 đến 2100."
+msgstr ""
+
 msgid "Sổ gia phả"
 msgstr ""
 
@@ -6346,4 +6667,10 @@ msgid "Nguồn: %1$s tr. %2$s"
 msgstr ""
 
 msgid "Nguồn: %s"
+msgstr ""
+
+msgid "Chồng %d"
+msgstr ""
+
+msgid "Vợ/Chồng %d"
 msgstr ""

@@ -121,7 +121,7 @@ jobs:
       # WordPress đang chạy thật (config.json trỏ *.local) — không tồn tại
       # trên CI runner, sẽ luôn fail nếu chạy ở đây.
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 20.x
 

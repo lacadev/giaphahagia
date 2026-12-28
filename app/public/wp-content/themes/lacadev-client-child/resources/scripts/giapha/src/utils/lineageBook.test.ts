@@ -454,5 +454,23 @@ describe('spouse order', () => {
     expect(adj.spousesByPersonId.get('h')!.map((s) => s.person.id)).toEqual(
       bookOrder
     )
+    expect(entry.spouses.map((s) => s.roleLabel)).toEqual([
+      'Vợ cả',
+      'Vợ kế',
+      'Vợ kế'
+    ])
+  })
+
+  test('single wife with "Vợ cả" note renders roleLabel "Vợ" in book', () => {
+    const ps = [
+      person({ id: 'h1', generation: 1 }),
+      person({ id: 'w1', gender: 'female', is_in_law: true })
+    ]
+    const rels: BookRelationshipRow[] = [
+      { ...rel('marriage', 'h1', 'w1'), note: 'Vợ cả' }
+    ]
+    const book = buildLineageBook(ps, rels)
+    const entry = book.generations[0].entries[0]
+    expect(entry.spouses[0].roleLabel).toBe('Vợ')
   })
 })

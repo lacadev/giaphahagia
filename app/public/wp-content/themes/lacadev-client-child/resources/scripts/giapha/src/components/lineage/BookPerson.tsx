@@ -153,7 +153,7 @@ export default function BookPerson({
               people={entry.spouses.map((x) => ({
                 id: x.person.id,
                 name: x.person.full_name,
-                before: t(SPOUSE_LABELS[x.label]),
+                before: x.roleLabel || t(SPOUSE_LABELS[x.label]),
                 after: x.inLaw ? t('lineageBookInLaw') : undefined
               }))}
             />

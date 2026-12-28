@@ -8,6 +8,7 @@ import { useMemberListView } from '@/context/useMemberListView'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { Person } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
+import { spouseRoleLabel } from '@/utils/spouseLabel'
 import type { CollapseStore } from '@/utils/treeCollapseStore'
 import type { SpouseBranchGroup } from '@/utils/treeHelpers'
 
@@ -245,11 +246,17 @@ const TreeNode = memo(function TreeNode({
           {/* 0–1 vợ/chồng: giữ nguyên bố cục thẻ ghép ngang.
               ≥ 2 vợ/chồng: tách mỗi vợ/chồng thành nhánh riêng bên dưới. */}
           {!isMultiSpouse &&
-            data.spouses.map((spouseData) => (
+            data.spouses.map((spouseData, idx) => (
               <div key={spouseData.person.id} className='relative flex'>
                 <FamilyNodeCard
                   isRingVisible
                   person={spouseData.person}
+                  badgeLabel={spouseRoleLabel({
+                    note: spouseData.note,
+                    spouseGender: spouseData.person.gender,
+                    spouseCount: data.spouses.length,
+                    orderIndex: idx
+                  })}
                   level={level}
                   canEdit={ctx.canEdit}
                 />

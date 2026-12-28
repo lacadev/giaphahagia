@@ -2,6 +2,7 @@ import { Gender } from '@/types'
 
 import { compareBirth } from './compareBirth'
 import { solarToLunar } from './lunarCalendar'
+import { spouseRoleLabel } from './spouseLabel'
 import { compareSpouses } from './treeHelpers'
 
 /**
@@ -40,6 +41,7 @@ export interface BookRelationshipRow {
   type: string
   person_a: string
   person_b: string
+  note?: string | null
   created_at?: string | null
 }
 
@@ -54,6 +56,7 @@ export interface BookEntry {
   spouses: Array<{
     person: LineageBookPerson
     label: SpouseLabel
+    roleLabel: string
     inLaw: boolean
   }>
   children: Array<{ person: LineageBookPerson; adopted: boolean }>
@@ -207,7 +210,12 @@ export function buildLineageBook(
   const childRows = new Map<string, Array<{ id: string; adopted: boolean }>>()
   const spouseRows = new Map<
     string,
-    Array<{ id: string; createdAt: string; relId: string }>
+    Array<{
+      id: string
+      note?: string | null
+      createdAt: string
+      relId: string
+    }>
   >()
   for (const r of relationships) {
     if (r.type === 'biological_child' || r.type === 'adopted_child') {
@@ -225,7 +233,12 @@ export function buildLineageBook(
       ]) {
         const list = spouseRows.get(a) ?? []
         if (!list.some((row) => row.id === b))
-          list.push({ id: b, createdAt: r.created_at ?? '', relId: r.id })
+          list.push({
+            id: b,
+            note: r.note ?? null,
+            createdAt: r.created_at ?? '',
+            relId: r.id
+          })
         spouseRows.set(a, list)
       }
     }
@@ -244,17 +257,25 @@ export function buildLineageBook(
           a.id.localeCompare(b.id)
       )
       .map((p) => ({ person: p, label: parentLabel(p.gender) })),
-    spouses: (spouseRows.get(person.id) ?? [])
-      .map((row) => ({ ...row, person: byId.get(row.id) }))
-      .filter((x): x is typeof x & { person: LineageBookPerson } =>
-        Boolean(x.person)
-      )
-      .sort(compareSpouses)
-      .map(({ person: p }) => ({
+    spouses: (() => {
+      const sorted = (spouseRows.get(person.id) ?? [])
+        .map((row) => ({ ...row, person: byId.get(row.id) }))
+        .filter((x): x is typeof x & { person: LineageBookPerson } =>
+          Boolean(x.person)
+        )
+        .sort(compareSpouses)
+      return sorted.map(({ person: p, note }, idx) => ({
         person: p,
         label: spouseLabel(p.gender),
+        roleLabel: spouseRoleLabel({
+          note,
+          spouseGender: p.gender,
+          spouseCount: sorted.length,
+          orderIndex: idx
+        }),
         inLaw: p.is_in_law
-      })),
+      }))
+    })(),
     children: (childRows.get(person.id) ?? [])
       .map((row) => ({ row, child: byId.get(row.id) }))
       .filter(

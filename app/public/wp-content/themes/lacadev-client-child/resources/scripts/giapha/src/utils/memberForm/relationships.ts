@@ -17,12 +17,15 @@ export interface DraftRelationshipRow {
   targetId: string | null
   /** Vợ/chồng của targetId được tích thêm ở gợi ý "Cũng là con của". */
   coParentIds: string[]
+  /** Thứ bậc / ghi chú hôn nhân (tuỳ chọn, mặc định rỗng cho vợ/chồng đầu tiên). */
+  note?: string
 }
 
 export interface ResolvedDraftRelationship {
   direction: RelationshipDirection
   relType: RelationshipType
   targetId: string
+  note?: string
 }
 
 export function createEmptyDraftRow(rowId: string): DraftRelationshipRow {
@@ -31,7 +34,8 @@ export function createEmptyDraftRow(rowId: string): DraftRelationshipRow {
     role: 'child_of',
     childKind: 'biological_child',
     targetId: null,
-    coParentIds: []
+    coParentIds: [],
+    note: ''
   }
 }
 
@@ -76,7 +80,8 @@ export function expandDraftRelationships(
       result.push({
         direction: 'spouse',
         relType: 'marriage',
-        targetId: row.targetId
+        targetId: row.targetId,
+        note: row.note?.trim() || ''
       })
     }
   }

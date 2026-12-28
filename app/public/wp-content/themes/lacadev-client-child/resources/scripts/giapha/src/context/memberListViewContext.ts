@@ -26,6 +26,13 @@ export interface QuickAddModalState {
   defaultOtherParentId?: string | null
 }
 
+export type QuickEditTab = 'info' | 'relations'
+
+export interface QuickEditModalState {
+  person: Person
+  tab: QuickEditTab
+}
+
 export interface UndoToastState {
   id: number
   message: string
@@ -74,6 +81,9 @@ export interface MemberListViewState {
   quickDeceasedPerson: Person | null
   openQuickDeceased: (person: Person) => void
   closeQuickDeceased: () => void
+  quickEditModal: QuickEditModalState | null
+  openQuickEdit: (person: Person, tab?: QuickEditTab) => void
+  closeQuickEdit: () => void
   highlightedPersonId: string | null
   highlightPerson: (personId: string) => void
   focusRequest: FocusPersonRequest | null

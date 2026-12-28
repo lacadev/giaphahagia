@@ -380,24 +380,47 @@ export function computeCompleteness(
             : knownParent.gender === 'female'
             ? 'father'
             : 'parent'
-        const desc =
-          missingParentRole === 'mother'
-            ? sprintf(
-                /* translators: %s: father's full name */
-                __('Chưa rõ con bà nào (cha: %s)', 'laca'),
-                knownParent.full_name
-              )
-            : missingParentRole === 'father'
-            ? sprintf(
-                /* translators: %s: mother's full name */
-                __('Chưa rõ con ông nào (mẹ: %s)', 'laca'),
-                knownParent.full_name
-              )
-            : sprintf(
-                /* translators: %s: known parent's full name */
-                __('Chưa rõ cha/mẹ còn lại (đã ghi: %s)', 'laca'),
-                knownParent.full_name
-              )
+        let desc: string
+        if (knownParentSpouses.length === 1) {
+          const soleSpouse = knownParentSpouses[0]
+          desc =
+            missingParentRole === 'mother'
+              ? sprintf(
+                  /* translators: %s: sole wife's full name */
+                  __('Chưa nối với mẹ — có thể là bà %s', 'laca'),
+                  soleSpouse.full_name
+                )
+              : missingParentRole === 'father'
+              ? sprintf(
+                  /* translators: %s: sole husband's full name */
+                  __('Chưa nối với cha — có thể là ông %s', 'laca'),
+                  soleSpouse.full_name
+                )
+              : sprintf(
+                  /* translators: %s: sole spouse's full name */
+                  __('Chưa nối với cha/mẹ còn lại — có thể là %s', 'laca'),
+                  soleSpouse.full_name
+                )
+        } else {
+          desc =
+            missingParentRole === 'mother'
+              ? sprintf(
+                  /* translators: %s: father's full name */
+                  __('Chưa rõ con bà nào (cha: %s)', 'laca'),
+                  knownParent.full_name
+                )
+              : missingParentRole === 'father'
+              ? sprintf(
+                  /* translators: %s: mother's full name */
+                  __('Chưa rõ con ông nào (mẹ: %s)', 'laca'),
+                  knownParent.full_name
+                )
+              : sprintf(
+                  /* translators: %s: known parent's full name */
+                  __('Chưa rõ cha/mẹ còn lại (đã ghi: %s)', 'laca'),
+                  knownParent.full_name
+                )
+        }
         recordCheck(
           person,
           branchId,

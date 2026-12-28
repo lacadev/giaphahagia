@@ -1,21 +1,27 @@
 'use client'
 
 import { __, sprintf } from '@wordpress/i18n'
-import { MoreHorizontal, UserPlus } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { Check, MoreHorizontal, Pencil, UserPlus, X } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 
 import PersonAvatarCircle from '@/components/PersonAvatarCircle'
 import { useUser } from '@/components/UserProvider'
 import { useMemberListView } from '@/context/useMemberListView'
+import { updatePerson } from '@/lib/api/endpoints'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import type { Person, Relationship } from '@/types'
+import { memberSearchCache } from '@/utils/memberSearchCache'
 import {
   formatFamilyRelationSummary,
   formatFamilyRoleBadge,
   formatLifeSpan,
   isPersonDeceased
 } from '@/utils/memberTableFormat'
+import {
+  buildInlineCellPatch,
+  type InlineListField
+} from '@/utils/quickEditHelpers'
 
 interface MemberTableViewProps {
   persons: Person[]
@@ -53,18 +59,106 @@ export default function MemberTableView({
 }: MemberTableViewProps) {
   const { t } = useI18n()
   const { isGuest } = useUser()
-  const { canEditPerson } = useSnapshot()
+  const { canEditPerson, refresh } = useSnapshot()
   const {
     setMemberModalId,
     hoverCard,
     quickEditMode,
     openQuickActionMenu,
     openQuickAdd,
+    openQuickEdit,
     highlightedPersonId,
+    highlightPerson,
+    showUndoToast,
     focusRequest
   } = useMemberListView()
   const showQuickControls = quickEditMode && !isGuest
   const containerRef = useRef<HTMLDivElement>(null)
+
+  const [editingCell, setEditingCell] = useState<{
+    personId: string
+    field: Exclude<InlineListField, 'is_deceased'>
+    value: string
+  } | null>(null)
+  const [cellBusy, setCellBusy] = useState(false)
+  const [cellError, setCellError] = useState<string | null>(null)
+
+  const startInlineEdit = (
+    person: Person,
+    field: Exclude<InlineListField, 'is_deceased'>
+  ) => {
+    if (cellBusy) return
+    setCellError(null)
+    let initial = ''
+    if (field === 'full_name') initial = person.full_name
+    else if (field === 'birth_order')
+      initial = person.birth_order != null ? String(person.birth_order) : ''
+    else if (field === 'birth_year')
+      initial = person.birth_year != null ? String(person.birth_year) : ''
+    else if (field === 'death_year')
+      initial = person.death_year != null ? String(person.death_year) : ''
+    setEditingCell({ personId: person.id, field, value: initial })
+  }
+
+  const cancelInlineEdit = () => {
+    if (cellBusy) return
+    setEditingCell(null)
+    setCellError(null)
+  }
+
+  const commitInlineEdit = async (
+    person: Person,
+    field: InlineListField,
+    rawValue: string | boolean
+  ) => {
+    if (cellBusy) return
+    const { patch, previous, error } = buildInlineCellPatch(
+      person,
+      field,
+      rawValue
+    )
+    if (error) {
+      setCellError(error)
+      return
+    }
+    if (Object.keys(patch).length === 0) {
+      setEditingCell(null)
+      setCellError(null)
+      return
+    }
+    setCellBusy(true)
+    setCellError(null)
+    try {
+      await updatePerson(person.id, patch)
+      memberSearchCache.clear()
+      await refresh()
+      setEditingCell(null)
+      highlightPerson(person.id)
+      const nextName =
+        typeof patch.full_name === 'string' ? patch.full_name : person.full_name
+      showUndoToast(
+        sprintf(
+          /* translators: %s: họ tên thành viên */
+          __('Đã cập nhật "%s".', 'laca'),
+          nextName
+        ),
+        {
+          type: 'restore_person_patch',
+          personId: person.id,
+          fullName: nextName,
+          previous
+        }
+      )
+    } catch (err) {
+      setCellError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể lưu thay đổi.', 'laca')
+      )
+    } finally {
+      setCellBusy(false)
+    }
+  }
 
   useEffect(() => {
     if (!focusRequest) return
@@ -182,62 +276,388 @@ export default function MemberTableView({
                           : undefined
                       }>
                       <td>
-                        <div className='flex items-center gap-2.5'>
-                          <PersonAvatarCircle person={person} size='sm' />
-                          <button
-                            type='button'
-                            onClick={() => openDetail(person.id)}
-                            onPointerEnter={(e) =>
-                              hoverCard.handlePointerEnter(
-                                person.id,
-                                e.currentTarget,
-                                e.pointerType
-                              )
-                            }
-                            onPointerLeave={() =>
-                              hoverCard.handlePointerLeave()
-                            }
-                            onFocus={(e) =>
-                              hoverCard.handleFocus(person.id, e.currentTarget)
-                            }
-                            onBlur={(e) =>
-                              hoverCard.handleBlur(
-                                e.relatedTarget as Node | null
-                              )
-                            }
-                            onKeyDown={(e) =>
-                              hoverCard.handleAnchorKeyDown(e, person.id)
-                            }
-                            className='gp-focus rounded text-left font-semibold text-ink transition-colors hover:text-primary hover:underline'>
-                            {person.full_name}
-                          </button>
-                        </div>
+                        {showQuickControls &&
+                        rowCanEdit &&
+                        editingCell?.personId === person.id &&
+                        editingCell.field === 'full_name' ? (
+                          <div className='space-y-1'>
+                            <div className='flex items-center gap-1'>
+                              <input
+                                type='text'
+                                autoFocus
+                                disabled={cellBusy}
+                                data-testid={`inline-input-name-${person.id}`}
+                                aria-label={__('Họ và tên', 'laca')}
+                                value={editingCell.value}
+                                onChange={(e) =>
+                                  setEditingCell((c) =>
+                                    c ? { ...c, value: e.target.value } : c
+                                  )
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                    void commitInlineEdit(
+                                      person,
+                                      'full_name',
+                                      editingCell.value
+                                    )
+                                  } else if (e.key === 'Escape') {
+                                    e.preventDefault()
+                                    cancelInlineEdit()
+                                  }
+                                }}
+                                className='vui-input min-h-9 w-48 text-sm'
+                              />
+                              <button
+                                type='button'
+                                disabled={cellBusy}
+                                aria-label={__('Lưu', 'laca')}
+                                onClick={() =>
+                                  void commitInlineEdit(
+                                    person,
+                                    'full_name',
+                                    editingCell.value
+                                  )
+                                }
+                                className='vui-btn min-h-9 min-w-9 px-1.5'
+                                data-variant='primary'
+                                data-icon>
+                                <Check
+                                  className='size-3.5'
+                                  aria-hidden='true'
+                                />
+                              </button>
+                              <button
+                                type='button'
+                                disabled={cellBusy}
+                                aria-label={__('Huỷ', 'laca')}
+                                onClick={cancelInlineEdit}
+                                className='vui-btn min-h-9 min-w-9 px-1.5'
+                                data-variant='quiet'
+                                data-icon>
+                                <X className='size-3.5' aria-hidden='true' />
+                              </button>
+                            </div>
+                            {cellError && (
+                              <p role='alert' className='text-xs text-danger'>
+                                {cellError}
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className='flex items-center gap-2'>
+                            <PersonAvatarCircle person={person} size='sm' />
+                            <button
+                              type='button'
+                              onClick={() => openDetail(person.id)}
+                              onPointerEnter={(e) =>
+                                hoverCard.handlePointerEnter(
+                                  person.id,
+                                  e.currentTarget,
+                                  e.pointerType
+                                )
+                              }
+                              onPointerLeave={() =>
+                                hoverCard.handlePointerLeave()
+                              }
+                              onFocus={(e) =>
+                                hoverCard.handleFocus(
+                                  person.id,
+                                  e.currentTarget
+                                )
+                              }
+                              onBlur={(e) =>
+                                hoverCard.handleBlur(
+                                  e.relatedTarget as Node | null
+                                )
+                              }
+                              onKeyDown={(e) =>
+                                hoverCard.handleAnchorKeyDown(e, person.id)
+                              }
+                              className='gp-focus rounded text-left font-semibold text-ink transition-colors hover:text-primary hover:underline'>
+                              {person.full_name}
+                            </button>
+                            {showQuickControls && rowCanEdit && (
+                              <button
+                                type='button'
+                                data-testid={`inline-edit-name-${person.id}`}
+                                aria-label={sprintf(
+                                  /* translators: %s: họ tên thành viên */
+                                  __('Sửa tại chỗ tên %s', 'laca'),
+                                  person.full_name
+                                )}
+                                title={__('Sửa họ tên tại chỗ', 'laca')}
+                                onClick={() =>
+                                  startInlineEdit(person, 'full_name')
+                                }
+                                className='rounded p-1 text-ink-muted hover:bg-fill hover:text-primary'>
+                                <Pencil
+                                  className='size-3.5'
+                                  aria-hidden='true'
+                                />
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className='whitespace-nowrap text-ink-muted'>
-                        {lifeSpan}
+                        {showQuickControls && rowCanEdit ? (
+                          editingCell?.personId === person.id &&
+                          (editingCell.field === 'birth_year' ||
+                            editingCell.field === 'death_year') ? (
+                            <div className='space-y-1'>
+                              <div className='flex items-center gap-1'>
+                                <input
+                                  type='number'
+                                  autoFocus
+                                  disabled={cellBusy}
+                                  min={1000}
+                                  max={2100}
+                                  data-testid={`inline-input-${editingCell.field}-${person.id}`}
+                                  aria-label={
+                                    editingCell.field === 'birth_year'
+                                      ? __('Năm sinh', 'laca')
+                                      : __('Năm mất', 'laca')
+                                  }
+                                  value={editingCell.value}
+                                  onChange={(e) =>
+                                    setEditingCell((c) =>
+                                      c ? { ...c, value: e.target.value } : c
+                                    )
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault()
+                                      void commitInlineEdit(
+                                        person,
+                                        editingCell.field,
+                                        editingCell.value
+                                      )
+                                    } else if (e.key === 'Escape') {
+                                      e.preventDefault()
+                                      cancelInlineEdit()
+                                    }
+                                  }}
+                                  className='vui-input min-h-9 w-24 text-xs'
+                                />
+                                <button
+                                  type='button'
+                                  disabled={cellBusy}
+                                  aria-label={__('Lưu', 'laca')}
+                                  onClick={() =>
+                                    void commitInlineEdit(
+                                      person,
+                                      editingCell.field,
+                                      editingCell.value
+                                    )
+                                  }
+                                  className='vui-btn min-h-9 min-w-9 px-1.5'
+                                  data-variant='primary'
+                                  data-icon>
+                                  <Check
+                                    className='size-3.5'
+                                    aria-hidden='true'
+                                  />
+                                </button>
+                                <button
+                                  type='button'
+                                  disabled={cellBusy}
+                                  aria-label={__('Huỷ', 'laca')}
+                                  onClick={cancelInlineEdit}
+                                  className='vui-btn min-h-9 min-w-9 px-1.5'
+                                  data-variant='quiet'
+                                  data-icon>
+                                  <X className='size-3.5' aria-hidden='true' />
+                                </button>
+                              </div>
+                              {cellError && (
+                                <p role='alert' className='text-xs text-danger'>
+                                  {cellError}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <div className='inline-flex items-center gap-1'>
+                              <button
+                                type='button'
+                                data-testid={`inline-edit-birth-${person.id}`}
+                                title={__('Sửa năm sinh', 'laca')}
+                                onClick={() =>
+                                  startInlineEdit(person, 'birth_year')
+                                }
+                                className='rounded px-1.5 py-0.5 text-xs hover:bg-fill hover:text-primary'>
+                                {person.birth_year ?? __('+ Sinh', 'laca')}
+                              </button>
+                              {dead && (
+                                <>
+                                  <span>–</span>
+                                  <button
+                                    type='button'
+                                    data-testid={`inline-edit-death-${person.id}`}
+                                    title={__('Sửa năm mất', 'laca')}
+                                    onClick={() =>
+                                      startInlineEdit(person, 'death_year')
+                                    }
+                                    className='rounded px-1.5 py-0.5 text-xs hover:bg-fill hover:text-primary'>
+                                    {person.death_year ??
+                                      person.death_lunar_year ??
+                                      __('? Mất', 'laca')}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )
+                        ) : (
+                          lifeSpan
+                        )}
                       </td>
                       <td className='text-ink'>{relSummary}</td>
                       <td className='hidden whitespace-nowrap lg:table-cell'>
-                        {roleBadge && (
-                          <span
-                            className={`gp-badge ${
-                              roleBadge.tone === 'inlaw'
-                                ? 'gp-badge--inlaw'
-                                : 'gp-badge--gen'
-                            }`}>
-                            {roleBadge.label}
-                          </span>
+                        {showQuickControls &&
+                        rowCanEdit &&
+                        !person.is_in_law &&
+                        editingCell?.personId === person.id &&
+                        editingCell.field === 'birth_order' ? (
+                          <div className='space-y-1'>
+                            <div className='flex items-center gap-1'>
+                              <input
+                                type='number'
+                                autoFocus
+                                disabled={cellBusy}
+                                min={1}
+                                max={100}
+                                data-testid={`inline-input-order-${person.id}`}
+                                aria-label={__('Thứ tự trong nhà', 'laca')}
+                                value={editingCell.value}
+                                onChange={(e) =>
+                                  setEditingCell((c) =>
+                                    c ? { ...c, value: e.target.value } : c
+                                  )
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                    void commitInlineEdit(
+                                      person,
+                                      'birth_order',
+                                      editingCell.value
+                                    )
+                                  } else if (e.key === 'Escape') {
+                                    e.preventDefault()
+                                    cancelInlineEdit()
+                                  }
+                                }}
+                                className='vui-input min-h-9 w-20 text-xs'
+                              />
+                              <button
+                                type='button'
+                                disabled={cellBusy}
+                                aria-label={__('Lưu', 'laca')}
+                                onClick={() =>
+                                  void commitInlineEdit(
+                                    person,
+                                    'birth_order',
+                                    editingCell.value
+                                  )
+                                }
+                                className='vui-btn min-h-9 min-w-9 px-1.5'
+                                data-variant='primary'
+                                data-icon>
+                                <Check
+                                  className='size-3.5'
+                                  aria-hidden='true'
+                                />
+                              </button>
+                              <button
+                                type='button'
+                                disabled={cellBusy}
+                                aria-label={__('Huỷ', 'laca')}
+                                onClick={cancelInlineEdit}
+                                className='vui-btn min-h-9 min-w-9 px-1.5'
+                                data-variant='quiet'
+                                data-icon>
+                                <X className='size-3.5' aria-hidden='true' />
+                              </button>
+                            </div>
+                            {cellError && (
+                              <p role='alert' className='text-xs text-danger'>
+                                {cellError}
+                              </p>
+                            )}
+                          </div>
+                        ) : showQuickControls &&
+                          rowCanEdit &&
+                          !person.is_in_law ? (
+                          <button
+                            type='button'
+                            data-testid={`inline-edit-order-${person.id}`}
+                            title={__('Sửa thứ tự trong nhà', 'laca')}
+                            onClick={() =>
+                              startInlineEdit(person, 'birth_order')
+                            }
+                            className='rounded hover:ring-1 hover:ring-primary'>
+                            {roleBadge ? (
+                              <span className='gp-badge gp-badge--gen'>
+                                {roleBadge.label}
+                              </span>
+                            ) : (
+                              <span className='px-1.5 py-0.5 text-xs text-ink-muted hover:text-primary'>
+                                {__('+ Thứ tự', 'laca')}
+                              </span>
+                            )}
+                          </button>
+                        ) : (
+                          roleBadge && (
+                            <span
+                              className={`gp-badge ${
+                                roleBadge.tone === 'inlaw'
+                                  ? 'gp-badge--inlaw'
+                                  : 'gp-badge--gen'
+                              }`}>
+                              {roleBadge.label}
+                            </span>
+                          )
                         )}
                       </td>
                       <td className='whitespace-nowrap'>
-                        <span
-                          className={`gp-badge ${
-                            dead ? 'gp-badge--dead' : 'gp-badge--alive'
-                          }`}>
-                          {dead
-                            ? t('tableStatusDeceased')
-                            : t('tableStatusAlive')}
-                        </span>
+                        {showQuickControls && rowCanEdit ? (
+                          <button
+                            type='button'
+                            disabled={cellBusy}
+                            data-testid={`inline-toggle-deceased-${person.id}`}
+                            title={
+                              dead
+                                ? __('Bấm để đánh dấu còn sống', 'laca')
+                                : __('Bấm để đánh dấu đã mất', 'laca')
+                            }
+                            onClick={() =>
+                              void commitInlineEdit(
+                                person,
+                                'is_deceased',
+                                !dead
+                              )
+                            }
+                            className='rounded transition-opacity hover:opacity-80'>
+                            <span
+                              className={`gp-badge ${
+                                dead ? 'gp-badge--dead' : 'gp-badge--alive'
+                              }`}>
+                              {dead
+                                ? t('tableStatusDeceased')
+                                : t('tableStatusAlive')}
+                            </span>
+                          </button>
+                        ) : (
+                          <span
+                            className={`gp-badge ${
+                              dead ? 'gp-badge--dead' : 'gp-badge--alive'
+                            }`}>
+                            {dead
+                              ? t('tableStatusDeceased')
+                              : t('tableStatusAlive')}
+                          </span>
+                        )}
                       </td>
                       {showQuickControls && (
                         <td className='whitespace-nowrap'>
@@ -350,17 +770,34 @@ export default function MemberTableView({
                     </div>
                   </button>
                   {showQuickControls && (
-                    <button
-                      type='button'
-                      data-testid={`quick-edit-btn-m-${person.id}`}
-                      aria-label={quickAria}
-                      onClick={(e) =>
-                        openQuickActionMenu(person, e.currentTarget)
-                      }
-                      className='vui-btn min-h-11 min-w-11 shrink-0 px-2.5 text-xs'
-                      data-variant='secondary'>
-                      <MoreHorizontal className='size-4' aria-hidden='true' />
-                    </button>
+                    <div className='flex shrink-0 items-center gap-1'>
+                      {rowCanEdit && (
+                        <button
+                          type='button'
+                          data-testid={`quick-edit-info-m-${person.id}`}
+                          aria-label={sprintf(
+                            /* translators: %s: họ tên thành viên */
+                            __('Sửa nhanh thông tin %s', 'laca'),
+                            person.full_name
+                          )}
+                          onClick={() => openQuickEdit(person, 'info')}
+                          className='vui-btn min-h-11 min-w-11 shrink-0 px-2 text-xs'
+                          data-variant='secondary'>
+                          <Pencil className='size-4' aria-hidden='true' />
+                        </button>
+                      )}
+                      <button
+                        type='button'
+                        data-testid={`quick-edit-btn-m-${person.id}`}
+                        aria-label={quickAria}
+                        onClick={(e) =>
+                          openQuickActionMenu(person, e.currentTarget)
+                        }
+                        className='vui-btn min-h-11 min-w-11 shrink-0 px-2.5 text-xs'
+                        data-variant='secondary'>
+                        <MoreHorizontal className='size-4' aria-hidden='true' />
+                      </button>
+                    </div>
                   )}
                 </div>
               )

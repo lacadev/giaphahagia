@@ -7,6 +7,8 @@ import {
   Flame,
   Heart,
   HeartHandshake,
+  Link2,
+  Pencil,
   Trash2,
   UserPlus,
   Users,
@@ -37,6 +39,7 @@ export default function QuickActionMenu({
     closeQuickActionMenu,
     openQuickAdd,
     openQuickDeceased,
+    openQuickEdit,
     showUndoToast,
     highlightPerson
   } = useMemberListView()
@@ -141,7 +144,7 @@ export default function QuickActionMenu({
     setBusy(true)
     setErrMsg(null)
     try {
-      await deletePerson(person.id, false)
+      const res = await deletePerson(person.id, false)
       memberSearchCache.clear()
       await refresh()
       const name = person.full_name
@@ -151,7 +154,14 @@ export default function QuickActionMenu({
           /* translators: %s: họ tên thành viên đã xoá */
           __('Đã xoá "%s" khỏi gia phả.', 'laca'),
           name
-        )
+        ),
+        res.restore
+          ? {
+              type: 'restore_deleted_person',
+              fullName: name,
+              bundle: res.restore
+            }
+          : undefined
       )
     } catch (err) {
       setErrMsg(
@@ -256,7 +266,7 @@ export default function QuickActionMenu({
               {sprintf(
                 /* translators: 1: họ tên, 2: số mối quan hệ bị gỡ */
                 __(
-                  'Bạn chắc chắn muốn xoá "%1$s" và gỡ %2$d mối quan hệ liên quan? Thao tác này không thể hoàn tác.',
+                  'Bạn chắc chắn muốn xoá "%1$s" và gỡ %2$d mối quan hệ liên quan? Bạn có thể bấm Hoàn tác trong 10 giây sau khi xoá.',
                   'laca'
                 ),
                 person.full_name,
@@ -276,16 +286,43 @@ export default function QuickActionMenu({
               <button
                 type='button'
                 disabled={busy}
+                data-testid='quick-delete-confirm-btn'
                 onClick={() => void handleDeleteConfirmed()}
                 className='vui-btn'
                 data-variant='danger'
                 data-size='sm'>
-                {busy ? __('Đang xoá…', 'laca') : __('Xoá vĩnh viễn', 'laca')}
+                {busy ? __('Đang xoá…', 'laca') : __('Xoá thành viên', 'laca')}
               </button>
             </div>
           </div>
         ) : effectiveCanEdit ? (
           <div className='flex flex-col gap-0.5'>
+            <button
+              type='button'
+              data-testid='quick-menu-edit-info'
+              onClick={() => openQuickEdit(person, 'info')}
+              className='flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink transition-colors hover:bg-fill'>
+              <Pencil
+                className='size-4 shrink-0 text-primary'
+                aria-hidden='true'
+              />
+              <span>{__('Sửa thông tin nhanh', 'laca')}</span>
+            </button>
+
+            <button
+              type='button'
+              data-testid='quick-menu-edit-relations'
+              onClick={() => openQuickEdit(person, 'relations')}
+              className='flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink transition-colors hover:bg-fill'>
+              <Link2
+                className='size-4 shrink-0 text-primary'
+                aria-hidden='true'
+              />
+              <span>{__('Sửa quan hệ', 'laca')}</span>
+            </button>
+
+            <div className='my-1 h-px bg-line' aria-hidden='true' />
+
             <button
               type='button'
               onClick={() =>
@@ -384,6 +421,7 @@ export default function QuickActionMenu({
 
                 <button
                   type='button'
+                  data-testid='quick-menu-delete-person'
                   onClick={() => setConfirmDelete(true)}
                   className='flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-danger transition-colors hover:bg-danger-soft'>
                   <Trash2 className='size-4 shrink-0' aria-hidden='true' />

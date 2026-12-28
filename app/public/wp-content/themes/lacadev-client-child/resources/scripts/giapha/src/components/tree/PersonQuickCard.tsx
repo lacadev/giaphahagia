@@ -10,8 +10,10 @@ import {
   Flame,
   GitMerge,
   Images,
+  Link2,
   MapPin,
   MoreHorizontal,
+  Pencil,
   Phone,
   Users,
   X
@@ -85,6 +87,7 @@ export default function PersonQuickCard({
     startKinship,
     setMemberModalId,
     openQuickActionMenu,
+    openQuickEdit,
     showUndoToast,
     highlightPerson
   } = useMemberListView()
@@ -821,19 +824,47 @@ export default function PersonQuickCard({
         </div>
 
         {effectiveCanEdit ? (
-          <button
-            type='button'
-            data-testid='quick-card-edit-menu-btn'
-            onClick={() => {
-              const anchor = hoverState.anchorEl
-              hoverCard.closeNow()
-              openQuickActionMenu(person, anchor)
-            }}
-            className='vui-btn min-h-11 w-full justify-center text-xs'
-            data-variant='secondary'>
-            <MoreHorizontal className='size-4' aria-hidden='true' />
-            <span>{__('Sửa nhanh', 'laca')}</span>
-          </button>
+          <div className='flex items-center gap-1.5'>
+            <button
+              type='button'
+              data-testid='quick-card-edit-info-btn'
+              onClick={() => {
+                hoverCard.closeNow()
+                openQuickEdit(person, 'info')
+              }}
+              className='vui-btn min-h-11 flex-1 justify-center px-2 text-xs'
+              data-variant='secondary'>
+              <Pencil className='size-3.5' aria-hidden='true' />
+              <span>{__('Sửa nhanh', 'laca')}</span>
+            </button>
+            <button
+              type='button'
+              data-testid='quick-card-edit-relations-btn'
+              onClick={() => {
+                hoverCard.closeNow()
+                openQuickEdit(person, 'relations')
+              }}
+              className='vui-btn min-h-11 flex-1 justify-center px-2 text-xs'
+              data-variant='secondary'>
+              <Link2 className='size-3.5' aria-hidden='true' />
+              <span>{__('Quan hệ', 'laca')}</span>
+            </button>
+            <button
+              type='button'
+              data-testid='quick-card-edit-menu-btn'
+              aria-label={__('Thao tác khác', 'laca')}
+              title={__('Thao tác khác', 'laca')}
+              onClick={() => {
+                const anchor = hoverState.anchorEl
+                hoverCard.closeNow()
+                openQuickActionMenu(person, anchor)
+              }}
+              className='vui-btn min-h-11 min-w-11 shrink-0 justify-center px-2 text-xs'
+              data-variant='secondary'
+              data-icon>
+              <MoreHorizontal className='size-4' aria-hidden='true' />
+            </button>
+          </div>
         ) : (
           <div className='flex items-center gap-2'>
             {!person.is_deceased && (

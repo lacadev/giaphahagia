@@ -141,12 +141,12 @@ describe('buildPersonQuickInfo', () => {
     expect(info.privateInfo).toBeNull()
   })
 
-  test('in-law wife includes Dâu badge and no private fields for regular snapshot', () => {
+  test('in-law wife includes Dâu badge and shows husband label (not Vợ cả) for single husband', () => {
     const info = buildPersonQuickInfo(map.get('p2')!, adj)
     expect(info.isInLaw).toBe(true)
     expect(info.inLawLabel).toBe('Dâu')
     expect(info.spouses).toEqual([
-      { id: 'p1', name: 'Hà Văn Tổ', label: 'Vợ cả' }
+      { id: 'p1', name: 'Hà Văn Tổ', label: 'Chồng' }
     ])
     expect(info.privateInfo).toBeNull()
   })

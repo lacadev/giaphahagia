@@ -8,14 +8,17 @@ import {
   ClipboardList,
   Edit3,
   HeartHandshake,
+  Link2,
   RotateCcw,
   X
 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { useUser } from '@/components/UserProvider'
 import {
+  bulkLinkParent,
   createRelationship,
   deleteRelationship,
   updatePerson
@@ -39,7 +42,7 @@ interface InlineUndoState {
 }
 
 export default function CompletenessPage() {
-  const { isGuest, settings } = useUser()
+  const { isAdmin, isGuest, settings } = useUser()
   const {
     persons,
     relationships,
@@ -71,6 +74,18 @@ export default function CompletenessPage() {
   >({})
   const [busyIssueId, setBusyIssueId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+
+  // GP-12 F.3: Hộp xem trước & xác nhận nối hàng loạt (chỉ cap giapha_manage)
+  const [bulkPreviewItems, setBulkPreviewItems] = useState<Array<{
+    issueId: string
+    childId: string
+    childName: string
+    parentId: string
+    parentName: string
+    parentGender: 'male' | 'female' | 'other'
+    checked: boolean
+  }> | null>(null)
+  const [bulkBusy, setBulkBusy] = useState(false)
 
   const [undoToast, setUndoToast] = useState<InlineUndoState | null>(null)
   const [undoBusy, setUndoBusy] = useState(false)
@@ -188,8 +203,11 @@ export default function CompletenessPage() {
     }
   }
 
-  const handleAssignSecondParent = async (issue: CompletenessIssue) => {
-    const chosenId = (motherPick[issue.id] ?? '').trim()
+  const handleAssignSecondParent = async (
+    issue: CompletenessIssue,
+    explicitParentId?: string
+  ) => {
+    const chosenId = (explicitParentId ?? motherPick[issue.id] ?? '').trim()
     if (!chosenId || busyIssueId) return
     setBusyIssueId(issue.id)
     setActionError(null)
@@ -206,7 +224,7 @@ export default function CompletenessPage() {
       showUndo(
         sprintf(
           /* translators: 1: child name, 2: parent name */
-          __('Đã bổ sung quan hệ cha/mẹ cho %1$s (%2$s).', 'laca'),
+          __('Đã nối quan hệ cha/mẹ cho %1$s (%2$s).', 'laca'),
           issue.person.full_name,
           spouseName
         ),
@@ -222,6 +240,72 @@ export default function CompletenessPage() {
       )
     } finally {
       setBusyIssueId(null)
+    }
+  }
+
+  const openBulkLinkPreview = (items: CompletenessIssue[]) => {
+    const rows = items
+      .filter((i) => i.candidateSpouses && i.candidateSpouses.length === 1)
+      .map((i) => {
+        const sp = i.candidateSpouses![0]
+        return {
+          issueId: i.id,
+          childId: i.person.id,
+          childName: i.person.full_name,
+          parentId: sp.id,
+          parentName: sp.full_name,
+          parentGender: sp.gender,
+          checked: true
+        }
+      })
+    if (rows.length > 0) {
+      setBulkPreviewItems(rows)
+    }
+  }
+
+  const handleConfirmBulkLink = async () => {
+    if (!bulkPreviewItems || bulkBusy) return
+    const selected = bulkPreviewItems.filter((r) => r.checked)
+    if (selected.length === 0) {
+      setBulkPreviewItems(null)
+      return
+    }
+    setBulkBusy(true)
+    setActionError(null)
+    try {
+      const res = await bulkLinkParent(
+        selected.map((r) => ({
+          parent_id: r.parentId,
+          child_id: r.childId,
+          type: 'biological_child'
+        }))
+      )
+      memberSearchCache.clear()
+      await refresh()
+      setBulkPreviewItems(null)
+      const createdIds = res.created_ids ?? []
+      showUndo(
+        sprintf(
+          /* translators: %d: số quan hệ vừa nối */
+          __('Đã nối cha/mẹ cho %d người con.', 'laca'),
+          res.created_count
+        ),
+        createdIds.length > 0
+          ? async () => {
+              for (const relId of createdIds) {
+                await deleteRelationship(relId)
+              }
+            }
+          : undefined
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể nối hàng loạt. Vui lòng thử lại.', 'laca')
+      )
+    } finally {
+      setBulkBusy(false)
     }
   }
 
@@ -553,310 +637,521 @@ export default function CompletenessPage() {
         </div>
       ) : (
         <div className='space-y-6'>
-          {groupedVisible.map(({ type, items }) => (
-            <section
-              key={type}
-              data-testid={`completeness-group-${type}`}
-              className='vui-card overflow-hidden'>
-              <div className='flex items-center justify-between border-b border-line bg-surface/50 px-5 py-3.5'>
-                <h2 className='font-display text-base font-bold text-ink sm:text-lg'>
-                  {getIssueGroupTitle(type)}
-                </h2>
-                <span className='gp-badge gp-badge--warn'>{items.length}</span>
-              </div>
-
-              <ul className='divide-y divide-line'>
-                {items.map((issue) => {
-                  const editable = canEditPerson(issue.person.id)
-                  const branch = branchOfPerson(issue.person.id)
-                  const isBusy = busyIssueId === issue.id
-                  const orderVal = birthOrderPick[issue.id] ?? ''
-                  const orderHint = formatBirthOrderHint(
-                    orderVal ? Number(orderVal) : null
+          {groupedVisible.map(({ type, items }) => {
+            const singleSpouseItems =
+              type === 'missing_second_parent'
+                ? items.filter(
+                    (i) => i.candidateSpouses && i.candidateSpouses.length === 1
                   )
-                  const suggestHref = `/dashboard/dong-gop?edit=${encodeURIComponent(
-                    issue.person.id
-                  )}&field=${encodeURIComponent(issue.type)}`
+                : []
+            const allSingleAreMothers =
+              singleSpouseItems.length > 0 &&
+              singleSpouseItems.every((i) => i.missingParentRole === 'mother')
 
-                  return (
-                    <li
-                      key={issue.id}
-                      data-testid={`completeness-row-${issue.type}-${issue.person.id}`}
-                      className='flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between'>
-                      <div className='min-w-0 flex-1'>
-                        <div className='flex flex-wrap items-center gap-2'>
-                          <Link
-                            href={`/dashboard/members/${encodeURIComponent(
-                              issue.person.id
-                            )}`}
-                            className='text-[16px] font-semibold text-ink hover:text-primary hover:underline'>
-                            {issue.person.full_name}
-                          </Link>
-                          {issue.person.generation != null && (
-                            <span className='rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-muted'>
-                              {sprintf(
-                                /* translators: %d: generation number */
-                                __('Đời %d', 'laca'),
-                                issue.person.generation
-                              )}
-                            </span>
-                          )}
-                          {branch && (
-                            <span className='rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary'>
-                              {branch.name}
-                            </span>
-                          )}
-                        </div>
-                        {issue.lineagePath && (
-                          <p className='mt-0.5 text-sm text-ink-muted'>
-                            {issue.lineagePath}
-                          </p>
-                        )}
-                        <p className='mt-1 text-[15px] text-ink'>
-                          {issue.description}
-                        </p>
-                      </div>
+            return (
+              <section
+                key={type}
+                data-testid={`completeness-group-${type}`}
+                className='vui-card overflow-hidden'>
+                <div className='flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/50 px-5 py-3.5'>
+                  <div className='flex items-center gap-2'>
+                    <h2 className='font-display text-base font-bold text-ink sm:text-lg'>
+                      {getIssueGroupTitle(type)}
+                    </h2>
+                    <span className='gp-badge gp-badge--warn'>
+                      {items.length}
+                    </span>
+                  </div>
+                  {isAdmin && singleSpouseItems.length > 0 && (
+                    <button
+                      type='button'
+                      data-testid='bulk-link-single-parent-btn'
+                      onClick={() => openBulkLinkPreview(singleSpouseItems)}
+                      className='vui-btn min-h-11 text-xs sm:text-sm'
+                      data-variant='secondary'>
+                      <Link2 className='size-4' aria-hidden='true' />
+                      <span>
+                        {allSingleAreMothers
+                          ? sprintf(
+                              /* translators: %d: số người con chỉ có 1 ứng viên mẹ */
+                              __('Nối mẹ cho %d người con', 'laca'),
+                              singleSpouseItems.length
+                            )
+                          : sprintf(
+                              /* translators: %d: số người con chỉ có 1 ứng viên mẹ/cha */
+                              __('Nối mẹ/cha cho %d người con', 'laca'),
+                              singleSpouseItems.length
+                            )}
+                      </span>
+                    </button>
+                  )}
+                </div>
 
-                      {/* Khu vực hành động: sửa ngay tại dòng cho người có quyền, hoặc nút Đề xuất cho khách */}
-                      <div className='flex flex-wrap items-center gap-2 lg:justify-end'>
-                        {!editable ? (
-                          <Link
-                            href={suggestHref}
-                            data-testid={`suggest-fix-${issue.type}-${issue.person.id}`}
-                            className='vui-btn min-h-11 text-sm'
-                            data-variant='secondary'>
-                            <HeartHandshake
-                              className='size-4'
-                              aria-hidden='true'
-                            />
-                            <span>
-                              {__('Tôi biết, đề xuất bổ sung', 'laca')}
-                            </span>
-                          </Link>
-                        ) : issue.type === 'missing_second_parent' &&
-                          issue.candidateSpouses &&
-                          issue.candidateSpouses.length > 0 ? (
+                <ul className='divide-y divide-line'>
+                  {items.map((issue) => {
+                    const editable = canEditPerson(issue.person.id)
+                    const branch = branchOfPerson(issue.person.id)
+                    const isBusy = busyIssueId === issue.id
+                    const orderVal = birthOrderPick[issue.id] ?? ''
+                    const orderHint = formatBirthOrderHint(
+                      orderVal ? Number(orderVal) : null
+                    )
+                    const suggestHref = `/dashboard/dong-gop?edit=${encodeURIComponent(
+                      issue.person.id
+                    )}&field=${encodeURIComponent(issue.type)}`
+
+                    return (
+                      <li
+                        key={issue.id}
+                        data-testid={`completeness-row-${issue.type}-${issue.person.id}`}
+                        className='flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between'>
+                        <div className='min-w-0 flex-1'>
                           <div className='flex flex-wrap items-center gap-2'>
-                            <select
-                              aria-label={__('Chọn mẹ / cha', 'laca')}
-                              data-testid={`inline-mother-select-${issue.person.id}`}
-                              value={motherPick[issue.id] ?? ''}
-                              onChange={(e) =>
-                                setMotherPick((prev) => ({
-                                  ...prev,
-                                  [issue.id]: e.target.value
-                                }))
-                              }
-                              className='vui-input min-h-11 text-[15px]'>
-                              <option value=''>
-                                {issue.missingParentRole === 'mother'
-                                  ? __('— Chọn bà —', 'laca')
-                                  : issue.missingParentRole === 'father'
-                                  ? __('— Chọn ông —', 'laca')
-                                  : __('— Chọn cha / mẹ —', 'laca')}
-                              </option>
-                              {issue.candidateSpouses.map((sp) => (
-                                <option key={sp.id} value={sp.id}>
-                                  {sp.full_name}
-                                </option>
-                              ))}
-                            </select>
-                            <button
-                              type='button'
-                              disabled={isBusy || !motherPick[issue.id]}
-                              onClick={() =>
-                                void handleAssignSecondParent(issue)
-                              }
-                              data-testid={`inline-save-mother-${issue.person.id}`}
-                              className='vui-btn min-h-11 text-sm'
-                              data-variant='primary'>
-                              <Check className='size-4' aria-hidden='true' />
-                              <span>
-                                {isBusy
-                                  ? __('Đang lưu…', 'laca')
-                                  : issue.missingParentRole === 'mother'
-                                  ? __('Chọn mẹ này', 'laca')
-                                  : __('Lưu', 'laca')}
-                              </span>
-                            </button>
-                          </div>
-                        ) : issue.type === 'missing_birth_order' ? (
-                          <div className='flex flex-wrap items-center gap-2'>
-                            <input
-                              type='number'
-                              min={1}
-                              max={30}
-                              placeholder={__('Thứ tự (1, 2…)', 'laca')}
-                              value={orderVal}
-                              onChange={(e) =>
-                                setBirthOrderPick((prev) => ({
-                                  ...prev,
-                                  [issue.id]: e.target.value
-                                }))
-                              }
-                              className='vui-input min-h-11 w-32 text-[15px]'
-                            />
-                            {orderHint && (
-                              <span className='text-sm font-medium text-primary'>
-                                {orderHint}
+                            <Link
+                              href={`/dashboard/members/${encodeURIComponent(
+                                issue.person.id
+                              )}`}
+                              className='text-[16px] font-semibold text-ink hover:text-primary hover:underline'>
+                              {issue.person.full_name}
+                            </Link>
+                            {issue.person.generation != null && (
+                              <span className='rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink-muted'>
+                                {sprintf(
+                                  /* translators: %d: generation number */
+                                  __('Đời %d', 'laca'),
+                                  issue.person.generation
+                                )}
                               </span>
                             )}
-                            <button
-                              type='button'
-                              disabled={isBusy || !orderVal}
-                              onClick={() => void handleSaveBirthOrder(issue)}
-                              className='vui-btn min-h-11 text-sm'
-                              data-variant='primary'>
-                              {__('Lưu', 'laca')}
-                            </button>
+                            {branch && (
+                              <span className='rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary'>
+                                {branch.name}
+                              </span>
+                            )}
                           </div>
-                        ) : issue.type === 'unconfirmed_life_status' ||
-                          issue.type === 'suspect_over_105' ? (
-                          <div className='flex flex-wrap items-center gap-2'>
-                            <button
-                              type='button'
-                              disabled={isBusy}
-                              onClick={() =>
-                                void handleConfirmLifeStatus(issue, false)
-                              }
+                          {issue.lineagePath && (
+                            <p className='mt-0.5 text-sm text-ink-muted'>
+                              {issue.lineagePath}
+                            </p>
+                          )}
+                          <p className='mt-1 text-[15px] text-ink'>
+                            {issue.description}
+                          </p>
+                        </div>
+
+                        {/* Khu vực hành động: sửa ngay tại dòng cho người có quyền, hoặc nút Đề xuất cho khách */}
+                        <div className='flex flex-wrap items-center gap-2 lg:justify-end'>
+                          {!editable ? (
+                            <Link
+                              href={suggestHref}
+                              data-testid={`suggest-fix-${issue.type}-${issue.person.id}`}
                               className='vui-btn min-h-11 text-sm'
                               data-variant='secondary'>
-                              {__('Xác nhận còn sống', 'laca')}
-                            </button>
+                              <HeartHandshake
+                                className='size-4'
+                                aria-hidden='true'
+                              />
+                              <span>
+                                {__('Tôi biết, đề xuất bổ sung', 'laca')}
+                              </span>
+                            </Link>
+                          ) : issue.type === 'missing_second_parent' &&
+                            issue.candidateSpouses &&
+                            issue.candidateSpouses.length === 1 ? (
                             <button
                               type='button'
                               disabled={isBusy}
                               onClick={() =>
-                                void handleConfirmLifeStatus(issue, true)
+                                void handleAssignSecondParent(
+                                  issue,
+                                  issue.candidateSpouses![0].id
+                                )
                               }
+                              data-testid={`inline-link-single-parent-${issue.person.id}`}
                               className='vui-btn min-h-11 text-sm'
                               data-variant='primary'>
-                              {__('Đã mất', 'laca')}
+                              <Link2 className='size-4' aria-hidden='true' />
+                              <span>
+                                {isBusy
+                                  ? __('Đang nối…', 'laca')
+                                  : issue.missingParentRole === 'mother'
+                                  ? sprintf(
+                                      /* translators: %s: tên người mẹ */
+                                      __('Nối với bà %s', 'laca'),
+                                      issue.candidateSpouses[0].full_name
+                                    )
+                                  : issue.missingParentRole === 'father'
+                                  ? sprintf(
+                                      /* translators: %s: tên người cha */
+                                      __('Nối với ông %s', 'laca'),
+                                      issue.candidateSpouses[0].full_name
+                                    )
+                                  : sprintf(
+                                      /* translators: %s: tên vợ/chồng */
+                                      __('Nối với %s', 'laca'),
+                                      issue.candidateSpouses[0].full_name
+                                    )}
+                              </span>
                             </button>
-                          </div>
-                        ) : issue.type === 'deceased_missing_death_date' ? (
-                          deathDateOpen[issue.id] ? (
+                          ) : issue.type === 'missing_second_parent' &&
+                            issue.candidateSpouses &&
+                            issue.candidateSpouses.length > 1 ? (
+                            <div className='flex flex-wrap items-center gap-2'>
+                              <select
+                                aria-label={__('Chọn mẹ / cha', 'laca')}
+                                data-testid={`inline-mother-select-${issue.person.id}`}
+                                value={motherPick[issue.id] ?? ''}
+                                onChange={(e) =>
+                                  setMotherPick((prev) => ({
+                                    ...prev,
+                                    [issue.id]: e.target.value
+                                  }))
+                                }
+                                className='vui-input min-h-11 text-[15px]'>
+                                <option value=''>
+                                  {issue.missingParentRole === 'mother'
+                                    ? __('— Chọn bà —', 'laca')
+                                    : issue.missingParentRole === 'father'
+                                    ? __('— Chọn ông —', 'laca')
+                                    : __('— Chọn cha / mẹ —', 'laca')}
+                                </option>
+                                {issue.candidateSpouses.map((sp) => (
+                                  <option key={sp.id} value={sp.id}>
+                                    {sp.full_name}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type='button'
+                                disabled={isBusy || !motherPick[issue.id]}
+                                onClick={() =>
+                                  void handleAssignSecondParent(issue)
+                                }
+                                data-testid={`inline-save-mother-${issue.person.id}`}
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='primary'>
+                                <Check className='size-4' aria-hidden='true' />
+                                <span>
+                                  {isBusy
+                                    ? __('Đang lưu…', 'laca')
+                                    : issue.missingParentRole === 'mother'
+                                    ? __('Chọn mẹ này', 'laca')
+                                    : __('Lưu', 'laca')}
+                                </span>
+                              </button>
+                            </div>
+                          ) : issue.type === 'missing_birth_order' ? (
                             <div className='flex flex-wrap items-center gap-2'>
                               <input
                                 type='number'
                                 min={1}
                                 max={30}
-                                placeholder={__('Ngày ÂL', 'laca')}
-                                value={deathLunarDay[issue.id] ?? ''}
+                                placeholder={__('Thứ tự (1, 2…)', 'laca')}
+                                value={orderVal}
                                 onChange={(e) =>
-                                  setDeathLunarDay((prev) => ({
+                                  setBirthOrderPick((prev) => ({
                                     ...prev,
                                     [issue.id]: e.target.value
                                   }))
                                 }
-                                className='vui-input min-h-11 w-24 text-[15px]'
+                                className='vui-input min-h-11 w-32 text-[15px]'
                               />
-                              <input
-                                type='number'
-                                min={1}
-                                max={12}
-                                placeholder={__('Tháng ÂL', 'laca')}
-                                value={deathLunarMonth[issue.id] ?? ''}
-                                onChange={(e) =>
-                                  setDeathLunarMonth((prev) => ({
-                                    ...prev,
-                                    [issue.id]: e.target.value
-                                  }))
-                                }
-                                className='vui-input min-h-11 w-24 text-[15px]'
-                              />
+                              {orderHint && (
+                                <span className='text-sm font-medium text-primary'>
+                                  {orderHint}
+                                </span>
+                              )}
+                              <button
+                                type='button'
+                                disabled={isBusy || !orderVal}
+                                onClick={() => void handleSaveBirthOrder(issue)}
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='primary'>
+                                {__('Lưu', 'laca')}
+                              </button>
+                            </div>
+                          ) : issue.type === 'unconfirmed_life_status' ||
+                            issue.type === 'suspect_over_105' ? (
+                            <div className='flex flex-wrap items-center gap-2'>
                               <button
                                 type='button'
                                 disabled={isBusy}
-                                onClick={() => void handleSaveDeathDate(issue)}
+                                onClick={() =>
+                                  void handleConfirmLifeStatus(issue, false)
+                                }
                                 className='vui-btn min-h-11 text-sm'
-                                data-variant='primary'>
-                                {__('Lưu ngày giỗ', 'laca')}
+                                data-variant='secondary'>
+                                {__('Xác nhận còn sống', 'laca')}
                               </button>
                               <button
                                 type='button'
+                                disabled={isBusy}
                                 onClick={() =>
-                                  setDeathDateOpen((prev) => ({
+                                  void handleConfirmLifeStatus(issue, true)
+                                }
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='primary'>
+                                {__('Đã mất', 'laca')}
+                              </button>
+                            </div>
+                          ) : issue.type === 'deceased_missing_death_date' ? (
+                            deathDateOpen[issue.id] ? (
+                              <div className='flex flex-wrap items-center gap-2'>
+                                <input
+                                  type='number'
+                                  min={1}
+                                  max={30}
+                                  placeholder={__('Ngày ÂL', 'laca')}
+                                  value={deathLunarDay[issue.id] ?? ''}
+                                  onChange={(e) =>
+                                    setDeathLunarDay((prev) => ({
+                                      ...prev,
+                                      [issue.id]: e.target.value
+                                    }))
+                                  }
+                                  className='vui-input min-h-11 w-24 text-[15px]'
+                                />
+                                <input
+                                  type='number'
+                                  min={1}
+                                  max={12}
+                                  placeholder={__('Tháng ÂL', 'laca')}
+                                  value={deathLunarMonth[issue.id] ?? ''}
+                                  onChange={(e) =>
+                                    setDeathLunarMonth((prev) => ({
+                                      ...prev,
+                                      [issue.id]: e.target.value
+                                    }))
+                                  }
+                                  className='vui-input min-h-11 w-24 text-[15px]'
+                                />
+                                <button
+                                  type='button'
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    void handleSaveDeathDate(issue)
+                                  }
+                                  className='vui-btn min-h-11 text-sm'
+                                  data-variant='primary'>
+                                  {__('Lưu ngày giỗ', 'laca')}
+                                </button>
+                                <button
+                                  type='button'
+                                  onClick={() =>
+                                    setDeathDateOpen((prev) => ({
+                                      ...prev,
+                                      [issue.id]: false
+                                    }))
+                                  }
+                                  className='vui-btn min-h-11'
+                                  data-variant='quiet'
+                                  data-icon>
+                                  <X className='size-4' aria-hidden='true' />
+                                </button>
+                              </div>
+                            ) : (
+                              <div className='flex items-center gap-2'>
+                                <button
+                                  type='button'
+                                  onClick={() =>
+                                    setDeathDateOpen((prev) => ({
+                                      ...prev,
+                                      [issue.id]: true
+                                    }))
+                                  }
+                                  className='vui-btn min-h-11 text-sm'
+                                  data-variant='primary'>
+                                  {__('Nhập ngày giỗ', 'laca')}
+                                </button>
+                                <Link
+                                  href={`/dashboard/members/${encodeURIComponent(
+                                    issue.person.id
+                                  )}/edit`}
+                                  className='vui-btn min-h-11 text-sm'
+                                  data-variant='secondary'>
+                                  <Edit3
+                                    className='size-4'
+                                    aria-hidden='true'
+                                  />
+                                  <span>{__('Sửa đủ', 'laca')}</span>
+                                </Link>
+                              </div>
+                            )
+                          ) : issue.type === 'missing_birth_year' ? (
+                            <div className='flex flex-wrap items-center gap-2'>
+                              <input
+                                type='number'
+                                min={1500}
+                                max={2030}
+                                placeholder={__('Năm sinh', 'laca')}
+                                value={birthYearPick[issue.id] ?? ''}
+                                onChange={(e) =>
+                                  setBirthYearPick((prev) => ({
                                     ...prev,
-                                    [issue.id]: false
+                                    [issue.id]: e.target.value
                                   }))
                                 }
-                                className='vui-btn min-h-11'
-                                data-variant='quiet'
-                                data-icon>
-                                <X className='size-4' aria-hidden='true' />
+                                className='vui-input min-h-11 w-28 text-[15px]'
+                              />
+                              <button
+                                type='button'
+                                disabled={isBusy || !birthYearPick[issue.id]}
+                                onClick={() => void handleSaveBirthYear(issue)}
+                                className='vui-btn min-h-11 text-sm'
+                                data-variant='primary'>
+                                {__('Lưu', 'laca')}
                               </button>
                             </div>
                           ) : (
-                            <div className='flex items-center gap-2'>
-                              <button
-                                type='button'
-                                onClick={() =>
-                                  setDeathDateOpen((prev) => ({
-                                    ...prev,
-                                    [issue.id]: true
-                                  }))
-                                }
-                                className='vui-btn min-h-11 text-sm'
-                                data-variant='primary'>
-                                {__('Nhập ngày giỗ', 'laca')}
-                              </button>
-                              <Link
-                                href={`/dashboard/members/${encodeURIComponent(
-                                  issue.person.id
-                                )}/edit`}
-                                className='vui-btn min-h-11 text-sm'
-                                data-variant='secondary'>
-                                <Edit3 className='size-4' aria-hidden='true' />
-                                <span>{__('Sửa đủ', 'laca')}</span>
-                              </Link>
-                            </div>
-                          )
-                        ) : issue.type === 'missing_birth_year' ? (
-                          <div className='flex flex-wrap items-center gap-2'>
-                            <input
-                              type='number'
-                              min={1500}
-                              max={2030}
-                              placeholder={__('Năm sinh', 'laca')}
-                              value={birthYearPick[issue.id] ?? ''}
-                              onChange={(e) =>
-                                setBirthYearPick((prev) => ({
-                                  ...prev,
-                                  [issue.id]: e.target.value
-                                }))
-                              }
-                              className='vui-input min-h-11 w-28 text-[15px]'
-                            />
-                            <button
-                              type='button'
-                              disabled={isBusy || !birthYearPick[issue.id]}
-                              onClick={() => void handleSaveBirthYear(issue)}
+                            <Link
+                              href={`/dashboard/members/${encodeURIComponent(
+                                issue.person.id
+                              )}`}
                               className='vui-btn min-h-11 text-sm'
-                              data-variant='primary'>
-                              {__('Lưu', 'laca')}
-                            </button>
-                          </div>
-                        ) : (
-                          <Link
-                            href={`/dashboard/members/${encodeURIComponent(
-                              issue.person.id
-                            )}`}
-                            className='vui-btn min-h-11 text-sm'
-                            data-variant='secondary'>
-                            <Edit3 className='size-4' aria-hidden='true' />
-                            <span>{__('Mở trang chi tiết', 'laca')}</span>
-                          </Link>
-                        )}
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))}
+                              data-variant='secondary'>
+                              <Edit3 className='size-4' aria-hidden='true' />
+                              <span>{__('Mở trang chi tiết', 'laca')}</span>
+                            </Link>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )
+          })}
         </div>
       )}
+
+      {/* Hộp xem trước nối hàng loạt (GP-12 F.3, chỉ giapha_manage) */}
+      {typeof document !== 'undefined' &&
+        bulkPreviewItems &&
+        createPortal(
+          <div className='fixed inset-0 z-60 flex items-end justify-center p-0 sm:items-center sm:p-4'>
+            <button
+              type='button'
+              tabIndex={-1}
+              aria-label={__('Đóng hộp xem trước', 'laca')}
+              disabled={bulkBusy}
+              onClick={() => setBulkPreviewItems(null)}
+              className='fixed inset-0 cursor-default border-0 bg-black/50'
+            />
+            <div
+              role='dialog'
+              aria-modal='true'
+              aria-labelledby='bulk-link-preview-title'
+              data-testid='bulk-link-preview-modal'
+              className='vui-card relative z-10 flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-raised shadow-2xl sm:rounded-xl'>
+              <div className='flex items-start justify-between gap-3 border-b border-line px-5 py-4'>
+                <div>
+                  <h2
+                    id='bulk-link-preview-title'
+                    className='font-display text-lg font-bold text-ink'>
+                    {__('Xem trước danh sách nối mẹ / cha', 'laca')}
+                  </h2>
+                  <p className='mt-0.5 text-sm text-ink-muted'>
+                    {__(
+                      'Chỉ liệt kê con của người có đúng 1 vợ/chồng. Bạn có thể bỏ chọn những dòng không muốn nối (ví dụ con riêng).',
+                      'laca'
+                    )}
+                  </p>
+                </div>
+                <button
+                  type='button'
+                  disabled={bulkBusy}
+                  onClick={() => setBulkPreviewItems(null)}
+                  aria-label={__('Đóng', 'laca')}
+                  className='vui-btn shrink-0'
+                  data-variant='quiet'
+                  data-size='sm'
+                  data-icon>
+                  <X className='size-4' aria-hidden='true' />
+                </button>
+              </div>
+
+              <ul className='min-h-0 flex-1 divide-y divide-line overflow-y-auto px-5 py-2'>
+                {bulkPreviewItems.map((row) => (
+                  <li key={row.issueId} className='py-2.5'>
+                    <label className='vui-check min-h-11 text-sm'>
+                      <input
+                        type='checkbox'
+                        checked={row.checked}
+                        disabled={bulkBusy}
+                        data-testid={`bulk-link-check-${row.childId}`}
+                        onChange={(e) =>
+                          setBulkPreviewItems((prev) =>
+                            prev
+                              ? prev.map((r) =>
+                                  r.issueId === row.issueId
+                                    ? { ...r, checked: e.target.checked }
+                                    : r
+                                )
+                              : prev
+                          )
+                        }
+                        className='vui-checkbox size-5'
+                      />
+                      <span className='text-ink'>
+                        <strong>{row.childName}</strong>
+                        {' → '}
+                        {row.parentGender === 'female'
+                          ? sprintf(
+                              /* translators: %s: tên người mẹ */
+                              __('bà %s', 'laca'),
+                              row.parentName
+                            )
+                          : row.parentGender === 'male'
+                          ? sprintf(
+                              /* translators: %s: tên người cha */
+                              __('ông %s', 'laca'),
+                              row.parentName
+                            )
+                          : row.parentName}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+
+              <div className='flex items-center justify-between gap-2 border-t border-line bg-raised px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
+                <span className='text-xs text-ink-muted'>
+                  {sprintf(
+                    /* translators: 1: số dòng đã chọn, 2: tổng số dòng */
+                    __('Đã chọn %1$d / %2$d dòng', 'laca'),
+                    bulkPreviewItems.filter((r) => r.checked).length,
+                    bulkPreviewItems.length
+                  )}
+                </span>
+                <div className='flex items-center gap-2'>
+                  <button
+                    type='button'
+                    disabled={bulkBusy}
+                    onClick={() => setBulkPreviewItems(null)}
+                    className='vui-btn min-h-11 text-sm'
+                    data-variant='secondary'>
+                    {__('Huỷ', 'laca')}
+                  </button>
+                  <button
+                    type='button'
+                    disabled={
+                      bulkBusy ||
+                      bulkPreviewItems.filter((r) => r.checked).length === 0
+                    }
+                    data-testid='bulk-link-confirm-btn'
+                    onClick={() => void handleConfirmBulkLink()}
+                    className='vui-btn min-h-11 text-sm'
+                    data-variant='primary'>
+                    {bulkBusy
+                      ? __('Đang nối…', 'laca')
+                      : __('Xác nhận nối', 'laca')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Toast hoàn tác riêng cho trang Thông tin còn thiếu */}
       {undoToast && (

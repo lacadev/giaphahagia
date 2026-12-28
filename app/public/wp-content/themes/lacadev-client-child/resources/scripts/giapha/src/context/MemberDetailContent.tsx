@@ -8,14 +8,17 @@ import {
   ChevronRight,
   ExternalLink,
   Images,
+  Link2,
   MapPin,
   MessageSquare,
   Network,
   Pencil,
+  RotateCcw,
   ScrollText,
   Share2,
   UserPlus,
-  Users
+  Users,
+  X
 } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
@@ -25,6 +28,7 @@ import DrumMotif from '@/components/motifs/DrumMotif'
 import LotusMark from '@/components/motifs/LotusMark'
 import PersonAvatarCircle from '@/components/PersonAvatarCircle'
 import PersonSourcesSection from '@/components/PersonSourcesSection'
+import QuickEditModal from '@/components/quick/QuickEditModal'
 import RelationshipManager from '@/components/RelationshipManager'
 import ViewOnTreeLink from '@/components/ViewOnTreeLink'
 import {
@@ -33,14 +37,33 @@ import {
   RelationshipStats
 } from '@/context/memberDetail/memberDetailShared'
 import MemberPrivateInfo from '@/context/memberDetail/MemberPrivateInfo'
-import { MemberListContext } from '@/context/memberListViewContext'
-import { fetchGallery, type GalleryAlbumApiItem } from '@/lib/api/endpoints'
+import {
+  MemberListContext,
+  type QuickEditTab
+} from '@/context/memberListViewContext'
+import {
+  createRelationship,
+  deletePerson,
+  deleteRelationship,
+  fetchGallery,
+  reorderChildren,
+  replaceRelationship,
+  restorePerson,
+  updatePerson,
+  updateRelationship,
+  type GalleryAlbumApiItem
+} from '@/lib/api/endpoints'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { PersonAuditHistory } from '@/pages/AuditLogPage'
 import type { Person } from '@/types'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
-import { buildLineageBreadcrumbs } from '@/utils/quickEditHelpers'
+import { memberSearchCache } from '@/utils/memberSearchCache'
+import {
+  buildLineageBreadcrumbs,
+  executeQuickUndo,
+  type QuickUndoDescriptor
+} from '@/utils/quickEditHelpers'
 import { compareSpouses } from '@/utils/treeHelpers'
 import {
   calculateAge,
@@ -131,11 +154,49 @@ export default function MemberDetailContent({
   const { t } = useI18n()
   const listCtx = useContext(MemberListContext)
   const inModal = listCtx !== undefined
-  const { persons, relationships } = useSnapshot()
+  const { persons, relationships, refresh } = useSnapshot()
   const [relStats, setRelStats] = useState<RelationshipStats | null>(null)
   const [showAllChildren, setShowAllChildren] = useState(false)
   const [shareCopied, setShareCopied] = useState(false)
   const [relatedAlbums, setRelatedAlbums] = useState<GalleryAlbumApiItem[]>([])
+  const [standaloneQuickTab, setStandaloneQuickTab] =
+    useState<QuickEditTab | null>(null)
+  const [localUndoToast, setLocalUndoToast] = useState<{
+    message: string
+    undo?: QuickUndoDescriptor
+  } | null>(null)
+  const [localUndoBusy, setLocalUndoBusy] = useState(false)
+
+  const handleLocalUndo = async () => {
+    if (!localUndoToast?.undo || localUndoBusy) return
+    setLocalUndoBusy(true)
+    try {
+      await executeQuickUndo(localUndoToast.undo, {
+        deletePerson: (id) => deletePerson(id, false),
+        updatePerson: (id, payload) => updatePerson(id, payload),
+        restorePerson: (bundle) => restorePerson(bundle),
+        createRelationship: (payload) => createRelationship(payload),
+        updateRelationship: (id, payload) => updateRelationship(id, payload),
+        deleteRelationship: (id) => deleteRelationship(id),
+        replaceRelationship: (payload) => replaceRelationship(payload),
+        reorderChildren: (payload) => reorderChildren(payload)
+      })
+      memberSearchCache.clear()
+      await refresh()
+      setLocalUndoToast({
+        message: __('Đã hoàn tác thao tác vừa rồi.', 'laca')
+      })
+    } catch (err) {
+      setLocalUndoToast({
+        message:
+          err instanceof Error
+            ? err.message
+            : __('Không thể hoàn tác. Vui lòng thử lại.', 'laca')
+      })
+    } finally {
+      setLocalUndoBusy(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -547,7 +608,44 @@ export default function MemberDetailContent({
                     : __('Chia sẻ', 'laca')}
                 </span>
               </button>
-              {!canEdit && (
+              {canEdit ? (
+                <>
+                  <button
+                    type='button'
+                    data-testid='detail-quick-edit-btn'
+                    onClick={() => {
+                      if (listCtx) {
+                        listCtx.setMemberModalId(null)
+                        listCtx.openQuickEdit(person, 'info')
+                      } else {
+                        setStandaloneQuickTab('info')
+                      }
+                    }}
+                    className='vui-btn'
+                    data-variant='secondary'
+                    data-size='sm'>
+                    <Pencil className='size-4' aria-hidden='true' />
+                    {__('Sửa nhanh', 'laca')}
+                  </button>
+                  <button
+                    type='button'
+                    data-testid='detail-quick-relations-btn'
+                    onClick={() => {
+                      if (listCtx) {
+                        listCtx.setMemberModalId(null)
+                        listCtx.openQuickEdit(person, 'relations')
+                      } else {
+                        setStandaloneQuickTab('relations')
+                      }
+                    }}
+                    className='vui-btn'
+                    data-variant='secondary'
+                    data-size='sm'>
+                    <Link2 className='size-4' aria-hidden='true' />
+                    {__('Sửa quan hệ', 'laca')}
+                  </button>
+                </>
+              ) : (
                 <>
                   <Link
                     href={`/dashboard/dong-gop?edit=${encodeURIComponent(
@@ -882,6 +980,56 @@ export default function MemberDetailContent({
         <m.section variants={itemVariants}>
           <PersonAuditHistory personId={person.id} />
         </m.section>
+      )}
+
+      {!inModal && standaloneQuickTab && (
+        <QuickEditModal
+          personOverride={person}
+          initialTabOverride={standaloneQuickTab}
+          canGlobalEdit={isAdmin}
+          onCloseOverride={() => setStandaloneQuickTab(null)}
+          onUndoToastOverride={(message, undo) =>
+            setLocalUndoToast({ message, undo })
+          }
+        />
+      )}
+
+      {!inModal && localUndoToast && (
+        <div
+          role='status'
+          aria-live='polite'
+          data-testid='detail-undo-toast'
+          className='fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-70 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border border-line-strong bg-raised px-4 py-3 text-sm text-ink shadow-xl md:inset-x-auto md:bottom-6 md:left-6 md:mx-0 md:w-96'>
+          <span className='min-w-0 flex-1 font-medium'>
+            {localUndoToast.message}
+          </span>
+          {localUndoToast.undo && (
+            <button
+              type='button'
+              disabled={localUndoBusy}
+              onClick={() => void handleLocalUndo()}
+              className='vui-btn shrink-0'
+              data-variant='primary'
+              data-size='sm'>
+              <RotateCcw className='size-3.5' aria-hidden='true' />
+              <span>
+                {localUndoBusy
+                  ? __('Đang hoàn tác…', 'laca')
+                  : __('Hoàn tác', 'laca')}
+              </span>
+            </button>
+          )}
+          <button
+            type='button'
+            onClick={() => setLocalUndoToast(null)}
+            aria-label={__('Đóng thông báo', 'laca')}
+            className='vui-btn shrink-0'
+            data-variant='quiet'
+            data-size='sm'
+            data-icon>
+            <X className='size-4' aria-hidden='true' />
+          </button>
+        </div>
       )}
     </m.div>
   )

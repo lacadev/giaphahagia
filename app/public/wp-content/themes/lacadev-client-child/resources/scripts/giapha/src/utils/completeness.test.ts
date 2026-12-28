@@ -94,7 +94,61 @@ describe('computeCompleteness', () => {
       'wife1',
       'wife2'
     ])
+    expect(missingParent[0].description).toContain('Chưa rõ con bà nào')
     expect(missingParent[0].weight).toBe(2)
+  })
+
+  test('GP-12 F.2: splits missing_second_parent cleanly for 0, 1, and >=2 spouses', () => {
+    // 1 spouse: Hà Văn Vũ -> Ngô Thị Hường -> child Hà Duy An only linked to father
+    const vu = makePerson({ id: 'vu', full_name: 'Hà Văn Vũ', generation: 15 })
+    const huong = makePerson({
+      id: 'huong',
+      full_name: 'Ngô Thị Hường',
+      gender: 'female',
+      is_in_law: true,
+      generation: 15
+    })
+    const an = makePerson({
+      id: 'an',
+      full_name: 'Hà Duy An',
+      generation: 16
+    })
+    // 0 spouses: parent with child but no recorded spouse -> check 5 only, NOT check 1
+    const loneParent = makePerson({
+      id: 'lone',
+      full_name: 'Hà Văn Đơn',
+      generation: 15
+    })
+    const loneChild = makePerson({
+      id: 'loneChild',
+      full_name: 'Hà Văn Con Đơn',
+      generation: 16
+    })
+
+    const report = computeCompleteness(
+      [vu, huong, an, loneParent, loneChild],
+      [
+        makeRel('marriage', 'vu', 'huong'),
+        makeRel('biological_child', 'vu', 'an'),
+        makeRel('biological_child', 'lone', 'loneChild')
+      ],
+      { currentLunarYear: 2026 }
+    )
+
+    const missingSecond = report.issuesByType.missing_second_parent
+    expect(missingSecond.map((i) => i.person.id)).toEqual(['an'])
+    expect(missingSecond[0].description).toBe(
+      'Chưa nối với mẹ — có thể là bà Ngô Thị Hường'
+    )
+    expect(missingSecond[0].candidateSpouses?.map((s) => s.id)).toEqual([
+      'huong'
+    ])
+    expect(missingSecond[0].weight).toBe(2)
+
+    // loneParent is reported under missing_spouse_with_children, NOT loneChild under missing_second_parent
+    expect(
+      report.issuesByType.missing_spouse_with_children.map((i) => i.person.id)
+    ).toEqual(['lone'])
   })
 
   test('detects all 7 issue types and applies weighted formula accurately', () => {

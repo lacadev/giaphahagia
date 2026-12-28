@@ -7,6 +7,8 @@ import {
   lunarYearName,
   solarToLunar
 } from '@/utils/lunarCalendar'
+import { isPureRankSpouseNote, spouseRoleLabel } from '@/utils/spouseLabel'
+import { compareSpouses } from '@/utils/treeHelpers'
 import type { Person, Relationship } from '@/types'
 
 /** Lấy chữ cái đầu của tên gọi (từ cuối trong họ tên) để hiện avatar chữ cái. */
@@ -60,19 +62,65 @@ function namedWithHonorific(person: Person): string {
   return prefix ? `${prefix} ${name}` : name
 }
 
-function findMarriageNote(
+function findMarriageRelation(
   personA: string,
   personB: string,
   relationships: Relationship[]
-): string | null {
-  const rel = relationships.find(
+): Relationship | undefined {
+  return relationships.find(
     (r) =>
       r.type === 'marriage' &&
       ((r.person_a === personA && r.person_b === personB) ||
         (r.person_a === personB && r.person_b === personA))
   )
+}
+
+function findMarriageNote(
+  personA: string,
+  personB: string,
+  relationships: Relationship[]
+): string | null {
+  const rel = findMarriageRelation(personA, personB, relationships)
   const note = rel?.note?.trim()
   return note ? note : null
+}
+
+function resolvePartnerSpouseRank(
+  person: Person,
+  partnerId: string,
+  spousesOf: Map<string, string[]>,
+  relationships: Relationship[],
+  personMap?: Map<string, Person>
+): { label: string; partnerSpouseCount: number; note: string | null } {
+  const partnerSpouseIds = spousesOf.get(partnerId) ?? [person.id]
+  const note = findMarriageNote(person.id, partnerId, relationships)
+
+  const ordered = partnerSpouseIds
+    .map((sid) => {
+      const rel = findMarriageRelation(partnerId, sid, relationships)
+      const p = sid === person.id ? person : personMap?.get(sid)
+      return {
+        id: sid,
+        person: { birth_year: p?.birth_year ?? null },
+        note: rel?.note ?? null,
+        createdAt: rel?.created_at ?? '',
+        relId: rel?.id ?? sid
+      }
+    })
+    .sort(compareSpouses)
+
+  const orderIndex = Math.max(
+    0,
+    ordered.findIndex((item) => item.id === person.id)
+  )
+  const spouseCount = Math.max(1, partnerSpouseIds.length)
+  const label = spouseRoleLabel({
+    note,
+    spouseGender: person.gender,
+    spouseCount,
+    orderIndex
+  })
+  return { label, partnerSpouseCount: spouseCount, note }
 }
 
 /**
@@ -119,9 +167,18 @@ export function formatFamilyRelationSummary(
     // Nếu là dâu/rể hoặc không có cha mẹ thì mô tả qua người bạn đời đầu tiên
     const partner = spouses[0]
     const partnerLabel = namedWithHonorific(partner)
-    const note = findMarriageNote(person.id, partner.id, relationships)
-    if (note && person.is_in_law) {
-      return t('tableSpouseRankedOf', { rank: note, name: partnerLabel })
+    const { label, partnerSpouseCount, note } = resolvePartnerSpouseRank(
+      person,
+      partner.id,
+      spousesOf,
+      relationships,
+      personMap
+    )
+    if (
+      (partnerSpouseCount >= 2 && person.is_in_law) ||
+      (note && !isPureRankSpouseNote(note))
+    ) {
+      return t('tableSpouseRankedOf', { rank: label, name: partnerLabel })
     }
     if (person.gender === 'female') {
       return t('tableSpouseWifeOf', { name: partnerLabel })
@@ -159,8 +216,16 @@ export function formatFamilyRoleBadge(
   if (person.is_in_law) {
     const spouseIds = spousesOf.get(person.id) ?? []
     if (spouseIds.length > 0) {
-      const note = findMarriageNote(person.id, spouseIds[0], relationships)
-      if (note && /^(vợ|chồng)/i.test(note)) {
+      const { label, partnerSpouseCount, note } = resolvePartnerSpouseRank(
+        person,
+        spouseIds[0],
+        spousesOf,
+        relationships
+      )
+      if (partnerSpouseCount >= 2) {
+        return { label, tone: 'inlaw' }
+      }
+      if (note && !isPureRankSpouseNote(note)) {
         return { label: note, tone: 'inlaw' }
       }
     }

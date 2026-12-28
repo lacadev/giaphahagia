@@ -12,6 +12,7 @@ import QuickActionMenu from '@/components/quick/QuickActionMenu'
 import QuickAddMemberLauncher from '@/components/quick/QuickAddMemberLauncher'
 import QuickAddModal from '@/components/quick/QuickAddModal'
 import QuickDeceasedModal from '@/components/quick/QuickDeceasedModal'
+import QuickEditModal from '@/components/quick/QuickEditModal'
 import QuickEditToggle from '@/components/quick/QuickEditToggle'
 import UndoToast from '@/components/quick/UndoToast'
 import RootSelector from '@/components/RootSelector'
@@ -363,6 +364,7 @@ export default function MembersViews({
           canGlobalEdit={canEdit}
         />
         <QuickAddModal adj={sharedAdj} />
+        <QuickEditModal canGlobalEdit={canEdit} />
         <QuickDeceasedModal />
         <UndoToast />
       </main>

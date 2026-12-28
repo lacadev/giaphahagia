@@ -7,6 +7,7 @@ import {
 } from '@/utils/dateHelpers'
 import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
 import { solarToLunar } from '@/utils/lunarCalendar'
+import { spouseRoleLabel } from '@/utils/spouseLabel'
 import { type AdjacencyLists, getNodeChildren } from '@/utils/treeHelpers'
 
 export interface QuickCardSpouse {
@@ -163,10 +164,15 @@ export function buildPersonQuickInfo(
   )
 
   const spouseEntries = adj.spousesByPersonId.get(person.id) ?? []
-  const spouses: QuickCardSpouse[] = spouseEntries.map((s) => ({
+  const spouses: QuickCardSpouse[] = spouseEntries.map((s, idx) => ({
     id: s.person.id,
     name: s.person.full_name,
-    label: s.note?.trim() || null
+    label: spouseRoleLabel({
+      note: s.note,
+      spouseGender: s.person.gender,
+      spouseCount: spouseEntries.length,
+      orderIndex: idx
+    })
   }))
 
   const childrenCount = getNodeChildren(person.id, adj, spouseEntries).length

@@ -18,6 +18,7 @@ import {
   suggestNextBirthOrder,
   suggestNextSpouseOrder
 } from '@/utils/quickEditHelpers'
+import { spouseRoleLabel } from '@/utils/spouseLabel'
 import type { AdjacencyLists } from '@/utils/treeHelpers'
 
 interface QuickAddModalProps {
@@ -291,7 +292,42 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
             void handleSubmit(false)
           }}
           className='space-y-4'>
-          {kind === 'child' && spouses.length > 0 && (
+          {kind === 'child' && spouses.length === 1 && (
+            <label className='vui-check min-h-11 rounded-lg border border-line bg-fill/40 px-3 py-2 text-sm'>
+              <input
+                type='checkbox'
+                data-testid='qa-single-spouse-checkbox'
+                checked={otherParentId === spouses[0].person.id}
+                onChange={(e) =>
+                  setOtherParentId(
+                    e.target.checked ? spouses[0].person.id : '__none__'
+                  )
+                }
+                className='vui-checkbox size-5'
+              />
+              <span>
+                {spouses[0].person.gender === 'female'
+                  ? sprintf(
+                      /* translators: %s: tên người mẹ */
+                      __('Là con của bà %s', 'laca'),
+                      spouses[0].person.full_name
+                    )
+                  : spouses[0].person.gender === 'male'
+                  ? sprintf(
+                      /* translators: %s: tên người cha */
+                      __('Là con của ông %s', 'laca'),
+                      spouses[0].person.full_name
+                    )
+                  : sprintf(
+                      /* translators: %s: tên vợ/chồng */
+                      __('Cũng là con của %s', 'laca'),
+                      spouses[0].person.full_name
+                    )}
+              </span>
+            </label>
+          )}
+
+          {kind === 'child' && spouses.length >= 2 && (
             <div>
               <label
                 htmlFor='qa-other-parent'
@@ -299,27 +335,29 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
                 {anchor.gender === 'female'
                   ? __('Cha của người con', 'laca')
                   : __('Mẹ của người con', 'laca')}
-                {mustChooseOtherParent && (
-                  <span className='text-danger'> *</span>
-                )}
+                <span className='text-danger'> *</span>
               </label>
               <select
                 id='qa-other-parent'
                 value={otherParentId}
                 onChange={(e) => setOtherParentId(e.target.value)}
                 className='vui-select w-full'>
-                {mustChooseOtherParent && (
-                  <option value=''>
-                    {__('— Chọn mẹ/cha của người con —', 'laca')}
-                  </option>
-                )}
-                {spouses.map((s) => (
-                  <option key={s.person.id} value={s.person.id}>
-                    {s.note
-                      ? `${s.person.full_name} (${s.note})`
-                      : s.person.full_name}
-                  </option>
-                ))}
+                <option value=''>
+                  {__('— Chọn mẹ/cha của người con —', 'laca')}
+                </option>
+                {spouses.map((s, idx) => {
+                  const lbl = spouseRoleLabel({
+                    note: s.note,
+                    spouseGender: s.person.gender,
+                    spouseCount: spouses.length,
+                    orderIndex: idx
+                  })
+                  return (
+                    <option key={s.person.id} value={s.person.id}>
+                      {`${s.person.full_name} (${lbl})`}
+                    </option>
+                  )
+                })}
                 <option value='__none__'>
                   {__('Chưa rõ (chỉ gắn với người này)', 'laca')}
                 </option>
@@ -340,10 +378,12 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
                   value={spouseOrder}
                   onChange={(e) => setSpouseOrder(e.target.value)}
                   className='vui-select w-full'>
+                  <option value=''>{__('— Không ghi —', 'laca')}</option>
                   <option value='Vợ cả'>{__('Vợ cả', 'laca')}</option>
+                  <option value='Vợ hai'>{__('Vợ hai', 'laca')}</option>
+                  <option value='Vợ ba'>{__('Vợ ba', 'laca')}</option>
                   <option value='Vợ kế'>{__('Vợ kế', 'laca')}</option>
                   <option value='Chồng'>{__('Chồng', 'laca')}</option>
-                  <option value=''>{__('Không ghi', 'laca')}</option>
                 </select>
               </div>
               <div className='flex items-end pb-2'>

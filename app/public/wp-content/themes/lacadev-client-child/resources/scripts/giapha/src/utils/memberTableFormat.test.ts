@@ -212,7 +212,7 @@ describe('memberTableFormat', () => {
         personMap,
         t
       )
-    ).toBe('Vợ cả cụ Hà Văn Tổ')
+    ).toBe('Vợ cụ Hà Văn Tổ')
 
     expect(
       formatFamilyRelationSummary(
@@ -274,6 +274,12 @@ describe('memberTableFormat', () => {
       is_in_law: true,
       generation: 13
     })
+    const bay = makePerson('bay', {
+      full_name: 'Nguyễn Thị Bảy',
+      gender: 'female',
+      is_in_law: true,
+      generation: 13
+    })
     const hoa = makePerson('hoa', {
       full_name: 'Hà Hòa',
       gender: 'male',
@@ -285,7 +291,7 @@ describe('memberTableFormat', () => {
       generation: 15
     })
     const pMap = new Map(
-      [hanh, khai, hoi, tien, hoa, hai].map((p) => [p.id, p])
+      [hanh, khai, hoi, tien, bay, hoa, hai].map((p) => [p.id, p])
     )
     const pOf = new Map<string, string[]>([
       ['hoi', ['hanh', 'khai']],
@@ -295,7 +301,8 @@ describe('memberTableFormat', () => {
       ['khai', ['hanh']],
       ['hanh', ['khai']],
       ['tien', ['hoi']],
-      ['hoi', ['tien']]
+      ['bay', ['hoi']],
+      ['hoi', ['tien', 'bay']]
     ])
     const cOf = new Map<string, string[]>([
       ['hanh', ['hoi']],
@@ -303,8 +310,9 @@ describe('memberTableFormat', () => {
       ['hoa', ['hai']]
     ])
     const rList: Relationship[] = [
-      makeRel('m1', 'hanh', 'khai', 'marriage'),
-      makeRel('m2', 'hoi', 'tien', 'marriage', 'Vợ cả')
+      makeRel('m1', 'hanh', 'khai', 'marriage', 'Vợ cả'),
+      makeRel('m2', 'hoi', 'tien', 'marriage', 'Vợ cả'),
+      makeRel('m3', 'hoi', 'bay', 'marriage', 'Vợ kế')
     ]
 
     expect(
@@ -316,6 +324,9 @@ describe('memberTableFormat', () => {
     expect(
       formatFamilyRelationSummary(tien, pOf, sOf, cOf, rList, pMap, t)
     ).toBe('Vợ cả ông Hà Văn Hợi')
+    expect(
+      formatFamilyRelationSummary(bay, pOf, sOf, cOf, rList, pMap, t)
+    ).toBe('Vợ kế ông Hà Văn Hợi')
     expect(
       formatFamilyRelationSummary(hai, pOf, sOf, cOf, rList, pMap, t)
     ).toBe('Con ông Hà Hòa')
@@ -331,7 +342,7 @@ describe('memberTableFormat', () => {
       tone: 'gen'
     })
     expect(formatFamilyRoleBadge(thiHien, spousesOf, rels, t)).toEqual({
-      label: 'Vợ cả',
+      label: 'Dâu',
       tone: 'inlaw'
     })
     expect(formatFamilyRoleBadge(kien, spousesOf, rels, t)).toEqual({

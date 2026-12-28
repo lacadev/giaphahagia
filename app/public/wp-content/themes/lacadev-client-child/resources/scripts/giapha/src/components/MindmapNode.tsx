@@ -19,6 +19,7 @@ import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { Person, Relationship } from '@/types'
 import { EXPORT_IGNORE_PROPS } from '@/utils/exportFilter'
 import { compactCardLifeLabel } from '@/utils/memberSearch'
+import { spouseRoleLabel } from '@/utils/spouseLabel'
 import {
   AdjacencyLists,
   childrenOffPath,
@@ -101,9 +102,13 @@ function InLawBadge({ person }: { person: Person }) {
 
 function MobileSpouseRow({
   spouseData,
+  spouseCount,
+  orderIndex,
   ctx
 }: {
   spouseData: { person: Person; note?: string | null }
+  spouseCount: number
+  orderIndex: number
   ctx: MindmapContextData
 }) {
   const { kinshipStore, hoverCard, activatePerson, highlightedPersonId } =
@@ -132,9 +137,12 @@ function MobileSpouseRow({
   const isTarget = kinshipRole === 'target'
   const isHighlighted = highlightedPersonId === person.id
 
-  const roleLabel =
-    spouseData.note ||
-    (person.gender === 'male' ? __('Chồng', 'laca') : __('Vợ', 'laca'))
+  const roleLabel = spouseRoleLabel({
+    note: spouseData.note,
+    spouseGender: person.gender,
+    spouseCount,
+    orderIndex
+  })
 
   let ringClass = ''
   if (isHighlighted) ringClass = 'ring-2 ring-primary/60 bg-primary-soft/20'
@@ -507,10 +515,12 @@ function NodeCard({
         {/* Mobile (< md): vợ/chồng xếp dưới tên trong CÙNG thẻ, mỗi người 1 dòng, họ tên đầy đủ không cắt */}
         {spouses.length > 0 && (
           <div className='pointer-events-auto relative z-20 mt-2 w-full space-y-1.5 border-t border-line/80 pt-2 md:hidden'>
-            {spouses.map((spouseData) => (
+            {spouses.map((spouseData, idx) => (
               <MobileSpouseRow
                 key={spouseData.person.id}
                 spouseData={spouseData}
+                spouseCount={spouses.length}
+                orderIndex={idx}
                 ctx={ctx}
               />
             ))}
@@ -539,9 +549,13 @@ function NodeCard({
 
 function SpouseChipButton({
   spouseData,
+  spouseCount,
+  orderIndex,
   ctx
 }: {
   spouseData: { person: Person; note?: string | null }
+  spouseCount: number
+  orderIndex: number
   ctx: MindmapContextData
 }) {
   const {
@@ -585,9 +599,12 @@ function SpouseChipButton({
   else if (isAnchor) ringClass = 'ring-2 ring-primary'
   else if (isTarget) ringClass = 'ring-2 ring-accent'
 
-  const roleLabel =
-    spouseData.note ||
-    (person.gender === 'male' ? __('Chồng', 'laca') : __('Vợ', 'laca'))
+  const roleLabel = spouseRoleLabel({
+    note: spouseData.note,
+    spouseGender: person.gender,
+    spouseCount,
+    orderIndex
+  })
 
   const quickBtnLabel = effectiveCanEdit
     ? __('Sửa', 'laca')
@@ -728,10 +745,12 @@ function SpouseChips({
 }) {
   return (
     <div className='relative z-30 ml-1 flex flex-wrap gap-1.5 pl-2 before:absolute before:top-1/2 before:left-0 before:h-[70%] before:w-px before:-translate-y-1/2 before:bg-line'>
-      {spouses.map((spouseData) => (
+      {spouses.map((spouseData, idx) => (
         <SpouseChipButton
           key={spouseData.person.id}
           spouseData={spouseData}
+          spouseCount={spouses.length}
+          orderIndex={idx}
           ctx={ctx}
         />
       ))}

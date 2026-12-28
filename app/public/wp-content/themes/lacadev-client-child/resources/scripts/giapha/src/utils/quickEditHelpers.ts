@@ -1,4 +1,12 @@
-import type { QuickAddPayload, QuickAddRelationKind } from '@/lib/api/endpoints'
+import { __ } from '@wordpress/i18n'
+
+import type {
+  PersonRestoreBundle,
+  QuickAddPayload,
+  QuickAddRelationKind,
+  ReorderChildrenItem,
+  ReplaceRelationshipPayload
+} from '@/lib/api/endpoints'
 import type { Gender, Person, Relationship } from '@/types'
 import { solarToLunar } from '@/utils/lunarCalendar'
 
@@ -51,17 +59,19 @@ export function suggestNextBirthOrder(
 }
 
 /**
- * Gợi ý nhãn thứ bậc hôn nhân mặc định khi thêm vợ/chồng mới.
+ * Gợi ý nhãn thứ bậc hôn nhân mặc định khi thêm vợ/chồng mới:
+ * - Vợ/chồng đầu tiên (`existingSpousesCount === 0`) → để trống (không ghi "Vợ cả").
+ * - Từ vợ thứ hai trở đi → gợi ý "Vợ kế".
  */
 export function suggestNextSpouseOrder(
   existingSpousesCount: number,
   newSpouseGender: Gender
 ): string {
-  if (newSpouseGender === 'female') {
-    return existingSpousesCount === 0 ? 'Vợ cả' : 'Vợ kế'
+  if (existingSpousesCount === 0) {
+    return ''
   }
-  if (newSpouseGender === 'male') {
-    return 'Chồng'
+  if (newSpouseGender === 'female') {
+    return 'Vợ kế'
   }
   return ''
 }
@@ -229,6 +239,264 @@ export function buildOptionalDeathDetailsPayload(
   return payload
 }
 
+export interface QuickInfoFormValues {
+  fullName: string
+  otherNames: string
+  gender: Gender
+  birthOrder: string
+  birthYear: string
+  birthMonth: string
+  birthDay: string
+  isDeceased: boolean
+  deathYear: string
+  deathMonth: string
+  deathDay: string
+  isInLaw: boolean
+  note: string
+}
+
+export function personToQuickInfoFormValues(
+  person: Person
+): QuickInfoFormValues {
+  return {
+    fullName: person.full_name ?? '',
+    otherNames: person.other_names ?? '',
+    gender: person.gender ?? 'male',
+    birthOrder: person.birth_order != null ? String(person.birth_order) : '',
+    birthYear: person.birth_year != null ? String(person.birth_year) : '',
+    birthMonth: person.birth_month != null ? String(person.birth_month) : '',
+    birthDay: person.birth_day != null ? String(person.birth_day) : '',
+    isDeceased: Boolean(person.is_deceased),
+    deathYear: person.death_year != null ? String(person.death_year) : '',
+    deathMonth: person.death_month != null ? String(person.death_month) : '',
+    deathDay: person.death_day != null ? String(person.death_day) : '',
+    isInLaw: Boolean(person.is_in_law),
+    note: person.note ?? ''
+  }
+}
+
+function parseOptionalInt(
+  raw: string,
+  min: number,
+  max: number
+): { ok: true; value: number | null } | { ok: false } {
+  const t = raw.trim()
+  if (t === '') return { ok: true, value: null }
+  if (!/^\d+$/.test(t)) return { ok: false }
+  const n = Number(t)
+  if (!Number.isInteger(n) || n < min || n > max) return { ok: false }
+  return { ok: true, value: n }
+}
+
+/**
+ * Tạo payload PATCH chỉ chứa các trường thực sự thay đổi cho hộp "Sửa thông tin nhanh" (GP-12 E.1),
+ * kèm `previous` để Hoàn tác và `errors` theo từng ô.
+ */
+export function buildQuickInfoPatch(
+  original: Person,
+  draft: QuickInfoFormValues
+): {
+  patch: Record<string, unknown>
+  previous: Record<string, unknown>
+  errors: Record<string, string>
+} {
+  const errors: Record<string, string> = {}
+  const fullName = draft.fullName.trim()
+  if (!fullName) {
+    errors.fullName = __('Vui lòng nhập họ và tên.', 'laca')
+  }
+
+  const birthOrderRes = parseOptionalInt(draft.birthOrder, 1, 100)
+  if (!birthOrderRes.ok) {
+    errors.birthOrder = __('Thứ tự phải là số nguyên từ 1 đến 100.', 'laca')
+  }
+  const birthYearRes = parseOptionalInt(draft.birthYear, 1000, 2100)
+  if (!birthYearRes.ok) {
+    errors.birthYear = __('Năm sinh không hợp lệ (1000–2100).', 'laca')
+  }
+  const birthMonthRes = parseOptionalInt(draft.birthMonth, 1, 12)
+  if (!birthMonthRes.ok) {
+    errors.birthMonth = __('Tháng sinh phải từ 1 đến 12.', 'laca')
+  }
+  const birthDayRes = parseOptionalInt(draft.birthDay, 1, 31)
+  if (!birthDayRes.ok) {
+    errors.birthDay = __('Ngày sinh phải từ 1 đến 31.', 'laca')
+  }
+
+  const deathYearRes = parseOptionalInt(draft.deathYear, 1000, 2100)
+  if (draft.isDeceased && !deathYearRes.ok) {
+    errors.deathYear = __('Năm mất không hợp lệ (1000–2100).', 'laca')
+  }
+  const deathMonthRes = parseOptionalInt(draft.deathMonth, 1, 12)
+  if (draft.isDeceased && !deathMonthRes.ok) {
+    errors.deathMonth = __('Tháng mất phải từ 1 đến 12.', 'laca')
+  }
+  const deathDayRes = parseOptionalInt(draft.deathDay, 1, 31)
+  if (draft.isDeceased && !deathDayRes.ok) {
+    errors.deathDay = __('Ngày mất phải từ 1 đến 31.', 'laca')
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { patch: {}, previous: {}, errors }
+  }
+
+  const nextValues: Record<string, unknown> = {
+    full_name: fullName,
+    other_names: draft.otherNames.trim() || null,
+    gender: draft.gender,
+    birth_order: birthOrderRes.ok ? birthOrderRes.value : null,
+    birth_year: birthYearRes.ok ? birthYearRes.value : null,
+    birth_month: birthMonthRes.ok ? birthMonthRes.value : null,
+    birth_day: birthDayRes.ok ? birthDayRes.value : null,
+    is_deceased: Boolean(draft.isDeceased),
+    is_in_law: Boolean(draft.isInLaw),
+    note: draft.note.trim() || null
+  }
+
+  if (draft.isDeceased) {
+    const dy = deathYearRes.ok ? deathYearRes.value : null
+    const dm = deathMonthRes.ok ? deathMonthRes.value : null
+    const dd = deathDayRes.ok ? deathDayRes.value : null
+    nextValues.death_year = dy
+    nextValues.death_month = dm
+    nextValues.death_day = dd
+    const solarChanged =
+      dy !== (original.death_year ?? null) ||
+      dm !== (original.death_month ?? null) ||
+      dd !== (original.death_day ?? null)
+    if (solarChanged && dy && dm && dd) {
+      const lunar = solarToLunar(dy, dm, dd)
+      if (lunar) {
+        nextValues.death_lunar_year = lunar.year
+        nextValues.death_lunar_month = lunar.month
+        nextValues.death_lunar_day = lunar.day
+      }
+    }
+  } else if (original.is_deceased) {
+    nextValues.death_year = null
+    nextValues.death_month = null
+    nextValues.death_day = null
+    nextValues.death_lunar_year = null
+    nextValues.death_lunar_month = null
+    nextValues.death_lunar_day = null
+  }
+
+  const origRecord = original as unknown as Record<string, unknown>
+  const patch: Record<string, unknown> = {}
+  const previous: Record<string, unknown> = {}
+
+  for (const [key, val] of Object.entries(nextValues)) {
+    const prevRaw = origRecord[key]
+    const prevVal = prevRaw === undefined ? null : prevRaw
+    if (val !== prevVal) {
+      patch[key] = val
+      previous[key] = prevVal
+    }
+  }
+
+  return { patch, previous, errors: {} }
+}
+
+export type InlineListField =
+  | 'full_name'
+  | 'birth_order'
+  | 'birth_year'
+  | 'death_year'
+  | 'is_deceased'
+
+/**
+ * Tạo payload PATCH cho 1 ô sửa tại chỗ trên bảng Danh sách (GP-12 E.4).
+ */
+export function buildInlineCellPatch(
+  person: Person,
+  field: InlineListField,
+  rawValue: string | boolean
+): {
+  patch: Record<string, unknown>
+  previous: Record<string, unknown>
+  error?: string
+} {
+  if (field === 'full_name') {
+    const next = String(rawValue).trim()
+    if (!next) {
+      return {
+        patch: {},
+        previous: {},
+        error: __('Họ và tên không được để trống.', 'laca')
+      }
+    }
+    if (next === person.full_name) return { patch: {}, previous: {} }
+    return {
+      patch: { full_name: next },
+      previous: { full_name: person.full_name }
+    }
+  }
+
+  if (field === 'birth_order') {
+    const parsed = parseOptionalInt(String(rawValue), 1, 100)
+    if (!parsed.ok) {
+      return {
+        patch: {},
+        previous: {},
+        error: __('Thứ tự phải từ 1 đến 100.', 'laca')
+      }
+    }
+    const prev = person.birth_order ?? null
+    if (parsed.value === prev) return { patch: {}, previous: {} }
+    return {
+      patch: { birth_order: parsed.value },
+      previous: { birth_order: prev }
+    }
+  }
+
+  if (field === 'birth_year') {
+    const parsed = parseOptionalInt(String(rawValue), 1000, 2100)
+    if (!parsed.ok) {
+      return {
+        patch: {},
+        previous: {},
+        error: __('Năm sinh phải từ 1000 đến 2100.', 'laca')
+      }
+    }
+    const prev = person.birth_year ?? null
+    if (parsed.value === prev) return { patch: {}, previous: {} }
+    return {
+      patch: { birth_year: parsed.value },
+      previous: { birth_year: prev }
+    }
+  }
+
+  if (field === 'death_year') {
+    const parsed = parseOptionalInt(String(rawValue), 1000, 2100)
+    if (!parsed.ok) {
+      return {
+        patch: {},
+        previous: {},
+        error: __('Năm mất phải từ 1000 đến 2100.', 'laca')
+      }
+    }
+    const prevYear = person.death_year ?? null
+    const prevDec = Boolean(person.is_deceased)
+    if (parsed.value === prevYear) return { patch: {}, previous: {} }
+    const patch: Record<string, unknown> = { death_year: parsed.value }
+    const previous: Record<string, unknown> = { death_year: prevYear }
+    if (parsed.value !== null && !prevDec) {
+      patch.is_deceased = true
+      previous.is_deceased = false
+    }
+    return { patch, previous }
+  }
+
+  // is_deceased
+  const nextDec = Boolean(rawValue)
+  const prevDec = Boolean(person.is_deceased)
+  if (nextDec === prevDec) return { patch: {}, previous: {} }
+  return {
+    patch: { is_deceased: nextDec },
+    previous: { is_deceased: prevDec }
+  }
+}
+
 export type QuickUndoDescriptor =
   | {
       type: 'delete_created'
@@ -241,22 +509,119 @@ export type QuickUndoDescriptor =
       fullName: string
       previous: DeceasedSnapshot
     }
+  | {
+      type: 'restore_person_patch'
+      personId: string
+      fullName: string
+      previous: Record<string, unknown>
+    }
+  | {
+      type: 'restore_deleted_person'
+      fullName: string
+      bundle: PersonRestoreBundle
+    }
+  | {
+      type: 'restore_deleted_relationship'
+      relationship: {
+        type: Relationship['type']
+        person_a: string
+        person_b: string
+        note?: string | null
+      }
+    }
+  | {
+      type: 'restore_replaced_relationship'
+      newId: string
+      oldRelationship: {
+        type: Relationship['type']
+        person_a: string
+        person_b: string
+        note?: string | null
+      }
+    }
+  | {
+      type: 'restore_relationship_note'
+      relId: string
+      previousNote: string | null
+    }
+  | {
+      type: 'restore_children_order'
+      previous: ReorderChildrenItem[]
+    }
+  | {
+      type: 'delete_created_relationship'
+      relId: string
+    }
+
+export interface QuickUndoApi {
+  deletePerson: (id: string) => Promise<unknown>
+  updatePerson: (
+    id: string,
+    payload: Record<string, unknown>
+  ) => Promise<unknown>
+  restorePerson?: (bundle: PersonRestoreBundle) => Promise<unknown>
+  createRelationship?: (payload: Record<string, unknown>) => Promise<unknown>
+  updateRelationship?: (
+    id: string,
+    payload: Record<string, unknown>
+  ) => Promise<unknown>
+  deleteRelationship?: (id: string) => Promise<unknown>
+  replaceRelationship?: (
+    payload: ReplaceRelationshipPayload
+  ) => Promise<unknown>
+  reorderChildren?: (payload: {
+    items: ReorderChildrenItem[]
+  }) => Promise<unknown>
+}
 
 export async function executeQuickUndo(
   descriptor: QuickUndoDescriptor,
-  api: {
-    deletePerson: (id: string) => Promise<unknown>
-    updatePerson: (
-      id: string,
-      payload: Record<string, unknown>
-    ) => Promise<unknown>
-  }
+  api: QuickUndoApi
 ): Promise<void> {
-  if (descriptor.type === 'delete_created') {
-    await api.deletePerson(descriptor.personId)
-    return
+  switch (descriptor.type) {
+    case 'delete_created':
+      await api.deletePerson(descriptor.personId)
+      return
+    case 'restore_deceased':
+      await api.updatePerson(descriptor.personId, { ...descriptor.previous })
+      return
+    case 'restore_person_patch':
+      await api.updatePerson(descriptor.personId, { ...descriptor.previous })
+      return
+    case 'restore_deleted_person':
+      if (!api.restorePerson) throw new Error('restorePerson unavailable')
+      await api.restorePerson(descriptor.bundle)
+      return
+    case 'restore_deleted_relationship':
+      if (!api.createRelationship)
+        throw new Error('createRelationship unavailable')
+      await api.createRelationship({ ...descriptor.relationship })
+      return
+    case 'restore_replaced_relationship':
+      if (!api.replaceRelationship)
+        throw new Error('replaceRelationship unavailable')
+      await api.replaceRelationship({
+        old_id: descriptor.newId,
+        ...descriptor.oldRelationship
+      })
+      return
+    case 'restore_relationship_note':
+      if (!api.updateRelationship)
+        throw new Error('updateRelationship unavailable')
+      await api.updateRelationship(descriptor.relId, {
+        note: descriptor.previousNote
+      })
+      return
+    case 'restore_children_order':
+      if (!api.reorderChildren) throw new Error('reorderChildren unavailable')
+      await api.reorderChildren({ items: descriptor.previous })
+      return
+    case 'delete_created_relationship':
+      if (!api.deleteRelationship)
+        throw new Error('deleteRelationship unavailable')
+      await api.deleteRelationship(descriptor.relId)
+      break
   }
-  await api.updatePerson(descriptor.personId, { ...descriptor.previous })
 }
 
 /**

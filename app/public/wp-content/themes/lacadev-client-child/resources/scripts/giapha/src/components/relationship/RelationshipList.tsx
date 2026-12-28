@@ -7,6 +7,7 @@ import { EnrichedRelationship } from '@/components/relationship/relationshipType
 import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { sortRelationshipGroup } from '@/utils/relationshipOrder'
+import { spouseRoleLabel } from '@/utils/spouseLabel'
 import { getAvatarBg } from '@/utils/styleHelpers'
 
 interface RelationshipListProps {
@@ -55,78 +56,89 @@ export default function RelationshipList({
             </h4>
             {items.length > 0 ? (
               <ul className='space-y-3'>
-                {items.map((rel) => (
-                  <li
-                    key={rel.id}
-                    className='group flex items-center justify-between'>
-                    <button
-                      type='button'
-                      onClick={() => onPersonClick(rel.targetPerson.id)}
-                      className='-mx-2.5 flex flex-1 items-center gap-3 rounded-lg p-2.5 text-left transition-colors duration-200 hover:bg-fill'>
-                      <div
-                        className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm text-canvas ${getAvatarBg(
-                          rel.targetPerson.gender
-                        )}`}>
-                        {avatarUrl(rel.targetPerson.avatar_url) ? (
-                          <Image
-                            unoptimized
-                            src={avatarUrl(rel.targetPerson.avatar_url)!}
-                            alt=''
-                            className='h-full w-full object-cover'
-                            width={32}
-                            height={32}
-                          />
-                        ) : (
-                          <DefaultAvatar
-                            gender={rel.targetPerson.gender}
-                            size={32}
-                          />
-                        )}
-                      </div>
-                      <div className='flex flex-col'>
-                        <span className='text-sm font-medium text-ink'>
-                          {rel.targetPerson.full_name}
-                        </span>
-                        {rel.note && (
-                          <span className='mt-0.5 text-sm text-ink-muted'>
-                            ({rel.note})
-                          </span>
-                        )}
-                        {rel.type === 'adopted_child' && (
-                          <span className='mt-0.5 text-sm text-ink-muted'>
-                            ({t('adoptedChild')})
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                    {canEdit && rel.direction !== 'child_in_law' && (
+                {items.map((rel, idx) => {
+                  const displayNote =
+                    group === 'spouse'
+                      ? spouseRoleLabel({
+                          note: rel.note,
+                          spouseGender: rel.targetPerson.gender,
+                          spouseCount: items.length,
+                          orderIndex: idx
+                        })
+                      : rel.note
+                  return (
+                    <li
+                      key={rel.id}
+                      className='group flex items-center justify-between'>
                       <button
                         type='button'
-                        onClick={() => onDelete(rel.id)}
-                        className='ml-2 flex items-center justify-center rounded-md p-2 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger sm:p-2.5 print:hidden'
-                        title={t('deleteRelationship')}
-                        aria-label={t('deleteRelationship')}>
-                        <svg
-                          aria-hidden='true'
-                          xmlns='http://www.w3.org/2000/svg'
-                          width='16'
-                          height='16'
-                          viewBox='0 0 24 24'
-                          fill='none'
-                          stroke='currentColor'
-                          strokeWidth='2'
-                          strokeLinecap='round'
-                          strokeLinejoin='round'>
-                          <path d='M3 6h18' />
-                          <path d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' />
-                          <path d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' />
-                          <line x1='10' x2='10' y1='11' y2='17' />
-                          <line x1='14' x2='14' y1='11' y2='17' />
-                        </svg>
+                        onClick={() => onPersonClick(rel.targetPerson.id)}
+                        className='-mx-2.5 flex flex-1 items-center gap-3 rounded-lg p-2.5 text-left transition-colors duration-200 hover:bg-fill'>
+                        <div
+                          className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-sm text-canvas ${getAvatarBg(
+                            rel.targetPerson.gender
+                          )}`}>
+                          {avatarUrl(rel.targetPerson.avatar_url) ? (
+                            <Image
+                              unoptimized
+                              src={avatarUrl(rel.targetPerson.avatar_url)!}
+                              alt=''
+                              className='h-full w-full object-cover'
+                              width={32}
+                              height={32}
+                            />
+                          ) : (
+                            <DefaultAvatar
+                              gender={rel.targetPerson.gender}
+                              size={32}
+                            />
+                          )}
+                        </div>
+                        <div className='flex flex-col'>
+                          <span className='text-sm font-medium text-ink'>
+                            {rel.targetPerson.full_name}
+                          </span>
+                          {displayNote && (
+                            <span className='mt-0.5 text-sm text-ink-muted'>
+                              ({displayNote})
+                            </span>
+                          )}
+                          {rel.type === 'adopted_child' && (
+                            <span className='mt-0.5 text-sm text-ink-muted'>
+                              ({t('adoptedChild')})
+                            </span>
+                          )}
+                        </div>
                       </button>
-                    )}
-                  </li>
-                ))}
+                      {canEdit && rel.direction !== 'child_in_law' && (
+                        <button
+                          type='button'
+                          onClick={() => onDelete(rel.id)}
+                          className='ml-2 flex items-center justify-center rounded-md p-2 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger sm:p-2.5 print:hidden'
+                          title={t('deleteRelationship')}
+                          aria-label={t('deleteRelationship')}>
+                          <svg
+                            aria-hidden='true'
+                            xmlns='http://www.w3.org/2000/svg'
+                            width='16'
+                            height='16'
+                            viewBox='0 0 24 24'
+                            fill='none'
+                            stroke='currentColor'
+                            strokeWidth='2'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'>
+                            <path d='M3 6h18' />
+                            <path d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' />
+                            <path d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' />
+                            <line x1='10' x2='10' y1='11' y2='17' />
+                            <line x1='14' x2='14' y1='11' y2='17' />
+                          </svg>
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             ) : (
               <p className='text-sm text-ink-muted italic'>

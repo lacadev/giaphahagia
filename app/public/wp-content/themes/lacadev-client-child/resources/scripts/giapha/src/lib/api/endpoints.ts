@@ -156,15 +156,111 @@ export function updatePerson(
   })
 }
 
+export interface PersonRestoreBundle {
+  person: Record<string, unknown>
+  relationships: Array<Record<string, unknown>>
+  person_sources: Array<Record<string, unknown>>
+  album_ids: string[]
+  gallery_item_ids: string[]
+  private?: Record<string, unknown> | null
+}
+
+export interface DeletePersonResponse {
+  deleted: boolean
+  id: string
+  restore?: PersonRestoreBundle
+}
+
 export function deletePerson(
   id: string,
   requireUnlinked = false
-): Promise<{ deleted: boolean; id: string }> {
+): Promise<DeletePersonResponse> {
   const qs = requireUnlinked ? '?require_unlinked=true' : ''
-  return apiFetch<{ deleted: boolean; id: string }>(
+  return apiFetch<DeletePersonResponse>(
     `persons/${encodeURIComponent(id)}${qs}`,
     { method: 'DELETE' }
   )
+}
+
+export function restorePerson(bundle: PersonRestoreBundle): Promise<{
+  restored: boolean
+  person: Person
+  relationships_restored: number
+}> {
+  return apiFetch<{
+    restored: boolean
+    person: Person
+    relationships_restored: number
+  }>('persons/restore', {
+    method: 'POST',
+    body: JSON.stringify(bundle)
+  })
+}
+
+export interface ReorderChildrenItem {
+  id: string
+  birth_order: number | null
+}
+
+export interface ReorderChildrenResponse {
+  updated: number
+  items: ReorderChildrenItem[]
+  previous: ReorderChildrenItem[]
+}
+
+export function reorderChildren(payload: {
+  ordered_ids?: string[]
+  items?: ReorderChildrenItem[]
+}): Promise<ReorderChildrenResponse> {
+  return apiFetch<ReorderChildrenResponse>('persons/reorder-children', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export interface ReplaceRelationshipPayload {
+  old_id: string
+  type: Relationship['type']
+  person_a: string
+  person_b: string
+  note?: string | null
+}
+
+export interface ReplaceRelationshipResponse {
+  deleted_id: string
+  old_relationship: Relationship
+  relationship: Relationship
+}
+
+export function replaceRelationship(
+  payload: ReplaceRelationshipPayload
+): Promise<ReplaceRelationshipResponse> {
+  return apiFetch<ReplaceRelationshipResponse>('relationships/replace', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export interface BulkLinkParentItem {
+  parent_id: string
+  child_id: string
+  type?: 'biological_child' | 'adopted_child'
+}
+
+export interface BulkLinkParentResponse {
+  created_count: number
+  skipped_count: number
+  created_ids: string[]
+  relationships: Relationship[]
+}
+
+export function bulkLinkParent(
+  items: BulkLinkParentItem[]
+): Promise<BulkLinkParentResponse> {
+  return apiFetch<BulkLinkParentResponse>('relationships/bulk-link-parent', {
+    method: 'POST',
+    body: JSON.stringify({ items })
+  })
 }
 
 export function createRelationship(

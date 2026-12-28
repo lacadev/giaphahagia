@@ -6,11 +6,14 @@ import { compactCardLifeLabel } from '@/utils/memberSearch'
 import {
   buildContributeHref,
   buildDeceasedTogglePayload,
+  buildInlineCellPatch,
   buildLineageBreadcrumbs,
   buildOptionalDeathDetailsPayload,
   buildQuickAddPayload,
+  buildQuickInfoPatch,
   captureDeceasedSnapshot,
   executeQuickUndo,
+  personToQuickInfoFormValues,
   pickDefaultOtherParentId,
   suggestChildNamePrefix,
   suggestNextBirthOrder,
@@ -60,9 +63,9 @@ describe('quickEditHelpers', () => {
     expect(
       suggestNextBirthOrder([{ birth_order: 1 }, { birth_order: 7 }])
     ).toBe(8)
-    expect(suggestNextSpouseOrder(0, 'female')).toBe('Vợ cả')
+    expect(suggestNextSpouseOrder(0, 'female')).toBe('')
     expect(suggestNextSpouseOrder(1, 'female')).toBe('Vợ kế')
-    expect(suggestNextSpouseOrder(0, 'male')).toBe('Chồng')
+    expect(suggestNextSpouseOrder(0, 'male')).toBe('')
   })
 
   test('picks default other_parent_id correctly for 0, 1, and 2 spouses', () => {
@@ -290,5 +293,182 @@ describe('quickEditHelpers', () => {
       }
     )
     expect(savedCalls).toEqual([{ id: 'p10', payload: prev }])
+  })
+
+  test('GP-12 E.1: buildQuickInfoPatch computes minimal diff, auto lunar death, and previous snapshot', () => {
+    const orig = makePerson('p-edit', 'Hà Văn Cũ', {
+      birth_year: 1960,
+      birth_order: 2,
+      is_deceased: false,
+      note: 'Ghi chú cũ'
+    })
+    const draft = {
+      ...personToQuickInfoFormValues(orig),
+      fullName: '  Hà Văn Mới  ',
+      birthOrder: '3',
+      isDeceased: true,
+      deathYear: '2020',
+      deathMonth: '6',
+      deathDay: '15'
+    }
+    const { patch, previous, errors } = buildQuickInfoPatch(orig, draft)
+    expect(errors).toEqual({})
+    expect(patch).toEqual({
+      full_name: 'Hà Văn Mới',
+      birth_order: 3,
+      is_deceased: true,
+      death_year: 2020,
+      death_month: 6,
+      death_day: 15,
+      death_lunar_year: 2020,
+      death_lunar_month: 4,
+      death_lunar_day: 24
+    })
+    expect(previous).toEqual({
+      full_name: 'Hà Văn Cũ',
+      birth_order: 2,
+      is_deceased: false,
+      death_year: null,
+      death_month: null,
+      death_day: null,
+      death_lunar_year: null,
+      death_lunar_month: null,
+      death_lunar_day: null
+    })
+
+    // Validation error when fullName empty
+    const invalid = buildQuickInfoPatch(orig, { ...draft, fullName: '   ' })
+    expect(invalid.errors.fullName).toBeTruthy()
+    expect(invalid.patch).toEqual({})
+  })
+
+  test('GP-12 E.4: buildInlineCellPatch handles full_name, birth_order, birth_year, death_year, is_deceased', () => {
+    const p = makePerson('p-cell', 'Hà Văn A', {
+      birth_year: 1970,
+      birth_order: 1,
+      is_deceased: false
+    })
+    expect(buildInlineCellPatch(p, 'full_name', 'Hà Văn B')).toEqual({
+      patch: { full_name: 'Hà Văn B' },
+      previous: { full_name: 'Hà Văn A' }
+    })
+    expect(buildInlineCellPatch(p, 'full_name', '').error).toBeTruthy()
+    expect(buildInlineCellPatch(p, 'birth_order', '4')).toEqual({
+      patch: { birth_order: 4 },
+      previous: { birth_order: 1 }
+    })
+    expect(buildInlineCellPatch(p, 'death_year', '2022')).toEqual({
+      patch: { death_year: 2022, is_deceased: true },
+      previous: { death_year: null, is_deceased: false }
+    })
+    expect(buildInlineCellPatch(p, 'is_deceased', true)).toEqual({
+      patch: { is_deceased: true },
+      previous: { is_deceased: false }
+    })
+  })
+
+  test('GP-12 E: executeQuickUndo dispatches restore, replace, reorder, unlink, and note undo calls', async () => {
+    const log: Array<{ fn: string; args: unknown[] }> = []
+    const api = {
+      deletePerson: async (id: string) =>
+        log.push({ fn: 'deletePerson', args: [id] }),
+      updatePerson: async (id: string, payload: Record<string, unknown>) =>
+        log.push({ fn: 'updatePerson', args: [id, payload] }),
+      restorePerson: async (bundle: unknown) =>
+        log.push({ fn: 'restorePerson', args: [bundle] }),
+      createRelationship: async (payload: Record<string, unknown>) =>
+        log.push({ fn: 'createRelationship', args: [payload] }),
+      updateRelationship: async (
+        id: string,
+        payload: Record<string, unknown>
+      ) => log.push({ fn: 'updateRelationship', args: [id, payload] }),
+      deleteRelationship: async (id: string) =>
+        log.push({ fn: 'deleteRelationship', args: [id] }),
+      replaceRelationship: async (payload: unknown) =>
+        log.push({ fn: 'replaceRelationship', args: [payload] }),
+      reorderChildren: async (payload: unknown) =>
+        log.push({ fn: 'reorderChildren', args: [payload] })
+    }
+
+    await executeQuickUndo(
+      {
+        type: 'restore_person_patch',
+        personId: 'p1',
+        fullName: 'A',
+        previous: { full_name: 'Old A' }
+      },
+      api
+    )
+    await executeQuickUndo(
+      {
+        type: 'restore_deleted_person',
+        fullName: 'Del',
+        bundle: {
+          person: { id: 'p-del' },
+          relationships: [],
+          person_sources: [],
+          album_ids: [],
+          gallery_item_ids: []
+        }
+      },
+      api
+    )
+    await executeQuickUndo(
+      {
+        type: 'restore_deleted_relationship',
+        relationship: {
+          type: 'marriage',
+          person_a: 'a',
+          person_b: 'b',
+          note: 'Vợ kế'
+        }
+      },
+      api
+    )
+    await executeQuickUndo(
+      {
+        type: 'restore_replaced_relationship',
+        newId: 'r-new',
+        oldRelationship: {
+          type: 'biological_child',
+          person_a: 'm1',
+          person_b: 'c1',
+          note: null
+        }
+      },
+      api
+    )
+    await executeQuickUndo(
+      {
+        type: 'restore_relationship_note',
+        relId: 'r-m',
+        previousNote: 'Vợ cả'
+      },
+      api
+    )
+    await executeQuickUndo(
+      {
+        type: 'restore_children_order',
+        previous: [
+          { id: 'c1', birth_order: 1 },
+          { id: 'c2', birth_order: 2 }
+        ]
+      },
+      api
+    )
+    await executeQuickUndo(
+      { type: 'delete_created_relationship', relId: 'r-added' },
+      api
+    )
+
+    expect(log.map((x) => x.fn)).toEqual([
+      'updatePerson',
+      'restorePerson',
+      'createRelationship',
+      'replaceRelationship',
+      'updateRelationship',
+      'reorderChildren',
+      'deleteRelationship'
+    ])
   })
 })

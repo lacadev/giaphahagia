@@ -200,7 +200,7 @@ export async function saveMember(
             selectedTargetId: rel.targetId,
             direction: rel.direction,
             relType: rel.relType,
-            note: '',
+            note: rel.note ?? '',
             person: createdPerson,
             acceptWarnings: true
           })

@@ -19,6 +19,8 @@ import {
   type FocusPersonRequest,
   type QuickActionMenuState,
   type QuickAddModalState,
+  type QuickEditModalState,
+  type QuickEditTab,
   type UndoToastState
 } from './memberListViewContext'
 
@@ -77,6 +79,8 @@ export function MemberListProvider({
   const [quickDeceasedPerson, setQuickDeceasedPerson] = useState<Person | null>(
     null
   )
+  const [quickEditModal, setQuickEditModal] =
+    useState<QuickEditModalState | null>(null)
   const [highlightedPersonId, setHighlightedPersonId] = useState<string | null>(
     null
   )
@@ -93,7 +97,8 @@ export function MemberListProvider({
         showCreateMember ||
         quickActionMenu ||
         quickAddModal ||
-        quickDeceasedPerson
+        quickDeceasedPerson ||
+        quickEditModal
     )
   )
   useEffect(() => {
@@ -102,7 +107,8 @@ export function MemberListProvider({
         showCreateMember ||
         quickActionMenu ||
         quickAddModal ||
-        quickDeceasedPerson
+        quickDeceasedPerson ||
+        quickEditModal
     )
     if (modalOpenRef.current) {
       hoverCard.closeNow()
@@ -113,6 +119,7 @@ export function MemberListProvider({
     quickActionMenu,
     quickAddModal,
     quickDeceasedPerson,
+    quickEditModal,
     hoverCard
   ])
 
@@ -318,6 +325,19 @@ export function MemberListProvider({
     setQuickDeceasedPerson(null)
   }, [])
 
+  const openQuickEdit = useCallback(
+    (person: Person, tab: QuickEditTab = 'info') => {
+      hoverCard.closeNow()
+      setQuickActionMenu(null)
+      setQuickEditModal({ person, tab })
+    },
+    [hoverCard]
+  )
+
+  const closeQuickEdit = useCallback(() => {
+    setQuickEditModal(null)
+  }, [])
+
   const highlightPerson = useCallback((personId: string) => {
     if (highlightTimerRef.current) {
       window.clearTimeout(highlightTimerRef.current)
@@ -400,6 +420,9 @@ export function MemberListProvider({
       quickDeceasedPerson,
       openQuickDeceased,
       closeQuickDeceased,
+      quickEditModal,
+      openQuickEdit,
+      closeQuickEdit,
       highlightedPersonId,
       highlightPerson,
       focusRequest,
@@ -435,6 +458,9 @@ export function MemberListProvider({
       quickDeceasedPerson,
       openQuickDeceased,
       closeQuickDeceased,
+      quickEditModal,
+      openQuickEdit,
+      closeQuickEdit,
       highlightedPersonId,
       highlightPerson,
       focusRequest,

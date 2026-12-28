@@ -6,6 +6,7 @@ import {
 import { Person, Relationship } from '@/types'
 
 import { compareBirth } from './compareBirth'
+import { spouseRoleLabel } from './spouseLabel'
 
 export interface SpouseData {
   person: Person
@@ -212,18 +213,15 @@ const defaultTranslate = (
 
 function formatSpouseBranchLabel(
   spouse: SpouseData,
-  index: number,
-  t: (key: TranslationKey, values?: TranslationValues) => string
+  orderIndex: number,
+  spouseCount: number
 ): string {
-  const trimmed = spouse.note?.trim()
-  if (trimmed) return trimmed
-  if (spouse.person.gender === 'female') {
-    return t('spouseWifeIndex', { n: index })
-  }
-  if (spouse.person.gender === 'male') {
-    return t('spouseHusbandIndex', { n: index })
-  }
-  return t('spousePartnerIndex', { n: index })
+  return spouseRoleLabel({
+    note: spouse.note,
+    spouseGender: spouse.person.gender,
+    spouseCount,
+    orderIndex
+  })
 }
 
 function formatUnknownParentLabel(
@@ -306,7 +304,7 @@ export function groupChildrenBySpouse(
     const filtered = filterAllowed(groupChildren).sort(compareBirth)
     groups.push({
       spouse: spouseData,
-      label: formatSpouseBranchLabel(spouseData, idx + 1, t),
+      label: formatSpouseBranchLabel(spouseData, idx, spouses.length),
       children: filtered
     })
   })

@@ -1,5 +1,6 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { m } from 'framer-motion'
 import { Plus, Trash2, Users } from 'lucide-react'
 import { useMemo } from 'react'
@@ -15,6 +16,7 @@ import {
   type DraftRelationshipRole,
   type DraftRelationshipRow
 } from '@/utils/memberForm/relationships'
+import { suggestNextSpouseOrder } from '@/utils/quickEditHelpers'
 
 interface MemberRelationshipsFieldProps {
   gender: Gender
@@ -171,9 +173,18 @@ export default function MemberRelationshipsField({
                         onChange={(e) => {
                           const nextRole = e.target
                             .value as DraftRelationshipRole
+                          let nextCoParents: string[] = []
+                          if (nextRole === 'child_of' && row.targetId) {
+                            const candidates = (
+                              spousesByPersonId.get(row.targetId) ?? []
+                            ).filter((s) => !alreadyInOtherRows.has(s.id))
+                            if (candidates.length === 1) {
+                              nextCoParents = [candidates[0].id]
+                            }
+                          }
                           updateRow(row.rowId, {
                             role: nextRole,
-                            coParentIds: []
+                            coParentIds: nextCoParents
                           })
                         }}
                         className='vui-select'>
@@ -207,6 +218,28 @@ export default function MemberRelationshipsField({
                       </div>
                     )}
 
+                    {row.role === 'spouse_of' && (
+                      <div className='vui-select-wrap'>
+                        <select
+                          id={`member-rel-spouse-order-${idx}`}
+                          aria-label={__('Thứ bậc hôn nhân', 'laca')}
+                          value={row.note ?? ''}
+                          onChange={(e) =>
+                            updateRow(row.rowId, { note: e.target.value })
+                          }
+                          className='vui-select'>
+                          <option value=''>
+                            {__('— Không ghi —', 'laca')}
+                          </option>
+                          <option value='Vợ cả'>{__('Vợ cả', 'laca')}</option>
+                          <option value='Vợ hai'>{__('Vợ hai', 'laca')}</option>
+                          <option value='Vợ ba'>{__('Vợ ba', 'laca')}</option>
+                          <option value='Vợ kế'>{__('Vợ kế', 'laca')}</option>
+                          <option value='Chồng'>{__('Chồng', 'laca')}</option>
+                        </select>
+                      </div>
+                    )}
+
                     <span className='text-sm font-medium whitespace-nowrap text-ink-muted'>
                       {t('memberFormOf')}
                     </span>
@@ -217,12 +250,32 @@ export default function MemberRelationshipsField({
                       <PersonSelector
                         persons={persons}
                         selectedId={row.targetId}
-                        onSelect={(id) =>
+                        onSelect={(id) => {
+                          const existingSpouses = id
+                            ? spousesByPersonId.get(id) ?? []
+                            : []
+                          let nextCoParents: string[] = []
+                          if (row.role === 'child_of' && id) {
+                            const candidates = existingSpouses.filter(
+                              (s) => !alreadyInOtherRows.has(s.id)
+                            )
+                            if (candidates.length === 1) {
+                              nextCoParents = [candidates[0].id]
+                            }
+                          }
                           updateRow(row.rowId, {
                             targetId: id,
-                            coParentIds: []
+                            coParentIds: nextCoParents,
+                            ...(row.role === 'spouse_of'
+                              ? {
+                                  note: suggestNextSpouseOrder(
+                                    existingSpouses.length,
+                                    gender
+                                  )
+                                }
+                              : {})
                           })
-                        }
+                        }}
                         placeholder={t('memberFormChooseRelative')}
                         className='w-full'
                       />

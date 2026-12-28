@@ -510,8 +510,8 @@ describe('groupChildrenBySpouse', () => {
       personGender: 'male'
     })
     expect(groups).toHaveLength(3)
-    expect(groups[0].label).toBe('Vợ 1')
-    expect(groups[1].label).toBe('Vợ 2')
+    expect(groups[0].label).toBe('Vợ cả')
+    expect(groups[1].label).toBe('Vợ kế')
     expect(groups[2].spouse).toBeNull()
     expect(groups[2].label).toBe('Chưa rõ mẹ')
     expect(groups[2].children.map((c) => c.id)).toEqual(['cUnknown'])

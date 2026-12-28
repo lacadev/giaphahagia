@@ -171,7 +171,7 @@ jobs:
       - name: Deploy FTPS (1/3) — Theme cha (lacadev-client)
         id: ftp_parent
         if: inputs.seed_state != true
-        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -224,7 +224,7 @@ jobs:
       - name: Deploy FTPS (2/3) — Theme con bản build (dist/)
         id: ftp_child_dist
         if: inputs.seed_state != true
-        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
@@ -257,7 +257,7 @@ jobs:
       - name: Deploy FTPS (3/3) — Theme con phần còn lại (lacadev-client-child)
         id: ftp_child
         if: inputs.seed_state != true
-        uses: SamKirkland/FTP-Deploy-Action@8a24039354ee91000cb948cb4a1dbdf1a1b94a3c # v4.3.4
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}

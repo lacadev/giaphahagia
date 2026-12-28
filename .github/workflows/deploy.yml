@@ -156,6 +156,9 @@ jobs:
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           port: ${{ vars.FTP_PORT || 21 }} # FTPS explicit dùng cổng 21; ftps-legacy thường dùng cổng 990
           security: strict # nếu chứng chỉ hosting cấp theo hostname cPanel, đặt FTP_SERVER bằng hostname đó thay vì hạ security
+          # FTPS mở kênh TLS cho từng file, lần đầu đẩy nhiều file dễ chạm giới hạn 30s mặc định.
+          timeout: 120000
+          log-level: standard
           dry-run: ${{ inputs.dry_run == true }}
           server-dir: /public_html/ # deploy thẳng vào gốc public_html/ của hosting (không có thư mục app/ trên server)
 
@@ -167,16 +170,12 @@ jobs:
           # Lần sau server lệch git: tăng số v2, v3…
           state-name: .ftp-deploy-sync-state-v1.json
 
-          # Chỉ deploy 2 thư mục quan trọng (đường dẫn tính từ local-dir ở trên)
-          include: |
-            wp-content/themes/**
-
-          # Loại trừ những thứ không cần
-          # Quan trọng: exclude mới thực sự chặn xoá trên server (include chỉ ưu tiên
-          # upload, không giới hạn phạm vi xoá) — nên các file core WP phải nằm ở đây,
+          # v4.3.4 không có include; phạm vi giới hạn bằng exclude.
+          # Quan trọng: exclude cũng chặn xoá trên server — nên các file core WP phải nằm ở đây,
           # để việc gỡ chúng khỏi git không kéo theo xoá trên hosting.
-          # Nhóm wp-content/themes/**/doc/** … *.scss: file chỉ dùng khi dev. Riêng
-          # doc/ chứa script test tự nạp wp-load.php (gọi được qua URL) và mẫu test
+          # Nhóm wp-content/themes/**/doc/** … *.scss và mã nguồn child (resources/scripts|styles|build):
+          # file chỉ dùng khi dev/build, không loại resources/** của theme cha (PHP cha nạp trực tiếp).
+          # Riêng doc/ chứa script test tự nạp wp-load.php (gọi được qua URL) và mẫu test
           # bị trình quét mã độc của hosting nhận nhầm rồi tự "dọn" file. Loại ở đây
           # KHÔNG xoá bản đang có trên server — cần xoá tay 1 lần. Giữ khớp với
           # danh sách loại trừ ở bước "Báo site danh sách file đã deploy".
@@ -206,6 +205,16 @@ jobs:
             wp-content/themes/**/*.scss
             wp-content/themes/**/*.po~
             wp-content/themes/**/dist/bundle-report.html
+            wp-content/themes/lacadev-client-child/resources/scripts/**
+            wp-content/themes/lacadev-client-child/resources/styles/**
+            wp-content/themes/lacadev-client-child/resources/build/**
+            wp-content/themes/lacadev-client-child/**/*.ts
+            wp-content/themes/lacadev-client-child/**/*.tsx
+            wp-content/themes/**/*.map
+            wp-content/themes/**/*.test.*
+            wp-content/themes/**/__tests__/**
+            wp-content/themes/**/tsconfig*.json
+            wp-content/themes/**/jest.config.*
             wp-content/themes/lacadev-client/releases/**
             wp-content/themes/lacadev-client/tools/release/**
             wp-content/themes/lacadev-client-child/app/src/GiaPha/Demo/tools/**
@@ -261,6 +270,10 @@ jobs:
           find wp-content/themes -type f -not -path '*/node_modules/*' -not -name '*.md' \
             -not -path '*/doc/*' -not -path '*/theme-server/*' -not -name 'build-release.sh' \
             -not -name 'postcss.config.js' -not -name 'tailwind.config.js' -not -name '.eslintrc.js' \
+            -not -path 'wp-content/themes/lacadev-client-child/resources/scripts/*' \
+            -not -path 'wp-content/themes/lacadev-client-child/resources/styles/*' \
+            -not -path 'wp-content/themes/lacadev-client-child/resources/build/*' \
+            -not -path '*/__tests__/*' -not -name '*.test.*' -not -name 'jest.config.*' \
             -not -path 'wp-content/themes/lacadev-client/releases/*' \
             -not -path 'wp-content/themes/lacadev-client/tools/release/*' \
             -not -path 'wp-content/themes/lacadev-client-child/app/src/GiaPha/Demo/tools/*' \

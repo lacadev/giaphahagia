@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe · Sách gia phả in (PDF)</title>
+<link rel="stylesheet" href="patterns.css">
+<style>
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url(fonts/be-vietnam-pro-400-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url(fonts/be-vietnam-pro-400-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; src: url(fonts/be-vietnam-pro-500-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 500; src: url(fonts/be-vietnam-pro-500-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url(fonts/be-vietnam-pro-600-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url(fonts/be-vietnam-pro-600-latin.woff2) format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 700; src: url(fonts/BeVietnamPro-Bold.woff2) format('woff2'); }
+  @font-face { font-family: 'Quicksand'; font-weight: 500; src: url(fonts/Quicksand-Medium.woff2) format('woff2'); }
+  @font-face { font-family: 'Quicksand'; font-weight: 600; src: url(fonts/Quicksand-SemiBold.woff2) format('woff2'); }
+  @font-face { font-family: 'Quicksand'; font-weight: 700; src: url(fonts/Quicksand-Bold.woff2) format('woff2'); }
+
+  /* Token lấy nguyên từ giapha/styles/app.css (light). */
+  :root {
+    --gp-canvas: #fbf7ef; --gp-raised: #fffdf8; --gp-sunken: #f3ead9;
+    --gp-border: #e7dccb; --gp-border-strong: #d6c6ab;
+    --gp-text: #2a211b; --gp-muted: #6b5d52;
+    --gp-primary: #8a1c1c; --gp-accent: #7f5a1a; --gp-gold: #b07d2b;
+    --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+    --font-display: 'Quicksand', 'Be Vietnam Pro', sans-serif;
+  }
+  /* Nấc Xám = bản in đen trắng: mọi màu nhấn về đen/xám, nền giấy về trắng. */
+  body[data-mau="xam"] { --gp-primary: #1f1f1f; --gp-accent: #3d3d3d; --gp-gold: #8a8a8a; --gp-border-strong: #bdbdbd; --gp-border: #dcdcdc; --gp-sunken: #efefef; --gp-text: #111; --gp-muted: #555; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #d9d4cb; color: var(--gp-text); font-family: var(--font-sans); }
+
+  /* ——— Tờ A4 ——— */
+  #wf-design { display: grid; justify-content: center; gap: 28px; padding: 32px 16px 64px; }
+  .sheet { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 8px 24px rgb(0 0 0 / .10);
+    padding: 20mm 18mm 18mm 24mm; /* lề trong 24mm chừa gáy đóng quyển */
+    font-size: 11.5pt; line-height: 1.55; }
+  .sheet-label { position: absolute; top: -22px; left: 0; font: 12px/1 system-ui, sans-serif; color: #5f5a52; }
+  .sheet-wrap { position: relative; }
+
+  .run-head { position: absolute; top: 9mm; left: 24mm; right: 18mm; display: flex; justify-content: space-between;
+    padding-bottom: 2mm; border-bottom: .6pt solid var(--gp-gold); font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--gp-muted); }
+  .run-head b { color: var(--gp-primary); font-weight: 600; }
+  .run-foot { position: absolute; bottom: 8mm; left: 24mm; right: 18mm; display: flex; justify-content: center; align-items: center; gap: 3mm;
+    font-size: 9pt; color: var(--gp-muted); }
+  .run-foot::before, .run-foot::after { content: ""; width: 14mm; height: .6pt; background: var(--gp-gold); }
+
+  h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 700; color: var(--gp-text); }
+  p { margin: 0 0 3mm; }
+  .muted { color: var(--gp-muted); }
+  .ref { font-family: var(--font-display); font-weight: 700; color: var(--gp-primary); white-space: nowrap; }
+  .lotus { display: inline-block; width: 10pt; height: 10pt; vertical-align: -1pt; color: var(--gp-gold); }
+  .rule { display: flex; align-items: center; gap: 3mm; color: var(--gp-gold); margin: 5mm 0; }
+  .rule::before, .rule::after { content: ""; flex: 1; height: .6pt; background: currentColor; }
+  .rule i { width: 5pt; height: 5pt; rotate: 45deg; background: currentColor; }
+
+  /* ——— Bìa ——— */
+  .cover { padding: 0; background: var(--gp-primary); color: #f4e6c4; }
+  body[data-mau="xam"] .cover { background: #fff; color: #111; }
+  .cover-frame { position: absolute; inset: 11mm; border: 1.2pt solid var(--gp-gold); outline: .5pt solid var(--gp-gold); outline-offset: -2.6mm; }
+  body:not([data-mau="xam"]) .cover-frame { border-color: #c9a25a; outline-color: #c9a25a; }
+  .cover-band { position: absolute; left: 11mm; right: 11mm; height: 13mm; color: #c9a25a; }
+  body[data-mau="xam"] .cover-band { color: #9a9a9a; }
+  .cover-band.top { top: 11mm; } .cover-band.bottom { bottom: 11mm; }
+  .drum { position: absolute; left: 50%; border-radius: 50%; overflow: hidden; translate: -50% -50%; }
+  .drum > div { position: absolute; inset: 0; }
+  .cover-drum { top: 50%; width: 140mm; height: 140mm; color: #c9a25a; opacity: .28; border: 1pt solid #c9a25a; }
+  body[data-mau="xam"] .cover-drum { color: #9a9a9a; border-color: #9a9a9a; opacity: .3; }
+  .cover-body { position: absolute; inset: 30mm 22mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .cover-seal { width: 26mm; height: 26mm; margin-top: 14mm; }
+  body[data-mau="xam"] .cover-seal { filter: grayscale(1); }
+  .cover-kicker { margin-top: 12mm; font-size: 12pt; letter-spacing: .5em; text-transform: uppercase; }
+  .cover-title { margin-top: 4mm; font-family: var(--font-display); font-weight: 700; font-size: 58pt; line-height: 1; letter-spacing: .06em; color: #e9c77f; }
+  body[data-mau="xam"] .cover-title { color: #111; }
+  .cover-sub { margin-top: 6mm; font-size: 13pt; }
+  .cover-foot { margin-top: auto; font-size: 11pt; line-height: 1.7; }
+  .cover-foot b { display: block; font-family: var(--font-display); font-size: 13pt; letter-spacing: .12em; }
+
+  /* ——— Lời nói đầu ——— */
+  .prose { text-align: justify; hyphens: auto; font-size: 12pt; line-height: 1.7; }
+  .prose p:first-of-type::first-letter { float: left; font-family: var(--font-display); font-weight: 700; font-size: 34pt; line-height: .9; padding: 1mm 2mm 0 0; color: var(--gp-primary); }
+  .page-title { text-align: center; font-size: 20pt; letter-spacing: .14em; text-transform: uppercase; color: var(--gp-primary); }
+  .page-title + .rule { margin-top: 3mm; }
+  .sign { margin-top: 6mm; text-align: right; font-style: italic; color: var(--gp-muted); }
+
+  /* ——— Phả đồ ——— */
+  .tree { --col: calc((210mm - 42mm) / 5); margin-top: 4mm; font-size: 9.5pt; line-height: 1.35; }
+  .tree-head { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: .8pt solid var(--gp-primary); padding-bottom: 1.5mm; margin-bottom: 1mm;
+    font-family: var(--font-display); font-weight: 700; color: var(--gp-primary); font-size: 9pt; }
+  .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree ul ul { margin-left: calc(var(--col) - 4mm); }
+  .tree li { position: relative; padding: .9mm 0 .9mm 4mm; white-space: nowrap; }
+  .tree ul ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: .6pt solid var(--gp-border-strong); }
+  .tree ul ul > li:last-child::before { bottom: auto; height: 3.4mm; }
+  .tree ul ul > li::after { content: ""; position: absolute; left: 0; top: 3.4mm; width: 3mm; border-top: .6pt solid var(--gp-border-strong); }
+  .tree .ref { font-size: 8.5pt; margin-right: 1mm; }
+  .tree em { font-style: normal; color: var(--gp-muted); font-size: 8.5pt; }
+  .tree-note { margin-top: 4mm; font-size: 9pt; color: var(--gp-muted); }
+
+  /* ——— Mở chương ——— */
+  .opener { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .opener-drum { top: 38%; width: 120mm; height: 120mm; color: var(--gp-gold); opacity: .16; }
+  .opener-kicker { position: relative; font-size: 11pt; letter-spacing: .4em; text-transform: uppercase; color: var(--gp-muted); }
+  .opener-title { position: relative; margin-top: 4mm; font-size: 44pt; letter-spacing: .04em; color: var(--gp-primary); line-height: 1.1; }
+  .opener-lead { position: relative; max-width: 120mm; margin-top: 6mm; font-size: 12pt; }
+  .opener-list { position: relative; margin-top: 10mm; display: grid; gap: 2mm; font-size: 12pt; text-align: left; }
+  .opener-list div { display: grid; grid-template-columns: 18mm 1fr; }
+
+  /* ——— A: một cột ——— */
+  .entry { display: grid; grid-template-columns: 22mm 1fr; column-gap: 5mm; padding: 5mm 0; border-top: .6pt solid var(--gp-border); break-inside: avoid; }
+  .entry:first-of-type { border-top: 0; padding-top: 2mm; }
+  .entry-ref { font-family: var(--font-display); font-weight: 700; font-size: 17pt; line-height: 1.1; color: var(--gp-primary); text-align: right; padding-right: 4mm; border-right: 1.2pt solid var(--gp-gold); }
+  .entry-ref small { display: block; margin-top: 1mm; font-size: 8pt; font-weight: 600; letter-spacing: .06em; color: var(--gp-muted); text-transform: uppercase; }
+  .entry-name { font-size: 16pt; line-height: 1.2; }
+  .entry-name .lotus { margin-left: 1.5mm; }
+  .entry-years { font-family: var(--font-sans); font-weight: 500; font-size: 11pt; color: var(--gp-muted); margin-left: 2mm; }
+  .entry-lineage { margin-top: 1mm; color: var(--gp-muted); }
+  .dl { display: grid; grid-template-columns: 24mm 1fr; gap: .8mm 3mm; margin: 2.5mm 0 0; }
+  .dl dt { color: var(--gp-muted); }
+  .dl dd { margin: 0; }
+  .spouse { margin-top: 3mm; padding: 2.5mm 3.5mm; background: var(--gp-canvas); border-left: 1.2pt solid var(--gp-gold); }
+  body[data-mau="xam"] .spouse { background: #f6f6f6; }
+  .spouse-head { font-weight: 600; }
+  .spouse-head .role { font-family: var(--font-display); font-weight: 700; color: var(--gp-primary); margin-right: 1.5mm; }
+  .kids { list-style: none; margin: 1.5mm 0 0; padding: 0; display: grid; gap: .6mm; }
+  .kids li { display: grid; grid-template-columns: 6mm 1fr auto; gap: 2mm; }
+  .kids .n { color: var(--gp-muted); text-align: right; }
+  .note { margin-top: 2.5mm; font-style: italic; color: var(--gp-muted); }
+
+  /* D: gọn chữ */
+  body[data-v="d"] .entry { padding: 3.5mm 0; grid-template-columns: 18mm 1fr; }
+  body[data-v="d"] .entry-ref { font-size: 14pt; }
+  body[data-v="d"] .entry-name { font-size: 13.5pt; }
+  .compact-line { margin-top: .8mm; }
+
+  /* ——— B: theo gia đình ——— */
+  .fam { margin-top: 4mm; break-inside: avoid; }
+  .fam + .fam { margin-top: 8mm; }
+  .fam-head { display: flex; align-items: baseline; gap: 3mm; padding-bottom: 1.5mm; border-bottom: 1.2pt solid var(--gp-primary); }
+  .fam-head h3 { font-size: 14pt; }
+  .fam-couple { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 4mm; margin-top: 3mm; }
+  .fam-card { padding: 2.5mm 3.5mm; border: .6pt solid var(--gp-border-strong); border-radius: 2mm; font-size: 10.5pt; line-height: 1.45; }
+  .fam-card h4 { font-size: 12pt; }
+  .fam-card .role { display: block; font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--gp-muted); }
+  .fam-table { width: 100%; margin-top: 3mm; border-collapse: collapse; font-size: 10pt; }
+  .fam-table caption { text-align: left; padding: 1mm 0; font-weight: 600; color: var(--gp-accent); }
+  .fam-table th { text-align: left; font-weight: 600; font-size: 8.5pt; letter-spacing: .04em; text-transform: uppercase; color: var(--gp-muted); border-bottom: .6pt solid var(--gp-border-strong); padding: 1mm 1.5mm; }
+  .fam-table td { padding: 1.2mm 1.5mm; border-bottom: .4pt solid var(--gp-border); vertical-align: top; }
+  .fam-table td:first-child, .fam-table th:first-child { width: 9mm; text-align: center; }
+  .fam-table td:last-child, .fam-table th:last-child { width: 16mm; text-align: right; }
+
+  /* ——— C: hai cột tra cứu ——— */
+  .dict { column-count: 2; column-gap: 7mm; column-rule: .4pt solid var(--gp-border); font-size: 9.8pt; line-height: 1.45; text-align: justify; hyphens: auto; }
+  .dict p { margin: 0 0 2.4mm; break-inside: avoid; }
+  .dict .nm { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .band { display: flex; align-items: center; gap: 4mm; margin: 0 0 5mm; padding: 4mm 5mm; background: var(--gp-canvas); border-top: 1.2pt solid var(--gp-primary); border-bottom: .6pt solid var(--gp-gold); }
+  body[data-mau="xam"] .band { background: #f4f4f4; }
+  .band h2 { font-size: 20pt; color: var(--gp-primary); }
+  .band p { margin: 0; font-size: 10pt; color: var(--gp-muted); }
+
+  /* ——— F: danh sách ——— */
+  .lst-gen { margin: 0 0 3mm; display: flex; align-items: baseline; gap: 3mm; padding-bottom: 1.5mm; border-bottom: 1.2pt solid var(--gp-primary); }
+  .lst-gen h2 { font-size: 17pt; color: var(--gp-primary); }
+  .lst-gen span { font-size: 10pt; color: var(--gp-muted); }
+  .lst-group { margin: 0 0 4mm; break-inside: avoid; }
+  .lst-parents { margin: 0 0 1.5mm; font-size: 11pt; }
+  .lst-parents b { font-weight: 600; }
+  .lst { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11pt; line-height: 1.4; }
+  .lst th { text-align: left; font-size: 8.5pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--gp-muted); padding: 1.2mm 2mm; border-bottom: .6pt solid var(--gp-border-strong); }
+  .lst td { padding: 1.5mm 2mm; border-bottom: .4pt solid var(--gp-border); vertical-align: top; }
+  .lst tbody tr:nth-child(even) td { background: var(--gp-canvas); }
+  body[data-mau="xam"] .lst tbody tr:nth-child(even) td { background: #f5f5f5; }
+  .lst td.n { width: 8mm; text-align: right; color: var(--gp-muted); }
+  .lst td.r { width: 15mm; }
+  .lst .nm { font-weight: 600; }
+  .lst .sub { display: block; font-size: 9.5pt; color: var(--gp-muted); }
+  .lst td.y { width: 30mm; white-space: nowrap; }
+  .lst td.g { width: 26mm; }
+
+  /* ——— Lịch giỗ ——— */
+  .months { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; margin-top: 3mm; }
+  .month { break-inside: avoid; }
+  .month h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 12pt; color: var(--gp-primary); border-bottom: .6pt solid var(--gp-gold); padding-bottom: 1mm; margin-bottom: 1.2mm; }
+  .month h3 small { font-family: var(--font-sans); font-weight: 400; font-size: 8.5pt; color: var(--gp-muted); }
+  .month ul { list-style: none; margin: 0; padding: 0; font-size: 10pt; line-height: 1.5; }
+  .month li { display: grid; grid-template-columns: 8mm 1fr auto; gap: 2mm; }
+  .month li b { font-family: var(--font-display); color: var(--gp-text); text-align: right; }
+  .month .empty { color: var(--gp-muted); font-style: italic; font-size: 9.5pt; }
+
+  /* ——— Bảng chung (mộ phần) ——— */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 10pt; margin-top: 3mm; }
+  .tbl th { text-align: left; font-size: 8.5pt; letter-spacing: .05em; text-transform: uppercase; color: var(--gp-muted); font-weight: 600; border-bottom: .8pt solid var(--gp-primary); padding: 1.5mm 2mm; }
+  .tbl td { padding: 1.6mm 2mm; border-bottom: .4pt solid var(--gp-border); vertical-align: top; }
+  .tbl tr.grp td { padding-top: 4mm; font-family: var(--font-display); font-weight: 700; color: var(--gp-accent); border-bottom: .6pt solid var(--gp-gold); }
+
+  /* ——— Chỉ mục ——— */
+  .index { column-count: 2; column-gap: 8mm; font-size: 10pt; line-height: 1.6; margin-top: 3mm; }
+  .index h3 { font-size: 13pt; color: var(--gp-primary); margin: 2.5mm 0 1mm; break-after: avoid; }
+  .index h3:first-child { margin-top: 0; }
+  .index div { display: flex; gap: 1.5mm; break-inside: avoid; }
+  .index div .dots { flex: 1; border-bottom: .6pt dotted var(--gp-border-strong); translate: 0 -1.2mm; }
+
+  /* ——— Thanh wireframe (design-process U3) ——— */
+  .wf-bar { position: relative; z-index: 50; display: flex; align-items: center; gap: 24px; height: 56px; padding: 0 16px; overflow-x: auto; white-space: nowrap; background: #fff; border-bottom: 1px solid #e5e5e5; color: #737373; font: 14px/1 system-ui, -apple-system, sans-serif; }
+  .wf-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .wf-set { display: flex; align-items: center; gap: 2px; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #f4f4f5; }
+  .wf-set a { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 7px; color: #737373; text-decoration: none; }
+  .wf-set a:hover { color: #171717; }
+  .wf-set a[aria-current="page"] { background: #fff; color: #171717; font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px rgb(0 0 0 / .04); }
+  [data-wf-param="v"] a { justify-content: center; min-width: 32px; padding: 0 10px; }
+  [data-wf-param="v"] a[data-recommended]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #8a1c1c; }
+  .wf-switch { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; color: #737373; text-decoration: none; }
+  .wf-switch i { position: relative; width: 36px; height: 20px; border-radius: 10px; background: #e4e4e7; }
+  .wf-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: translate .15s; }
+  .wf-switch[aria-checked="true"] i { background: #171717; }
+  .wf-switch[aria-checked="true"] i::after { translate: 16px 0; }
+  .wf-menu { flex-shrink: 0; }
+  .wf-menu summary { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer; list-style: none; }
+  .wf-menu summary::-webkit-details-marker { display: none; }
+  .wf-menu summary:hover, .wf-menu[open] summary { background: #f4f4f5; }
+  .wf-menu b { color: #171717; font-weight: 500; }
+  .wf-menu svg, .wf-btn svg { width: 16px; height: 16px; }
+  .wf-popover { position: fixed; z-index: 60; display: grid; min-width: 180px; padding: 4px; background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
+  .wf-popover a { display: flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; color: #404040; text-decoration: none; }
+  .wf-popover a:hover, .wf-popover a[aria-current="page"] { background: #f4f4f5; color: #171717; }
+  .wf-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-left: auto; padding: 0 12px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; color: #262626; font: inherit; cursor: pointer; flex-shrink: 0; }
+  .wf-btn:hover { background: #f5f5f5; }
+  .wf-reason { border-bottom: 1px solid #e5e5e5; background: #fafafa; color: #404040; font: 13px/1.5 system-ui, -apple-system, sans-serif; }
+  .wf-reason summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; padding: 8px 16px; cursor: pointer; list-style: none; }
+  .wf-reason summary::-webkit-details-marker { display: none; }
+  .wf-reason-name { color: #171717; font-weight: 600; white-space: nowrap; }
+  .wf-reason-tag { flex-shrink: 0; height: 20px; padding: 0 8px; border-radius: 10px; background: #f7e9e6; color: #8a1c1c; font-size: 12px; font-weight: 500; line-height: 20px; }
+  .wf-reason-why { flex: 1; min-width: 0; overflow: hidden; color: #525252; text-overflow: ellipsis; white-space: nowrap; }
+  .wf-reason[open] .wf-reason-why { white-space: normal; }
+  .wf-reason-toggle { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 28px; margin-left: auto; padding: 0 8px; border-radius: 6px; color: #171717; font-weight: 500; }
+  .wf-reason-toggle svg { width: 16px; height: 16px; transition: rotate .15s; }
+  .wf-reason[open] .wf-reason-toggle svg { rotate: 180deg; }
+  .wf-reason-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 16px 16px; }
+  .wf-reason-cols { display: grid; max-width: 1120px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 32px; }
+  .wf-reason h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: #171717; font: 600 12px/1.4 system-ui, sans-serif; }
+  .wf-reason h3 i { width: 6px; height: 6px; border-radius: 50%; background: #a3a3a3; }
+  .wf-reason h3 i[data-tone="uu"] { background: #16a34a; }
+  .wf-reason h3 i[data-tone="nhuoc"] { background: #d97706; }
+  .wf-reason ul { display: grid; gap: 2px; margin: 0; padding-left: 16px; }
+  .wf-reason p { margin: 0; }
+  .wf-reason-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid #ebebeb; }
+  .wf-reason-tips h3 { margin: 0 4px 0 0; }
+  .wf-reason-tips button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff; color: #262626; font: inherit; white-space: nowrap; cursor: pointer; }
+  .wf-reason-tips button svg { width: 14px; height: 14px; color: #737373; }
+  .wf-reason-tips button [data-icon="da-chep"], .wf-reason-tips button[data-copied] [data-icon="chep"] { display: none; }
+  .wf-reason-tips button[data-copied] [data-icon="da-chep"] { display: block; color: #16a34a; }
+  [data-wf-block] { position: relative; }
+  .run-head[data-wf-block] { position: absolute; }
+  [data-wf-block]::before { content: attr(data-wf-block); position: absolute; top: 4px; left: 4px; z-index: 5; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: #1f1f1f; color: #fff; font: 11px/1 system-ui, sans-serif; }
+  [data-wf-block][data-wf-block-out]::before { top: auto; bottom: 100%; left: -22px; }
+  body[data-frame] .wf-bar, body[data-frame] .wf-reason { display: none; }
+
+  /* ——— In ra PDF: mỗi .sheet là một trang A4, bỏ khung wireframe ——— */
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .wf-bar, .wf-reason, .sheet-label { display: none !important; }
+    [data-wf-block]::before { display: none; }
+    #wf-design { display: block; padding: 0; }
+    .sheet { box-shadow: none; break-after: page; }
+    .sheet-wrap { break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<nav class="wf-bar" aria-label="Wireframe">
+  <div class="wf-group">
+    <span>Phương án</span>
+    <span class="wf-set" data-wf-param="v">
+      <a data-value="a" title="A · Một cột, mỗi người một mục (khuyên dùng)" data-recommended>A</a><a data-value="b" title="B · Theo từng gia đình, con xếp bảng">B</a><a data-value="c" title="C · Hai cột tra cứu, dày chữ">C</a><a data-value="d" title="D · A gọn chữ">D</a><a data-value="e" title="E · A bỏ lặp">E</a><a data-value="f" title="F · Danh sách theo đời, nhóm theo cha mẹ">F</a>
+    </span>
+  </div>
+  <a class="wf-switch" data-wf-toggle="mau" data-on="mau" data-off="xam" role="switch">Màu <i></i></a>
+  <details class="wf-menu">
+    <summary><span>Trang:</span><b data-wf-current="trang"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="wf-popover" data-wf-param="trang">
+      <a data-value="tat-ca">Cả cuốn</a><a data-value="bia">Bìa</a><a data-value="mo-dau">Lời nói đầu</a><a data-value="pha-do">Phả đồ</a><a data-value="chuong">Mở chương</a><a data-value="pha-ky">Phả ký</a><a data-value="gio">Lịch giỗ</a><a data-value="mo-phan">Mộ phần</a><a data-value="chi-muc">Chỉ mục</a>
+    </div>
+  </details>
+  <button class="wf-btn" type="button" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>In thử ra PDF</button>
+</nav>
+<details class="wf-reason">
+  <summary>
+    <span class="wf-reason-name" data-r="name"></span>
+    <span class="wf-reason-tag" data-r="tag">Khuyên dùng</span>
+    <span class="wf-reason-why" data-r="why"></span>
+    <span class="wf-reason-toggle"><span>Ưu, nhược</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+  </summary>
+  <div class="wf-reason-body">
+    <div class="wf-reason-cols">
+      <section><h3><i data-tone="uu"></i>Ưu</h3><ul data-r="uu"></ul></section>
+      <section><h3><i data-tone="nhuoc"></i>Nhược</h3><ul data-r="nhuoc"></ul></section>
+      <section><h3><i></i>Hợp khi</h3><p data-r="hop"></p></section>
+    </div>
+    <div class="wf-reason-tips" data-r="tips"><h3>Gợi ý góp ý</h3></div>
+  </div>
+</details>
+<main id="wf-design"></main>
+
+<script>
+const params = new URLSearchParams(location.search);
+const state = { v: "a", mau: "xam", trang: "tat-ca" };
+for (const k of Object.keys(state)) state[k] = params.get(k) || state[k];
+Object.assign(document.body.dataset, state);
+if (params.has("frame")) document.body.dataset.frame = "1";
+
+/* ——— Thanh công cụ ——— */
+for (const set of document.querySelectorAll("[data-wf-param]")) {
+  for (const a of set.querySelectorAll("a")) {
+    a.href = `?${new URLSearchParams({ ...state, [set.dataset.wfParam]: a.dataset.value })}`;
+    if (state[set.dataset.wfParam] !== a.dataset.value) continue;
+    a.setAttribute("aria-current", "page");
+    const cur = document.querySelector(`[data-wf-current="${set.dataset.wfParam}"]`);
+    if (cur) cur.textContent = a.textContent;
+  }
+}
+for (const t of document.querySelectorAll("[data-wf-toggle]")) {
+  const p = t.dataset.wfToggle, on = state[p] === t.dataset.on;
+  t.setAttribute("aria-checked", String(on));
+  t.href = `?${new URLSearchParams({ ...state, [p]: on ? t.dataset.off : t.dataset.on })}`;
+}
+const menu = document.querySelector(".wf-menu");
+menu.addEventListener("toggle", () => {
+  const r = menu.querySelector("summary").getBoundingClientRect();
+  Object.assign(menu.querySelector(".wf-popover").style, { top: `${r.bottom + 6}px`, left: `${r.left}px` });
+});
+document.addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") menu.open = false; });
+
+/* ——— Khung lý do ——— */
+const REASONS = {
+  a: { name: "A · Một cột, mỗi người một mục", why: "Việc chính là tra một người: số mục to ở lề trái, tên to, con xếp theo từng bà kèm số mục để lật tiếp.",
+    uu: ["Chữ to 11,5–16pt, một cột, các cụ đọc không cần kính lúp", "Mỗi người đúng một mục, số XII.3 ở lề dễ dò khi lật", "Con chia theo từng bà, khớp cách hiện “mỗi vợ một nhánh” trên web"],
+    nhuoc: ["Tốn giấy nhất: khoảng 2 người một trang, 84 người ≈ 45 trang phả ký", "Người con xuất hiện hai lần: dòng tên trong mục cha mẹ và mục riêng"],
+    hop: "In ít cuốn (đặt nhà thờ họ, mỗi chi một cuốn), ưu tiên dễ đọc cho người lớn tuổi.",
+    tips: ["Chữ to thêm một cỡ", "Bỏ nền màu ở khung vợ/chồng", "Lề gáy rộng hơn để đóng gáy keo", "Bỏ khối 3 (phả đồ)"] },
+  b: { name: "B · Theo từng gia đình, con xếp bảng", why: "Mỗi gia đình một khối: ông, các bà đứng cạnh nhau, con của từng bà là một bảng có cột năm sinh, ngày giỗ, số mục.",
+    uu: ["Nhìn ra ngay một nhà có mấy bà, mỗi bà mấy con", "Bảng con dễ so năm sinh, ai còn ai mất", "Con gái đã gả chồng chỉ cần một dòng trong bảng"],
+    nhuoc: ["Thông tin riêng của từng người (giờ sinh, nơi an táng, ghi chú) bị dồn vào ô nhỏ", "Bảng có đường kẻ, in đen trắng dễ thành rối nếu máy in mờ"],
+    hop: "Họ đông con, nhiều nhà hai vợ, bà con hay hỏi “nhà ông X có bao nhiêu người”.",
+    tips: ["Bỏ đường kẻ ngang trong bảng con", "Thêm cột Nơi an táng", "Ông và bà xếp dọc thay vì cạnh nhau"] },
+  c: { name: "C · Hai cột tra cứu, dày chữ", why: "Kiểu từ điển: mỗi người một đoạn liền, hai cột, tên viết hoa; cả đời XII gọn trong một trang.",
+    uu: ["Ít trang nhất (≈ 12 trang cho 84 người), in nhiều cuốn rẻ", "Không cần trang mở chương riêng, tiêu đề đời là một dải đầu trang"],
+    nhuoc: ["Chữ 9,8pt, đoạn liền: các cụ khó đọc, khó dò tên con", "Ít khoảng trắng, nhìn kém trang nghiêm hơn A"],
+    hop: "In nhiều cuốn để phát cho từng gia đình, người đọc chủ yếu là con cháu trẻ.",
+    tips: ["Chữ to lên 10,5pt", "Tách tên con thành dòng riêng", "Thêm đường kẻ giữa các người"] },
+  d: { name: "D · A gọn chữ", why: "Bố cục A, mỗi người chỉ ba dòng: tên và năm, cha mẹ và ngày giỗ, các con theo số mục.",
+    uu: ["Đỡ gần nửa số trang so với A, vẫn một cột chữ rõ", "Đủ để tra cứu và đi giỗ"],
+    nhuoc: ["Mất giờ sinh, nơi an táng, ghi chú, tiểu sử", "Muốn biết con là ai phải lật sang mục của con"],
+    hop: "Cần cuốn mỏng, phần tiểu sử để riêng một cuốn khác hoặc chỉ xem trên web.",
+    tips: ["Giữ thêm dòng nơi an táng", "Ghi cả tên con, không chỉ số mục"] },
+  e: { name: "E · A bỏ lặp", why: "Bố cục A, mỗi thông tin chỉ in một chỗ: danh sách con chỉ còn tên và số mục, năm sinh mất nằm ở mục riêng của người con.",
+    uu: ["Không lệch số liệu giữa hai chỗ khi sửa", "Mục ngắn hơn A một chút, vẫn đủ tên con"],
+    nhuoc: ["Muốn biết con còn sống hay đã mất phải lật sang mục của con", "Con gái gả chồng (không có mục riêng) vẫn phải giữ năm sinh mất"],
+    hop: "Gia phả sẽ in lại nhiều lần, muốn dữ liệu nhất quán.",
+    tips: ["Giữ năm sinh mất cho con", "Thêm dấu sen cạnh tên con đã mất"] },
+  f: { name: "F · Danh sách theo đời", why: "Mỗi đời một danh sách, chia nhóm “Con của ông … và bà …”, mỗi người một dòng: tên, năm sinh mất, ngày giỗ, vợ chồng. Đọc từ trên xuống là hiểu ai con ai.",
+    uu: ["Dễ hiểu nhất: quan hệ cha mẹ con nằm ngay ở tên nhóm, không cần dò số mục", "Một dòng một người, chữ 11pt, nền xen kẽ dễ dóng hàng", "Gọn: khoảng 15–18 người một trang, 84 người ≈ 6 trang"],
+    nhuoc: ["Không có chỗ cho giờ sinh, nơi an táng, tiểu sử", "Người có nhiều vợ thì vợ chồng phải ghi gọn trong một ô"],
+    hop: "Bản phát cho từng gia đình, hoặc in kèm bản A (A để tra cứu đầy đủ, F để xem nhanh).",
+    tips: ["Thêm cột nơi an táng", "Bỏ nền xen kẽ", "Mỗi đời sang trang mới", "In thêm phần tiểu sử sau danh sách"] },
+};
+const R = REASONS[state.v] || REASONS.a;
+const $r = (k) => document.querySelector(`[data-r="${k}"]`);
+$r("name").textContent = R.name; $r("why").textContent = R.why; $r("hop").textContent = R.hop;
+$r("tag").hidden = state.v !== "a";
+$r("uu").innerHTML = R.uu.map((x) => `<li>${x}</li>`).join("");
+$r("nhuoc").innerHTML = R.nhuoc.map((x) => `<li>${x}</li>`).join("");
+const COPY = '<svg data-icon="chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg data-icon="da-chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+$r("tips").insertAdjacentHTML("beforeend", R.tips.map((t) => `<button type="button" data-copy="${t}">${t}${COPY}</button>`).join(""));
+for (const b of document.querySelectorAll("[data-copy]")) b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copy); b.setAttribute("data-copied", ""); setTimeout(() => b.removeAttribute("data-copied"), 1500); });
+
+/* ——— Dữ liệu giả (không phải dữ liệu thật của họ) ——— */
+const LOTUS = '<svg class="lotus" viewBox="0 0 24 24" aria-label="Đã mất" role="img"><path fill="currentColor" d="M12 3c1.8 2 2.8 4.3 2.8 6.6 0 2.6-1.2 4.7-2.8 6.1-1.6-1.4-2.8-3.5-2.8-6.1C9.2 7.3 10.2 5 12 3Zm-7.5 6.2c2.4.2 4.3 1.3 5.3 3 .9 1.5 1 3.3.4 5-2-.2-3.8-1.2-4.8-2.8-1-1.6-1.2-3.4-.9-5.2Zm15 0c.3 1.8.1 3.6-.9 5.2-1 1.6-2.8 2.6-4.8 2.8-.6-1.7-.5-3.5.4-5 1-1.7 2.9-2.8 5.3-3ZM3 18.5h18c-1.6 1.6-5.2 2.5-9 2.5s-7.4-.9-9-2.5Z"/></svg>';
+const L = (dead) => dead ? LOTUS : "";
+
+const GEN = [
+  { ref: "XII.1", name: "Hà Văn Tâm", years: "1895 – 1961", dead: true, order: "Con trưởng",
+    lineage: "Con trai trưởng của cụ ông Hà Văn Khởi (XI.1) và cụ bà Lê Thị Nhàn.",
+    born: "Năm Ất Mùi 1895, giờ Dần", died: "14/9/1961 (nhằm 6/8 năm Tân Sửu)", gio: "Mùng 6 tháng 8 âm lịch",
+    buried: "Nghĩa trang họ Hà, khu A, hàng 2, mộ số 3",
+    spouses: [{ role: "Vợ", name: "Nguyễn Thị Gái", years: "1899 – 1970", dead: true, info: "người làng Phú Xuân; giỗ 22/11 âm",
+      kids: [["Hà Văn Phúc", "1920 – 1988", true, "XIII.1"], ["Hà Thị Hồng", "1923 – ?", true, "XIII.2"], ["Hà Văn Lộc", "1926 – 1927, mất sớm", true, "XIII.3"]] }],
+    note: "Ông làm hương sư trong làng, có công dựng lại nhà thờ họ năm 1938." },
+  { ref: "XII.2", name: "Hà Thị Lụa", years: "1898 – 1975", dead: true, order: "Con thứ hai",
+    lineage: "Con gái thứ hai của cụ ông Hà Văn Khởi (XI.1) và cụ bà Lê Thị Nhàn.",
+    born: "Năm Mậu Tuất 1898", died: "Năm Ất Mão 1975", gio: "Chưa rõ ngày giỗ", buried: "",
+    spouses: [{ role: "Chồng", name: "Trần Văn Bính", years: "1895 – 1960", dead: true, info: "người làng An Lạc; con cháu theo họ Trần, không ghi tiếp trong sách này", kids: [] }],
+    note: "" },
+  { ref: "XII.3", name: "Hà Văn Thành", years: "1901 – 1979", dead: true, order: "Con thứ ba",
+    lineage: "Con trai thứ ba của cụ ông Hà Văn Khởi (XI.1) và cụ bà Lê Thị Nhàn.",
+    born: "Năm Tân Sửu 1901", died: "3/4/1979 (nhằm 7/3 năm Kỷ Mùi)", gio: "Mùng 7 tháng 3 âm lịch",
+    buried: "Nghĩa trang họ Hà, khu A, hàng 2, mộ số 5",
+    spouses: [
+      { role: "Vợ cả", name: "Phan Thị Bé", years: "1903 – 1938", dead: true, info: "giỗ 20/3 âm",
+        kids: [["Hà Văn Đức", "1924 – 2010", true, "XIII.4"], ["Hà Thị Mận", "sinh 1927", false, "XIII.5"]] },
+      { role: "Vợ kế", name: "Lê Thị Sen", years: "1910 – 1996", dead: true, info: "giỗ 15/10 âm",
+        kids: [["Hà Văn Nghĩa", "sinh 1940", false, "XIII.6"], ["Hà Văn Trọng", "1943 – 1968, liệt sĩ", true, "XIII.7"]] }],
+    note: "Từng làm lý trưởng làng (1930–1936). Vợ cả mất sớm, ông tục huyền với bà Lê Thị Sen năm 1939." },
+  { ref: "XII.4", name: "Vô danh", years: "", dead: true, order: "Con thứ tư",
+    lineage: "Con thứ tư của cụ ông Hà Văn Khởi (XI.1) và cụ bà Lê Thị Nhàn.",
+    born: "Không rõ", died: "Mất sớm (CS)", gio: "Chưa rõ ngày giỗ", buried: "", spouses: [], note: "Sổ gốc chỉ ghi “một vị vô danh”, không rõ trai hay gái." },
+];
+
+const GEN13 = [
+  { parents: "ông Hà Văn Tâm <span class=\"ref\">XII.1</span> và bà Nguyễn Thị Gái", rows: [
+    ["XIII.1", "Hà Văn Phúc", true, "Con trưởng", "1920 – 1988", "2/4 âm", "Vợ: Trần Thị Lan"],
+    ["XIII.2", "Hà Thị Hồng", true, "Con thứ hai", "1923 – ?", "30/12 âm", "Chồng: Nguyễn Văn Tư"],
+    ["XIII.3", "Hà Văn Lộc", true, "Con thứ ba", "1926 – 1927", "Chưa rõ", "Mất sớm"]] },
+  { parents: "ông Hà Văn Thành <span class=\"ref\">XII.3</span> và <b>vợ cả</b> Phan Thị Bé", rows: [
+    ["XIII.4", "Hà Văn Đức", true, "Con trưởng", "1924 – 2010", "28/9 âm", "Vợ: Lê Thị Hoa"],
+    ["XIII.5", "Hà Thị Mận", false, "Con thứ hai", "sinh 1927", "—", "Chồng: Võ Văn Sáu"]] },
+  { parents: "ông Hà Văn Thành <span class=\"ref\">XII.3</span> và <b>vợ kế</b> Lê Thị Sen", rows: [
+    ["XIII.6", "Hà Văn Nghĩa", false, "Con thứ ba", "sinh 1940", "—", "Vợ: Đặng Thị Thu"],
+    ["XIII.7", "Hà Văn Trọng", true, "Con thứ tư · liệt sĩ", "1943 – 1968", "16/5 âm", "Chưa lập gia đình"]] },
+];
+function listF() {
+  const row = ([ref, name, dead, order, years, gio, sp], i) => `<tr><td class="n">${i + 1}</td><td class="r ref">${ref}</td>
+    <td><span class="nm">${name}</span> ${L(dead)}<span class="sub">${order}</span></td><td class="y">${years}</td><td class="g">${gio}</td><td>${sp}</td></tr>`;
+  const table = (rows) => `<table class="lst" data-wf-block="13"><colgroup><col style="width:8mm"><col style="width:15mm"><col><col style="width:27mm"><col style="width:22mm"><col style="width:54mm"></colgroup><thead><tr><th></th><th>Mục</th><th>Họ tên</th><th>Sinh – Mất</th><th>Ngày giỗ</th><th>Vợ / Chồng</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>`;
+  const g12 = GEN.map((p) => [p.ref, p.name, p.dead, p.order, p.years || "Không rõ",
+    p.gio.startsWith("Mùng") ? p.gio.replace("Mùng ", "").replace(" tháng ", "/").replace(" âm lịch", " âm") : "Chưa rõ",
+    p.spouses.length ? p.spouses.map((s) => `${s.role}: ${s.name}`).join("<br>") : "Mất sớm"]);
+  return sheet("Danh sách đời XII – XIII", 0, `
+    <div class="lst-gen" data-wf-block="4"><h2>Đời thứ XII</h2><span>4 người</span></div>
+    <div class="lst-group" data-wf-block="12"><p class="lst-parents">Con của cụ ông Hà Văn Khởi <span class="ref">XI.1</span> và cụ bà Lê Thị Nhàn</p>${table(g12)}</div>
+    <div class="lst-gen" style="margin-top:7mm"><h2>Đời thứ XIII</h2><span>7 người</span></div>
+    ${GEN13.map((g) => `<div class="lst-group" data-wf-block="12"><p class="lst-parents">Con của ${g.parents}</p>${table(g.rows)}</div>`).join("")}`, { head: "Danh sách theo đời", key: "pha-ky" });
+}
+
+/* ——— Khung trang ——— */
+let pageNo = 1;
+function sheet(label, blockNo, inner, opts = {}) {
+  const n = pageNo++;
+  const head = opts.head ? `<div class="run-head"><span>Hà tộc gia phả</span><b>${opts.head}</b></div>` : "";
+  const foot = opts.foot === false ? "" : `<div class="run-foot">${n}</div>`;
+  return `<div class="sheet-wrap" data-page="${opts.key}"><span class="sheet-label">Trang ${n} · ${label}</span>
+    <section class="sheet ${opts.cls || ""}" ${blockNo ? `data-wf-block="${blockNo}"` : ""}>${head}${inner}${foot}</section></div>`;
+}
+
+/* 1 · Bìa */
+function cover() {
+  return sheet("Bìa", 1, `
+    <div class="cover-band top vui-motif vui-motif-hoi-van" data-strength="bold"></div>
+    <div class="cover-band bottom vui-motif vui-motif-hoi-van" data-strength="bold"></div>
+    <div class="drum cover-drum"><div class="vui-motif vui-motif-trong-dong" data-strength="bold"></div></div>
+    <div class="cover-frame"></div>
+    <div class="cover-body">
+      <img class="cover-seal" src="ha-gia-icon.svg" alt="Ấn Hà Gia">
+      <div class="cover-kicker">Gia phả</div>
+      <div class="cover-title">HÀ TỘC</div>
+      <div class="cover-sub">Từ đời thứ XI đến đời thứ XVI</div>
+      <div class="cover-foot"><b>LÀNG AN HÒA</b>Bản lưu tại nhà thờ họ<br>Biên soạn năm Bính Ngọ · 2026</div>
+    </div>`, { cls: "cover", foot: false, key: "bia" });
+}
+
+/* 2 · Lời nói đầu */
+function preface() {
+  return sheet("Lời nói đầu", 2, `
+    <h1 class="page-title" style="margin-top:6mm">Lời nói đầu</h1>
+    <div class="rule"><i></i></div>
+    <div class="prose">
+      <p>Cây có cội, nước có nguồn. Con cháu họ Hà hôm nay sinh sống khắp nơi, nhưng gốc rễ vẫn ở làng An Hòa, nơi cụ tổ Hà Văn Khởi khai cơ lập nghiệp hơn một trăm năm trước. Cuốn gia phả này ghi lại công đức tổ tiên và thứ bậc các đời, để con cháu đời sau biết mình từ đâu đến.</p>
+      <p>Sách được biên soạn lại từ sổ gia phả viết tay năm 1986, đối chiếu với văn bia nhà thờ họ và lời kể của các bậc cao niên trong họ. Những chỗ chưa rõ được ghi “chưa rõ”, không tự suy đoán, để đời sau còn tra cứu bổ sung.</p>
+      <p>Mỗi người trong sách có một số mục, ví dụ <b class="ref">XII.3</b> là người thứ ba của đời thứ XII. Trong mục của cha mẹ, tên mỗi người con có kèm số mục để lật tới mục riêng của người đó.</p>
+    </div>
+    <h2 class="page-title" style="font-size:15pt;margin-top:8mm">Nguồn gốc dòng họ</h2>
+    <div class="rule"><i></i></div>
+    <div class="prose"><p>Theo sổ gốc, cụ Hà Văn Khởi từ phủ Triệu Phong vào lập nghiệp ở làng An Hòa vào khoảng năm 1890. Vì các đời trước chưa tìm được tư liệu, sách lấy cụ làm đời thứ XI theo cách đánh số của sổ gốc năm 1986.</p></div>
+    <p class="sign">Ban biên soạn gia phả họ Hà<br>Tháng Chạp năm Bính Ngọ</p>`, { head: "Lời nói đầu", key: "mo-dau" });
+}
+
+/* 3 · Phả đồ (chung các phương án) */
+function chart() {
+  const T = ["XI.1", "Hà Văn Khởi", true, [
+    ["XII.1", "Hà Văn Tâm", true, [
+      ["XIII.1", "Hà Văn Phúc", true, [["XIV.1", "Hà Văn An", true], ["XIV.2", "Hà Thị Bình", false]]],
+      ["XIII.2", "Hà Thị Hồng", true], ["XIII.3", "Hà Văn Lộc", true]]],
+    ["XII.2", "Hà Thị Lụa", true],
+    ["XII.3", "Hà Văn Thành", true, [
+      ["XIII.4", "Hà Văn Đức", true, [["XIV.3", "Hà Văn Hải", false, [["XV.1", "Hà Minh Quân", false]]], ["XIV.4", "Hà Thị Ngọc Bích", false]], "con bà Phan Thị Bé"],
+      ["XIII.5", "Hà Thị Mận", false, null, "con bà Phan Thị Bé"],
+      ["XIII.6", "Hà Văn Nghĩa", false, null, "con bà Lê Thị Sen"],
+      ["XIII.7", "Hà Văn Trọng", true, null, "con bà Lê Thị Sen"]]],
+    ["XII.4", "Vô danh", true]]];
+  const li = ([ref, name, dead, kids, hint]) => `<li><span class="ref">${ref}</span>${name}${L(dead)}${hint ? ` <em>· ${hint}</em>` : ""}${kids ? `<ul>${kids.map(li).join("")}</ul>` : ""}</li>`;
+  return sheet("Phả đồ", 3, `
+    <h1 class="page-title" style="margin-top:4mm">Phả đồ</h1>
+    <div class="rule"><i></i></div>
+    <p class="muted" style="text-align:center;font-size:10pt">Chi trưởng · từ đời XI đến đời XV. Số trước tên là số mục trong phần phả ký.</p>
+    <div class="tree">
+      <div class="tree-head"><span>Đời XI</span><span>Đời XII</span><span>Đời XIII</span><span>Đời XIV</span><span>Đời XV</span></div>
+      <ul>${li(T)}</ul>
+    </div>
+    <p class="tree-note">${LOTUS} đã mất. Phả đồ cả họ dài nhiều trang, mỗi trang lặp lại hàng tên đời ở đầu.</p>`, { head: "Phả đồ", key: "pha-do" });
+}
+
+/* 4 · Mở chương */
+function opener() {
+  if (state.v === "c" || state.v === "f") return ""; // C, F: tiêu đề đời nằm ngay trên trang phả ký
+  if (state.v === "b") {
+    return sheet("Mở chương đời XII", 4, `
+      <div style="text-align:center;margin-top:20mm">
+        <div class="opener-kicker">Chương hai</div>
+        <h1 class="opener-title">Đời thứ XII</h1>
+        <p class="opener-lead" style="margin:6mm auto 0">4 người con của cụ ông Hà Văn Khởi (XI.1) và cụ bà Lê Thị Nhàn, lập thành 2 gia đình trong họ.</p>
+      </div>
+      <div class="rule" style="margin:12mm 0 8mm"><i></i></div>
+      <div style="display:grid;grid-template-columns:1fr;justify-items:center;gap:5mm">
+        <div class="fam-card" style="text-align:center;min-width:70mm"><span class="role">Đời XI</span><h4>Hà Văn Khởi ${LOTUS}</h4>và bà Lê Thị Nhàn</div>
+        <div style="width:.6pt;height:6mm;background:var(--gp-border-strong)"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;width:100%">
+          ${GEN.map((p) => `<div class="fam-card" style="text-align:center"><span class="ref">${p.ref}</span><h4 style="font-size:10.5pt">${p.name} ${L(p.dead)}</h4><span class="muted" style="font-size:9pt">${p.spouses.length ? p.spouses.length + " " + (p.spouses[0].role === "Chồng" ? "chồng" : p.spouses.length > 1 ? "bà" : "bà") : "Không lập gia đình"}</span></div>`).join("")}
+        </div>
+      </div>`, { head: "Đời thứ XII", key: "chuong" });
+  }
+  return sheet("Mở chương đời XII", 4, `
+    <div class="opener" style="height:100%">
+      <div class="drum opener-drum"><div class="vui-motif vui-motif-trong-dong" data-strength="bold"></div></div>
+      <div class="opener-kicker">Chương hai</div>
+      <h1 class="opener-title">Đời thứ XII</h1>
+      <div class="rule" style="width:60mm"><i></i></div>
+      <p class="opener-lead">Gồm 4 người, là con của cụ ông Hà Văn Khởi <span class="ref">XI.1</span> và cụ bà Lê Thị Nhàn.</p>
+      <div class="opener-list">${GEN.map((p) => `<div><span class="ref">${p.ref}</span><span>${p.name} ${L(p.dead)}</span></div>`).join("")}</div>
+    </div>`, { foot: false, key: "chuong" });
+}
+
+/* 5–7 · Phả ký */
+function entryA(p, mode) {
+  const kid = (k, i) => mode === "e"
+    ? `<li><span class="n">${i + 1}.</span><span>${k[0]}</span><span class="ref">→ ${k[3]}</span></li>`
+    : `<li><span class="n">${i + 1}.</span><span>${k[0]} ${L(k[2])} <span class="muted">(${k[1]})</span></span><span class="ref">→ ${k[3]}</span></li>`;
+  const spouses = p.spouses.map((s) => `
+    <div class="spouse" data-wf-block="7">
+      <div class="spouse-head"><span class="role">${s.role}</span>${s.name} ${L(s.dead)} <span class="muted" style="font-weight:400">(${s.years})</span></div>
+      <div class="muted" style="font-size:10pt">${s.info}</div>
+      ${s.kids.length ? `<div style="margin-top:1.5mm;font-weight:500">Các con:</div><ol class="kids">${s.kids.map(kid).join("")}</ol>` : ""}
+    </div>`).join("");
+  return `<article class="entry" data-wf-block="6">
+    <div class="entry-ref">${p.ref}<small>${p.order}</small></div>
+    <div>
+      <h3 class="entry-name">${p.name}${L(p.dead)}${p.years ? `<span class="entry-years">${p.years}</span>` : ""}</h3>
+      <div class="entry-lineage">${p.lineage}</div>
+      <dl class="dl">
+        <dt>Sinh</dt><dd>${p.born}</dd>
+        <dt>Mất</dt><dd>${p.died}</dd>
+        <dt>Ngày giỗ</dt><dd><b>${p.gio}</b></dd>
+        ${p.buried ? `<dt>An táng</dt><dd>${p.buried}</dd>` : ""}
+      </dl>
+      ${spouses}
+      ${p.note ? `<p class="note">${p.note}</p>` : ""}
+    </div>
+  </article>`;
+}
+function entryD(p) {
+  const kids = p.spouses.flatMap((s) => s.kids.length ? [`${s.role.toLowerCase()} ${s.name}: ${s.kids.map((k) => `<span class="ref">${k[3]}</span>`).join(", ")}`] : [`${s.role.toLowerCase()} ${s.name}`]);
+  return `<article class="entry" data-wf-block="6">
+    <div class="entry-ref">${p.ref}</div>
+    <div>
+      <h3 class="entry-name">${p.name}${L(p.dead)}${p.years ? `<span class="entry-years">${p.years}</span>` : ""}</h3>
+      <div class="compact-line muted">${p.order} của XI.1 · Giỗ: <b style="color:var(--gp-text)">${p.gio.replace("Mùng ", "").replace(" tháng ", "/").replace(" âm lịch", " âm")}</b></div>
+      ${kids.length ? `<div class="compact-line">${p.spouses.length > 1 || p.spouses[0]?.kids.length ? "Con với " : ""}${kids.join(" · ")}</div>` : ""}
+    </div>
+  </article>`;
+}
+function famB(p) {
+  const cols = 1 + p.spouses.length;
+  const couple = `<div class="fam-couple" style="--cols:${cols}">
+      <div class="fam-card"><span class="role">${p.order}</span><h4>${p.name} ${L(p.dead)}</h4>${p.years}<br><span class="muted">Giỗ: ${p.gio}</span>${p.buried ? `<br><span class="muted">${p.buried}</span>` : ""}</div>
+      ${p.spouses.map((s) => `<div class="fam-card"><span class="role">${s.role}</span><h4>${s.name} ${L(s.dead)}</h4>${s.years}<br><span class="muted">${s.info}</span></div>`).join("")}
+    </div>`;
+  const tables = p.spouses.filter((s) => s.kids.length).map((s) => `
+    <table class="fam-table" data-wf-block="11">
+      <caption>Con với ${s.role.toLowerCase()} ${s.name}</caption>
+      <thead><tr><th>Thứ</th><th>Họ tên</th><th>Năm sinh – mất</th><th>Mục</th></tr></thead>
+      <tbody>${s.kids.map((k, i) => `<tr><td>${i + 1}</td><td>${k[0]} ${L(k[2])}</td><td>${k[1]}</td><td class="ref">${k[3]}</td></tr>`).join("")}</tbody>
+    </table>`).join("");
+  return `<section class="fam" data-wf-block="6">
+    <div class="fam-head"><span class="ref" style="font-size:14pt">${p.ref}</span><h3>Gia đình ${p.name === "Vô danh" ? "" : p.name.startsWith("Hà Thị") ? "bà " : "ông "}${p.name}</h3></div>
+    <p class="muted" style="margin:1.5mm 0 0;font-size:10pt">${p.lineage}</p>
+    ${p.spouses.length ? couple : `<p class="note">${p.note || "Không lập gia đình."}</p>`}
+    ${tables}
+    ${p.spouses.length && p.note ? `<p class="note">${p.note}</p>` : ""}
+  </section>`;
+}
+function dictC(p) {
+  const sp = p.spouses.map((s) => `${s.role}: ${s.name} (${s.years})${s.kids.length ? `; con: ${s.kids.map((k) => `${k[0]} <span class="ref">${k[3]}</span>`).join(", ")}` : ""}`).join(". ");
+  return `<p data-wf-block="6"><span class="ref">${p.ref}</span> <span class="nm">${p.name}</span>${L(p.dead)}${p.years ? ` (${p.years})` : ""}. ${p.lineage} Sinh ${p.born.toLowerCase()}; mất ${p.died.toLowerCase()}. Giỗ: <b>${p.gio.toLowerCase()}</b>.${p.buried ? ` An táng tại ${p.buried.charAt(0).toLowerCase() + p.buried.slice(1)}.` : ""} ${sp ? sp + "." : ""} ${p.note}</p>`;
+}
+function phaKy() {
+  const head = "Đời thứ XII";
+  if (state.v === "f") return listF();
+  if (state.v === "c") {
+    return sheet("Phả ký đời XII", 0, `
+      <div class="band" data-wf-block="4"><h2>Đời thứ XII</h2><p>4 người · con của cụ ông Hà Văn Khởi (XI.1) và cụ bà Lê Thị Nhàn</p></div>
+      <div class="dict">${GEN.map(dictC).join("")}
+        <p class="muted" style="font-style:italic">… đời XIII tiếp ngay dưới, không sang trang mới.</p></div>`, { head, key: "pha-ky" });
+  }
+  if (state.v === "b") {
+    return sheet("Phả ký đời XII (1)", 0, GEN.slice(0, 2).map(famB).join(""), { head, key: "pha-ky" }) +
+           sheet("Phả ký đời XII (2)", 0, GEN.slice(2).map(famB).join(""), { head, key: "pha-ky" });
+  }
+  if (state.v === "d") return sheet("Phả ký đời XII", 0, GEN.map(entryD).join(""), { head, key: "pha-ky" });
+  return sheet("Phả ký đời XII (1)", 0, GEN.slice(0, 2).map((p) => entryA(p, state.v)).join(""), { head, key: "pha-ky" }) +
+         sheet("Phả ký đời XII (2)", 0, GEN.slice(2).map((p) => entryA(p, state.v)).join(""), { head, key: "pha-ky" });
+}
+
+/* 8 · Lịch giỗ */
+function gio() {
+  const M = [
+    ["Giêng", [["12", "Cụ ông Hà Văn Khởi", "XI.1"]]],
+    ["Hai", []],
+    ["Ba", [["7", "Ông Hà Văn Thành", "XII.3"], ["20", "Bà Phan Thị Bé, vợ cả ông XII.3", "XII.3"]]],
+    ["Tư", [["2", "Ông Hà Văn Phúc", "XIII.1"]]],
+    ["Năm", [["16", "Liệt sĩ Hà Văn Trọng", "XIII.7"]]],
+    ["Sáu", []],
+    ["Bảy", [["9", "Ông Hà Văn An", "XIV.1"]]],
+    ["Tám", [["3", "Cụ bà Lê Thị Nhàn", "XI.1"], ["6", "Ông Hà Văn Tâm", "XII.1"]]],
+    ["Chín", [["28", "Ông Hà Văn Đức", "XIII.4"]]],
+    ["Mười", [["15", "Bà Lê Thị Sen, vợ kế ông XII.3", "XII.3"]]],
+    ["Một (11)", [["22", "Bà Nguyễn Thị Gái, vợ ông XII.1", "XII.1"]]],
+    ["Chạp", [["30*", "Bà Hà Thị Hồng", "XIII.2"]]],
+  ];
+  return sheet("Lịch giỗ", 8, `
+    <h1 class="page-title" style="margin-top:4mm">Lịch giỗ trong năm</h1>
+    <div class="rule"><i></i></div>
+    <p class="muted" style="text-align:center;font-size:10pt">Theo âm lịch. Ngày dương lịch đổi mỗi năm, xem trên trang web của họ.</p>
+    <div class="months">${M.map(([m, list]) => `<section class="month"><h3>Tháng ${m}<small>${list.length ? list.length + " ngày giỗ" : ""}</small></h3>
+      ${list.length ? `<ul>${list.map(([d, n, r]) => `<li><b>${d}</b><span>${n}</span><span class="ref">${r}</span></li>`).join("")}</ul>` : `<p class="empty">Không có ngày giỗ</p>`}</section>`).join("")}</div>
+    <p class="tree-note">* Năm âm lịch nào tháng Chạp thiếu (chỉ có 29 ngày) thì làm giỗ vào ngày 29.</p>`, { head: "Lịch giỗ", key: "gio" });
+}
+
+/* 9 · Mộ phần */
+function graves() {
+  const rows = [
+    ["grp", "Nghĩa trang họ Hà · làng An Hòa"],
+    ["A · 1 · 1", "Cụ ông Hà Văn Khởi", "XI.1", "Mộ tổ, đã xây lại năm 2002"],
+    ["A · 1 · 2", "Cụ bà Lê Thị Nhàn", "XI.1", ""],
+    ["A · 2 · 3", "Ông Hà Văn Tâm", "XII.1", ""],
+    ["A · 2 · 4", "Bà Nguyễn Thị Gái", "XII.1", "Song táng cạnh ông"],
+    ["A · 2 · 5", "Ông Hà Văn Thành", "XII.3", ""],
+    ["A · 2 · 6", "Bà Phan Thị Bé", "XII.3", ""],
+    ["grp", "Nơi khác"],
+    ["—", "Liệt sĩ Hà Văn Trọng", "XIII.7", "Nghĩa trang liệt sĩ huyện, lô C"],
+    ["—", "Bà Hà Thị Lụa", "XII.2", "Chưa rõ nơi an táng"],
+  ];
+  return sheet("Mộ phần", 9, `
+    <h1 class="page-title" style="margin-top:4mm">Mộ phần</h1>
+    <div class="rule"><i></i></div>
+    <table class="tbl"><thead><tr><th style="width:24mm">Khu · Hàng · Số</th><th>Họ tên</th><th style="width:16mm">Mục</th><th>Ghi chú</th></tr></thead>
+    <tbody>${rows.map((r) => r[0] === "grp" ? `<tr class="grp"><td colspan="4">${r[1]}</td></tr>` : `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="ref">${r[2]}</td><td class="muted">${r[3]}</td></tr>`).join("")}</tbody></table>`, { head: "Mộ phần", key: "mo-phan" });
+}
+
+/* 10 · Chỉ mục */
+function indexPage() {
+  const groups = [
+    ["B", [["Bé", "Phan Thị Bé (vợ cả XII.3)", "XII.3", 24], ["Bích", "Hà Thị Ngọc Bích", "XIV.4", 41], ["Bính", "Trần Văn Bính (chồng XII.2)", "XII.2", 23]]],
+    ["Đ", [["Đức", "Hà Văn Đức", "XIII.4", 31]]],
+    ["G", [["Gái", "Nguyễn Thị Gái (vợ XII.1)", "XII.1", 22]]],
+    ["H", [["Hải", "Hà Văn Hải", "XIV.3", 40], ["Hồng", "Hà Thị Hồng", "XIII.2", 29]]],
+    ["K", [["Khởi", "Hà Văn Khởi", "XI.1", 18]]],
+    ["L", [["Lộc", "Hà Văn Lộc", "XIII.3", 29], ["Lụa", "Hà Thị Lụa", "XII.2", 23]]],
+    ["M", [["Mận", "Hà Thị Mận", "XIII.5", 32]]],
+    ["N", [["Nghĩa", "Hà Văn Nghĩa", "XIII.6", 33], ["Nhàn", "Lê Thị Nhàn (vợ XI.1)", "XI.1", 18]]],
+    ["P", [["Phúc", "Hà Văn Phúc", "XIII.1", 28]]],
+    ["Q", [["Quân", "Hà Minh Quân", "XV.1", 47]]],
+    ["S", [["Sen", "Lê Thị Sen (vợ kế XII.3)", "XII.3", 24]]],
+    ["T", [["Tâm", "Hà Văn Tâm", "XII.1", 22], ["Thành", "Hà Văn Thành", "XII.3", 24], ["Trọng", "Hà Văn Trọng", "XIII.7", 34]]],
+    ["V", [["Vô danh", "Vô danh, con thứ tư XI.1", "XII.4", 25]]],
+  ];
+  return sheet("Chỉ mục", 10, `
+    <h1 class="page-title" style="margin-top:4mm">Chỉ mục tên</h1>
+    <div class="rule"><i></i></div>
+    <p class="muted" style="text-align:center;font-size:10pt">Xếp theo tên gọi (chữ cuối của họ tên). Số mục · số trang.</p>
+    <div class="index">${groups.map(([h, list]) => `<h3>${h}</h3>${list.map(([t, full, r, pg]) => `<div><span><b>${t}</b> · ${full}</span><span class="dots"></span><span class="ref">${r}</span><span class="muted">${pg}</span></div>`).join("")}`).join("")}</div>`, { head: "Chỉ mục", key: "chi-muc" });
+}
+
+/* ——— Ráp cuốn sách ——— */
+const html = [cover(), preface(), chart(), opener(), phaKy(), gio(), graves(), indexPage()].join("");
+const main = document.getElementById("wf-design");
+main.innerHTML = html;
+if (state.trang !== "tat-ca") {
+  for (const w of main.querySelectorAll(".sheet-wrap")) w.hidden = w.dataset.page !== state.trang && !(state.trang === "chuong" && (state.v === "c" || state.v === "f") && w.dataset.page === "pha-ky");
+}
+// Trang chạy (đầu/chân trang) là khối 5: đánh số lên một trang nội dung đầu tiên.
+const firstHead = main.querySelector(".sheet-wrap:not([hidden]) .run-head");
+if (firstHead) firstHead.dataset.wfBlock = "5";
+
+function placeBlockNumbers() {
+  const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  for (const block of document.querySelectorAll("[data-wf-block]")) {
+    const br = block.getBoundingClientRect();
+    const nr = { left: br.left + 4, top: br.top + 4, right: br.left + 22, bottom: br.top + 22 };
+    const rects = [...block.querySelectorAll("svg, img")].map((n) => n.getBoundingClientRect());
+    const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); rects.push(...r.getClientRects()); }
+    block.toggleAttribute("data-wf-block-out", rects.some((r) => r.width > 0 && hit(r, nr)));
+  }
+}
+document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(placeBlockNumbers)));
+addEventListener("resize", placeBlockNumbers);
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ laca-sync.yml
 
 # Gia pha private data & backups
 /app/giapha-backups/
+/app/public/wp-content/ai1wm-backups/
 /info/
 /.ai-workflow/data/
 *.po~

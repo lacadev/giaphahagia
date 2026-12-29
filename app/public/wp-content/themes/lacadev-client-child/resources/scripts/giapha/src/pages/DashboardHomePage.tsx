@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   Database,
+  Eye,
   Flower2,
   GitBranch,
   GitMerge,
@@ -55,6 +56,7 @@ import {
 } from '@/utils/eventHelpers'
 import { createLatestGuard } from '@/utils/latestOnly'
 import { computeLongevityReport } from '@/utils/longevity'
+import { trackSiteViewOnce, type ViewCountResult } from '@/utils/viewTracking'
 
 const eventTypeConfig = {
   birthday: {
@@ -113,6 +115,7 @@ export default function DashboardHomePage() {
   const appConfig = getAppConfig()
   const { persons, relationships, branches, personBranches } = useSnapshot()
   const [customEvents, setCustomEvents] = useState<CustomEventRecord[]>([])
+  const [siteViews, setSiteViews] = useState<ViewCountResult | null>(null)
   const latestRef = useRef(createLatestGuard())
 
   const loadEvents = useCallback(async () => {
@@ -133,6 +136,18 @@ export default function DashboardHomePage() {
       guard.invalidate()
     }
   }, [loadEvents])
+
+  useEffect(() => {
+    let cancelled = false
+    void trackSiteViewOnce().then((res) => {
+      if (!cancelled && res) {
+        setSiteViews(res)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => registerRefreshHandler(loadEvents), [loadEvents])
 
@@ -524,6 +539,31 @@ export default function DashboardHomePage() {
             </div>
             <span className='inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary'>
               <span>{__('Xem', 'laca')}</span>
+              <ArrowRight className='size-4' aria-hidden='true' />
+            </span>
+          </Link>
+        )}
+
+        {siteViews && (
+          <Link
+            href='/dashboard/stats'
+            data-testid='dashboard-site-views'
+            className='group vui-card flex items-center justify-between gap-4 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong md:col-span-2'>
+            <div className='flex min-w-0 items-center gap-3.5'>
+              <span className='flex size-11 shrink-0 items-center justify-center rounded-lg bg-fill text-primary'>
+                <Eye className='size-5' aria-hidden='true' />
+              </span>
+              <p className='min-w-0 text-[15px] font-semibold text-ink tabular-nums group-hover:text-primary'>
+                {sprintf(
+                  /* translators: 1: tổng lượt xem gia phả, 2: lượt xem hôm nay */
+                  __('Gia phả đã được xem %1$s lượt · hôm nay %2$s', 'laca'),
+                  siteViews.total.toLocaleString('vi-VN'),
+                  siteViews.today.toLocaleString('vi-VN')
+                )}
+              </p>
+            </div>
+            <span className='inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary'>
+              <span>{__('Thống kê', 'laca')}</span>
               <ArrowRight className='size-4' aria-hidden='true' />
             </span>
           </Link>

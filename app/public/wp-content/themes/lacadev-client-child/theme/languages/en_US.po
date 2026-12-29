@@ -6808,3 +6808,45 @@ msgstr "Albums shown"
 
 msgid "Mỗi thiết bị hiện số album riêng. Điện thoại 2 cột nên chọn số chẵn cho đều hàng."
 msgstr "Each device shows its own number of albums. Phones use 2 columns, so even numbers fill rows evenly."
+
+#. translators: %s: số lượt xem đã định dạng
+msgid "%s lượt xem"
+msgid_plural "%s lượt xem"
+msgstr[0] "%s view"
+msgstr[1] "%s views"
+
+msgid "Không tìm thấy đối tượng lượt xem."
+msgstr "View target not found."
+
+msgid "Không thể tải thống kê lượt xem."
+msgstr "Could not load view statistics."
+
+msgid "Gia phả đã được xem %1$s lượt · hôm nay %2$s"
+msgstr "Family tree viewed %1$s times · %2$s today"
+
+msgid "Lượt xem"
+msgstr "Views"
+
+msgid "Chưa có lượt xem nào"
+msgstr "No views yet"
+
+msgid "Tổng lượt xem gia phả"
+msgstr "Total views"
+
+msgid "30 ngày qua"
+msgstr "Last 30 days"
+
+msgid "Lượt xem gia phả 30 ngày qua"
+msgstr "Family tree views over the last 30 days"
+
+msgid "Biểu đồ cột lượt xem gia phả 30 ngày qua"
+msgstr "Bar chart of family tree views over the last 30 days"
+
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+msgid "Album được xem nhiều"
+msgstr "Most viewed albums"
+
+msgid "Thành viên được xem nhiều"
+msgstr "Most viewed members"

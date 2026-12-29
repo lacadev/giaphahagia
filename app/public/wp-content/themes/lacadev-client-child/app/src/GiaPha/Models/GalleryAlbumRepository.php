@@ -179,12 +179,13 @@ final class GalleryAlbumRepository
         }
         $tagsMap         = GalleryRepository::findTagsByItemIds($allPhotoIds);
         $albumPersonsMap = self::findPersonsSummaryByAlbumIds($albumIds);
+        $viewCountsMap   = ViewStatsRepository::getTotalsMap('album', $albumIds);
 
         $items = [];
         foreach ($rows as $row) {
             $aid     = (string) $row['id'];
             $imgs    = $imagesMap[$aid] ?? [];
-            $items[] = self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin, $albumPersonsMap[$aid] ?? []);
+            $items[] = self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin, $albumPersonsMap[$aid] ?? [], $viewCountsMap);
         }
 
         $years = self::listAvailableYears($status);
@@ -225,8 +226,9 @@ final class GalleryAlbumRepository
         $photoIds        = array_map(static fn(array $im): string => (string) $im['id'], $imgs);
         $tagsMap         = GalleryRepository::findTagsByItemIds($photoIds);
         $albumPersonsMap = self::findPersonsSummaryByAlbumIds([$albumId]);
+        $viewCountsMap   = ViewStatsRepository::getTotalsMap('album', [$albumId]);
 
-        return self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin, $albumPersonsMap[$albumId] ?? []);
+        return self::formatAlbumForApi($row, $imgs, $tagsMap, $signingUserId, $isAdmin, $albumPersonsMap[$albumId] ?? [], $viewCountsMap);
     }
 
     /**
@@ -366,6 +368,7 @@ final class GalleryAlbumRepository
         self::deleteAlbumPersonsByAlbumId($id);
         $del    = $wpdb->delete($table, ['id' => $id], ['%s']);
         if ($del !== false && $del > 0) {
+            ViewStatsRepository::deleteFor('album', $id);
             AuditLog::record('gallery_album', $id, 'delete', $before, null, 'app');
             return true;
         }
@@ -776,6 +779,7 @@ final class GalleryAlbumRepository
      * @param array<int, array<string, mixed>>                                          $imageRows
      * @param array<string, string[]>                                                   $tagsMap
      * @param array<int, array{id: string, full_name: string, generation: ?int}>        $albumPersons
+     * @param array<string, int>|null                                                   $viewCountsMap
      * @return array<string, mixed>
      */
     public static function formatAlbumForApi(
@@ -784,7 +788,8 @@ final class GalleryAlbumRepository
         array $tagsMap,
         int $signingUserId,
         bool $includeAdminMeta = false,
-        array $albumPersons = []
+        array $albumPersons = [],
+        ?array $viewCountsMap = null
     ): array {
         // Sắp xếp ảnh bìa lên đầu nếu cover_id có trong danh sách
         $coverId = isset($albumRow['cover_id']) && is_string($albumRow['cover_id']) ? $albumRow['cover_id'] : null;
@@ -805,10 +810,11 @@ final class GalleryAlbumRepository
             $images[] = GalleryRepository::formatForApi($img, $tagsMap[$imgId] ?? [], $signingUserId, $includeAdminMeta);
         }
 
+        $albumId   = (string) $albumRow['id'];
         $personIds = array_map(static fn(array $p): string => (string) $p['id'], $albumPersons);
 
         $out = [
-            'id'          => (string) $albumRow['id'],
+            'id'          => $albumId,
             'title'       => (string) $albumRow['title'],
             'description' => isset($albumRow['description']) && $albumRow['description'] !== null ? (string) $albumRow['description'] : null,
             'category'    => isset($albumRow['category']) && $albumRow['category'] !== null ? (string) $albumRow['category'] : null,
@@ -817,6 +823,7 @@ final class GalleryAlbumRepository
             'person_ids'  => $personIds,
             'persons'     => $albumPersons,
             'image_count' => count($images),
+            'view_count'  => $viewCountsMap !== null ? (int) ($viewCountsMap[$albumId] ?? 0) : 0,
             'images'      => $images,
             'created_at'  => Validator::formatUtcIso(isset($albumRow['created_at']) ? (string) $albumRow['created_at'] : null) ?? '',
             'updated_at'  => Validator::formatUtcIso(isset($albumRow['updated_at']) ? (string) $albumRow['updated_at'] : null) ?? '',

@@ -462,6 +462,7 @@ final class GalleryController extends BaseController
         }
 
         self::invalidateGalleryCaches();
+        ViewsController::invalidateSummaryCache();
 
         return new WP_REST_Response(['deleted' => true, 'id' => $id, 'images_deleted' => count($imgs)], 200);
     }

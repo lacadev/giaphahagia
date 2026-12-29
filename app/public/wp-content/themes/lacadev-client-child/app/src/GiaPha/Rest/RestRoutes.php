@@ -35,5 +35,6 @@ final class RestRoutes
         BranchesController::register();
         DocumentsController::register();
         DvhcController::register();
+        ViewsController::register();
     }
 }

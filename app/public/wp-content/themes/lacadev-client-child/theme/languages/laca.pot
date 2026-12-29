@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T14:26:29+00:00\n"
+"POT-Creation-Date: 2026-12-29T16:07:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laca\n"
@@ -308,12 +308,12 @@ msgstr ""
 msgid "Quản trị gia phả"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:501
+#: app/src/GiaPha/Database/Schema.php:531
 msgid "Chi ông Hà Văn Hanh"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:550
-#: app/src/GiaPha/Rest/GalleryController.php:706
+#: app/src/GiaPha/Database/Schema.php:580
+#: app/src/GiaPha/Rest/GalleryController.php:707
 msgid "Ảnh tư liệu dòng họ"
 msgstr ""
 
@@ -386,7 +386,7 @@ msgstr ""
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:128
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:236
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:545
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:141
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:146
 #: theme/header.php:202 theme/header.php:264 theme/header.php:268
 #: theme/setup/assets.php:122
 msgid "Đăng nhập"
@@ -488,7 +488,7 @@ msgstr ""
 #. translators: %d: số tháng Dương lịch (1-12)
 #. translators: %d: tháng 1-12
 #: app/src/GiaPha/Frontend/PublicShortcodes.php:668
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:207
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:212
 #, php-format
 msgid "Tháng %d"
 msgstr ""
@@ -640,50 +640,51 @@ msgstr ""
 msgid "Không thể xoá sự kiện."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:284
-#: app/src/GiaPha/Rest/GalleryController.php:716
-#: app/src/GiaPha/Services/DataTransferService.php:317
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:286
+#: app/src/GiaPha/Rest/GalleryController.php:717
+#: app/src/GiaPha/Services/DataTransferService.php:321
 msgid "Album ảnh dòng họ"
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:303
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:305
 msgid "Không thể tạo album ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:310
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:312
 msgid "Không đọc lại được album vừa tạo."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:323
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:325
 #: app/src/GiaPha/Rest/GalleryController.php:219
 #: app/src/GiaPha/Rest/GalleryController.php:298
 #: app/src/GiaPha/Rest/GalleryController.php:433
+#: app/src/GiaPha/Rest/ViewsController.php:190
 msgid "Không tìm thấy album ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:351
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:353
 msgid "Không thể cập nhật album ảnh."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:384
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:387
 msgid "Mã album không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:390
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:393
 msgid "Mã thành viên gắn với album không hợp lệ."
 msgstr ""
 
 #. translators: %d: số người tối đa gắn vào 1 album
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:401
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:404
 #, php-format
 msgid "Mỗi album chỉ được gắn tối đa %d người."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:417
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:420
 msgid "Một hoặc nhiều thành viên gắn với album không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Models/GalleryAlbumRepository.php:432
+#: app/src/GiaPha/Models/GalleryAlbumRepository.php:435
 msgid "Không thể lưu danh sách người liên quan của album."
 msgstr ""
 
@@ -696,8 +697,8 @@ msgid "Không thể cập nhật thông tin ảnh."
 msgstr ""
 
 #: app/src/GiaPha/Models/GalleryRepository.php:358
-#: app/src/GiaPha/Rest/GalleryController.php:1053
-#: app/src/GiaPha/Rest/GalleryController.php:1184
+#: app/src/GiaPha/Rest/GalleryController.php:1054
+#: app/src/GiaPha/Rest/GalleryController.php:1185
 msgid "Không tìm thấy ảnh trong thư viện."
 msgstr ""
 
@@ -744,6 +745,7 @@ msgstr ""
 #: app/src/GiaPha/Models/PersonRepository.php:279
 #: app/src/GiaPha/Models/PersonRepository.php:291
 #: app/src/GiaPha/Rest/DocumentsController.php:676
+#: app/src/GiaPha/Rest/ViewsController.php:196
 #: app/src/GiaPha/Services/MemberService.php:46
 #: app/src/GiaPha/Services/MemberService.php:131
 #: app/src/GiaPha/Services/MemberService.php:191
@@ -871,7 +873,7 @@ msgid "Chỉ có thể gán tài khoản thành viên đã được duyệt làm
 msgstr ""
 
 #: app/src/GiaPha/Rest/DataController.php:144
-#: app/src/GiaPha/Services/DataTransferService.php:803
+#: app/src/GiaPha/Services/DataTransferService.php:813
 msgid "Danh sách cập nhật ngày giỗ âm lịch không hợp lệ."
 msgstr ""
 
@@ -974,72 +976,72 @@ msgstr ""
 msgid "Mã ảnh bìa không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:477
-#: app/src/GiaPha/Rest/GalleryController.php:549
+#: app/src/GiaPha/Rest/GalleryController.php:478
+#: app/src/GiaPha/Rest/GalleryController.php:550
 msgid "Không tìm thấy album nguồn."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:490
+#: app/src/GiaPha/Rest/GalleryController.php:491
 msgid "Vui lòng chọn ít nhất 1 ảnh để tách."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:536
+#: app/src/GiaPha/Rest/GalleryController.php:537
 msgid "Không tìm thấy album đích."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:545
+#: app/src/GiaPha/Rest/GalleryController.php:546
 msgid "Mã album nguồn không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:617
+#: app/src/GiaPha/Rest/GalleryController.php:618
 msgid "Vui lòng chọn ít nhất một tệp ảnh để tải lên."
 msgstr ""
 
 #. translators: %d: số ảnh tối đa mỗi lượt
-#: app/src/GiaPha/Rest/GalleryController.php:624
+#: app/src/GiaPha/Rest/GalleryController.php:625
 #, php-format
 msgid "Chỉ được tải tối đa %d ảnh mỗi lượt."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:902
+#: app/src/GiaPha/Rest/GalleryController.php:903
 msgid "Hành động duyệt ảnh không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:915
+#: app/src/GiaPha/Rest/GalleryController.php:916
 #: app/src/GiaPha/Rest/PersonsController.php:423
 msgid "Vui lòng chọn tệp ảnh để tải lên."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:945
-#: app/src/GiaPha/Rest/GalleryController.php:1101
+#: app/src/GiaPha/Rest/GalleryController.php:946
+#: app/src/GiaPha/Rest/GalleryController.php:1102
 msgid "Album ảnh đích không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1048
-#: app/src/GiaPha/Rest/GalleryController.php:1179
+#: app/src/GiaPha/Rest/GalleryController.php:1049
+#: app/src/GiaPha/Rest/GalleryController.php:1180
 msgid "Mã ảnh không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1276
+#: app/src/GiaPha/Rest/GalleryController.php:1277
 msgid "Ngày chụp ảnh không hợp lệ (định dạng YYYY-MM-DD)."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1282
+#: app/src/GiaPha/Rest/GalleryController.php:1283
 msgid "Ngày chụp ảnh không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1302
-#: app/src/GiaPha/Rest/GalleryController.php:1307
+#: app/src/GiaPha/Rest/GalleryController.php:1303
+#: app/src/GiaPha/Rest/GalleryController.php:1308
 msgid "Danh sách thẻ thành viên không hợp lệ."
 msgstr ""
 
 #. translators: %d: số thành viên tối đa
-#: app/src/GiaPha/Rest/GalleryController.php:1314
+#: app/src/GiaPha/Rest/GalleryController.php:1315
 #, php-format
 msgid "Số lượng thành viên gắn thẻ vượt quá giới hạn (%d)."
 msgstr ""
 
-#: app/src/GiaPha/Rest/GalleryController.php:1322
+#: app/src/GiaPha/Rest/GalleryController.php:1323
 msgid "Mã thành viên gắn thẻ không hợp lệ."
 msgstr ""
 
@@ -1342,6 +1344,11 @@ msgstr ""
 msgid "Không thể xoá người dùng."
 msgstr ""
 
+#: app/src/GiaPha/Rest/ViewsController.php:176
+#: app/src/GiaPha/Rest/ViewsController.php:184
+msgid "Không tìm thấy đối tượng lượt xem."
+msgstr ""
+
 #: app/src/GiaPha/Security/GuestGuard.php:142
 msgid "Yêu cầu không hợp lệ. Vui lòng thử lại."
 msgstr ""
@@ -1554,17 +1561,17 @@ msgstr ""
 msgid "giờ %s"
 msgstr ""
 
-#: app/src/GiaPha/Services/CronScheduler.php:57
+#: app/src/GiaPha/Services/CronScheduler.php:59
 msgid "Mỗi tháng một lần"
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:237
+#: app/src/GiaPha/Services/DataTransferService.php:241
 msgid "Không thể xoá dữ liệu cũ khi phục hồi."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:431
-#: app/src/GiaPha/Services/DataTransferService.php:488
-#: app/src/GiaPha/Services/DataTransferService.php:813
+#: app/src/GiaPha/Services/DataTransferService.php:435
+#: app/src/GiaPha/Services/DataTransferService.php:492
+#: app/src/GiaPha/Services/DataTransferService.php:823
 #: app/src/GiaPha/Services/GenerationService.php:55
 #: app/src/GiaPha/Services/MemberService.php:41
 #: app/src/GiaPha/Services/MemberService.php:121
@@ -1580,76 +1587,76 @@ msgstr ""
 msgid "Mã thành viên không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:434
-#: app/src/GiaPha/Services/DataTransferService.php:491
+#: app/src/GiaPha/Services/DataTransferService.php:438
+#: app/src/GiaPha/Services/DataTransferService.php:495
 msgid "Không thể gộp cùng một thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:440
+#: app/src/GiaPha/Services/DataTransferService.php:444
 msgid "Không tìm thấy thành viên cần gộp."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:518
+#: app/src/GiaPha/Services/DataTransferService.php:523
 msgid "Thành viên được giữ lại không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:521
+#: app/src/GiaPha/Services/DataTransferService.php:526
 msgid "Thành viên cần gộp không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:809
+#: app/src/GiaPha/Services/DataTransferService.php:819
 msgid "Dữ liệu cập nhật ngày giỗ âm lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:820
+#: app/src/GiaPha/Services/DataTransferService.php:830
 msgid "Ngày mất âm lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:915
+#: app/src/GiaPha/Services/DataTransferService.php:925
 msgid "Cấu trúc tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:919
+#: app/src/GiaPha/Services/DataTransferService.php:929
 msgid "Tệp sao lưu không có thành viên nào."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:929
+#: app/src/GiaPha/Services/DataTransferService.php:939
 msgid "Số lượng bản ghi vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:937
+#: app/src/GiaPha/Services/DataTransferService.php:947
 msgid "Số lượng dòng không khớp với thông tin kiểm đếm."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:946
+#: app/src/GiaPha/Services/DataTransferService.php:956
 msgid "Mã thành viên trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:950
+#: app/src/GiaPha/Services/DataTransferService.php:960
 msgid "Có mã thành viên trùng lặp trong tệp sao lưu."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:965
+#: app/src/GiaPha/Services/DataTransferService.php:975
 msgid "Dữ liệu quan hệ trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:972
+#: app/src/GiaPha/Services/DataTransferService.php:982
 msgid "Quan hệ tham chiếu tới thành viên không có trong tệp."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:987
+#: app/src/GiaPha/Services/DataTransferService.php:997
 msgid "Mã thành viên thông tin riêng tư không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1017
+#: app/src/GiaPha/Services/DataTransferService.php:1027
 msgid "Dữ liệu sự kiện trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1122
+#: app/src/GiaPha/Services/DataTransferService.php:1132
 msgid "Mối quan hệ bị trùng lặp trong tệp sao lưu."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1124
+#: app/src/GiaPha/Services/DataTransferService.php:1134
 msgid "Không thể nhập mối quan hệ."
 msgstr ""
 
@@ -2467,7 +2474,7 @@ msgid "Tự động hết hạn chờ duyệt."
 msgstr ""
 
 #: app/src/GiaPha/Services/SubmissionService.php:1047
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:115
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:120
 msgid "Vui lòng nhập họ tên người gửi."
 msgstr ""
 
@@ -2646,7 +2653,7 @@ msgid ""
 msgstr ""
 
 #: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:73
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:229
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:234
 #: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/edit.js:128
 #: block-gutenberg/giaphahagia-blocks-site/gp-gallery/edit.js:66
 msgid "Quản lý thư viện ảnh"
@@ -2654,235 +2661,246 @@ msgstr ""
 
 #. translators: %d: số lượng ảnh trong album
 #. translators: %d: số ảnh
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:127
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:249
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:128
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:255
 #: resources/scripts/admin/gallery/AlbumsManager.js:498
 #, php-format
 msgid "%d ảnh"
 msgstr ""
 
+#. translators: %s: số lượt xem đã định dạng
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:133
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:99
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:101
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:260
+#, php-format
+msgid "%s lượt xem"
+msgid_plural "%s lượt xem"
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %d: số ảnh còn lại trong album
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:153
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:159
 #, php-format
 msgid "Còn %d ảnh nữa"
 msgid_plural "Còn %d ảnh nữa"
 msgstr[0] ""
 msgstr[1] ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:169
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery-teaser/render.php:175
 #: resources/scripts/admin/gallery/AlbumsManager.js:480
 msgid "Chưa có ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:86
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:149
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:87
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:154
 #: theme/archive.php:40
 msgid "Tất cả"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:87
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:187
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:88
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:192
 #: resources/scripts/admin/gallery/AlbumsManager.js:388
 msgid "Mọi năm"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:88
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:202
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:89
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:207
 msgid "Mọi tháng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:89
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:90
 msgid "Người liên quan:"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:90
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:91
 msgid "Đời"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:91
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:92
 msgid "Gỡ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:92
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:93
 #: resources/scripts/admin/gallery/PersonMultiPicker.js:216
 msgid "Không tìm thấy thành viên phù hợp."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:93
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:94
 msgid "Tháng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:94
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:95
 #: resources/scripts/admin/gallery/AlbumsManager.js:385
 msgid "Năm"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:95
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:96
 msgid "Chưa rõ thời gian"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:96
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:97
 msgid "ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:97
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:298
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:324
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:102
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:309
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:335
 msgid "Lưới"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:98
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:325
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:103
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:336
 msgid "Trình chiếu"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:99
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:104
 msgid "Xem tất cả ảnh dạng lưới"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:100
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:105
 msgid "Mở ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:101
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:310
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:106
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:321
 msgid "Xem thêm album"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:102
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:107
 msgid "Đang tải…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:103
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:108
 msgid "Chưa có album ảnh nào phù hợp bộ lọc hiện tại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:104
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:109
 msgid "Không thể tải danh sách ảnh. Vui lòng thử lại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:105
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:339
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:110
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:350
 msgid "Ảnh trước"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:106
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:348
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:111
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:359
 msgid "Ảnh tiếp theo"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:107
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:327
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:360
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:112
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:338
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:371
 #: theme/header.php:283
 msgid "Đóng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:108
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:113
 msgid "Đang nén và tải ảnh lên…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:110
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:115
 msgid "Đã đăng album ảnh lên thư viện thành công."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:111
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:116
 msgid ""
 "Đã tiếp nhận album ảnh! Ảnh sẽ hiển thị sau khi Ban quản trị duyệt (ảnh "
 "không duyệt sẽ tự xoá sau 14 ngày)."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:112
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:117
 msgid ""
 "Tải ảnh lên thất bại. Vui lòng kiểm tra định dạng (JPEG/PNG/WebP, ≤ 15 MB) "
 "và thử lại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:113
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:118
 msgid "Vui lòng chọn tối đa 10 ảnh mỗi lượt."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:114
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:119
 msgid "Vui lòng chọn ít nhất 1 tệp ảnh."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:132
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:137
 msgid "Tải ảnh lên"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:139
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:144
 msgid "Vui lòng đăng nhập để xem thư viện hình ảnh dòng họ."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:146
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:151
 msgid "Bộ lọc thư viện ảnh"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:161
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:166
 msgid "Lọc theo người"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:163
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:168
 msgid "Theo người (tất cả)"
 msgstr ""
 
 #. translators: 1: họ tên, 2: số đời
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:171
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:176
 #, php-format
 msgid "%1$s (Đời %2$d)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:185
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:190
 msgid "Lọc theo năm"
 msgstr ""
 
 #. translators: %d: năm chụp ảnh
 #. translators: %d: năm
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:192
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:197
 #: resources/scripts/admin/gallery/AlbumsManager.js:392
 #, php-format
 msgid "Năm %d"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:200
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:205
 msgid "Lọc theo tháng"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:225
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:230
 msgid "Chưa có album ảnh nào trong thư viện."
 msgstr ""
 
 #. translators: 1: tiêu đề album, 2: thứ tự ảnh
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:267
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:278
 #, php-format
 msgid "%1$s — ảnh %2$d"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:323
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:334
 msgid "Chế độ xem album"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:359
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:370
 msgid "Tải album ảnh lên thư viện dòng họ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:366
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:377
 msgid ""
 "Chọn 1 đến 10 ảnh cho một album. Ảnh sẽ tự động nén tối ưu (WebP) và hiển "
 "thị ngay."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:367
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:378
 msgid ""
 "Ai cũng có thể gửi ảnh tư liệu (tối đa 10 ảnh/lần = 1 album, ≤ 15 MB/ảnh). "
 "Ảnh hiển thị sau khi Ban quản trị duyệt; không duyệt sẽ tự xoá sau 14 ngày."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:374
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:385
 msgid "Chọn ảnh (JPEG, PNG, WebP)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:379
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:390
 #: resources/scripts/admin/gallery/AlbumEditModal.js:358
 #: resources/scripts/admin/gallery/AlbumsManager.js:373
 #: resources/scripts/admin/gallery/AlbumsManager.js:562
@@ -2890,43 +2908,43 @@ msgstr ""
 msgid "Phân loại"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:387
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:398
 msgid "Ngày chụp (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:392
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:403
 msgid "Tiêu đề album (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:393
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:404
 msgid "Ví dụ: Lễ giỗ tổ năm Bính Ngọ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:396
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:407
 msgid "Mô tả / chú thích (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:401
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:412
 msgid "Album này liên quan đến ai? (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:409
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:420
 msgid "Gõ tên thành viên (có hoặc không dấu) để gắn…"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:418
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:429
 msgid "Họ tên người gửi"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:422
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:433
 msgid "SĐT hoặc email liên hệ (tuỳ chọn)"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:424
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:435
 msgid "Để lại nếu muốn Ban quản trị liên hệ lại."
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:430
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:441
 #: resources/scripts/admin/gallery/AlbumsManager.js:635
 #: resources/scripts/admin/gallery/AlbumsManager.js:694
 #: resources/scripts/admin/gallery/AlbumsManager.js:778
@@ -2934,7 +2952,7 @@ msgstr ""
 msgid "Huỷ"
 msgstr ""
 
-#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:431
+#: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:442
 msgid "Gửi ảnh"
 msgstr ""
 
@@ -9883,6 +9901,36 @@ msgstr ""
 msgid "Về giữa"
 msgstr ""
 
+msgid "Không thể tải thống kê lượt xem."
+msgstr ""
+
+msgid "Lượt xem"
+msgstr ""
+
+msgid "Chưa có lượt xem nào"
+msgstr ""
+
+msgid "Tổng lượt xem gia phả"
+msgstr ""
+
+msgid "30 ngày qua"
+msgstr ""
+
+msgid "Lượt xem gia phả 30 ngày qua"
+msgstr ""
+
+msgid "Biểu đồ cột lượt xem gia phả 30 ngày qua"
+msgstr ""
+
+msgid "%1$s: %2$s"
+msgstr ""
+
+msgid "Album được xem nhiều"
+msgstr ""
+
+msgid "Thành viên được xem nhiều"
+msgstr ""
+
 msgid "Cây"
 msgstr ""
 
@@ -11482,6 +11530,9 @@ msgid "Năm tới có %d cụ mừng thọ"
 msgstr ""
 
 msgid "%1$s · Năm nay: %2$d cụ"
+msgstr ""
+
+msgid "Gia phả đã được xem %1$s lượt · hôm nay %2$s"
 msgstr ""
 
 msgid "Không thể tải tài liệu này."

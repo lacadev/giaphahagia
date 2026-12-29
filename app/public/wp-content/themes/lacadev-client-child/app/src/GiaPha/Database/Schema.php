@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 final class Schema
 {
-    public const DB_VERSION = '1.5.0';
+    public const DB_VERSION = '1.6.0';
     public const OPTION_KEY = 'giapha_db_version';
 
     public static function personsTable(): string
@@ -124,6 +124,18 @@ final class Schema
         return $wpdb->prefix . 'gp_grave_photos';
     }
 
+    public static function viewStatsTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_view_stats';
+    }
+
+    public static function viewDedupeTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_view_dedupe';
+    }
+
     public static function maybeUpgrade(): void
     {
         if (get_option(self::OPTION_KEY) === self::DB_VERSION) {
@@ -157,6 +169,8 @@ final class Schema
         $branches       = self::branchesTable();
         $branchManagers = self::branchManagersTable();
         $gravePhotos    = self::gravePhotosTable();
+        $viewStats      = self::viewStatsTable();
+        $viewDedupe     = self::viewDedupeTable();
 
         $sql = [];
 
@@ -446,6 +460,22 @@ final class Schema
             created_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
             KEY person_order (person_id, sort_order)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$viewStats} (
+            object_type VARCHAR(16) NOT NULL,
+            object_id VARCHAR(36) NOT NULL DEFAULT '',
+            view_date DATE NOT NULL,
+            views INT UNSIGNED NOT NULL DEFAULT 0,
+            PRIMARY KEY  (object_type, object_id, view_date),
+            KEY type_date (object_type, view_date)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
+        $sql[] = "CREATE TABLE {$viewDedupe} (
+            hash CHAR(64) NOT NULL,
+            view_date DATE NOT NULL,
+            PRIMARY KEY  (hash),
+            KEY view_date (view_date)
         ) ENGINE=InnoDB {$charsetCollate};";
 
         foreach ($sql as $statement) {

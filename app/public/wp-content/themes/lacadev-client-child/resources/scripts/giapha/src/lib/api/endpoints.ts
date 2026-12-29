@@ -500,6 +500,7 @@ export interface GalleryAlbumApiItem {
   person_ids?: string[]
   persons?: AlbumLinkedPerson[]
   image_count: number
+  view_count?: number
   images: GalleryApiItem[]
   created_at: string
   updated_at?: string

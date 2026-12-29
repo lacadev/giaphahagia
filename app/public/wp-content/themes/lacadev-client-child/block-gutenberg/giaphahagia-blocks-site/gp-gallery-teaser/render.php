@@ -104,6 +104,7 @@ $extraClass     = !empty($attributes['className']) ? ' ' . sanitize_html_class((
 				<?php
 				$imgs        = is_array($album['images'] ?? null) ? $album['images'] : [];
 				$imgCount    = (int) ($album['image_count'] ?? count($imgs));
+				$viewCount   = (int) ($album['view_count'] ?? 0);
 				$cover       = $imgs[0] ?? null;
 				$coverUrl    = is_array($cover) ? (string) (($cover['thumb_url'] ?? '') ?: ($cover['image_url'] ?? '')) : '';
 				$coverAlt    = is_array($cover) ? (string) (($cover['title'] ?? '') ?: ($album['title'] ?? '')) : (string) ($album['title'] ?? '');
@@ -126,6 +127,11 @@ $extraClass     = !empty($attributes['className']) ? ' ' . sanitize_html_class((
 						/* translators: %d: số lượng ảnh trong album */
 						__('%d ảnh', 'laca'),
 						$imgCount
+					),
+					sprintf(
+						/* translators: %s: số lượt xem đã định dạng */
+						_n('%s lượt xem', '%s lượt xem', $viewCount, 'laca'),
+						number_format_i18n($viewCount)
 					),
 				]);
 				?>

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -19,6 +19,7 @@ import type { GalleryItem, Person } from '@/types'
 import { createLatestGuard } from '@/utils/latestOnly'
 import { memberPrintTitle } from '@/utils/memberPrint'
 import { isUuid } from '@/utils/uuid'
+import { formatViewCount, trackView } from '@/utils/viewTracking'
 
 interface MemberDetailPageProps {
   id: string
@@ -37,6 +38,7 @@ export default function MemberDetailPage({ id }: MemberDetailPageProps) {
   const [loading, setLoading] = useState(true)
   const [notFoundState, setNotFoundState] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [viewCount, setViewCount] = useState<number | null>(null)
   const latestRef = useRef(createLatestGuard())
 
   const validId = isUuid(id)
@@ -84,6 +86,22 @@ export default function MemberDetailPage({ id }: MemberDetailPageProps) {
       guard.invalidate()
     }
   }, [load, version])
+
+  useEffect(() => {
+    if (!validId) {
+      setViewCount(null)
+      return
+    }
+    let cancelled = false
+    void trackView('person', id).then((res) => {
+      if (!cancelled && res) {
+        setViewCount(res.total)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [id, validId])
 
   const privateData = useMemo<Record<string, unknown> | null>(() => {
     if (!isAdmin || !person) return null
@@ -139,9 +157,19 @@ export default function MemberDetailPage({ id }: MemberDetailPageProps) {
               aria-label={t('backToMembers')}>
               <ArrowLeft className='size-5' aria-hidden='true' />
             </Link>
-            <h1 className='font-display text-title font-semibold text-ink'>
-              {t('memberDetails')}
-            </h1>
+            <div className='min-w-0'>
+              <h1 className='font-display text-title font-semibold text-ink'>
+                {t('memberDetails')}
+              </h1>
+              {viewCount !== null && (
+                <p
+                  data-testid='member-detail-views'
+                  className='mt-0.5 inline-flex items-center gap-1 text-xs text-ink-muted tabular-nums'>
+                  <Eye className='size-3.5 shrink-0' aria-hidden='true' />
+                  <span>{formatViewCount(viewCount)}</span>
+                </p>
+              )}
+            </div>
           </div>
           <div className='flex flex-wrap items-center gap-2 sm:flex-nowrap'>
             <PrintButton title={memberPrintTitle(person)} />

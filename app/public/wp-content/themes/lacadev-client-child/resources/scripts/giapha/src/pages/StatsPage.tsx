@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import FamilyStats from '@/components/FamilyStats'
 import LoadingComponent from '@/components/LoadingComponent'
+import ViewStatsSection from '@/components/ViewStatsSection'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { computeFamilyStats } from '@/utils/familyStats'
@@ -53,6 +54,7 @@ export default function StatsPage() {
 
       <main className='mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 lg:px-8'>
         <FamilyStats stats={stats} />
+        <ViewStatsSection />
       </main>
     </div>
   )

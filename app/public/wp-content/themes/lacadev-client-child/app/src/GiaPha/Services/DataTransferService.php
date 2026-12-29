@@ -25,6 +25,8 @@ use App\GiaPha\Models\GravePhotoRepository;
 use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
 use App\GiaPha\Models\RelationshipRepository;
+use App\GiaPha\Models\ViewStatsRepository;
+use App\GiaPha\Rest\ViewsController;
 use WP_Error;
 use WP_User;
 
@@ -54,6 +56,7 @@ final class DataTransferService
     {
         global $wpdb;
 
+        // GP-19: Cố ý KHÔNG đưa bảng lượt xem (wp_gp_view_stats, wp_gp_view_dedupe) vào bản sao lưu/khôi phục JSON.
         $personsTable = Schema::personsTable();
         $relsTable    = Schema::relationshipsTable();
         $privTable    = Schema::privateTable();
@@ -206,7 +209,8 @@ final class DataTransferService
         $counts = Transaction::run(static function () use ($parsed, $payload, &$orphanAvatars) {
             global $wpdb;
 
-            $personsTable = Schema::personsTable();
+            // GP-19: Cố ý KHÔNG đưa bảng lượt xem (wp_gp_view_stats, wp_gp_view_dedupe) vào bản sao lưu/khôi phục JSON.
+        $personsTable = Schema::personsTable();
             $privTable    = Schema::privateTable();
             $relsTable    = Schema::relationshipsTable();
             $eventsTable  = Schema::eventsTable();
@@ -497,7 +501,8 @@ final class DataTransferService
         $summary = Transaction::run(static function () use ($keepId, $dropId, &$avatarToDeleteAfterCommit, &$gravePhotosToDeleteAfterCommit) {
             global $wpdb;
 
-            $personsTable = Schema::personsTable();
+            // GP-19: Cố ý KHÔNG đưa bảng lượt xem (wp_gp_view_stats, wp_gp_view_dedupe) vào bản sao lưu/khôi phục JSON.
+        $personsTable = Schema::personsTable();
             $privTable    = Schema::privateTable();
             $relsTable    = Schema::relationshipsTable();
             $tagsTable    = Schema::galleryPersonsTable();
@@ -753,6 +758,10 @@ final class DataTransferService
                 GravePhotoRepository::syncPersonCoverPath($keepId);
             }
 
+            // 5c. GP-19: Cộng dồn lượt xem theo ngày từ $drop sang $keep rồi xoá dòng cũ.
+            // Lưu ý: backup/restore JSON cố ý KHÔNG sao lưu bảng lượt xem (wp_gp_view_stats / wp_gp_view_dedupe).
+            ViewStatsRepository::mergePersonViews($dropId, $keepId);
+
             // 6. Xoá $drop.
             $wpdb->delete($personsTable, ['id' => $dropId], ['%s']);
 
@@ -787,6 +796,7 @@ final class DataTransferService
                 MediaStorage::deleteFile($excessGravePath);
             }
         }
+        ViewsController::invalidateSummaryCache();
 
         return $summary;
     }

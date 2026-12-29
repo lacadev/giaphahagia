@@ -100,9 +100,130 @@ export function initPublicGalleryBlocks() {
 			pushedUrl: false,
 		};
 
+		const EYE_ICON_SVG =
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:3px;"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+
+		function formatViewsLabel( count ) {
+			const n = Math.max( 0, Math.floor( Number( count ) || 0 ) );
+			const tpl =
+				n === 1
+					? i18n.viewsSingular || '%s'
+					: i18n.viewsPlural || i18n.viewsSingular || '%s';
+			return String( tpl ).replace( '%s', n.toLocaleString( 'vi-VN' ) );
+		}
+
+		function cleanupOldPublicViewKeys() {
+			try {
+				const now = new Date();
+				const cutoff =
+					new Date(
+						now.getFullYear(),
+						now.getMonth(),
+						now.getDate()
+					).getTime() -
+					2 * 86400000;
+				const remove = [];
+				for ( let i = 0; i < window.localStorage.length; i++ ) {
+					const k = window.localStorage.key( i );
+					if ( ! k || ! k.startsWith( 'gp_view_' ) ) {
+						continue;
+					}
+					const m = k.match( /_(\d{4})-(\d{2})-(\d{2})$/ );
+					if ( ! m ) {
+						remove.push( k );
+						continue;
+					}
+					const dt = new Date(
+						Number( m[ 1 ] ),
+						Number( m[ 2 ] ) - 1,
+						Number( m[ 3 ] )
+					).getTime();
+					if ( Number.isNaN( dt ) || dt < cutoff ) {
+						remove.push( k );
+					}
+				}
+				remove.forEach( ( k ) => window.localStorage.removeItem( k ) );
+			} catch ( e ) {
+				// Bỏ qua khi bị chặn localStorage.
+			}
+		}
+
+		async function trackPublicAlbumView( albumId ) {
+			if ( ! cfg.apiViews || ! albumId ) {
+				return null;
+			}
+			cleanupOldPublicViewKeys();
+			const now = new Date();
+			const today = `${ now.getFullYear() }-${ String(
+				now.getMonth() + 1
+			).padStart( 2, '0' ) }-${ String( now.getDate() ).padStart(
+				2,
+				'0'
+			) }`;
+			const key = `gp_view_album_${ albumId }_${ today }`;
+			let hasKey = false;
+			try {
+				hasKey = window.localStorage.getItem( key ) === '1';
+			} catch ( e ) {
+				hasKey = false;
+			}
+
+			const base = String( cfg.apiViews ).replace( /\/+$/, '' );
+			const runReq = async ( url, method, body, sendNonce ) => {
+				const headers = {};
+				if ( sendNonce && cfg.nonce ) {
+					headers[ 'X-WP-Nonce' ] = cfg.nonce;
+				}
+				if ( body !== undefined ) {
+					headers[ 'Content-Type' ] = 'application/json';
+				}
+				return fetch( url, {
+					method,
+					headers,
+					credentials: 'same-origin',
+					body:
+						body !== undefined ? JSON.stringify( body ) : undefined,
+				} );
+			};
+
+			try {
+				const url = hasKey
+					? `${ base }/album/${ encodeURIComponent( albumId ) }`
+					: base;
+				const method = hasKey ? 'GET' : 'POST';
+				const body = hasKey
+					? undefined
+					: { type: 'album', id: albumId };
+				let res = await runReq(
+					url,
+					method,
+					body,
+					Boolean( cfg.nonce )
+				);
+				if ( res.status === 403 && cfg.nonce ) {
+					res = await runReq( url, method, body, false );
+				}
+				if ( ! res.ok ) {
+					return null;
+				}
+				const data = await res.json();
+				if ( ! hasKey ) {
+					try {
+						window.localStorage.setItem( key, '1' );
+					} catch ( e ) {
+						// ignore
+					}
+				}
+				return data;
+			} catch ( e ) {
+				return null;
+			}
+		}
+
 		function buildAlbumCardHtml( album ) {
 			const imgs = Array.isArray( album.images ) ? album.images : [];
 			const count = Number( album.image_count ?? imgs.length );
+			const viewCount = Number( album.view_count ?? 0 );
 			const shown = imgs.slice( 0, 4 );
 			const extra = Math.max( 0, count - 4 );
 			const layoutCls = `gp-album-collage--${ Math.min(
@@ -113,6 +234,7 @@ export function initPublicGalleryBlocks() {
 				album.category || '',
 				album.event_date || '',
 				`${ count } ${ i18n.photosUnit || '' }`.trim(),
+				formatViewsLabel( viewCount ),
 			].filter( Boolean );
 
 			const tilesHtml = shown
@@ -411,7 +533,15 @@ export function initPublicGalleryBlocks() {
 					album.event_date || '',
 					`${ imgs.length } ${ i18n.photosUnit || '' }`.trim(),
 				].filter( Boolean );
-				avMeta.textContent = parts.join( ' · ' );
+				const viewsHtml = `<span data-gp-av-views>${ EYE_ICON_SVG }${ escapeHtml(
+					formatViewsLabel( album.view_count ?? 0 )
+				) }</span>`;
+				avMeta.innerHTML =
+					parts.length > 0
+						? `${ escapeHtml(
+								parts.join( ' · ' )
+						  ) } · ${ viewsHtml }`
+						: viewsHtml;
 			}
 			if ( avPersons ) {
 				const linked = Array.isArray( album.persons )
@@ -584,6 +714,33 @@ export function initPublicGalleryBlocks() {
 			);
 			const closeBtn = viewer.querySelector( '[data-gp-av-close]' );
 			closeBtn?.focus();
+
+			const openedId = album.id;
+			trackPublicAlbumView( openedId ).then( ( res ) => {
+				if ( ! res || typeof res.total !== 'number' ) {
+					return;
+				}
+				album.view_count = res.total;
+				const cardEl = listEl?.querySelector(
+					`[data-gp-album-id="${ openedId }"] .gp-gallery__card-meta`
+				);
+				if ( cardEl ) {
+					const imgs = Array.isArray( album.images )
+						? album.images
+						: [];
+					const cnt = Number( album.image_count ?? imgs.length );
+					const parts = [
+						album.category || '',
+						album.event_date || '',
+						`${ cnt } ${ i18n.photosUnit || '' }`.trim(),
+						formatViewsLabel( res.total ),
+					].filter( Boolean );
+					cardEl.textContent = parts.join( ' · ' );
+				}
+				if ( state.activeAlbum?.id === openedId ) {
+					renderViewer();
+				}
+			} );
 		}
 
 		function closeAlbumViewer( fromPopstate = false ) {

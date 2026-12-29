@@ -4,6 +4,7 @@ import { __, sprintf } from '@wordpress/i18n'
 import {
   ChevronLeft,
   ChevronRight,
+  Eye,
   Grid2x2,
   Images,
   Trash2,
@@ -21,6 +22,7 @@ import {
   updateGalleryAlbumApi
 } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import { formatViewCount, trackView } from '@/utils/viewTracking'
 
 interface Props {
   albums: GalleryAlbumApiItem[]
@@ -109,6 +111,20 @@ export default function GalleryAlbumGridAndViewer({
         Math.max(0, Math.min(index, Math.max(0, found.images.length - 1)))
       )
       syncUrl(found.id, mode, index, pushHistory)
+
+      const openedId = found.id
+      void trackView('album', openedId).then((res) => {
+        if (!res) return
+        setActiveAlbum((cur) =>
+          cur && cur.id === openedId ? { ...cur, view_count: res.total } : cur
+        )
+        setUpdatedMap((prev) => {
+          const base = prev[openedId] ?? found
+          return base
+            ? { ...prev, [openedId]: { ...base, view_count: res.total } }
+            : prev
+        })
+      })
     },
     [albums, updatedMap, syncUrl]
   )
@@ -312,7 +328,8 @@ export default function GalleryAlbumGridAndViewer({
               /* translators: %d: số lượng ảnh */
               __('%d ảnh', 'laca'),
               count
-            )
+            ),
+            formatViewCount(album.view_count ?? 0)
           ]
             .filter(Boolean)
             .join(' · ')
@@ -444,18 +461,27 @@ export default function GalleryAlbumGridAndViewer({
                 className='truncate font-display text-lg font-bold text-[#fffaf0]'>
                 {activeAlbum.title}
               </h2>
-              <p className='text-xs text-[#d6c8b2]'>
-                {[
-                  activeAlbum.category || '',
-                  activeAlbum.event_date || '',
-                  sprintf(
-                    /* translators: %d: số lượng ảnh */
-                    __('%d ảnh', 'laca'),
-                    activeAlbum.images.length
-                  )
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+              <p className='flex flex-wrap items-center gap-x-1.5 text-xs text-[#d6c8b2]'>
+                <span>
+                  {[
+                    activeAlbum.category || '',
+                    activeAlbum.event_date || '',
+                    sprintf(
+                      /* translators: %d: số lượng ảnh */
+                      __('%d ảnh', 'laca'),
+                      activeAlbum.images.length
+                    )
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                <span aria-hidden='true'>·</span>
+                <span
+                  data-testid='spa-album-viewer-views'
+                  className='inline-flex items-center gap-1 tabular-nums'>
+                  <Eye className='size-3.5 shrink-0' aria-hidden='true' />
+                  <span>{formatViewCount(activeAlbum.view_count ?? 0)}</span>
+                </span>
               </p>
               {activeAlbum.persons && activeAlbum.persons.length > 0 && (
                 <div

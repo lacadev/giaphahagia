@@ -26,6 +26,7 @@ final class CronScheduler
     public const HOOK_ANNIVERSARY_REMINDER  = 'giapha_cron_anniversary_reminders';
     public const HOOK_AUTO_BACKUP           = 'giapha_cron_auto_backup';
     public const HOOK_DVHC_SYNC             = 'giapha_cron_dvhc_sync';
+    public const HOOK_PURGE_VIEW_DEDUPE     = 'giapha_cron_purge_view_dedupe';
     public const HOOK_DELETE_MEDIA_DEFERRED = 'giapha_cron_delete_media_deferred';
 
     private const DEFERRED_MEDIA_TRANSIENT_PREFIX = 'giapha_deferred_media_';
@@ -42,6 +43,7 @@ final class CronScheduler
         add_action(self::HOOK_ANNIVERSARY_REMINDER, [self::class, 'runAnniversaryReminders']);
         add_action(self::HOOK_AUTO_BACKUP, [self::class, 'runAutoBackup']);
         add_action(self::HOOK_DVHC_SYNC, [self::class, 'runDvhcSync']);
+        add_action(self::HOOK_PURGE_VIEW_DEDUPE, [self::class, 'runPurgeViewDedupe']);
         add_action(self::HOOK_DELETE_MEDIA_DEFERRED, [self::class, 'runDeferredMediaDelete'], 10, 1);
     }
 
@@ -70,6 +72,7 @@ final class CronScheduler
             self::HOOK_PRUNE_AUDIT          => self::nextVnTime($now, 2, 30),
             self::HOOK_EXPIRE_SUBMISSIONS   => self::nextVnTime($now, 3, 0),
             self::HOOK_PRUNE_PENDING_PHOTOS => self::nextVnTime($now, 3, 30),
+            self::HOOK_PURGE_VIEW_DEDUPE    => self::nextVnTime($now, 3, 45),
             self::HOOK_ANNIVERSARY_REMINDER => self::nextVnTime($now, 6, 0),
         ];
 
@@ -124,6 +127,17 @@ final class CronScheduler
     {
         if (class_exists(DvhcSyncService::class) && method_exists(DvhcSyncService::class, 'syncNow')) {
             DvhcSyncService::syncNow();
+        }
+    }
+
+    /**
+     * Dọn bảng wp_gp_view_dedupe cũ hơn 2 ngày; bảng wp_gp_view_stats giữ nguyên lâu dài (GP-19).
+     */
+    public static function runPurgeViewDedupe(): void
+    {
+        $cutoff = wp_date('Y-m-d', strtotime('-2 days'));
+        if (is_string($cutoff) && $cutoff !== '') {
+            \App\GiaPha\Models\ViewStatsRepository::purgeDedupeBefore($cutoff);
         }
     }
 

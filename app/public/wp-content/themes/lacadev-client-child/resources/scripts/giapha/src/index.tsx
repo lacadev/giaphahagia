@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import MotionProvider from '@/components/MotionProvider'
@@ -7,12 +7,17 @@ import { I18nProvider } from '@/lib/i18n/I18nProvider'
 import { UserProvider } from '@/lib/session/UserProvider'
 import { SnapshotProvider } from '@/lib/store/SnapshotProvider'
 import Router from '@/router/Router'
+import { trackSiteViewOnce } from '@/utils/viewTracking'
 
 import '../styles/app.css'
 import '../styles/print-book.css'
 
 function App() {
   const config = getAppConfig()
+
+  useEffect(() => {
+    void trackSiteViewOnce()
+  }, [])
 
   return (
     <MotionProvider>

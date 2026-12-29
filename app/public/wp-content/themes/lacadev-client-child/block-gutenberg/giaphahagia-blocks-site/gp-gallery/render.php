@@ -70,6 +70,7 @@ $config = [
 	'apiAlbumBase'     => rest_url('giapha/v1/gallery/albums/'),
 	'apiSubmit'        => rest_url('giapha/v1/gallery/submit'),
 	'apiGuestToken'    => rest_url('giapha/v1/guest-token'),
+	'apiViews'         => rest_url('giapha/v1/views'),
 	'memberDetailBase' => home_url('/gia-pha/members/'),
 	'nonce'            => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
 	'isEditor'         => $isEditor,
@@ -94,6 +95,10 @@ $config = [
 		'yearPrefix'     => __('Năm', 'laca'),
 		'otherTime'      => __('Chưa rõ thời gian', 'laca'),
 		'photosUnit'     => __('ảnh', 'laca'),
+		/* translators: %s: số lượt xem đã định dạng */
+		'viewsSingular'  => _n('%s lượt xem', '%s lượt xem', 1, 'laca'),
+		/* translators: %s: số lượt xem đã định dạng */
+		'viewsPlural'    => _n('%s lượt xem', '%s lượt xem', 2, 'laca'),
 		'viewGrid'       => __('Lưới', 'laca'),
 		'viewSlide'      => __('Trình chiếu', 'laca'),
 		'openGridLabel'  => __('Xem tất cả ảnh dạng lưới', 'laca'),
@@ -237,6 +242,7 @@ $config = [
 							<?php
 							$imgs      = is_array($album['images'] ?? null) ? $album['images'] : [];
 							$count     = (int) ($album['image_count'] ?? count($imgs));
+							$viewCount = (int) ($album['view_count'] ?? 0);
 							$shown     = array_slice($imgs, 0, 4);
 							$shownCnt  = count($shown);
 							$extraCnt  = max(0, $count - 4);
@@ -248,6 +254,11 @@ $config = [
 									/* translators: %d: số lượng ảnh trong album */
 									__('%d ảnh', 'laca'),
 									$count
+								),
+								sprintf(
+									/* translators: %s: số lượt xem đã định dạng */
+									_n('%s lượt xem', '%s lượt xem', $viewCount, 'laca'),
+									number_format_i18n($viewCount)
 								),
 							]);
 							?>

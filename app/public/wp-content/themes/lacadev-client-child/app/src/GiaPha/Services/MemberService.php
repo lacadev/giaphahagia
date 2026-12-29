@@ -1441,6 +1441,8 @@ final class MemberService
             );
         }
 
+        $currentUid       = get_current_user_id();
+        $hasGlobalEdit    = ($currentUid <= 0) || Capabilities::can(Capabilities::CAP_EDIT, $currentUid);
         $validatedPersons = [];
         $tempIds          = [];
 
@@ -1463,6 +1465,12 @@ final class MemberService
                     );
                 }
                 $tempIds[$tempId] = true;
+            } elseif (!$hasGlobalEdit) {
+                // GP-14c: Với trưởng chi, mỗi người mới bắt buộc có temp_id để kiểm chứng gắn vào chi
+                return Validator::unprocessable(
+                    "persons.{$idx}.temp_id",
+                    __('Mỗi thành viên mới phải có mã tạm để liên kết vào chi bạn quản lý.', 'laca')
+                );
             }
 
             $validated = Validator::validatePersonPayload($personItem, false, $canManagePrivate);
@@ -1575,9 +1583,6 @@ final class MemberService
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên liên quan.', 'laca'), ['status' => 404]);
         }
 
-        $currentUid    = get_current_user_id();
-        $hasGlobalEdit = ($currentUid <= 0) || Capabilities::can(Capabilities::CAP_EDIT, $currentUid);
-
         // T1 (phòng thủ chiều sâu tại service): với user không có CAP_EDIT, tự kiểm canEditPerson cho mọi ID không thuộc $tempIds
         if (!$hasGlobalEdit) {
             if ($preparedRels === []) {
@@ -1587,21 +1592,55 @@ final class MemberService
                     ['status' => 403]
                 );
             }
+            $undirectedAdj = [];
+            $anchorSeeds   = [];
             foreach ($preparedRels as $rel) {
                 $aId = $rel['person_a'];
                 $bId = $rel['person_b'];
                 $oId = (string) ($rel['other_parent_id'] ?? '');
-                if (!isset($tempIds[$aId]) && !Capabilities::canEditPerson($currentUid, $aId)) {
-                    return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                if (!isset($tempIds[$aId])) {
+                    if (!Capabilities::canEditPerson($currentUid, $aId)) {
+                        return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                    }
+                    $anchorSeeds[$aId] = true;
                 }
-                if (!isset($tempIds[$bId]) && !Capabilities::canEditPerson($currentUid, $bId)) {
-                    return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                if (!isset($tempIds[$bId])) {
+                    if (!Capabilities::canEditPerson($currentUid, $bId)) {
+                        return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                    }
+                    $anchorSeeds[$bId] = true;
                 }
                 if ($oId !== '' && !isset($tempIds[$oId]) && !Capabilities::canEditPerson($currentUid, $oId)) {
                     return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
                 }
                 if (($rel['type'] === 'biological_child' || $rel['type'] === 'adopted_child') && !isset($tempIds[$bId]) && BranchService::isFounder($bId)) {
                     return new WP_Error('giapha_forbidden', __('Không thể gắn cha/mẹ cho người khởi chi.', 'laca'), ['status' => 403]);
+                }
+                $undirectedAdj[$aId][] = $bId;
+                $undirectedAdj[$bId][] = $aId;
+            }
+
+            // GP-14c: Mọi người mới (temp_id) phải nối được tới ít nhất một người đã tồn tại trong chi (trực tiếp hoặc qua người mới khác)
+            if ($tempIds !== []) {
+                $visited = $anchorSeeds;
+                $queue   = array_keys($anchorSeeds);
+                while ($queue !== []) {
+                    $cur = array_shift($queue);
+                    foreach ($undirectedAdj[$cur] ?? [] as $nb) {
+                        if (!isset($visited[$nb])) {
+                            $visited[$nb] = true;
+                            $queue[]      = $nb;
+                        }
+                    }
+                }
+                foreach (array_keys($tempIds) as $tid) {
+                    if (!isset($visited[$tid])) {
+                        return new WP_Error(
+                            'giapha_forbidden',
+                            __('Thành viên mới phải được nối với người thuộc chi bạn quản lý.', 'laca'),
+                            ['status' => 403]
+                        );
+                    }
                 }
             }
         }

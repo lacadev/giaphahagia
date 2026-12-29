@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-29T02:55:14+0000\n"
-"PO-Revision-Date: 2026-12-29T02:55:14+0000\n"
+"POT-Creation-Date: 2026-12-29T03:14:49+0000\n"
+"PO-Revision-Date: 2026-12-29T03:14:49+0000\n"
 "Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4194,6 +4194,10 @@ msgstr "Thu gọn"
 msgid "Giỗ năm nay: {date}"
 msgstr "Giỗ năm nay: {date}"
 
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Giỗ sắp tới: {date}"
+msgstr "Giỗ sắp tới: {date}"
+
 msgid "hôm nay"
 msgstr "hôm nay"
 
@@ -4217,6 +4221,57 @@ msgstr "Giỗ thường"
 #. translators: giữ nguyên các biến trong {ngoặc nhọn}
 msgid "Âm lịch {lunar} · {kind} · {left}"
 msgstr "Âm lịch {lunar} · {kind} · {left}"
+
+msgid "In gia phả"
+msgstr "In gia phả"
+
+msgid "Anh/chị/em cùng cha khác mẹ"
+msgstr "Anh/chị/em cùng cha khác mẹ"
+
+msgid "Anh/chị/em cùng mẹ khác cha"
+msgstr "Anh/chị/em cùng mẹ khác cha"
+
+msgid "Anh/chị/em (chưa rõ mẹ)"
+msgstr "Anh/chị/em (chưa rõ mẹ)"
+
+msgid "Anh/chị/em (chưa rõ cha)"
+msgstr "Anh/chị/em (chưa rõ cha)"
+
+msgid "Anh/chị/em (chưa rõ cha/mẹ)"
+msgstr "Anh/chị/em (chưa rõ cha/mẹ)"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "Thọ {count} tuổi"
+msgstr "Thọ {count} tuổi"
+
+msgid "Chủ Nhật"
+msgstr "Chủ Nhật"
+
+msgid "Thứ Hai"
+msgstr "Thứ Hai"
+
+msgid "Thứ Ba"
+msgstr "Thứ Ba"
+
+msgid "Thứ Tư"
+msgstr "Thứ Tư"
+
+msgid "Thứ Năm"
+msgstr "Thứ Năm"
+
+msgid "Thứ Sáu"
+msgstr "Thứ Sáu"
+
+msgid "Thứ Bảy"
+msgstr "Thứ Bảy"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "{month} nhuận"
+msgstr "{month} nhuận"
+
+#. translators: giữ nguyên các biến trong {ngoặc nhọn}
+msgid "giờ {chi}"
+msgstr "giờ {chi}"
 
 #. translators: giữ nguyên các biến trong {ngoặc nhọn}
 msgctxt "eventCount__plural"

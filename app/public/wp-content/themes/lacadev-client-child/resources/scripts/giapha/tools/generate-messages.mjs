@@ -189,6 +189,7 @@ const localExtraVi = {
   detailMoreChildren: '+{count} người',
   detailShowLessChildren: 'Thu gọn',
   detailAnnivThisYear: 'Giỗ năm nay: {date}',
+  detailAnnivUpcoming: 'Giỗ sắp tới: {date}',
   detailAnnivToday: 'hôm nay',
   detailAnnivDaysLeft: 'còn {days} ngày',
   detailAnnivFirst: 'Giỗ đầu (giáp năm)',
@@ -196,7 +197,23 @@ const localExtraVi = {
   detailAnnivNth: 'Giỗ lần thứ {n}',
   detailAnnivRegular: 'Giỗ thường',
   detailAnnivMeta: 'Âm lịch {lunar} · {kind} · {left}',
-  detailManageRelationships: 'Quản lý quan hệ'
+  detailManageRelationships: 'Quản lý quan hệ',
+  lineagePrintTitle: 'In gia phả',
+  kinshipDescHalfSiblingsDiffMother: 'Anh/chị/em cùng cha khác mẹ',
+  kinshipDescHalfSiblingsDiffFather: 'Anh/chị/em cùng mẹ khác cha',
+  kinshipDescHalfSiblingsMissingMother: 'Anh/chị/em (chưa rõ mẹ)',
+  kinshipDescHalfSiblingsMissingFather: 'Anh/chị/em (chưa rõ cha)',
+  kinshipDescHalfSiblingsMissingParent: 'Anh/chị/em (chưa rõ cha/mẹ)',
+  livedYearsOld: 'Thọ {count} tuổi',
+  weekdaySun: 'Chủ Nhật',
+  weekdayMon: 'Thứ Hai',
+  weekdayTue: 'Thứ Ba',
+  weekdayWed: 'Thứ Tư',
+  weekdayThu: 'Thứ Năm',
+  weekdayFri: 'Thứ Sáu',
+  weekdaySat: 'Thứ Bảy',
+  lunarMonthLeapSuffix: '{month} nhuận',
+  canChiHourFormat: 'giờ {chi}'
 }
 
 const viMap = Object.fromEntries(

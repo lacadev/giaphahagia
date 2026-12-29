@@ -28,19 +28,6 @@ final class LongevityService
     public const MAX_UNCONFIRMED_AGE = 105;
 
     /**
-     * Trích xuất thông tin năm/ngày sinh âm lịch cho người còn sống có năm sinh.
-     *
-     * @param array<string, mixed> $person
-     * @return array{
-     *   birth_lunar_year: int,
-     *   birth_lunar_month: ?int,
-     *   birth_lunar_day: ?int,
-     *   birth_lunar_leap: bool,
-     *   estimated: bool,
-     *   can_chi: string
-     * }|null
-     */
-    /**
      * Kiểm tra người có đã mất hay không (khớp 1:1 với `isPersonDeceased` / `isEffectivelyDeceased` phía TS — GP-14 C6).
      *
      * @param array<string, mixed> $person
@@ -58,6 +45,19 @@ final class LongevityService
         return false;
     }
 
+    /**
+     * Trích xuất thông tin năm/ngày sinh âm lịch cho người còn sống có năm sinh.
+     *
+     * @param array<string, mixed> $person
+     * @return array{
+     *   birth_lunar_year: int,
+     *   birth_lunar_month: ?int,
+     *   birth_lunar_day: ?int,
+     *   birth_lunar_leap: bool,
+     *   estimated: bool,
+     *   can_chi: string
+     * }|null
+     */
     public static function extractBirthLunar(array $person): ?array
     {
         if (self::isEffectivelyDeceased($person)) {

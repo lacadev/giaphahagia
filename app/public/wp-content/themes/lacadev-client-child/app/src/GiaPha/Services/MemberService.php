@@ -562,6 +562,72 @@ final class MemberService
     }
 
     /**
+     * Kiểm tra chu trình trên đồ thị gộp: toàn bộ cạnh cha→con hiện có trong DB
+     * cộng thêm mọi cạnh cha→con mới trong batch (bao gồm nút `temp_id`) (GP-14b T3).
+     *
+     * @param array<int, array{parent: string, child: string}> $newChildEdges
+     */
+    private static function hasAncestorCycleWithNewEdges(array $newChildEdges): bool
+    {
+        if ($newChildEdges === []) {
+            return false;
+        }
+
+        $childrenOf = [];
+        foreach (RelationshipRepository::findAll() as $r) {
+            $t = (string) ($r['type'] ?? '');
+            if ($t === 'biological_child' || $t === 'adopted_child') {
+                $childrenOf[(string) $r['person_a']][] = (string) $r['person_b'];
+            }
+        }
+
+        $startNodes = [];
+        foreach ($newChildEdges as $edge) {
+            $p = $edge['parent'];
+            $c = $edge['child'];
+            if ($p === $c) {
+                return true;
+            }
+            $childrenOf[$p][] = $c;
+            $startNodes[$p]   = true;
+            $startNodes[$c]   = true;
+        }
+
+        // 0/unset = chưa thăm, 1 = đang trên ngăn xếp DFS, 2 = đã xong
+        $state = [];
+        foreach (array_keys($startNodes) as $start) {
+            if (($state[$start] ?? 0) !== 0) {
+                continue;
+            }
+            $stack = [[$start, 0]];
+            $state[$start] = 1;
+            while ($stack !== []) {
+                $topIdx = count($stack) - 1;
+                $node   = $stack[$topIdx][0];
+                $idx    = $stack[$topIdx][1];
+                $nexts  = $childrenOf[$node] ?? [];
+                if ($idx < count($nexts)) {
+                    $stack[$topIdx][1] = $idx + 1;
+                    $neighbor = $nexts[$idx];
+                    $nState   = $state[$neighbor] ?? 0;
+                    if ($nState === 1) {
+                        return true;
+                    }
+                    if ($nState === 0) {
+                        $state[$neighbor] = 1;
+                        $stack[]          = [$neighbor, 0];
+                    }
+                } else {
+                    $state[$node] = 2;
+                    array_pop($stack);
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Lấy danh sách vợ/chồng của 1 thành viên kèm tình trạng hôn nhân thực tế.
      * `widowed` tự suy ra nếu vợ/chồng đã mất trong khi người neo còn sống (không tự ghi DB).
      *
@@ -838,6 +904,22 @@ final class MemberService
                 );
             }
             $marryExistingParentId = $mpid;
+        }
+
+        // T4: Với user không có CAP_EDIT, kiểm tra quyền chi cho từng cha/mẹ hiện có của người gốc khi thêm anh/chị/em
+        if ($kind === 'sibling') {
+            $uid = get_current_user_id();
+            if ($uid > 0 && !Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
+                foreach ($anchorParentIds as $existingParentId) {
+                    if (!Capabilities::canEditPerson($uid, $existingParentId)) {
+                        return new WP_Error(
+                            'giapha_forbidden',
+                            __('Cha/mẹ của thành viên này nằm ngoài phạm vi chi bạn quản lý.', 'laca'),
+                            ['status' => 403]
+                        );
+                    }
+                }
+            }
         }
 
         // GP-14 A8: Thêm anh/chị/em nhanh khi người gốc chỉ có 1 cha/mẹ và cha/mẹ đó có đúng 1 vợ/chồng đang chung sống → nối cả 2
@@ -1373,6 +1455,13 @@ final class MemberService
                 if (isset($tempIds[$tempId])) {
                     return Validator::invalid("persons.{$idx}.temp_id", __('Mã tạm bị trùng lặp.', 'laca'));
                 }
+                // T1: Từ chối temp_id là UUID trùng người đã tồn tại trong DB
+                if (Validator::isUuid($tempId) && PersonRepository::findById($tempId) !== null) {
+                    return Validator::unprocessable(
+                        "persons.{$idx}.temp_id",
+                        __('Mã tạm không được trùng với mã thành viên đã tồn tại.', 'laca')
+                    );
+                }
                 $tempIds[$tempId] = true;
             }
 
@@ -1458,6 +1547,9 @@ final class MemberService
                 }
             }
             $otherParentUnknown = Validator::validateBool($relItem['other_parent_unknown'] ?? false);
+            $otherParentIdRaw   = isset($relItem['other_parent_id']) && is_string($relItem['other_parent_id'])
+                ? trim($relItem['other_parent_id'])
+                : '';
 
             if (!isset($tempIds[$personA])) {
                 $existingIdsToCheck[] = $personA;
@@ -1470,6 +1562,7 @@ final class MemberService
                 'type'                 => $type,
                 'person_a'             => $personA,
                 'person_b'             => $personB,
+                'other_parent_id'      => $otherParentIdRaw,
                 'note'                 => $note,
                 'status'               => $status,
                 'ended_year'           => $endedYear,
@@ -1480,6 +1573,37 @@ final class MemberService
 
         if (!empty($existingIdsToCheck) && !PersonRepository::existsAll($existingIdsToCheck)) {
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên liên quan.', 'laca'), ['status' => 404]);
+        }
+
+        $currentUid    = get_current_user_id();
+        $hasGlobalEdit = ($currentUid <= 0) || Capabilities::can(Capabilities::CAP_EDIT, $currentUid);
+
+        // T1 (phòng thủ chiều sâu tại service): với user không có CAP_EDIT, tự kiểm canEditPerson cho mọi ID không thuộc $tempIds
+        if (!$hasGlobalEdit) {
+            if ($preparedRels === []) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Trưởng chi phải gắn thành viên mới với người thuộc chi mình quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
+            foreach ($preparedRels as $rel) {
+                $aId = $rel['person_a'];
+                $bId = $rel['person_b'];
+                $oId = (string) ($rel['other_parent_id'] ?? '');
+                if (!isset($tempIds[$aId]) && !Capabilities::canEditPerson($currentUid, $aId)) {
+                    return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                }
+                if (!isset($tempIds[$bId]) && !Capabilities::canEditPerson($currentUid, $bId)) {
+                    return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                }
+                if ($oId !== '' && !isset($tempIds[$oId]) && !Capabilities::canEditPerson($currentUid, $oId)) {
+                    return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                }
+                if (($rel['type'] === 'biological_child' || $rel['type'] === 'adopted_child') && !isset($tempIds[$bId]) && BranchService::isFounder($bId)) {
+                    return new WP_Error('giapha_forbidden', __('Không thể gắn cha/mẹ cho người khởi chi.', 'laca'), ['status' => 403]);
+                }
+            }
         }
 
         // S1: Kiểm tra vòng lặp tổ tiên cho quan hệ con giữa 2 thành viên đã tồn tại trong batch
@@ -1508,8 +1632,6 @@ final class MemberService
         }
         $extraBatchRels  = [];
         $coParentSkipped = false;
-        $currentUid      = get_current_user_id();
-        $hasGlobalEdit   = ($currentUid <= 0) || Capabilities::can(Capabilities::CAP_EDIT, $currentUid);
         foreach ($childRelsByChild as $childKey => $relIndices) {
             $existingChildParents = [];
             if (!isset($tempIds[$childKey])) {
@@ -1586,6 +1708,24 @@ final class MemberService
         }
         foreach ($extraBatchRels as $extra) {
             $preparedRels[] = $extra;
+        }
+
+        // T3: Kiểm tra chu trình tổ tiên trên đồ thị gộp (mọi cạnh cha→con đã có + toàn bộ cạnh trong batch gồm cả temp_id)
+        $batchChildEdges = [];
+        foreach ($preparedRels as $rel) {
+            if ($rel['type'] === 'biological_child' || $rel['type'] === 'adopted_child') {
+                $batchChildEdges[] = [
+                    'parent' => $rel['person_a'],
+                    'child'  => $rel['person_b'],
+                ];
+            }
+        }
+        if (self::hasAncestorCycleWithNewEdges($batchChildEdges)) {
+            return new WP_Error(
+                'giapha_cycle',
+                __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'),
+                ['status' => 409]
+            );
         }
 
         return Transaction::run(static function () use ($validatedPersons, $preparedRels, $canManagePrivate, $coParentSkipped) {

@@ -178,11 +178,13 @@ final class PersonsController extends BaseController
                     ['status' => 403]
                 );
             }
-            // Trưởng chi không được thêm cha/mẹ cho người khởi chi (vì cha/mẹ ở ngoài chi)
-            if ($kind === 'parent' && BranchService::isFounder($anchorId)) {
+            // Trưởng chi không được thêm cha/mẹ hoặc anh/chị/em cho người khởi chi (vì cha/mẹ ở ngoài chi — T4)
+            if (($kind === 'parent' || $kind === 'sibling') && BranchService::isFounder($anchorId)) {
                 return new WP_Error(
                     'giapha_forbidden',
-                    __('Không thể thêm cha/mẹ cho người khởi chi vì ở ngoài phạm vi chi bạn quản lý.', 'laca'),
+                    $kind === 'sibling'
+                        ? __('Không thể thêm anh/chị/em cho người khởi chi vì cha/mẹ nằm ngoài phạm vi chi bạn quản lý.', 'laca')
+                        : __('Không thể thêm cha/mẹ cho người khởi chi vì ở ngoài phạm vi chi bạn quản lý.', 'laca'),
                     ['status' => 403]
                 );
             }

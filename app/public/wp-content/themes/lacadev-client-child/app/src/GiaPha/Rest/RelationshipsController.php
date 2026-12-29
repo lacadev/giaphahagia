@@ -150,11 +150,9 @@ final class RelationshipsController extends BaseController
                 if (!is_array($p)) {
                     continue;
                 }
+                // T1: Chỉ tin temp_id (không nhận persons[].id của client để tránh bypass canEditPerson)
                 if (!empty($p['temp_id']) && is_string($p['temp_id'])) {
                     $newPersonIds[trim($p['temp_id'])] = true;
-                }
-                if (!empty($p['id']) && is_string($p['id'])) {
-                    $newPersonIds[trim($p['id'])] = true;
                 }
             }
             $rels = (array) ($body['relationships'] ?? []);

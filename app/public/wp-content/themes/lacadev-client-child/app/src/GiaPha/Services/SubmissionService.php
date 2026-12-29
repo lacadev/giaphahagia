@@ -623,6 +623,14 @@ final class SubmissionService
             $hasGlobalEdit = ($reviewerId <= 0)
                 || Capabilities::can(Capabilities::CAP_EDIT, $reviewerId)
                 || Capabilities::can(Capabilities::CAP_MANAGE, $reviewerId);
+            // T2: Trưởng chi không được duyệt đề xuất thêm người khi override.relations rỗng (tránh tạo người trôi nổi ngoài chi)
+            if (!$hasGlobalEdit && $relations === []) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Đề xuất phải nối với ít nhất một thành viên trong chi bạn quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
             $resolvedRels = [];
             foreach ($relations as $rel) {
                 $relatedId = (string) $rel['related_person_id'];

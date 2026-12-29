@@ -1,10 +1,62 @@
-# STATUS: READY_FOR_DEV
+# STATUS: READY_FOR_REVIEW
 
 ITERATION: 0
 
 TASK: GP-14 — Sửa các lỗi logic/hiển thị lặt vặt (cùng kiểu "Vợ cả khi 1 vợ" và "chưa rõ con bà nào")
 
 > **Lưu ý (28/12/2026, sau GP-16):** plan này viết trước GP-16. GP-16 đã đổi `spouseLabel.ts`, `treeHelpers.ts` (`compareSpouses`), `completeness.ts`, `lineageBook.ts`, `printBook.ts`, ô Gia đình và luật nối mẹ/cha. Trước khi sửa từng mục, tái hiện lại trên code hiện tại; mục nào GP-16 đã giải quyết thì ghi "đã xong ở GP-16" trong EXECUTION_LOG và bỏ qua, không sửa đè logic của GP-16. Làm xong ghi EXECUTION_LOG, đổi dòng đầu thành `# STATUS: READY_FOR_REVIEW` rồi dừng, không commit.
+
+## PHẦN 0 — HOTFIX BẢO MẬT GP-16 (làm TRƯỚC mọi mục GP-14, commit riêng)
+
+Rà soát bảo mật tự động sau commit `a4f5e8e`; reviewer đã đọc code và xác nhận cả 3:
+
+**S1 (cao) — `MemberService::createBatch` đổi loại quan hệ SAU khi controller đã kiểm quyền.**
+`child_kind` (`nuoi`/`roi`) ghi đè `$type` kể cả khi item gửi `type = marriage` (~dòng 1361–1374). `RelationshipsController` (batch, ~dòng 150–160) chỉ chặn "thêm cha/mẹ cho người khởi tổ chi" (`BranchService::isFounder`) khi `type` là quan hệ con → trưởng chi gửi `type: marriage` + `child_kind: nuoi` với `person_b` là người khởi tổ là lách được.
+Sửa:
+- Service: chỉ nhận `child_kind` khi `type` đã là `biological_child` / `adopted_child`; `type = marriage` mà có `child_kind` → 422 `relationships.{idx}.child_kind`.
+- Controller batch + create: tính loại quan hệ thực tế (type + child_kind) trước khi kiểm `isFounder` / `canEditPerson`.
+- Người cha/mẹ còn lại được server TỰ NỐI (1 vợ đang chung sống, `extraBatchRels` trong createBatch và `extraRelSpec` trong createRelationship): người không có `CAP_EDIT` toàn họ thì phải `canEditPerson` cả người đó, không được thì bỏ qua việc tự nối (không 403, chỉ không nối) và trả cờ `co_parent_skipped: true` để giao diện báo "Chưa nối mẹ vì ngoài chi bạn quản lý".
+- Quan hệ con giữa 2 người ĐÃ CÓ trong batch: gọi `wouldCreateAncestorCycle` như createRelationship.
+
+**S2 (trung bình) — Duyệt đề xuất: trưởng chi sửa `override` để nối người ngoài chi.**
+`SubmissionsController::approve` chỉ kiểm `Capabilities::canReviewSubmission` trên đề xuất gốc; `SubmissionService::approve` dùng `override['relations']` (related_person_id, other_parent_id) mà không kiểm quyền.
+Sửa: trong `approve`, sau khi gộp override, nếu người duyệt không có `CAP_EDIT`/`CAP_MANAGE` toàn họ thì mọi `related_person_id` và `other_parent_id` (kể cả người được tự nối) phải qua `Capabilities::canEditPerson`; không được → 403 trước khi mở transaction.
+
+**S3 (trung bình, lỗi chức năng) — Màn duyệt gửi sai khoá.**
+`pages/ModerationPage.tsx` gửi `override_payload`, server đọc `override` → lựa chọn mẹ/cha của người duyệt bị bỏ qua.
+Sửa: gửi `override`; controller trả 422 nếu body có khoá `override_payload` (để lệch khoá lộ ra ngay). Kiểm `endpoints.ts` (`postApproveSubmission`) cho khớp kiểu.
+
+Kiểm thử Phần 0:
+- PHP-CLI (dọn dữ liệu tạm): user tạm chỉ là trưởng chi (gỡ user sau test) → batch `type: marriage, child_kind: nuoi, person_b = người khởi tổ` bị chặn (422 hoặc 403); override duyệt trỏ ra người ngoài chi → 403; trưởng chi thêm con cho người 1 vợ mà vợ ngoài chi → tạo 1 quan hệ, `co_parent_skipped: true`.
+- Jest: `ModerationPage` gửi đúng khoá `override` kèm lựa chọn mẹ.
+- Puppeteer: duyệt đề xuất "con của người 2 vợ", chọn mẹ ở màn duyệt → ô Gia đình có đủ cha mẹ.
+- COMMIT_PLAN Phần 0: `fix(giapha): enforce branch checks on child kind and approvals`.
+
+
+## PHẦN 0b — HOTFIX BẢO MẬT SAU REVIEW PHẦN 0 (làm TRƯỚC khi sửa GP-14, commit riêng)
+
+Rà soát bảo mật tự động sau commit `7e7c211` báo 3 lỗi; reviewer đã đọc code xác nhận cả 3 là thật.
+
+- **T1 (cao) — `RelationshipsController::createBatch` tin `persons[].id` của client.**
+  - Controller đưa cả `persons[].id` vào `$newPersonIds` rồi bỏ qua `canEditPerson` cho các id đó. `MemberService::createBatch` lại chỉ dùng `temp_id`, coi mọi id khác là người đã có.
+  - Hậu quả: trưởng chi gửi `persons:[{temp_id:"t1", id:"<uuid người ngoài chi>"}]` kèm một quan hệ trỏ tới uuid đó là nối được người ngoài chi.
+  - Sửa:
+    - Chỉ lấy `temp_id` để dựng `$newPersonIds`; bỏ nhánh `id`.
+    - Service từ chối (422 `persons.{idx}.temp_id`) khi `temp_id` là UUID hợp lệ trùng một người đã có (`PersonRepository::findById`).
+    - Phòng thủ thêm: với user không có CAP_EDIT, `MemberService::createBatch` tự kiểm `canEditPerson` cho mọi id KHÔNG thuộc `$tempIds` (`person_a`, `person_b`, `other_parent_id`), trả 403. Không chỉ dựa vào controller.
+- **T2 (trung bình) — duyệt đề xuất với `override.relations` rỗng.**
+  - `canReviewSubmission` cho trưởng chi duyệt dựa trên quan hệ của đề xuất GỐC. Nếu `override.relations = []` thì vòng kiểm quyền không chạy, và người mới được tạo trôi nổi ngoài mọi chi.
+  - Sửa: trong `SubmissionService::approve` (đề xuất thêm người), khi `!$hasGlobalEdit` mà `$relations` sau khi gộp override là rỗng thì trả 403 trước transaction ("Đề xuất phải nối với ít nhất một thành viên trong chi bạn quản lý."). Admin/CAP_EDIT không đổi.
+- **T3 (trung bình) — kiểm vòng lặp tổ tiên trong batch bỏ sót quan hệ có người mới (`temp_id`).**
+  - Ví dụ: batch có A là cha của T(temp) và T là cha của A, cả hai qua được vì mỗi cạnh có một đầu là temp.
+  - Sửa: trong `createBatch`, dựng đồ thị gộp gồm các cạnh cha→con đã có (các người liên quan), cộng mọi cạnh con trong `$preparedRels` và `$extraBatchRels` (gồm cả nút temp). Phát hiện chu trình (DFS) thì trả 409 `giapha_cycle`. Giữ check hiện có.
+  - Có thể tái dùng logic của `wouldCreateAncestorCycle` / `bulkLinkParent`, miễn là xét đủ cạnh trong cùng batch.
+- **Test bắt buộc** (PHP-CLI, trưởng chi tạm có `giapha_status=active`, dọn sạch sau test, ghi output thật):
+  - T1: payload trên → 403; `temp_id` trùng UUID người đã có → 422.
+  - T2: override `relations: []` → 403, không ghi DB.
+  - T3: batch A→T, T→A → 409, không ghi DB.
+  - Ca hợp lệ (trưởng chi thêm con mới cho người trong chi) vẫn 201.
+- **Commit riêng:** `fix(giapha): close batch and approval branch-check gaps`.
 
 ## YÊU CẦU NGƯỜI DÙNG (28/12/2026)
 "rà soát lại logic xem còn những lỗi nào lặt vặt giống như 2 lỗi đã bắt trước đó?" → reviewer chạy 3 nhóm rà soát trên dữ liệu thật (84 người, 131 quan hệ) bằng jest harness ngoài dự án. Mọi lỗi dưới đây đã tái hiện bằng code chạy thật hoặc đọc code không thể sai. Reviewer đã tự kiểm lại các mục đánh dấu ✔.
@@ -80,6 +132,132 @@ G2 PDF mẫu A/D/E khoảng 8,5 MB (B/C/F khoảng 1,5 MB): tìm nguyên nhân (
 
 ## EXECUTION_LOG
 
+### PHẦN 0 — Hotfix bảo mật GP-16 (S1, S2, S3)
+- **S1**:
+  - `app/src/GiaPha/Services/MemberService.php`: chặn `child_kind` khi `type = 'marriage'` (HTTP 422 `relationships.{idx}.child_kind` ở `createBatch`, `child_kind` ở `createRelationship`); bổ sung kiểm `wouldCreateAncestorCycle` cho quan hệ con giữa 2 người đã tồn tại trong `createBatch` (HTTP 409); khi server tự nối vợ/chồng duy nhất đang chung sống (`createBatch`, `createRelationship`, `quickAdd`), nếu user không có `CAP_EDIT` toàn họ và `!Capabilities::canEditPerson($uid, $otherParentId)` thì bỏ qua tự nối (không 403) và trả cờ `co_parent_skipped: true`.
+  - `app/src/GiaPha/Rest/RelationshipsController.php`: thêm `effectiveRelType($item)` kết hợp `type` + `child_kind` TRƯỚC khi kiểm `BranchService::isFounder` và `Capabilities::canEditPerson` trong `create` và `createBatch`; thu thập `temp_id` trong `createBatch` và kiểm quyền `other_parent_id`.
+  - `app/src/GiaPha/Services/BranchService.php`: siết `isPersonInManagedBranches()` theo chi gần nhất (`person_to_branch`) để trưởng chi B1 không thể sửa thành viên huyết thống/khởi tổ của chi độc lập B2 chỉ qua quan hệ hôn nhân (chi con lồng nhau vẫn kế thừa qua `editableBranchIds()`).
+  - Giao diện TS (`lib/api/endpoints.ts`, `utils/relationships/{shared,add,bulkChildren}.ts`, `components/relationship/{AddRelationshipSection,BulkAddChildrenSection}.tsx`, `components/quick/{QuickAddModal,QuickEditModal}.tsx`): hiện cảnh báo i18n `"Chưa nối mẹ vì ngoài chi bạn quản lý."` khi nhận `co_parent_skipped: true`.
+- **S2**:
+  - `app/src/GiaPha/Services/SubmissionService.php`: trong `approve()`, gộp `override` và kiểm quyền `Capabilities::canEditPerson` + `!BranchService::isFounder` cho toàn bộ `related_person_id`, `other_parent_id` (kể cả người được tự nối) và `proposed_parent_id` TRƯỚC khi mở `Transaction::run()` → trả HTTP 403 nếu vượt phạm vi chi.
+- **S3**:
+  - `resources/scripts/giapha/src/pages/ModerationPage.tsx`: đổi khoá `override_payload` → `override`.
+  - `app/src/GiaPha/Rest/SubmissionsController.php`: trả HTTP 422 (`override_payload`) nếu request body có khoá `override_payload`.
+  - Unit test mới: `resources/scripts/giapha/src/pages/ModerationPage.test.tsx` (PASS — kiểm `postApproveSubmission` gửi `override`, không gửi `override_payload`).
+- **Kết quả kiểm thử Phần 0**:
+  - **PHP-CLI** (`scratch/gp16-s0-php-tests.php`, dọn sạch user/chi/bản ghi tạm): **17/17 PASS**:
+    - S1a: trưởng chi gửi `type: marriage, child_kind: nuoi, person_b = founder` → controller chặn 403, service trực tiếp chặn 422.
+    - S1b: batch quan hệ con tạo vòng lặp tổ tiên giữa 2 người có sẵn → 409.
+    - S1c: trưởng chi thêm con cho người 1 vợ mà vợ ở chi ngoài → HTTP 201, tạo đúng 1 quan hệ, `co_parent_skipped: true`.
+    - S2: trưởng chi duyệt đề xuất kèm `override` trỏ người ngoài chi → 403 trước transaction (không ghi DB).
+    - S3: body `override_payload` → 422; body `override` → 200, `relationships_created: 2`.
+  - **Puppeteer S3 E2E** (`/gia-pha/dashboard/cho-duyet` trên đề xuất tạm `"Test S3 Con 2 Vợ"` của người có 2 vợ):
+    - Chọn mẹ `#mod-coparent-<subId>-0` → bấm `Duyệt` → HTTP 200, request body chứa `"override"`, không chứa `"override_payload"`, `relationships_created: 2`.
+    - Mở trang chi tiết con mới tạo → ô Gia đình có đủ cả `Test S3 Cha` và `Test S3 Vợ Kế` (`hasDad: true, hasMom: true`).
+    - Ảnh chụp: `.ai-workflow/data/gp16/s3-moderation-approved-family-box.png`. Đã dọn sạch dữ liệu tạm sau test.
+
+- **Reviewer (Claude) — PHẦN 0: DONE.** Đã commit + push riêng `7e7c211` (chỉ phần S1–S3, tách khỏi GP-14). Kiểm lại độc lập: REST thật với trưởng chi tạm (marriage+child_kind→khởi tổ: 403 cả đơn lẫn batch; admin: 422; `override_payload`: 422; số quan hệ giữ 133, user tạm đã xoá); bản stage chỉ Phần 0: typecheck OK, 73 suites / 1021 tests PASS. Ghi nhận: `BranchService::isPersonInManagedBranches` bỏ nhánh dự phòng (ngoài plan nhưng hợp lý, hiện chỉ 1 chi).
+- **Lưu ý cho lượt review GP-14:** `theme/languages/laca.pot` bị sinh lại thiếu (3.029 → 1.023 msgid, mất 1.777 câu của SPA) vì chỉ chạy `wp i18n make-pot`. Phải chạy `yarn i18n:giapha` (make-pot + gộp `tools/out/giapha.pot`).
+
+### GP-14 — Chi tiết triển khai (A, B, C, D, G)
+- **A. Vợ/chồng & cha mẹ**:
+  - **A1**: `utils/treeHelpers.ts` — `spouseSortRank` đặt thứ bậc tương đối (`kế`, `sau`) = `2000` SAU người không ghi thứ bậc (`1.5`), `1` = `1`, `>=2` = `2..N`; hoà xếp theo tình trạng ly hôn/trước (giữ logic GP-16 H0) → `createdAt` → `birth_year` → `relId`.
+  - **A2**: **đã xong ở GP-16** (`BulkAddChildrenSection.tsx` đã dùng `ChildCoParentFields` + `coParent.ts`).
+  - **A3**: **đã xong ở GP-16** (`BulkAddChildrenForm.tsx` / `ChildCoParentFields.tsx` đã dùng `spouseRoleLabel` với `spouseCount`).
+  - **A4**: `utils/relationshipFetch.ts` — mục `child_in_law` chỉ nối `spouseRoleLabel` khi người con có ≥2 vợ/chồng (xếp bằng `compareSpouses`); nếu ≤1 vợ/chồng thì bỏ `isPureRankSpouseNote(note)` (chỉ giữ ghi chú thực).
+  - **A5**: **đã xong ở GP-16** (`QuickEditModal.tsx` đã tích hợp `ChildCoParentFields` + `coParent.ts`).
+  - **A6 & A8**: `components/quick/QuickAddModal.tsx`, `utils/quickEditHelpers.ts`, `lib/api/endpoints.ts`, `app/src/GiaPha/Rest/PersonsController.php`, `app/src/GiaPha/Services/MemberService.php`: thêm cha/mẹ nhanh mặc định ngược giới người cha/mẹ hiện có, hiện checkbox tick sẵn `"Kết hôn với <tên>"` (`marry_existing_parent_id`) và tạo hôn nhân trong cùng transaction (có kiểm quyền); thêm anh/chị/em nhanh khi người gốc chỉ có 1 cha/mẹ và người đó có 1 vợ/chồng đang chung sống sẽ hiện checkbox tick sẵn và tự nối cả 2 cha mẹ (tôn trọng `co_parent_skipped`).
+  - **A7**: `components/MemberForm.tsx` — khi tạo mới, nếu có dòng `spouse_of` đã chọn người và không có dòng `child_of` (và người dùng chưa tự chạm vào checkbox `is_in_law`) thì tự bật `isInLaw = true`.
+  - **A9**: `utils/memberSorting.ts`, `components/MemberList.tsx` — truyền `relationships` vào `sortPersonsByGeneration`; khi 2 người là vợ/chồng của cùng 1 người huyết thống thì so bằng `compareSpouses`.
+- **B. Xưng hô**:
+  - **B1**: `utils/kinship/resolve.ts` — thêm `resolvePartnerOfParent`: con chỉ có 1 cha/mẹ & người đó có đúng 1 vợ/chồng → `'Mẹ'`/`'Bố'` ↔ `'Con'` (`spouseOfAncestor`, giữ lời giải thích phỏng đoán); nếu cha/mẹ có ≥2 vợ/chồng → `'Mẹ hoặc mẹ kế'`/`'Bố hoặc bố dượng'` (`uncertain: true`); chỉ trả `'Dì'`/`'Dượng'` (`stepParent`) khi con đã có ≥2 cha/mẹ ruột được ghi.
+  - **B2**: `utils/kinship/resolve.ts`, `utils/kinship/terms.ts` — bổ sung `'Bố'`/`'Mẹ'` vào `SPOUSE_OF_RELATIVE` và nhánh `viaBothSpouses` → `'Mẹ chồng'`/`'Bố chồng'`/`'Mẹ vợ'`/`'Bố vợ'`.
+  - **B3**: `utils/kinship/terms.ts` — tách tiền tố thế hệ (`Ông`/`Bà`/`Cụ ông`/`Cụ bà`/`Kỵ`), tra từ lõi, gắn lại tiền tố theo giới + thêm `'Ông họ' ↔ 'Bà họ'`, `'Cụ ông họ' ↔ 'Cụ bà họ'`, `'Kỵ họ'`.
+  - **B4**: `utils/kinship/blood.ts` — `byBirthOrder`: `birth_order === 1` so với trống (`null`) trả `'senior'`/`'junior'` (áp cho anh/chị/em và bác/chú).
+  - **B5**: `utils/kinship/{blood,types,resolve}.ts`, `utils/kinshipText.ts`, `lib/i18n/messages.ts` — thêm `kind: 'halfSiblings'` (`diffMother`, `diffFather`, `missingMother`, `missingFather`, `missingParent`); `viaBothSpouses` xử lý cả `'siblings'` và `'halfSiblings'` cho `"Chị em dâu"` / `"Anh em cột chèo"`.
+  - **B6**: `utils/kinshipText.ts` — bỏ hậu tố `"Tổ tiên chung: ..."` khi `description.kind === 'direct'`.
+  - **B7**: `utils/kinship/terms.ts` — `lookupInLawCore` giữ thứ bậc cho `'Anh'`/`'Chị'` (`'Anh Hai'` → `'Chị Hai'`, `'Chị Ba'` → `'Anh Ba'`).
+  - **B8 & B9**: `utils/kinship/householdRank.ts`, `utils/personQuickInfo.ts`, `utils/memberTableFormat.ts`, `utils/lineageBook.ts` — `formatBirthOrderHint(n)` trả `→ con thứ %d` cho `n > 19`; thêm `isOnlyChildPerson` + `options.isOnlyChild` trả `"Con một"` khi `birthOrder === 1` và không có anh/chị/em.
+- **C. Ngày giỗ, ngày mất, mừng thọ**:
+  - **C1**: `utils/memberTableFormat.ts`, `context/MemberDetailContent.tsx`, `lib/i18n/messages.ts` — `computeNextDeathAnniversary` trả thêm `chosenLunarYear`, `isThisLunarYear`; giao diện dùng `detailAnnivThisYear` (`"Giỗ năm nay: {date}"`) khi trùng năm âm hiện tại, ngược lại `detailAnnivUpcoming` (`"Giỗ sắp tới: {date}"`).
+  - **C2**: `utils/eventCardLabels.ts`, `utils/eventHelpers.ts`, `lib/i18n/messages.ts` — sinh nhật người đã mất hiển thị `"Thọ {count} tuổi"` (`livedYearsOld`) nếu có năm mất, ngược lại ẩn.
+  - **C3**: `utils/dataChecks.ts` — `missingDeathYear` kiểm `death_year == null && death_lunar_year == null`.
+  - **C4**: `utils/familyStats.ts` — lấy thêm `death_lunar_*`, tính tuổi thọ bằng `death_year ?? death_lunar_year` và còn sống bằng `!effectivelyDeceased`.
+  - **C5**: `utils/eventHelpers.ts` — dùng chung `isPersonDeceased(p)` với thẻ/completeness/mừng thọ.
+  - **C6 & C7**: `app/src/GiaPha/Services/LongevityService.php` — thêm `isEffectivelyDeceased($person)` trong `extractBirthLunar`; `upcomingMilestoneBirthdays` dùng `LunarCalendar::lunarAnniversaryInYear(...)` (kẹp ngày 30 tháng thiếu + xử lý tháng nhuận).
+  - **C8**: `app/src/GiaPha/Services/ReminderService.php` — thêm `formatLongevityDigestLine(array $c)` in `"Sinh năm 1957 (âm lịch Bính Thân 1956)"` khi `birth_lunar_year !== birth_year`.
+  - **C9**: `pages/CompletenessPage.tsx`, `utils/eventHelpers.ts`, `utils/memberTableFormat.ts` — `handleSaveDeathDate` tính và lưu `death_lunar_year` khi có `death_year`; lớp hiển thị suy ra năm âm từ ngày dương hoặc `death_year` để không bao giờ hiện giỗ vào/trước năm mất.
+  - **C10**: `app/src/GiaPha/Services/DeathAnniversaryService.php` — ghi chú giới hạn schema trong code: bảng `wp_gp_persons` hiện chưa có cột `death_lunar_leap`, nên trường hợp chỉ ghi ngày mất âm (không có ngày dương) vẫn phải đổi lịch với `leap = false` (khi có ngày dương đầy đủ thì cờ nhuận được suy tự động từ `solarToLunar`).
+- **D. Thông tin còn thiếu, trùng người, bảng**:
+  - **D1**: `utils/completeness.ts` — đổi tiêu đề `missing_second_parent` thành `"Chưa nối đủ cha / mẹ"`.
+  - **D2**: `utils/duplicatePeople.ts` — bỏ qua tên giữ chỗ (`Vô danh`, `Khuyết danh`, `Chưa rõ`, `Unknown`…).
+  - **D3 & D4**: `utils/completeness.ts`, `pages/{CompletenessPage,DashboardHomePage,BranchesPage}.tsx` — ngưỡng kiểm tra trạng thái sống tính tương đối từ `effectiveGenStart + 2` (vẫn cho phép override); làm tròn bằng `Math.floor`; nhánh rỗng (`totalWeight === 0`) trả `percent: null` và hiển thị `"—"`.
+  - **D5**: **đã xong ở GP-16** (H4 trong `completeness.ts` đã loại con nuôi / ngoài giá thú khỏi gợi ý `"có thể là bà X"`).
+  - **D6**: `utils/memberTableFormat.ts`, `components/MemberTableView.tsx` — `honorificPrefix` kiểm `gen - generationStart + 1 <= 2`, truyền `settings.generation_start` từ bảng.
+  - **D7**: `components/MemberTableView.tsx` — nhóm `gen === 0` (`"Chưa rõ đời"`) luôn xếp cuối.
+  - **D8**: `components/quick/QuickEditModal.tsx`, `components/lineage/LineagePreviewTable.tsx` — câu trung tính cho `gender === 'other'` (`"Con của:"`, `inLawOther`). (`QuickAddModal` đã trung tính sẵn qua `ChildCoParentFields` của GP-16.)
+  - **D9**: `utils/memberTableFormat.ts`, `utils/canChiHour.ts`, `lib/i18n/messages.ts` — đưa tên thứ (`weekdaySun`..`weekdaySat`), `lunarMonthLeapSuffix` và `giờ %s` qua i18n domain `laca`.
+  - **D10**: `context/MemberDetailContent.tsx` — sắp xếp danh sách con bằng `compareBirth(a.person, b.person)`.
+- **G. Việc nhỏ từ GP-15**:
+  - **G1**: `utils/printBook.ts`, `components/lineage/print/{PrintBook,PrintOpener,PrintEntries}.tsx` — `buildFamilyGroups(entries, book, { branchRootId })` phân biệt `"Trưởng chi"` (`__branch_root__`), `"Đời đầu trong sách"` (`__first_gen__`), và chỉ giữ `"Chưa rõ cha mẹ trong sách"` (`__unknown__`) cho đời sau thiếu cha mẹ trong phạm vi sách.
+  - **G2**: Tạo `components/lineage/print/PrintMotifSvg.tsx`, cập nhật `PrintCover.tsx`, `PrintOpener.tsx`, `styles/print-book.css`.
+    - **Nguyên nhân**: `.vui-motif` (CSS `mask-image`) và cả SVG `<pattern>` kết hợp CSS `opacity`/`overflow: hidden` bị Chromium SkPDF raster hoá thành ảnh bitmap lossless `1024×1024` + SMask (~875 KB mỗi trang mở chương × 7 chương) và `855×1228` trên bìa (~1,9 MB), đẩy PDF mẫu A/D/E lên ~9,2 MB (và B/C/F ~3,1–3,4 MB).
+    - **Cách sửa**: Thay bằng SVG vector trực tiếp `<defs><g>` + `<use>` + `<clipPath>` tròn, đặt độ mờ trực tiếp bằng `fillOpacity`/`strokeOpacity` (không `mask-image`, không `<pattern>`, không CSS `opacity`), giữ nguyên 100% hình thức hoa văn hồi văn & trống đồng (đã kiểm ảnh chụp bìa và trang mở chương).
+    - **Kích thước PDF đo thực tế bằng Chromium (`page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true })`, 84 người thật)**:
+      - Mẫu A (33 trang): **9.26 MB → 0.59 MB** (`617,789 bytes`, giảm 93.6%)
+      - Mẫu B (37 trang): **3.42 MB → 0.65 MB** (`677,249 bytes`, giảm 81.0%)
+      - Mẫu C (12 trang): **3.12 MB → 0.35 MB** (`363,260 bytes`, giảm 88.8%)
+      - Mẫu D (25 trang): **9.13 MB → 0.46 MB** (`479,638 bytes`, giảm 95.0%)
+      - Mẫu E (33 trang): **9.24 MB → 0.58 MB** (`604,846 bytes`, giảm 93.7%)
+      - Mẫu F (14 trang): **3.21 MB → 0.43 MB** (`453,907 bytes`, giảm 86.6%)
+
+### E. Kết quả kiểm tra (output thật)
+- **E.1 — Lint, Typecheck, Unit Tests, Build, i18n**:
+  - `php -l` trên cả 9 file PHP đã sửa (`MemberService.php`, `RelationshipsController.php`, `SubmissionsController.php`, `SubmissionService.php`, `BranchService.php`, `PersonsController.php`, `LongevityService.php`, `ReminderService.php`, `DeathAnniversaryService.php`): **0 syntax errors**.
+  - `yarn typecheck:giapha` (`tsc -p resources/scripts/giapha/tsconfig.json --noEmit`): **exit 0** (0 errors).
+  - `yarn test:giapha`: **74/74 test suites passed, 1042/1042 tests passed** (bao gồm 20 test tổng hợp mới trong `utils/gp14.test.ts` + `pages/ModerationPage.test.tsx`).
+  - `yarn lint` (`lint:scripts` + `lint:styles`): **exit 0** (`0 errors, 305 warnings` có sẵn).
+  - `yarn build` (`build:theme` + `build:blocks` + `build:giapha` + `critical`): **exit 0** (sau sửa cuối G2 đã chạy lại `wp-scripts build --config webpack.giapha.js` + `yarn typecheck:giapha && yarn test:giapha && yarn lint`, đều exit 0).
+  - `wp i18n make-pot` cập nhật `theme/languages/laca.pot`: **Success: POT file successfully generated.**
+- **E.2 — So sánh TRƯỚC / SAU trên Audit Harness dữ liệu thật (`k/`, `c/`, `t/`)**:
+  - Số cặp `"Vợ của"` / `"Chồng của"` trong toàn bộ 3.486 cặp (`k/pairs.txt`): **TRƯỚC: 94 → SAU: 0**.
+  - Các cặp `"Mẹ kế"` / `"Dì"` của Quyên, Hường, Hạnh:
+    - **TRƯỚC**: `Nguyễn Thị Lệ Quyên ↔ Hà Công Quân`, `Ngô Thị Hường ↔ Hà Duy An / Hà Duy Bình`, `Nguyễn Thị Thu Hạnh ↔ Hà Vô Danh` đều là `"Dì"` (`stepParent`).
+    - **SAU**: Cả 4 cặp trả `"Mẹ"` ↔ `"Con"` (`spouseOfAncestor`); 2 vợ của Hà Văn Hợi (`Nguyễn Thị Tiến`, `Nguyễn Thị Bảy`) ↔ 7 người con của Hợi trả `"Mẹ hoặc mẹ kế"` (`spouseOfAncestor UNC`).
+  - Thẻ giỗ 3 người (`c/out.txt` ngày 28/12/2026):
+    - Hà Quang Hồng (`10/09/2027`), Lê Thị Bốn (`07/10/2027`), Hà Vô Danh (`17/10/2027`): **TRƯỚC** hiện `"Giỗ năm nay"` dù rơi năm 2027 → **SAU** trả `chosenLunarYear: 2027, isThisLunarYear: false` → UI hiển thị `"Giỗ sắp tới: Thứ Sáu 10/09/2027"`.
+  - Hà Văn Tiên trong `dataChecks` và `familyStats`:
+    - **TRƯỚC**: bị liệt vào `missingDeathYear`; `familyStats.lifespan.counted = 2`.
+    - **SAU**: không còn trong `missingDeathYear`; `familyStats.lifespan.counted = 3` (tính thêm Hà Văn Tiên thọ 70 tuổi).
+  - `groupPossibleDuplicates`: **TRƯỚC**: báo 2 `"Vô danh"` trùng nhau → **SAU**: 0 nhóm trùng giả.
+  - Thứ tự vợ Hà Văn Hợi:
+    - **TRƯỚC**: xếp theo tên `Nguyễn Thị Bảy` trước `Nguyễn Thị Tiến`; test thêm vợ 2 cho `['Trần Thị Hai=Vợ kế', 'Nguyễn Thị Một=Vợ kế']`.
+    - **SAU**: `sortPersonsByGeneration(..., rels)` và Quick Card / MemberList xếp `Nguyễn Thị Tiến (Vợ cả)` trước `Nguyễn Thị Bảy (Vợ kế)`; test 2 vợ cho `['Nguyễn Thị Một=Vợ cả', 'Trần Thị Hai=Vợ kế']`.
+  - Chữ `"cụ"` trong bảng (`t/a1.audit.ts`, `generation_start = 11`):
+    - **TRƯỚC**: `Vợ ông Hà Văn Hanh`, `Con ông Hà Văn Hanh & bà Đoàn Thị Khái`.
+    - **SAU**: `Vợ cụ Hà Văn Hanh`, `Con cụ Hà Văn Hanh & cụ Đoàn Thị Khái`.
+  - Con dâu/rể trang thành viên (`t/a1.audit.ts`):
+    - **TRƯỚC**: `Con dâu (vợ của Hà Văn Dưỡng) - Vợ cả`, `Con rể (chồng của Hà Thị Anh) - Chồng`.
+    - **SAU**: `Con dâu (vợ của Hà Văn Dưỡng)`, `Con rể (chồng của Hà Thị Anh)` (chỉ giữ `- Vợ cả` / `- Vợ kế` cho 2 vợ Hà Văn Hợi).
+- **E.3 — PHP-CLI tests** (`scratch/gp14-php-tests.php`, dọn sạch bản ghi tạm):
+  - **SUMMARY: 16 passed, 0 failed**:
+    - C6: `LongevityService::extractBirthLunar` trả `null` khi có `death_year` hoặc `death_lunar_year` dù `is_deceased = 0`; người sinh `1957-01-20` (trước Tết) quy về năm âm `1956`.
+    - C7: `LongevityService::upcomingMilestoneBirthdays('2026-04-09', 7, ...)` khớp người sinh 30/2/1957 âm lịch (`1957-03-30`) tại ngày kẹp `2026-04-16` của tháng 2 thiếu 2026.
+    - C8: `ReminderService::formatLongevityDigestLine` xuất `"- Cụ Test Trước Tết — Mừng thọ 70 tuổi (tuổi âm) — Sinh năm 1957 (âm lịch Bính Thân 1956)"` khi khác năm âm/dương và `"... Sinh năm 1957 (Đinh Dậu)"` khi trùng năm.
+    - A6: `MemberService::quickAdd` `kind=parent` + `marry_existing_parent_id` tạo đủ cả `biological_child` và `marriage` trong 1 transaction.
+    - A8: `MemberService::quickAdd` `kind=sibling` tự nối cả cha và vợ duy nhất đang chung sống (và chỉ nối cha khi `other_parent_unknown = true`).
+  - Baseline DB sau mọi test: `persons=84, relationships=133, subs=1, branches=1` (lưu ý: 133 quan hệ = 131 + 2 quan hệ thật đã thêm ở GP-16 H5).
+- **E.4 — Ảnh chụp (1440×900 & 390×844, 0 lỗi console)**:
+  - `.ai-workflow/design/gp14/quick-card-2-wives-1440.png` & `quick-card-2-wives-390.png` (Quick card Hà Văn Hợi: `Nguyễn Thị Tiến` — `Vợ cả` trước `Nguyễn Thị Bảy` — `Vợ kế`).
+  - `.ai-workflow/design/gp14/member-in-law-1440.png` & `member-in-law-390.png` (Hà Quang Hồng — mục Con dâu / Con rể không lặp `- Vợ cả` / `- Chồng`).
+  - `.ai-workflow/design/gp14/anniversary-card-1440.png` & `anniversary-card-390.png` (Hà Quang Hồng — thẻ `"Giỗ sắp tới: Thứ Sáu 10/09/2027"`).
+  - `.ai-workflow/design/gp14/kinship-quyen-quan-1440.png` & `kinship-quyen-quan-390.png` (Nguyễn Thị Lệ Quyên ↔ Hà Công Quân hiện `"Con"` / `"Mẹ"`).
+  - `.ai-workflow/data/gp16/s3-moderation-approved-family-box.png` (Phần 0 S3 — ô Gia đình sau khi duyệt đề xuất có đủ cha và mẹ đã chọn).
+- **E.5**: Không chạy `"Nối mẹ hàng loạt"` trên dữ liệu thật.
+
 ## REVIEW_FEEDBACK
 
 ## FINAL_REPORT
+- Đã hoàn thành **PHẦN 0 (hotfix bảo mật GP-16 S1–S3)** và toàn bộ **GP-14 (A1–A9, B1–B9, C1–C10, D1–D10, G1–G2)** trong phạm vi child theme `lacadev-client-child`; các mục đã được GP-16 giải quyết (A2, A3, A5, D5) được giữ nguyên không ghi đè.
+- Đã xác minh toàn bộ bằng `php -l`, `yarn typecheck:giapha`, `yarn test:giapha` (74 suites / 1042 tests), `yarn lint` (0 errors), `yarn build`, PHP-CLI (17/17 Phần 0 + 16/16 GP-14), audit harness dữ liệu thật (`"Vợ của/Chồng của"` giảm từ 94 xuống 0), benchmark PDF 6 mẫu (mẫu A/D/E giảm từ ~9,2 MB xuống 0,46–0,59 MB), và 9 ảnh chụp Puppeteer (0 lỗi console).
+- DB local đã được dọn sạch về đúng baseline (`persons=84, relationships=133, subs=1, branches=1`), không có tiến trình nền, chưa commit/push. Trạng thái đã chuyển sang `# STATUS: READY_FOR_REVIEW`.

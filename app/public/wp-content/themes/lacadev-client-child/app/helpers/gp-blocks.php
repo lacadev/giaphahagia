@@ -224,3 +224,54 @@ if (!function_exists('laca_gp_render_contact_body')) {
         return (string) ob_get_clean();
     }
 }
+
+if (!function_exists('laca_gp_child_block_style_ver')) {
+    /**
+     * Parent lấy ?ver của style block từ hash JS (index.asset.php) → sửa chỉ SCSS thì ver không đổi, cache phát CSS cũ.
+     * Thay ?ver bằng filemtime thực của file CSS build thuộc block trong child theme (GP-18b).
+     */
+    function laca_gp_child_block_style_ver(string $src, string $handle): string
+    {
+        // WP Emerge đặt style.css trong .../lacadev-client-child/theme/ nên bỏ hậu tố /theme để khớp thư mục gốc child theme.
+        $childRootUri   = rtrim((string) preg_replace('#/theme/?$#', '', get_stylesheet_directory_uri()), '/');
+        $childBlocksUri = $childRootUri . '/block-gutenberg/';
+        $srcNoQuery     = (string) strtok($src, '?');
+        if (strpos($srcNoQuery, $childBlocksUri) !== 0) {
+            return $src;
+        }
+
+        if (
+            substr($srcNoQuery, -strlen('/build/style-index.css')) !== '/build/style-index.css' &&
+            substr($srcNoQuery, -strlen('/build/index.css')) !== '/build/index.css'
+        ) {
+            return $src;
+        }
+
+        $childRootDir = rtrim((string) preg_replace('#/theme/?$#', '', wp_normalize_path(get_stylesheet_directory())), '/');
+        $blocksRoot   = realpath($childRootDir . '/block-gutenberg');
+        if ($blocksRoot === false) {
+            return $src;
+        }
+        $blocksRootNorm = trailingslashit(wp_normalize_path($blocksRoot));
+
+        $relPath  = substr($srcNoQuery, strlen($childRootUri));
+        $candPath = wp_normalize_path($childRootDir . $relPath);
+        $realFile = realpath($candPath);
+        if (
+            $realFile === false ||
+            strpos(wp_normalize_path($realFile), $blocksRootNorm) !== 0 ||
+            !is_file($realFile)
+        ) {
+            return $src;
+        }
+
+        $mtime = filemtime($realFile);
+        if ($mtime === false) {
+            return $src;
+        }
+
+        return add_query_arg('ver', (string) $mtime, remove_query_arg('ver', $src));
+    }
+
+    add_filter('style_loader_src', 'laca_gp_child_block_style_ver', 10, 2);
+}

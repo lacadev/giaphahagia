@@ -13,23 +13,24 @@
 .gp-gallery-teaser {
   &__grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--gp-teaser-cols, 4), minmax(0, 1fr));
     gap: rem(20);
 
     @include maxWidth($md) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: rem(16);
     }
 
     @include maxWidth($sm) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: rem(14);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: rem(12);
     }
   }
 
   &__card {
     display: flex;
     flex-direction: column;
+    height: 100%;
     overflow: hidden;
     text-decoration: none;
     background: $surfaceBg;
@@ -45,18 +46,111 @@
         color: $primaryColor;
       }
     }
+
+    &:focus-visible {
+      outline: 2px solid $primaryColor;
+      outline-offset: 2px;
+    }
+  }
+
+  &__card--hide-pc {
+    display: none;
+  }
+
+  @include maxWidth($md) {
+    &__card--hide-pc {
+      display: flex;
+    }
+
+    &__card--hide-tablet {
+      display: none;
+    }
+  }
+
+  @include maxWidth($sm) {
+    &__card--hide-pc,
+    &__card--hide-tablet {
+      display: flex;
+    }
+
+    &__card--hide-mobile {
+      display: none;
+    }
+  }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    overflow: hidden;
+    background: $bgDeep;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &--empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: rem(6);
+      font-size: rem(13);
+      color: $mutedColor;
+    }
+  }
+
+  &__count {
+    position: absolute;
+    right: rem(10);
+    bottom: rem(10);
+    display: inline-flex;
+    align-items: center;
+    gap: rem(4);
+    padding: rem(4) rem(10);
+    border-radius: 999px;
+    background: rgba(15, 11, 8, 0.72);
+    color: #fff;
+    font-family: $subFont;
+    font-weight: $bold;
+    font-size: rem(14);
+    line-height: 1.2;
+
+    svg {
+      flex-shrink: 0;
+      display: block;
+    }
+
+    @include maxWidth($sm) {
+      right: rem(8);
+      bottom: rem(8);
+      padding: rem(3) rem(8);
+      font-size: rem(12.5);
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
   }
 
   &__body {
     padding: rem(14) rem(16) rem(16);
     display: grid;
     gap: rem(6);
+
+    @include maxWidth($sm) {
+      padding: rem(10) rem(12) rem(12);
+    }
   }
 
   &__title {
     margin: 0;
     font-family: $subFont;
-    font-size: rem(17);
+    @include resFont(rem(14.5), rem(17));
     font-weight: $bold;
     line-height: 1.35;
     color: $darkColor;
@@ -70,6 +164,10 @@
   &__meta {
     font-size: rem(13);
     color: $mutedColor;
+
+    @include maxWidth($sm) {
+      font-size: rem(12);
+    }
   }
 
   &__empty-hint {
@@ -92,67 +190,5 @@
       margin: 0 0 rem(12);
       font-size: rem(14.5);
     }
-  }
-}
-
-.gp-teaser-collage {
-  display: grid;
-  gap: 2px;
-  aspect-ratio: 4 / 3;
-  width: 100%;
-  background: $borderColor;
-
-  &--1 {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-  }
-
-  &--2 {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: 1fr;
-  }
-
-  &--3 {
-    grid-template-columns: 1.35fr 1fr;
-    grid-template-rows: repeat(2, 1fr);
-
-    .gp-teaser-collage__tile:first-child {
-      grid-row: 1 / span 2;
-    }
-  }
-
-  &--4 {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-  }
-
-  &__tile {
-    position: relative;
-    display: block;
-    background: $bgDeep;
-    overflow: hidden;
-    width: 100%;
-    height: 100%;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-  }
-
-  &__more {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(15, 11, 8, 0.72);
-    color: #fff;
-    font-family: $subFont;
-    font-size: rem(26);
-    font-weight: $bold;
   }
 }

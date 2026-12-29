@@ -3,13 +3,25 @@ import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import {
 	Button,
 	PanelBody,
-	RangeControl,
+	SelectControl,
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
+import { ResponsiveRangeControl } from '../../utils/inspector-panels';
 import { BlockPreviewMock, useInserterPreview } from '../../utils/preview';
 import { GpLayoutPanels } from '../gp-block-layout';
+
+const COUNT_KEYS = {
+	pc: 'count',
+	tablet: 'countTablet',
+	mobile: 'countMobile',
+};
+
+const COLUMN_OPTIONS = [
+	{ label: __( '3 cột', 'laca' ), value: '3' },
+	{ label: __( '4 cột', 'laca' ), value: '4' },
+];
 
 export default function Edit( { attributes, setAttributes } ) {
 	const isPreview = useInserterPreview( attributes );
@@ -20,12 +32,21 @@ export default function Edit( { attributes, setAttributes } ) {
 			<BlockPreviewMock
 				kicker={ __( 'Hình ảnh', 'laca' ) }
 				title={ __( 'Hình ảnh dòng họ', 'laca' ) }
-				columns={ 3 }
+				columns={ 4 }
 			/>
 		);
 	}
 
-	const { title, moreText, moreUrl, count, showMeta } = attributes;
+	const {
+		title,
+		moreText,
+		moreUrl,
+		count,
+		countTablet,
+		countMobile,
+		columns,
+		showMeta,
+	} = attributes;
 
 	return (
 		<>
@@ -33,6 +54,44 @@ export default function Edit( { attributes, setAttributes } ) {
 				<GpLayoutPanels
 					attributes={ attributes }
 					setAttributes={ setAttributes }
+					layoutExtra={
+						<>
+							<ResponsiveRangeControl
+								label={ __( 'Số album hiển thị', 'laca' ) }
+								help={ __(
+									'Mỗi thiết bị hiện số album riêng. Điện thoại 2 cột nên chọn số chẵn cho đều hàng.',
+									'laca'
+								) }
+								min={ 1 }
+								max={ 8 }
+								step={ 1 }
+								valuesByDevice={ {
+									pc: count ?? 4,
+									tablet: countTablet ?? 3,
+									mobile: countMobile ?? 4,
+								} }
+								onChange={ ( device, value ) =>
+									setAttributes( {
+										[ COUNT_KEYS[ device ] ]: value,
+									} )
+								}
+							/>
+							<SelectControl
+								label={ __( 'Số cột trên máy tính', 'laca' ) }
+								help={ __(
+									'Máy tính bảng luôn 3 cột, điện thoại luôn 2 cột.',
+									'laca'
+								) }
+								value={ String( columns ?? 4 ) }
+								options={ COLUMN_OPTIONS }
+								onChange={ ( value ) =>
+									setAttributes( {
+										columns: Number( value ),
+									} )
+								}
+							/>
+						</>
+					}
 				/>
 				<PanelBody
 					title={ __( 'Nội dung', 'laca' ) }
@@ -45,15 +104,6 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { title: value } )
 						}
 						placeholder={ __( 'Hình ảnh dòng họ', 'laca' ) }
-					/>
-					<RangeControl
-						label={ __( 'Số album hiển thị', 'laca' ) }
-						value={ count ?? 3 }
-						min={ 2 }
-						max={ 6 }
-						onChange={ ( value ) =>
-							setAttributes( { count: value } )
-						}
 					/>
 					<TextControl
 						label={ __( 'Nhãn xem thư viện', 'laca' ) }

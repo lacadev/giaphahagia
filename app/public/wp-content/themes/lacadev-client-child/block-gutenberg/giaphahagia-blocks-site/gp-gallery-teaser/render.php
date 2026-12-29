@@ -1,8 +1,9 @@
 <?php
 /**
- * Render block lacadev/gp-gallery-teaser (Album ảnh mới trên trang chủ — GP-09 R4).
+ * Render block lacadev/gp-gallery-teaser (Album ảnh mới trên trang chủ — GP-09 R4, GP-18, GP-18b).
  *
- * - Hiển thị N album đã duyệt mới nhất (2–6, mặc định 3), dùng lại lưới ghép 4 ảnh + "+N".
+ * - Hiển thị số album đã duyệt mới nhất theo từng thiết bị (PC / Tablet / Mobile, 1–8): 1 ảnh bìa vuông + số ảnh còn lại ở góc.
+ * - Lưới PC 3–4 cột (chọn trong editor), Tablet 3 cột, Mobile 2 cột.
  * - Bấm thẻ → /thu-vien-anh/?album=<id> (mở thẳng album trong trình xem).
  * - Khi chưa có album: ẩn hoàn toàn ngoài frontend; trong editor vẫn hiện gợi ý + link quản lý.
  *
@@ -27,10 +28,14 @@ if ($moreText === '') {
 	$moreText = __('Xem thư viện', 'laca');
 }
 
-$moreUrl  = trim((string) ($attributes['moreUrl'] ?? '/thu-vien-anh/'));
-$count    = max(2, min(6, (int) ($attributes['count'] ?? 3)));
-$showMeta = !isset($attributes['showMeta']) || (bool) $attributes['showMeta'];
-$mwStyle  = function_exists('laca_gp_block_maxwidth_style')
+$moreUrl     = trim((string) ($attributes['moreUrl'] ?? '/thu-vien-anh/'));
+$countPc     = max(1, min(8, (int) ($attributes['count'] ?? 4)));
+$countTablet = max(1, min(8, (int) ($attributes['countTablet'] ?? 3)));
+$countMobile = max(1, min(8, (int) ($attributes['countMobile'] ?? 4)));
+$limit       = max($countPc, $countTablet, $countMobile);
+$columns     = in_array((int) ($attributes['columns'] ?? 4), [3, 4], true) ? (int) $attributes['columns'] : 4;
+$showMeta    = !isset($attributes['showMeta']) || (bool) $attributes['showMeta'];
+$mwStyle     = function_exists('laca_gp_block_maxwidth_style')
 	? laca_gp_block_maxwidth_style($attributes)
 	: '';
 
@@ -43,7 +48,7 @@ $albums = [];
 if ($canView) {
 	$paged  = GalleryAlbumRepository::paginateAlbums(
 		1,
-		$count,
+		$limit,
 		null,
 		$signingUserId,
 		['status' => GalleryAlbumRepository::STATUS_APPROVED],
@@ -94,16 +99,26 @@ $extraClass     = !empty($attributes['className']) ? ' ' . sanitize_html_class((
 			<?php endif; ?>
 		</div>
 
-		<div class="gp-gallery-teaser__grid">
-			<?php foreach ($albums as $album) : ?>
+		<div class="gp-gallery-teaser__grid" style="<?php echo esc_attr('--gp-teaser-cols:' . $columns); ?>">
+			<?php foreach (array_values($albums) as $idx => $album) : ?>
 				<?php
-				$imgs      = is_array($album['images'] ?? null) ? $album['images'] : [];
-				$imgCount  = (int) ($album['image_count'] ?? count($imgs));
-				$shown     = array_slice($imgs, 0, 4);
-				$shownCnt  = count($shown);
-				$extraCnt  = max(0, $imgCount - 4);
-				$layoutCls = 'gp-teaser-collage--' . min(4, max(1, $shownCnt));
-				$albumUrl  = add_query_arg('album', (string) $album['id'], $galleryBaseUrl);
+				$imgs        = is_array($album['images'] ?? null) ? $album['images'] : [];
+				$imgCount    = (int) ($album['image_count'] ?? count($imgs));
+				$cover       = $imgs[0] ?? null;
+				$coverUrl    = is_array($cover) ? (string) (($cover['thumb_url'] ?? '') ?: ($cover['image_url'] ?? '')) : '';
+				$coverAlt    = is_array($cover) ? (string) (($cover['title'] ?? '') ?: ($album['title'] ?? '')) : (string) ($album['title'] ?? '');
+				$restCnt     = max(0, $imgCount - 1);
+				$albumUrl    = add_query_arg('album', (string) $album['id'], $galleryBaseUrl);
+				$cardClasses = ['gp-gallery-teaser__card'];
+				if ($idx >= $countPc) {
+					$cardClasses[] = 'gp-gallery-teaser__card--hide-pc';
+				}
+				if ($idx >= $countTablet) {
+					$cardClasses[] = 'gp-gallery-teaser__card--hide-tablet';
+				}
+				if ($idx >= $countMobile) {
+					$cardClasses[] = 'gp-gallery-teaser__card--hide-mobile';
+				}
 				$metaParts = array_filter([
 					!empty($album['category']) ? (string) $album['category'] : '',
 					!empty($album['event_date']) ? (string) $album['event_date'] : '',
@@ -114,26 +129,46 @@ $extraClass     = !empty($attributes['className']) ? ' ' . sanitize_html_class((
 					),
 				]);
 				?>
-				<a class="gp-gallery-teaser__card" href="<?php echo esc_url($albumUrl); ?>">
-					<div class="gp-teaser-collage <?php echo esc_attr($layoutCls); ?>">
-						<?php foreach ($shown as $tIdx => $img) : ?>
-							<?php
-							$thumb      = (string) ($img['thumb_url'] ?: $img['image_url']);
-							$isMoreTile = ($tIdx === 3 && $extraCnt > 0);
-							?>
-							<span class="gp-teaser-collage__tile">
-								<img
-									src="<?php echo esc_url($thumb); ?>"
-									alt="<?php echo esc_attr((string) ($img['title'] ?: $album['title'])); ?>"
-									loading="lazy"
-									decoding="async"
-								>
-								<?php if ($isMoreTile) : ?>
-									<span class="gp-teaser-collage__more" aria-hidden="true">+<?php echo esc_html((string) $extraCnt); ?></span>
-								<?php endif; ?>
-							</span>
-						<?php endforeach; ?>
-					</div>
+				<a class="<?php echo esc_attr(implode(' ', $cardClasses)); ?>" href="<?php echo esc_url($albumUrl); ?>">
+					<?php if ($cover !== null && $coverUrl !== '') : ?>
+						<div class="gp-gallery-teaser__media">
+							<img
+								src="<?php echo esc_url($coverUrl); ?>"
+								alt="<?php echo esc_attr($coverAlt); ?>"
+								loading="lazy"
+								decoding="async"
+							>
+							<?php if ($restCnt > 0) : ?>
+								<span class="gp-gallery-teaser__count">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<rect x="3" y="7" width="14" height="13" rx="2"></rect>
+										<path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path>
+									</svg>
+									<span aria-hidden="true">+<?php echo esc_html((string) $restCnt); ?></span>
+									<span class="screen-reader-text">
+										<?php
+										echo esc_html(
+											sprintf(
+												/* translators: %d: số ảnh còn lại trong album */
+												_n('Còn %d ảnh nữa', 'Còn %d ảnh nữa', $restCnt, 'laca'),
+												$restCnt
+											)
+										);
+										?>
+									</span>
+								</span>
+							<?php endif; ?>
+						</div>
+					<?php else : ?>
+						<div class="gp-gallery-teaser__media gp-gallery-teaser__media--empty">
+							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<rect x="3" y="5" width="18" height="14" rx="2"></rect>
+								<circle cx="8.5" cy="10" r="1.5"></circle>
+								<path d="M21 15l-5-5L5 19"></path>
+							</svg>
+							<span><?php esc_html_e('Chưa có ảnh', 'laca'); ?></span>
+						</div>
+					<?php endif; ?>
 					<div class="gp-gallery-teaser__body">
 						<h3 class="gp-gallery-teaser__title"><?php echo esc_html((string) $album['title']); ?></h3>
 						<?php if ($showMeta && $metaParts !== []) : ?>

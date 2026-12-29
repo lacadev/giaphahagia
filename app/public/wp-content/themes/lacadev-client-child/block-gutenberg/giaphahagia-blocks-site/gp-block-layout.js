@@ -58,12 +58,13 @@ export function getGpMaxWidthStyle( attributes = {} ) {
  * 1. "Bố cục" (maxWidth 3 tier, mặc định 100/100/100)
  * 2. "Căn lề" (Vị trí khung 3 tier, mặc định center)
  *
- * @param {Object}   props               Props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Block setAttributes.
+ * @param {Object}      props               Props.
+ * @param {Object}      props.attributes    Block attributes.
+ * @param {Function}    props.setAttributes Block setAttributes.
+ * @param {JSX.Element} [props.layoutExtra] Control bổ sung trong panel "Bố cục".
  * @return {JSX.Element} Hai PanelBody chuẩn.
  */
-export function GpLayoutPanels( { attributes, setAttributes } ) {
+export function GpLayoutPanels( { attributes, setAttributes, layoutExtra } ) {
 	return (
 		<>
 			<PanelBody title={ __( 'Bố cục', 'laca' ) } initialOpen={ false }>
@@ -85,6 +86,7 @@ export function GpLayoutPanels( { attributes, setAttributes } ) {
 						setAttributes( { [ MAX_WIDTH_KEYS[ device ] ]: value } )
 					}
 				/>
+				{ layoutExtra }
 			</PanelBody>
 
 			<PanelBody title={ __( 'Căn lề', 'laca' ) } initialOpen={ false }>

@@ -6781,3 +6781,30 @@ msgstr ""
 
 msgid "Đường dẫn bạn truy cập không tồn tại trong ứng dụng gia phả."
 msgstr "The route you visited does not exist in the family tree app."
+
+#. translators: %d: số ảnh còn lại trong album
+msgid "Còn %d ảnh nữa"
+msgid_plural "Còn %d ảnh nữa"
+msgstr[0] "%d more photo"
+msgstr[1] "%d more photos"
+
+msgid "Chưa có ảnh"
+msgstr "No photos yet"
+
+msgid "Số cột trên máy tính"
+msgstr "Desktop columns"
+
+msgid "3 cột"
+msgstr "3 columns"
+
+msgid "4 cột"
+msgstr "4 columns"
+
+msgid "Máy tính bảng luôn 3 cột, điện thoại luôn 2 cột."
+msgstr "Tablets always show 3 columns, phones 2."
+
+msgid "Số album hiển thị"
+msgstr "Albums shown"
+
+msgid "Mỗi thiết bị hiện số album riêng. Điện thoại 2 cột nên chọn số chẵn cho đều hàng."
+msgstr "Each device shows its own number of albums. Phones use 2 columns, so even numbers fill rows evenly."

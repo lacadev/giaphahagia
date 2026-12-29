@@ -28,7 +28,19 @@
 		},
 		"count": {
 			"type": "number",
+			"default": 4
+		},
+		"countTablet": {
+			"type": "number",
 			"default": 3
+		},
+		"countMobile": {
+			"type": "number",
+			"default": 4
+		},
+		"columns": {
+			"type": "number",
+			"default": 4
 		},
 		"showMeta": {
 			"type": "boolean",

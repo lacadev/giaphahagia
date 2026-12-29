@@ -2,76 +2,107 @@
 
 ITERATION: 0
 
-# TASK: GP-17b — Bấm ảnh đại diện để xem phóng to
+# TASK: GP-17c — Chặn khôi phục mượn đường dẫn ảnh của người khác (bảo mật)
 
 ## CURRENT_PLAN
 
-Người dùng muốn: ở trang chi tiết thành viên, bấm vào ảnh đại diện tròn ở đầu trang thì mở to ra xem như ảnh mộ phần.
+### Lỗi (đã xác minh)
+`POST /persons/restore` (`Rest/PersonsController::restore` → `MemberService::restorePerson`) nhận nguyên gói khôi phục từ client. `restorePerson` chấp nhận `person.avatar_path`, `person.grave_photo_path` và `grave_photos[].path` chỉ cần khớp regex `avatars/…`/`graves/…`. Trưởng chi có thể:
+1. khôi phục một người GIẢ (UUID mới, nối với người trong chi mình) kèm đường dẫn ảnh của người ở chi khác;
+2. xoá người giả → `deletePerson` hẹn `CronScheduler::scheduleDeferredMediaDelete` → file ảnh thật của người kia bị xoá.
+Ngoài ra `created_by` và số ảnh trong gói không được kiểm.
 
-### Việc cần làm
-1. `resources/scripts/giapha/src/context/memberDetail/MemberDetailCover.tsx`:
-   - Khi có ảnh (`avatarUrl(person.avatar_url)` khác rỗng): bọc avatar trong `<button type="button">` (giữ nguyên khung tròn, viền, bông sen và kích thước hiện tại — không đổi bố cục), `aria-label` = `sprintf(__('Xem ảnh lớn của %s', 'laca'), person.full_name)` (kèm comment translators), `cursor: zoom-in`, có focus ring rõ (dùng kiểu focus đang dùng cho nút trong app).
-   - Bấm → mở `components/media/PhotoLightbox.tsx` sẵn có với 1 ảnh: `photos=[{id: person.id, url, alt: person.full_name}]`, `title=person.full_name`. Một ảnh thì lightbox KHÔNG hiện nút trái/phải và bộ đếm "1/1" (nếu PhotoLightbox chưa xử lý trường hợp 1 ảnh thì sửa trong PhotoLightbox, có test).
-   - Không có ảnh (chỉ chữ cái) → giữ nguyên như cũ, không bấm được.
-2. Ảnh trong lightbox hiển thị trọn ảnh (`object-fit: contain`), không cắt tròn.
-3. Không đụng PHP, không thêm package.
+### Sửa
+1. **Danh sách cho phép phía server** (`Services/CronScheduler.php`):
+   - Thêm `public static function getDeferredMediaPaths(string $personId): array` đọc transient `giapha_deferred_media_{personId}` (mảng đường dẫn, rỗng nếu không có).
+2. **`MemberService::restorePerson`**:
+   - Ngay đầu, lấy `$allowedPaths = CronScheduler::getDeferredMediaPaths($id)` (TRƯỚC khi gọi `cancelDeferredMediaDelete`).
+   - `avatar_path`, `grave_photo_path`, mỗi `grave_photos[].path`: chỉ nhận nếu vẫn qua regex cũ VÀ `in_array($path, $allowedPaths, true)`; không có trong danh sách thì bỏ qua (không lỗi, người vẫn được khôi phục nhưng không có ảnh đó).
+   - `grave_photos`: bỏ trùng đường dẫn, dừng khi đủ `GravePhotoRepository::MAX_PHOTOS_PER_PERSON`; bỏ `created_by` từ client (truyền `null`); `id` từ client chỉ dùng nếu là UUID và chưa tồn tại trong bảng (nếu không thì để repo tự sinh); `created_at` từ client bỏ qua (dùng giờ hiện tại).
+   - Nhánh F3 (gói cũ chỉ có `grave_photo_path`) cũng áp cùng kiểm tra danh sách cho phép.
+3. **Phòng thủ chiều sâu khi xoá file** — thêm `MediaStorage::isPathReferenced(string $relPath, ?string $exceptPersonId = null, ?string $exceptPhotoId = null): bool` (kiểm `wp_gp_persons.avatar_path`, `wp_gp_persons.grave_photo_path`, `wp_gp_grave_photos.path`; loại trừ dòng đang xoá):
+   - `CronScheduler::runDeferredMediaDelete`: chỉ xoá file nào không còn được tham chiếu.
+   - `MemberService::deleteGravePhotoItem`, nhánh legacy `deleteGravePhoto`, `addGravePhotos` (dọn khi lỗi không cần), và chỗ xoá avatar cũ khi đổi avatar (`uploadPersonAvatar`/tương tự — grep `MediaStorage::deleteFile(` trong `MemberService.php` và `DataTransferService.php`): trước `deleteFile`, bỏ qua nếu `isPathReferenced` còn true.
+4. Không đổi giao diện; câu chữ mới (nếu có) qua `__()` domain `laca`.
 
 ### Kiểm tra
-- Jest: nếu sửa PhotoLightbox thì thêm test 1 ảnh không hiện điều hướng/bộ đếm.
-- `yarn typecheck:giapha`, `yarn test:giapha`, `yarn lint`, `yarn build`, `yarn i18n:giapha` (xác nhận `messages.ts` không đổi bằng `git diff --exit-code`).
-- Puppeteer 1440 + 390 trên trang chi tiết một người có ảnh đại diện (tạm gắn ảnh test rồi dọn về như cũ, không động vào dữ liệu thật): bấm avatar → lightbox mở; Esc đóng và focus quay về nút avatar; người không có ảnh thì không có nút. Lưu ảnh chụp `.ai-workflow/design/gp17b/avatar-lightbox-1440.png`, `avatar-lightbox-390.png`.
+- `php -l` các file sửa.
+- PHP-CLI (trưởng chi tạm `giapha_status=active`, dọn về baseline; tạo file ảnh tạm trong `giapha-private/graves/` và `avatars/` rồi dọn):
+  1. Người A (trong chi khác) có ảnh mộ P. Trưởng chi khôi phục người giả nối vào chi mình với `grave_photos=[{path: P}]` và `person.avatar_path`/`grave_photo_path` = đường dẫn của A → 201 nhưng người giả KHÔNG có ảnh (count 0, avatar_path null).
+  2. Xoá người giả rồi chạy `runDeferredMediaDelete` → file P vẫn còn.
+  3. Luồng thật: xoá một người có 3 ảnh mộ + avatar rồi khôi phục bằng đúng gói trả về → đủ 3 ảnh, đúng thứ tự, avatar còn; transient đã bị xoá.
+  4. Gói có 12 ảnh hợp lệ (đều trong transient) → chỉ nhận 10.
+  5. `deleteGravePhotoItem` khi đường dẫn còn được một dòng khác tham chiếu → dòng bị xoá nhưng file còn.
+- `yarn typecheck:giapha`, `yarn test:giapha`, `yarn lint` (không đổi TS thì vẫn chạy cho chắc), `yarn i18n:giapha` nếu thêm câu (xác nhận `messages.ts` không đổi).
 
 Xong: ghi EXECUTION_LOG, đổi dòng đầu thành `# STATUS: READY_FOR_REVIEW`, dừng. Không commit.
 
 ## EXECUTION_LOG
 
-### GP-17b — Bấm ảnh đại diện để xem phóng to
+### GP-17c — Chặn khôi phục mượn đường dẫn ảnh của người khác (bảo mật)
 - **Đã sửa**:
-  - `resources/scripts/giapha/src/context/MemberDetailContent.tsx` (avatar lớn thực tế trên trang chi tiết / modal chi tiết, cạnh vòng đồng vàng `PersonAvatarCircle size="lg"`): khi `avatarUrl(person.avatar_url)` có giá trị, bọc trong `<button type="button">` (`gp-focus`, `cursor-zoom-in`, `data-testid="member-avatar-zoom-btn"`, `aria-label={sprintf(__('Xem ảnh lớn của %s', 'laca'), fullPerson.full_name)}`). Bấm mở `PhotoLightbox` với 1 ảnh (`photos=[{ id: person.id, url, alt: fullPerson.full_name }]`, `title={fullPerson.full_name}`); đóng (Esc hoặc nút Đóng) trả focus về nút avatar. Người không có ảnh giữ nguyên không bấm được.
-  - `resources/scripts/giapha/src/context/memberDetail/MemberDetailCover.tsx`: áp dụng đồng bộ cùng hành vi (bọc khung tròn trong `<button type="button">` có `gp-focus`, `cursor-zoom-in`, `aria-label` khi có ảnh, mở `PhotoLightbox` 1 ảnh và trả focus khi đóng; giữ nguyên `<div>` khi không có ảnh).
-  - `resources/scripts/giapha/styles/app.css`: thêm quy tắc ngoài layer `button.cursor-zoom-in { cursor: zoom-in; }` ngay sau `button, a, select { cursor: pointer; }` vì quy tắc ngoài layer trước đó đè utility `.cursor-zoom-in` của Tailwind.
-  - `resources/scripts/giapha/src/components/media/PhotoLightbox.tsx`: đã xử lý sẵn `total > 1` (1 ảnh không hiện bộ đếm `"1/1"` và không hiện nút trái/phải, ảnh dùng `object-contain` không cắt tròn).
-  - Tạo mới unit test `resources/scripts/giapha/src/components/media/PhotoLightbox.test.tsx`: kiểm chứng 1 ảnh ẩn bộ đếm và nút trái/phải + `object-contain` không `rounded-full`; 2+ ảnh hiện `1/2` và nút trái/phải.
-  - Không đụng PHP, không thêm package, không ghi thay đổi vào DB thật.
+  - `app/src/GiaPha/Services/CronScheduler.php`:
+    - Thêm `getDeferredMediaPaths(string $personId): array` đọc transient `giapha_deferred_media_{personId}` (trả danh sách đường dẫn sạch duy nhất, rỗng nếu không có).
+    - `runDeferredMediaDelete`: chỉ gọi `MediaStorage::deleteFile($relPath)` khi `!MediaStorage::isPathReferenced($relPath)`.
+  - `app/src/GiaPha/Services/MediaStorage.php`:
+    - Thêm `isPathReferenced(string $relPath, ?string $exceptPersonId = null, ?string $exceptPhotoId = null): bool` kiểm tra cả `wp_gp_persons` (`avatar_path`, `grave_photo_path`) và `wp_gp_grave_photos` (`path`), hỗ trợ loại trừ dòng đang xoá.
+  - `app/src/GiaPha/Services/MemberService.php`:
+    - `restorePerson`: lấy `$allowedPaths = CronScheduler::getDeferredMediaPaths($id)` trước khi huỷ deferred delete; chỉ nhận `avatar_path`, `grave_photo_path`, từng `grave_photos[].path` và nhánh F3 khi vừa khớp regex bucket vừa nằm trong `$allowedPaths` (không có thì bỏ qua êm); lọc trùng đường dẫn, cắt trần `GravePhotoRepository::MAX_PHOTOS_PER_PERSON` (10), bỏ qua `created_by` và `created_at` từ client (`null`), chỉ tái dùng `id` từ client nếu là UUID hợp lệ và chưa tồn tại trong `wp_gp_grave_photos`.
+    - Bọc kiểm `!MediaStorage::isPathReferenced(...)` trước `MediaStorage::deleteFile(...)` tại `uploadAvatar` (xoá ảnh cũ), `deleteAvatar`, `deleteGravePhotoItem` và nhánh legacy `deleteGravePhoto`.
+  - `app/src/GiaPha/Services/DataTransferService.php`:
+    - Bọc kiểm `!MediaStorage::isPathReferenced(...)` trước `MediaStorage::deleteFile(...)` tại `restoreBackup` (dọn orphan avatars) và `mergePersons` (xoá avatar thừa / ảnh mộ vượt trần 10).
+  - Không đổi UI, không thêm câu chữ hiển thị mới, không cài/gỡ package.
 
 - **Kết quả kiểm tra (verbatim)**:
-  - **`yarn i18n:giapha` + `messages.ts` check**:
+  - **`php -l`** (4 file PHP sửa):
 ```text
-{"keys":1341,"pluralPairs":15,"upstreamPoEntries":1323,"giaphaPotEntries":2374,...}
-[2/2] Updating theme/languages/laca.pot
-git diff --exit-code -- resources/scripts/giapha/src/lib/i18n/messages.ts -> exit 0 (MESSAGES_TS_UNCHANGED=OK)
+No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Services/CronScheduler.php
+No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Services/MediaStorage.php
+No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Services/MemberService.php
+No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Services/DataTransferService.php
 ```
-  - **`yarn typecheck:giapha` + `yarn test:giapha` + `yarn lint` + `yarn build`** (toàn chuỗi exit 0):
+  - **PHP-CLI bảo mật GP-17c** (`scratch/gp17c-php-tests.php`, đủ 5 kịch bản + dọn về baseline):
 ```text
-$ tsc -p resources/scripts/giapha/tsconfig.json --noEmit -> Done in 8.04s
+Baseline DB: persons=84, rels=133, subs=1, branches=1, grave_photos=0
+PASS: Found at least 1 branch in DB
+PASS: Created temp branch manager user
+PASS: Case 1: Branch manager restore returned 201 (got 201)
+PASS: Case 1: Forged person has NO stolen media (avatar_path=null, grave_photo_path=null, grave_count=0)
+PASS: Case 2: Deleted forged person
+PASS: Case 2: Victim grave photo P and avatar still exist on disk after runDeferredMediaDelete
+PASS: Case 3: Deleted real person B and got restore bundle
+PASS: Case 3: Deferred transient holds all 4 paths (got 4)
+PASS: Case 3: Restored person B from real bundle
+PASS: Case 3: Restored avatar_path and grave_photo_path match originals
+PASS: Case 3: All 3 grave photos restored in exact order with created_by=null
+PASS: Case 3: Deferred transient cleared after restore
+PASS: Case 4: Restored person C with 12 allowed grave photos
+PASS: Case 4: Only 10 grave photos accepted (got 10)
+PASS: Case 5: deleteGravePhotoItem deleted D1 row
+PASS: Case 5: Shared grave file still exists on disk because D2 still references it
+PASS: Case 5: deleteGravePhotoItem deleted last referencing row D2
+PASS: Case 5: Shared grave file removed from disk once unreferenced
+PASS: Cleanup verified: persons=84, rels=133, subs=1, branches=1, grave_photos=0
+SUMMARY: 19 passed, 0 failed
+```
+  - **`yarn typecheck:giapha` + `yarn test:giapha` + `yarn lint`**:
+```text
+$ tsc -p resources/scripts/giapha/tsconfig.json --noEmit -> Done in 6.70s
 $ wp-scripts test-unit-js --config resources/scripts/giapha/jest.config.js
-  Test Suites: 76 passed, 76 total (gồm PhotoLightbox.test.tsx mới)
+  Test Suites: 76 passed, 76 total
   Tests:       1050 passed, 1050 total
+  Done in 4.48s
 $ run-s -cl lint:scripts lint:styles
   [lint:scripts] 0 errors (306 pre-existing warnings)
   [lint:styles ] 0 errors
-$ yarn build (build:theme + build:blocks + build:giapha + critical.js) -> Done in 47.92s (exit 0)
+  Done in 12.87s
 ```
-  - **Puppeteer E2E 1440 + 390** (`scratch/gp17b-e2e.mjs`, chỉ đọc trên thành viên có ảnh sẵn `Hà Quang Hồng` và thành viên chưa có ảnh `Nguyễn Thị Thùy Hương`, không sửa DB):
-```text
-[1440] avatar button: {"tagName":"BUTTON","ariaLabel":"Xem ảnh lớn của Hà Quang Hồng","cursor":"zoom-in","rect":"88.0x88.0"}
-[1440] lightbox: {"open":true,"title":"Hà Quang Hồng","hasCounter":false,"hasPrev":false,"hasNext":false,"natural":"512x512","objectFit":"contain","borderRadius":"12px"}
-[1440] after Esc focused: member-avatar-zoom-btn
-[1440] without-avatar (Nguyễn Thị Thùy Hương) zoomBtnCount: 0
-[390] avatar button: {"tagName":"BUTTON","ariaLabel":"Xem ảnh lớn của Hà Quang Hồng","cursor":"zoom-in","rect":"88.0x88.0"}
-[390] lightbox: {"open":true,"title":"Hà Quang Hồng","hasCounter":false,"hasPrev":false,"hasNext":false,"natural":"512x512","objectFit":"contain","borderRadius":"12px"}
-[390] after Esc focused: member-avatar-zoom-btn
-[390] without-avatar (Nguyễn Thị Thùy Hương) zoomBtnCount: 0
-CONSOLE_ERRORS: 0 []
-```
-  - **Ảnh chụp đã lưu & kiểm tra trực quan**:
-    - `.ai-workflow/design/gp17b/avatar-lightbox-1440.png`
-    - `.ai-workflow/design/gp17b/avatar-lightbox-390.png`
 
 ## REVIEW_FEEDBACK
 
 ## FINAL_REPORT
 
-Review (Claude): GP-17b ĐẠT 100%.
-- Trang chi tiết (MemberDetailContent) và khung cover (MemberDetailCover): có ảnh thì avatar là nút zoom-in có aria-label, bấm mở PhotoLightbox 1 ảnh (không bộ đếm, không nút trái/phải, object-contain), Esc đóng và focus trả về nút; không ảnh thì giữ nguyên.
-- Thêm PhotoLightbox.test.tsx. Claude tự chạy lại: typecheck OK, 76 suites / 1050 tests; đã xem ảnh chụp 390.
+Review (Claude): GP-17c ĐẠT 100%.
+- restorePerson chỉ nhận avatar_path / grave_photo_path / grave_photos[].path có trong transient giapha_deferred_media_{id} (đọc trước khi huỷ hẹn xoá); bỏ trùng, trần 10 ảnh, bỏ created_by/created_at từ client, id client chỉ dùng khi là UUID chưa tồn tại.
+- MediaStorage::isPathReferenced chặn xoá file còn được tham chiếu ở cron xoá hoãn, đổi/xoá avatar, xoá ảnh mộ, dọn backup và gộp người.
+- PHP-CLI 19/19 (người giả không mượn được ảnh, file nạn nhân còn sau cron, khôi phục thật đủ 3 ảnh đúng thứ tự, trần 10, file dùng chung chỉ xoá khi hết tham chiếu). Claude tự chạy lại php -l 4 file sạch.

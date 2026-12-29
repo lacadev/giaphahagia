@@ -4,7 +4,7 @@ ITERATION: 0
 
 # TASK: GP-14b — Hotfix bảo mật Phần 0b + i18n nguồn
 
-Bối cảnh: GP-14 DONE (xem `archive/GP-14-TASK_STATE.md`). Phần 0 đã commit `7e7c211`. Rà soát bảo mật tự động báo thêm 3 lỗi, reviewer đã đọc code xác nhận là thật.
+Bối cảnh: GP-14 DONE (xem `archive/GP-14-TASK_STATE.md`). Phần 0 đã commit `7e7c211`. Rà soát bảo mật tự động báo thêm 4 lỗi (T1–T3 sau `7e7c211`, T4 sau `e659baa`), reviewer đã đọc code xác nhận là thật.
 
 ## PHẦN 0b — HOTFIX BẢO MẬT (commit riêng)
 
@@ -24,6 +24,12 @@ Rà soát bảo mật tự động sau commit `7e7c211` báo 3 lỗi; reviewer �
   - Ví dụ: batch có A là cha của T(temp) và T là cha của A, cả hai qua được vì mỗi cạnh có một đầu là temp.
   - Sửa: trong `createBatch`, dựng đồ thị gộp gồm các cạnh cha→con đã có (các người liên quan), cộng mọi cạnh con trong `$preparedRels` và `$extraBatchRels` (gồm cả nút temp). Phát hiện chu trình (DFS) thì trả 409 `giapha_cycle`. Giữ check hiện có.
   - Có thể tái dùng logic của `wouldCreateAncestorCycle` / `bulkLinkParent`, miễn là xét đủ cạnh trong cùng batch.
+- **T4 (trung bình) — thêm nhanh anh/chị/em (`quickAdd` kind=sibling) nối vào cha/mẹ ngoài chi.**
+  - `PersonsController::quickAdd` chỉ chặn `kind=parent` cho người khởi chi. Với `kind=sibling`, `MemberService::quickAdd` nối người mới vào MỌI cha/mẹ hiện có của người gốc mà không kiểm quyền. Với người khởi chi, cha/mẹ đó nằm ngoài chi.
+  - Sửa:
+    - Controller: chặn 403 cả `kind === 'sibling'` khi `BranchService::isFounder($anchorId)` (dùng chung câu báo với nhánh parent hoặc câu riêng qua `__()`).
+    - Service: với user không có CAP_EDIT, kiểm `canEditPerson` cho từng id trong `$anchorParentIds` (trước khi tự nối vợ/chồng) khi kind=sibling; có id ngoài chi thì trả 403 trước transaction. Giữ nguyên check riêng cho vợ/chồng tự nối (A8).
+  - Test: trưởng chi thêm anh/em cho người khởi chi → 403; thêm anh/em cho người trong chi có cha mẹ trong chi → 201.
 - **Test bắt buộc** (PHP-CLI, trưởng chi tạm có `giapha_status=active`, dọn sạch sau test, ghi output thật):
   - T1: payload trên → 403; `temp_id` trùng UUID người đã có → 422.
   - T2: override `relations: []` → 403, không ghi DB.

@@ -29,7 +29,11 @@ export interface PrintBookProps {
   colorMode: PrintColorMode
   options: PrintSectionOptions
   introduction: string
-  branchRoot?: Pick<LineageBookPerson, 'full_name' | 'gender'> | null
+  branchRoot?:
+    | (Pick<LineageBookPerson, 'full_name' | 'gender'> & {
+        id?: string
+      })
+    | null
   origin?: string
   today?: Date
 }
@@ -208,6 +212,7 @@ export default function PrintBook({
               book={book}
               template={template}
               isFirst={idx === 0}
+              branchRootId={branchRoot?.id ?? null}
             />
           ))}
         </section>
@@ -223,6 +228,7 @@ export default function PrintBook({
                 entries={sec.entries}
                 book={book}
                 template={template}
+                branchRootId={branchRoot?.id ?? null}
               />
             )}
             <PrintGenerationBody
@@ -231,6 +237,7 @@ export default function PrintBook({
               book={book}
               template={template}
               isFirst={idx === 0}
+              branchRootId={branchRoot?.id ?? null}
             />
           </Fragment>
         ))}

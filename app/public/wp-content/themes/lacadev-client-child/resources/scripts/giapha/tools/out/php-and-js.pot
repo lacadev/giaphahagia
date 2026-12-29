@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T12:21:30+00:00\n"
+"POT-Creation-Date: 2026-12-29T02:55:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laca\n"
@@ -287,11 +287,11 @@ msgstr ""
 msgid "Quản trị gia phả"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:478
+#: app/src/GiaPha/Database/Schema.php:480
 msgid "Chi ông Hà Văn Hanh"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:527
+#: app/src/GiaPha/Database/Schema.php:529
 #: app/src/GiaPha/Rest/GalleryController.php:706
 msgid "Ảnh tư liệu dòng họ"
 msgstr ""
@@ -613,7 +613,7 @@ msgstr ""
 
 #: app/src/GiaPha/Models/GalleryAlbumRepository.php:284
 #: app/src/GiaPha/Rest/GalleryController.php:716
-#: app/src/GiaPha/Services/DataTransferService.php:307
+#: app/src/GiaPha/Services/DataTransferService.php:316
 msgid "Album ảnh dòng họ"
 msgstr ""
 
@@ -713,12 +713,12 @@ msgstr ""
 #: app/src/GiaPha/Rest/DocumentsController.php:676
 #: app/src/GiaPha/Services/MemberService.php:45
 #: app/src/GiaPha/Services/MemberService.php:126
-#: app/src/GiaPha/Services/MemberService.php:185
-#: app/src/GiaPha/Services/MemberService.php:213
-#: app/src/GiaPha/Services/MemberService.php:468
-#: app/src/GiaPha/Services/MemberService.php:516
-#: app/src/GiaPha/Services/MemberService.php:557
-#: app/src/GiaPha/Services/MemberService.php:610
+#: app/src/GiaPha/Services/MemberService.php:186
+#: app/src/GiaPha/Services/MemberService.php:219
+#: app/src/GiaPha/Services/MemberService.php:1009
+#: app/src/GiaPha/Services/MemberService.php:1057
+#: app/src/GiaPha/Services/MemberService.php:1098
+#: app/src/GiaPha/Services/MemberService.php:1151
 msgid "Không tìm thấy thành viên."
 msgstr ""
 
@@ -734,31 +734,31 @@ msgstr ""
 msgid "Không thể cập nhật nguồn tư liệu."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:166
-#: app/src/GiaPha/Services/MemberService.php:413
-#: app/src/GiaPha/Services/MemberService.php:658
-#: app/src/GiaPha/Services/MemberService.php:820
+#: app/src/GiaPha/Models/RelationshipRepository.php:181
+#: app/src/GiaPha/Services/MemberService.php:950
+#: app/src/GiaPha/Services/MemberService.php:1203
+#: app/src/GiaPha/Services/MemberService.php:1627
 msgid "Mối quan hệ này đã tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:171
+#: app/src/GiaPha/Models/RelationshipRepository.php:186
 msgid "Không thể lưu mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:175
+#: app/src/GiaPha/Models/RelationshipRepository.php:190
 msgid "Không thể đọc lại mối quan hệ vừa tạo."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:216
+#: app/src/GiaPha/Models/RelationshipRepository.php:245
 msgid "Không thể cập nhật mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:220
-#: app/src/GiaPha/Rest/RelationshipsController.php:166
-#: app/src/GiaPha/Rest/RelationshipsController.php:189
-#: app/src/GiaPha/Services/MemberService.php:857
-#: app/src/GiaPha/Services/MemberService.php:909
-#: app/src/GiaPha/Services/MemberService.php:915
+#: app/src/GiaPha/Models/RelationshipRepository.php:249
+#: app/src/GiaPha/Rest/RelationshipsController.php:212
+#: app/src/GiaPha/Rest/RelationshipsController.php:235
+#: app/src/GiaPha/Services/MemberService.php:1670
+#: app/src/GiaPha/Services/MemberService.php:1934
+#: app/src/GiaPha/Services/MemberService.php:1940
 msgid "Không tìm thấy mối quan hệ."
 msgstr ""
 
@@ -834,7 +834,7 @@ msgid "Chỉ có thể gán tài khoản thành viên đã được duyệt làm
 msgstr ""
 
 #: app/src/GiaPha/Rest/DataController.php:144
-#: app/src/GiaPha/Services/DataTransferService.php:749
+#: app/src/GiaPha/Services/DataTransferService.php:758
 msgid "Danh sách cập nhật ngày giỗ âm lịch không hợp lệ."
 msgstr ""
 
@@ -966,7 +966,7 @@ msgid "Hành động duyệt ảnh không hợp lệ."
 msgstr ""
 
 #: app/src/GiaPha/Rest/GalleryController.php:915
-#: app/src/GiaPha/Rest/PersonsController.php:247
+#: app/src/GiaPha/Rest/PersonsController.php:381
 msgid "Vui lòng chọn tệp ảnh để tải lên."
 msgstr ""
 
@@ -1011,77 +1011,118 @@ msgstr ""
 msgid "Không tìm thấy tệp."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:161
+#: app/src/GiaPha/Rest/PersonsController.php:177
 msgid "Thành viên này nằm ngoài phạm vi chi bạn quản lý. Vui lòng gửi đề xuất để duyệt."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:169
+#: app/src/GiaPha/Rest/PersonsController.php:185
 msgid "Không thể thêm cha/mẹ cho người khởi chi vì ở ngoài phạm vi chi bạn quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:179
+#: app/src/GiaPha/Rest/PersonsController.php:195
 msgid "Cha/mẹ liên kết nằm ngoài phạm vi chi bạn quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:203
+#: app/src/GiaPha/Rest/PersonsController.php:205
+msgid "Cha/mẹ kết hôn cùng nằm ngoài phạm vi chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:229
 msgid "Bạn chỉ có quyền sửa thành viên thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:221
+#: app/src/GiaPha/Rest/PersonsController.php:247
 msgid "Bạn không có quyền xoá thành viên này (hoặc đây là người khởi chi)."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:239
-msgid "Bạn chỉ có quyền cập nhật ảnh cho thành viên thuộc chi mình quản lý."
+#: app/src/GiaPha/Rest/PersonsController.php:286
+#: app/src/GiaPha/Services/MemberService.php:478
+msgid "Thiếu danh sách thứ tự con cần cập nhật."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:263
-msgid "Bạn chỉ có quyền xoá ảnh của thành viên thuộc chi mình quản lý."
-msgstr ""
-
-#: app/src/GiaPha/Rest/PersonsController.php:280
-msgid "Bạn chỉ có quyền cập nhật ảnh mộ phần của thành viên thuộc chi mình quản lý."
-msgstr ""
-
-#: app/src/GiaPha/Rest/PersonsController.php:287
-msgid "Vui lòng chọn tệp ảnh mộ phần để tải lên."
-msgstr ""
-
-#: app/src/GiaPha/Rest/PersonsController.php:302
-msgid "Bạn chỉ có quyền xoá ảnh mộ phần của thành viên thuộc chi mình quản lý."
+#: app/src/GiaPha/Rest/PersonsController.php:292
+msgid "Bạn chỉ có quyền sắp xếp thứ tự con thuộc chi mình quản lý."
 msgstr ""
 
 #: app/src/GiaPha/Rest/PersonsController.php:322
-msgid "Danh sách cập nhật thế hệ không hợp lệ."
+msgid "Trưởng chi chỉ có thể khôi phục thành viên có quan hệ thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:84
-msgid "Cả hai thành viên trong mối quan hệ phải thuộc chi bạn quản lý."
-msgstr ""
-
-#: app/src/GiaPha/Rest/RelationshipsController.php:91
-msgid "Không thể gắn cha/mẹ cho người khởi chi vì nằm ngoài phạm vi chi của bạn."
-msgstr ""
-
-#: app/src/GiaPha/Rest/RelationshipsController.php:122
-msgid "Trưởng chi phải gắn thành viên mới với người thuộc chi mình quản lý."
-msgstr ""
-
-#: app/src/GiaPha/Rest/RelationshipsController.php:136
-#: app/src/GiaPha/Rest/RelationshipsController.php:139
+#: app/src/GiaPha/Rest/PersonsController.php:338
+#: app/src/GiaPha/Rest/RelationshipsController.php:179
+#: app/src/GiaPha/Rest/RelationshipsController.php:182
+#: app/src/GiaPha/Rest/RelationshipsController.php:185
+#: app/src/GiaPha/Services/SubmissionService.php:677
 msgid "Thành viên liên kết nằm ngoài chi bạn quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:142
+#: app/src/GiaPha/Rest/PersonsController.php:345
+msgid "Không thể khôi phục quan hệ cha/mẹ cho người khởi chi."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:354
+msgid "Bạn không có quyền khôi phục thành viên này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:373
+msgid "Bạn chỉ có quyền cập nhật ảnh cho thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:397
+msgid "Bạn chỉ có quyền xoá ảnh của thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:414
+msgid "Bạn chỉ có quyền cập nhật ảnh mộ phần của thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:421
+msgid "Vui lòng chọn tệp ảnh mộ phần để tải lên."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:436
+msgid "Bạn chỉ có quyền xoá ảnh mộ phần của thành viên thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:456
+msgid "Danh sách cập nhật thế hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:120
+msgid "Cả hai thành viên trong mối quan hệ phải thuộc chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:127
+#: app/src/GiaPha/Rest/RelationshipsController.php:294
+#: app/src/GiaPha/Services/SubmissionService.php:684
+msgid "Không thể gắn cha/mẹ cho người khởi chi vì nằm ngoài phạm vi chi của bạn."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:164
+msgid "Trưởng chi phải gắn thành viên mới với người thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:188
 msgid "Không thể gắn cha/mẹ cho người khởi chi."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:172
+#: app/src/GiaPha/Rest/RelationshipsController.php:218
+#: app/src/GiaPha/Rest/RelationshipsController.php:271
 msgid "Bạn không có quyền sửa mối quan hệ ngoài chi của mình."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:195
+#: app/src/GiaPha/Rest/RelationshipsController.php:241
 msgid "Bạn không có quyền xoá mối quan hệ ngoài chi của mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:265
+#: app/src/GiaPha/Services/MemberService.php:1756
+#: app/src/GiaPha/Services/MemberService.php:1778
+msgid "Không tìm thấy mối quan hệ cần thay thế."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:287
+msgid "Cả hai thành viên trong mối quan hệ mới phải thuộc chi bạn quản lý."
 msgstr ""
 
 #: app/src/GiaPha/Rest/RemindersController.php:104
@@ -1137,9 +1178,9 @@ msgid "Loại đóng góp không hợp lệ."
 msgstr ""
 
 #: app/src/GiaPha/Rest/SubmissionsController.php:168
-#: app/src/GiaPha/Rest/SubmissionsController.php:195
-#: app/src/GiaPha/Services/SubmissionService.php:579
-#: app/src/GiaPha/Services/SubmissionService.php:823
+#: app/src/GiaPha/Rest/SubmissionsController.php:201
+#: app/src/GiaPha/Services/SubmissionService.php:586
+#: app/src/GiaPha/Services/SubmissionService.php:939
 msgid "Không tìm thấy mục đóng góp."
 msgstr ""
 
@@ -1147,7 +1188,11 @@ msgstr ""
 msgid "Bạn chỉ có quyền duyệt đề xuất liên quan tới chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/SubmissionsController.php:200
+#: app/src/GiaPha/Rest/SubmissionsController.php:185
+msgid "Trường override_payload không hợp lệ, vui lòng gửi qua khoá override."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SubmissionsController.php:206
 msgid "Bạn chỉ có quyền từ chối đề xuất liên quan tới chi mình quản lý."
 msgstr ""
 
@@ -1392,7 +1437,7 @@ msgstr ""
 msgid "Thành viên đã bị xoá; hãy khôi phục từ bản ghi xoá trước."
 msgstr ""
 
-#: app/src/GiaPha/Services/AuditLog.php:395
+#: app/src/GiaPha/Services/AuditLog.php:397
 msgid "[đã cập nhật]"
 msgstr ""
 
@@ -1418,98 +1463,100 @@ msgstr ""
 msgid "giờ %s"
 msgstr ""
 
-#: app/src/GiaPha/Services/CronScheduler.php:52
+#: app/src/GiaPha/Services/CronScheduler.php:57
 msgid "Mỗi tháng một lần"
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:227
+#: app/src/GiaPha/Services/DataTransferService.php:236
 msgid "Không thể xoá dữ liệu cũ khi phục hồi."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:419
-#: app/src/GiaPha/Services/DataTransferService.php:476
-#: app/src/GiaPha/Services/DataTransferService.php:759
+#: app/src/GiaPha/Services/DataTransferService.php:428
+#: app/src/GiaPha/Services/DataTransferService.php:485
+#: app/src/GiaPha/Services/DataTransferService.php:768
 #: app/src/GiaPha/Services/GenerationService.php:55
 #: app/src/GiaPha/Services/MemberService.php:40
 #: app/src/GiaPha/Services/MemberService.php:116
-#: app/src/GiaPha/Services/MemberService.php:180
-#: app/src/GiaPha/Services/MemberService.php:463
-#: app/src/GiaPha/Services/MemberService.php:511
-#: app/src/GiaPha/Services/MemberService.php:553
-#: app/src/GiaPha/Services/MemberService.php:606
+#: app/src/GiaPha/Services/MemberService.php:181
+#: app/src/GiaPha/Services/MemberService.php:456
+#: app/src/GiaPha/Services/MemberService.php:473
+#: app/src/GiaPha/Services/MemberService.php:1004
+#: app/src/GiaPha/Services/MemberService.php:1052
+#: app/src/GiaPha/Services/MemberService.php:1094
+#: app/src/GiaPha/Services/MemberService.php:1147
 msgid "Mã thành viên không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:422
-#: app/src/GiaPha/Services/DataTransferService.php:479
+#: app/src/GiaPha/Services/DataTransferService.php:431
+#: app/src/GiaPha/Services/DataTransferService.php:488
 msgid "Không thể gộp cùng một thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:428
+#: app/src/GiaPha/Services/DataTransferService.php:437
 msgid "Không tìm thấy thành viên cần gộp."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:505
+#: app/src/GiaPha/Services/DataTransferService.php:514
 msgid "Thành viên được giữ lại không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:508
+#: app/src/GiaPha/Services/DataTransferService.php:517
 msgid "Thành viên cần gộp không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:755
+#: app/src/GiaPha/Services/DataTransferService.php:764
 msgid "Dữ liệu cập nhật ngày giỗ âm lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:766
+#: app/src/GiaPha/Services/DataTransferService.php:775
 msgid "Ngày mất âm lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:861
+#: app/src/GiaPha/Services/DataTransferService.php:870
 msgid "Cấu trúc tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:865
+#: app/src/GiaPha/Services/DataTransferService.php:874
 msgid "Tệp sao lưu không có thành viên nào."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:875
+#: app/src/GiaPha/Services/DataTransferService.php:884
 msgid "Số lượng bản ghi vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:883
+#: app/src/GiaPha/Services/DataTransferService.php:892
 msgid "Số lượng dòng không khớp với thông tin kiểm đếm."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:892
+#: app/src/GiaPha/Services/DataTransferService.php:901
 msgid "Mã thành viên trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:896
+#: app/src/GiaPha/Services/DataTransferService.php:905
 msgid "Có mã thành viên trùng lặp trong tệp sao lưu."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:911
+#: app/src/GiaPha/Services/DataTransferService.php:920
 msgid "Dữ liệu quan hệ trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:918
+#: app/src/GiaPha/Services/DataTransferService.php:927
 msgid "Quan hệ tham chiếu tới thành viên không có trong tệp."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:933
+#: app/src/GiaPha/Services/DataTransferService.php:942
 msgid "Mã thành viên thông tin riêng tư không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:963
+#: app/src/GiaPha/Services/DataTransferService.php:972
 msgid "Dữ liệu sự kiện trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1045
+#: app/src/GiaPha/Services/DataTransferService.php:1077
 msgid "Mối quan hệ bị trùng lặp trong tệp sao lưu."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1047
+#: app/src/GiaPha/Services/DataTransferService.php:1079
 msgid "Không thể nhập mối quan hệ."
 msgstr ""
 
@@ -1698,7 +1745,7 @@ msgid "Danh sách thành viên trong tệp JSON không hợp lệ."
 msgstr ""
 
 #: app/src/GiaPha/Services/JsonImporter.php:58
-#: app/src/GiaPha/Services/MemberService.php:710
+#: app/src/GiaPha/Services/MemberService.php:1367
 msgid "Dữ liệu thành viên không hợp lệ."
 msgstr ""
 
@@ -1711,28 +1758,20 @@ msgid "Trùng UUID thành viên trong tệp JSON."
 msgstr ""
 
 #: app/src/GiaPha/Services/JsonImporter.php:80
-#: app/src/GiaPha/Services/MemberService.php:739
-#: app/src/GiaPha/Services/SubmissionService.php:965
+#: app/src/GiaPha/Services/MemberService.php:1396
+#: app/src/GiaPha/Services/SubmissionService.php:1082
 msgid "Dữ liệu quan hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/JsonImporter.php:84
-msgid "Loại quan hệ không hợp lệ."
-msgstr ""
-
-#: app/src/GiaPha/Services/JsonImporter.php:89
-msgid "Quan hệ có mã thành viên không hợp lệ."
-msgstr ""
-
-#: app/src/GiaPha/Services/JsonImporter.php:92
+#: app/src/GiaPha/Services/JsonImporter.php:90
 msgid "Quan hệ trỏ tới thành viên không có trong tệp."
 msgstr ""
 
-#: app/src/GiaPha/Services/JsonImporter.php:177
+#: app/src/GiaPha/Services/JsonImporter.php:169
 msgid "Không thể chèn thành viên khi nhập JSON."
 msgstr ""
 
-#: app/src/GiaPha/Services/JsonImporter.php:231
+#: app/src/GiaPha/Services/JsonImporter.php:239
 msgid "Không thể chèn quan hệ khi nhập JSON."
 msgstr ""
 
@@ -1803,8 +1842,8 @@ msgid "Không thể di chuyển tệp ảnh."
 msgstr ""
 
 #: app/src/GiaPha/Services/MemberService.php:86
-#: app/src/GiaPha/Services/MemberService.php:361
-#: app/src/GiaPha/Services/MemberService.php:801
+#: app/src/GiaPha/Services/MemberService.php:886
+#: app/src/GiaPha/Services/MemberService.php:1608
 msgid "Không thể lưu thông tin riêng tư."
 msgstr ""
 
@@ -1812,91 +1851,226 @@ msgstr ""
 msgid "Không thể cập nhật thông tin riêng tư."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:200
+#: app/src/GiaPha/Services/MemberService.php:201
 msgid "Không thể xoá thành viên đang có mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:254
-msgid "Thông tin thành viên không hợp lệ."
+#: app/src/GiaPha/Services/MemberService.php:268
+msgid "Thiếu dữ liệu thành viên cần khôi phục."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:257
-msgid "Thông tin quan hệ không hợp lệ."
+#: app/src/GiaPha/Services/MemberService.php:273
+msgid "Mã thành viên cần khôi phục không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:270
-msgid "Mã thành viên gốc không hợp lệ."
+#: app/src/GiaPha/Services/MemberService.php:279
+#: app/src/GiaPha/Services/MemberService.php:368
+msgid "Thành viên với mã này đã tồn tại trong gia phả."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:275
-msgid "Không tìm thấy thành viên liên kết."
+#: app/src/GiaPha/Services/MemberService.php:328
+msgid "Mối quan hệ khôi phục không liên kết với thành viên này."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:282
+#: app/src/GiaPha/Services/MemberService.php:381
+msgid "Không thể khôi phục thông tin riêng tư."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:394
+msgid "Quan hệ khôi phục tạo vòng lặp tổ tiên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:452
+msgid "Mục cập nhật thứ tự không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:461
+msgid "Thứ tự trong nhà phải từ 1 đến 100."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:482
+msgid "Danh sách thứ tự con không được rỗng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:485
+msgid "Số lượng thành viên vượt quá giới hạn."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:491
+msgid "Danh sách chứa thành viên bị trùng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:501
+msgid "Không tìm thấy thành viên cần đổi thứ tự."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:631
+msgid "Loại con không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:641
+#: app/src/GiaPha/Services/SubmissionService.php:1119
 msgid "Mã cha/mẹ còn lại không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:285
-#: app/src/GiaPha/Services/MemberService.php:336
+#: app/src/GiaPha/Services/MemberService.php:644
+#: app/src/GiaPha/Services/SubmissionService.php:1122
 msgid "Cha và mẹ không thể là cùng một người."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:288
+#: app/src/GiaPha/Services/MemberService.php:647
 msgid "Không tìm thấy cha/mẹ liên kết."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:321
+#: app/src/GiaPha/Services/MemberService.php:654
+msgid "Cha/mẹ còn lại phải là vợ hoặc chồng của thành viên gốc."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:662
+#: app/src/GiaPha/Services/MemberService.php:1534
+msgid "Con ngoài giá thú không thể chọn vợ hoặc chồng chính thức làm cha/mẹ còn lại."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:677
+msgid "Vui lòng chọn mẹ/cha của người con."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:704
+msgid "Thông tin thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:707
+msgid "Thông tin quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:720
+msgid "Mã thành viên gốc không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:725
+msgid "Không tìm thấy thành viên liên kết."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:748
+#: app/src/GiaPha/Services/MemberService.php:1422
+#: app/src/GiaPha/Services/MemberService.php:1681
+#: app/src/GiaPha/Services/Validator.php:490
+msgid "Ghi chú ngoài giá thú chỉ được dùng cho quan hệ cha mẹ – con."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:790
 msgid "Thành viên này đã có đủ cha và mẹ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:329
+#: app/src/GiaPha/Services/MemberService.php:798
 msgid "Thành viên này chưa có thông tin cha mẹ nên chưa thể thêm anh/chị/em cùng cha mẹ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:654
-#: app/src/GiaPha/Services/MemberService.php:781
+#: app/src/GiaPha/Services/MemberService.php:837
+msgid "Người kết hôn cùng phải là cha hoặc mẹ hiện có của thành viên này."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1199
+#: app/src/GiaPha/Services/MemberService.php:1482
+#: app/src/GiaPha/Services/MemberService.php:1765
 msgid "Không tìm thấy thành viên liên quan."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:686
+#: app/src/GiaPha/Services/MemberService.php:1215
+#: app/src/GiaPha/Services/MemberService.php:1445
+msgid "Loại con chỉ được dùng cho quan hệ cha mẹ – con."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1219
+#: app/src/GiaPha/Services/MemberService.php:1278
+#: app/src/GiaPha/Services/MemberService.php:1495
+#: app/src/GiaPha/Services/MemberService.php:1572
+msgid "Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1343
 msgid "Danh sách tạo hàng loạt không được rỗng."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:692
+#: app/src/GiaPha/Services/MemberService.php:1349
 msgid "Số lượng thành viên trong một lượt vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:700
+#: app/src/GiaPha/Services/MemberService.php:1357
 msgid "Số lượng quan hệ trong một lượt vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:717
+#: app/src/GiaPha/Services/MemberService.php:1374
 msgid "Mã tạm bị trùng lặp."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:751
-#: app/src/GiaPha/Services/Validator.php:415
+#: app/src/GiaPha/Services/MemberService.php:1408
+#: app/src/GiaPha/Services/Validator.php:472
 msgid "Mã thành viên thứ nhất không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:754
-#: app/src/GiaPha/Services/Validator.php:420
+#: app/src/GiaPha/Services/MemberService.php:1411
+#: app/src/GiaPha/Services/Validator.php:477
 msgid "Mã thành viên thứ hai không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:757
-#: app/src/GiaPha/Services/Validator.php:424
+#: app/src/GiaPha/Services/MemberService.php:1414
+#: app/src/GiaPha/Services/Validator.php:481
 msgid "Không thể tạo quan hệ với chính mình."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:852
-#: app/src/GiaPha/Services/MemberService.php:904
+#: app/src/GiaPha/Services/MemberService.php:1665
+#: app/src/GiaPha/Services/MemberService.php:1929
 msgid "Mã mối quan hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:872
-#: app/src/GiaPha/Services/MemberService.php:876
+#: app/src/GiaPha/Services/MemberService.php:1688
+#: app/src/GiaPha/Services/MemberService.php:1692
 msgid "Mốc thời gian không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1751
+msgid "Mã mối quan hệ cũ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1772
+msgid "Không thể đổi mối quan hệ vì sẽ tạo vòng lặp tổ tiên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1782
+msgid "Mối quan hệ mới đã tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1820
+msgid "Danh sách cần nối không được rỗng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1823
+msgid "Số lượng dòng vượt quá giới hạn 200 mỗi lượt."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1830
+msgid "Mục nối quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1835
+msgid "Mã cha/mẹ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1838
+msgid "Mã người con không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1841
+msgid "Không thể tự nối quan hệ với chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1858
+msgid "Không tìm thấy một hoặc nhiều thành viên trong danh sách."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1884
+msgid "Không thể nối vì sẽ tạo vòng lặp tổ tiên."
 msgstr ""
 
 #: app/src/GiaPha/Services/ReminderService.php:80
@@ -2043,43 +2217,49 @@ msgstr ""
 msgid "Kính báo danh sách các cụ, ông bà tròn mốc mừng thọ trong năm %1$s của %2$s:"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:621
-msgid "(ước tính)"
-msgstr ""
-
-#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi
 #: app/src/GiaPha/Services/ReminderService.php:624
-#, php-format
-msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)"
-msgstr ""
-
-#: app/src/GiaPha/Services/ReminderService.php:633
 msgid "Xem đầy đủ trang Mừng thọ: "
 msgstr ""
 
 #. translators: 1: tên trang, 2: số cụ sắp mừng thọ
-#: app/src/GiaPha/Services/ReminderService.php:659
+#: app/src/GiaPha/Services/ReminderService.php:650
 #, php-format
 msgid "[%1$s] Nhắc mừng thọ sắp tới trong 7 ngày (%2$d cụ)"
 msgstr ""
 
 #. translators: %s: tên trang
-#: app/src/GiaPha/Services/ReminderService.php:666
+#: app/src/GiaPha/Services/ReminderService.php:657
 #, php-format
 msgid "Kính báo ngày sinh âm lịch mừng thọ sắp tới trong 7 ngày của %s:"
 msgstr ""
 
 #. translators: 1: họ tên, 2: tuổi âm, 3: ngày dương, 4: ngày âm, 5: tháng âm
-#: app/src/GiaPha/Services/ReminderService.php:675
+#: app/src/GiaPha/Services/ReminderService.php:666
 #, php-format
 msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm) — Ngày %3$s (Âm lịch %4$02d/%5$02d)"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:685
+#: app/src/GiaPha/Services/ReminderService.php:676
 msgid "Xem trang Mừng thọ: "
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:742
+#: app/src/GiaPha/Services/ReminderService.php:706
+msgid "(ước tính)"
+msgstr ""
+
+#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh dương, 5: can chi năm âm, 6: năm sinh âm
+#: app/src/GiaPha/Services/ReminderService.php:716
+#, php-format
+msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (âm lịch %5$s %6$d)"
+msgstr ""
+
+#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi
+#: app/src/GiaPha/Services/ReminderService.php:728
+#, php-format
+msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:773
 msgid "Huỷ nhận email nhắc tự động: "
 msgstr ""
 
@@ -2103,93 +2283,101 @@ msgstr ""
 msgid "Thông tin đề xuất giống hệt dữ liệu hiện có."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:574
-#: app/src/GiaPha/Services/SubmissionService.php:818
+#: app/src/GiaPha/Services/SubmissionService.php:581
+#: app/src/GiaPha/Services/SubmissionService.php:934
 msgid "Mã đóng góp không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:582
-#: app/src/GiaPha/Services/SubmissionService.php:826
+#: app/src/GiaPha/Services/SubmissionService.php:589
+#: app/src/GiaPha/Services/SubmissionService.php:942
 msgid "Mục đóng góp này đã được xử lý trước đó."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:720
+#: app/src/GiaPha/Services/SubmissionService.php:691
+msgid "Cha/mẹ còn lại nằm ngoài chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:823
 msgid "Thành viên được đề xuất sửa không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:750
+#: app/src/GiaPha/Services/SubmissionService.php:853
 msgid "Hồ sơ đã thay đổi sau khi đề xuất được gửi. Xác nhận ghi đè để áp dụng."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:807
-msgid "Loại đóng góp này cần duyệt ở tab Ảnh."
-msgstr ""
-
-#: app/src/GiaPha/Services/SubmissionService.php:887
-msgid "Tự động hết hạn chờ duyệt."
+#: app/src/GiaPha/Services/SubmissionService.php:870
+msgid "Cha/mẹ đề xuất nằm ngoài chi bạn quản lý."
 msgstr ""
 
 #: app/src/GiaPha/Services/SubmissionService.php:923
+msgid "Loại đóng góp này cần duyệt ở tab Ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:1003
+msgid "Tự động hết hạn chờ duyệt."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:1039
 #: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:115
 msgid "Vui lòng nhập họ tên người gửi."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:954
+#: app/src/GiaPha/Services/SubmissionService.php:1071
 msgid "Tối đa 10 mối quan hệ trong một lần đề xuất."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:969
+#: app/src/GiaPha/Services/SubmissionService.php:1086
 msgid "Loại quan hệ chỉ nhận: cha/mẹ, con, hoặc vợ/chồng."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:973
+#: app/src/GiaPha/Services/SubmissionService.php:1090
 msgid "Vui lòng chọn thành viên liên kết hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:986
+#: app/src/GiaPha/Services/SubmissionService.php:1133
 msgid "Quan hệ mâu thuẫn: không thể gắn hai quan hệ khác nhau với cùng một thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1001
+#: app/src/GiaPha/Services/SubmissionService.php:1148
 msgid "Một người không thể có quá 2 cha mẹ ruột."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1013
+#: app/src/GiaPha/Services/SubmissionService.php:1172
 msgid "Có thành viên liên kết không tồn tại trong gia phả."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1034
+#: app/src/GiaPha/Services/SubmissionService.php:1221
 msgid "Thành viên được chọn đã có đủ 2 cha mẹ ruột."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1084
+#: app/src/GiaPha/Services/SubmissionService.php:1271
 msgid "Không thể lưu đóng góp vào hàng đợi."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1208
+#: app/src/GiaPha/Services/SubmissionService.php:1395
 msgid "Đóng góp thành viên mới"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1209
+#: app/src/GiaPha/Services/SubmissionService.php:1396
 msgid "Đề xuất chỉnh sửa thông tin"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1210
+#: app/src/GiaPha/Services/SubmissionService.php:1397
 msgid "Ảnh tải lên thư viện"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1212
+#: app/src/GiaPha/Services/SubmissionService.php:1399
 msgid "Đóng góp mới"
 msgstr ""
 
 #. translators: 1: tên trang, 2: loại đóng góp
-#: app/src/GiaPha/Services/SubmissionService.php:1218
+#: app/src/GiaPha/Services/SubmissionService.php:1405
 #, php-format
 msgid "[%1$s] Có %2$s chờ duyệt"
 msgstr ""
 
 #. translators: 1: loại đóng góp, 2: người gửi, 3: tổng số mục chờ duyệt, 4: liên kết khu duyệt
-#: app/src/GiaPha/Services/SubmissionService.php:1224
+#: app/src/GiaPha/Services/SubmissionService.php:1411
 #, php-format
 msgid ""
 "Kính gửi Ban quản trị,\n"
@@ -2201,76 +2389,76 @@ msgid ""
 ""
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:76
-#: app/src/GiaPha/Services/Validator.php:88
-#: app/src/GiaPha/Services/Validator.php:108
-#: app/src/GiaPha/Services/Validator.php:120
+#: app/src/GiaPha/Services/Validator.php:104
+#: app/src/GiaPha/Services/Validator.php:116
+#: app/src/GiaPha/Services/Validator.php:136
+#: app/src/GiaPha/Services/Validator.php:148
 msgid "Trường bắt buộc không được để trống."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:82
+#: app/src/GiaPha/Services/Validator.php:110
 msgid "Giá trị chuỗi không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:114
+#: app/src/GiaPha/Services/Validator.php:142
 msgid "Giá trị văn bản không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:140
+#: app/src/GiaPha/Services/Validator.php:168
 msgid "Giá trị không nằm trong danh sách cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:156
-#: app/src/GiaPha/Services/Validator.php:166
+#: app/src/GiaPha/Services/Validator.php:184
+#: app/src/GiaPha/Services/Validator.php:194
 msgid "Giá trị phải là số nguyên."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:170
+#: app/src/GiaPha/Services/Validator.php:198
 msgid "Giá trị số nằm ngoài phạm vi hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:350
+#: app/src/GiaPha/Services/Validator.php:378
 msgid "Mã đơn vị hành chính không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:385
+#: app/src/GiaPha/Services/Validator.php:413
 msgid "Ngày sinh dương lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:394
+#: app/src/GiaPha/Services/Validator.php:422
 msgid "Ngày mất dương lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:461
+#: app/src/GiaPha/Services/Validator.php:540
 msgid "Ngày sự kiện không hợp lệ (định dạng YYYY-MM-DD)."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:467
+#: app/src/GiaPha/Services/Validator.php:546
 msgid "Ngày sự kiện không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:497
+#: app/src/GiaPha/Services/Validator.php:576
 msgid "Kiểu lặp sự kiện không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:520
+#: app/src/GiaPha/Services/Validator.php:599
 msgid "Giờ không đúng định dạng HH:MM."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:527
+#: app/src/GiaPha/Services/Validator.php:606
 msgid "Giờ không hợp lệ (định dạng HH:MM từ 00:00 đến 23:59)."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:561
+#: app/src/GiaPha/Services/Validator.php:640
 msgid "Toạ độ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:565
+#: app/src/GiaPha/Services/Validator.php:644
 msgid "Toạ độ nằm ngoài phạm vi cho phép."
 msgstr ""
 
 #. translators: %d: số ký tự tối đa
-#: app/src/GiaPha/Services/Validator.php:634
+#: app/src/GiaPha/Services/Validator.php:721
 #, php-format
 msgid "Nội dung vượt quá giới hạn %d ký tự."
 msgstr ""

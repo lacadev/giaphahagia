@@ -58,7 +58,8 @@ export default function MemberTableView({
   canEdit = false
 }: MemberTableViewProps) {
   const { t } = useI18n()
-  const { isGuest } = useUser()
+  const { isGuest, settings } = useUser()
+  const generationStart = settings.generation_start ?? 1
   const { canEditPerson, refresh } = useSnapshot()
   const {
     setMemberModalId,
@@ -185,9 +186,13 @@ export default function MemberTableView({
       else map.set(g, [p])
     }
     return Array.from(map.entries())
-      .sort(([a], [b]) =>
-        generationSort === 'generation_desc' ? b - a : a - b
-      )
+      .sort(([a], [b]) => {
+        // GP-14 D7: Nhóm "Chưa rõ đời" (gen === 0) luôn xếp cuối, khớp sortPersonsByGeneration
+        if (a === 0 && b === 0) return 0
+        if (a === 0) return 1
+        if (b === 0) return -1
+        return generationSort === 'generation_desc' ? b - a : a - b
+      })
       .map(([gen, list]) => ({ gen, persons: list }))
   }, [persons, groupByGeneration, generationSort])
 
@@ -242,7 +247,8 @@ export default function MemberTableView({
                     childrenOf,
                     relationships,
                     personMap,
-                    t
+                    t,
+                    generationStart
                   )
                   const roleBadge = formatFamilyRoleBadge(
                     person,
@@ -728,7 +734,8 @@ export default function MemberTableView({
                 childrenOf,
                 relationships,
                 personMap,
-                t
+                t,
+                generationStart
               )
               const isHighlighted = highlightedPersonId === person.id
               const rowCanEdit = canEdit || canEditPerson(person.id)

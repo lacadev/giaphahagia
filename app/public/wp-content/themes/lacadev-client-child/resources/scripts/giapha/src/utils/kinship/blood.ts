@@ -20,11 +20,16 @@ import {
 
 type Seniority = 'senior' | 'junior' | 'equal' | 'unknown'
 
-/** By birth order, when both have one and they differ. */
+/** By birth order, when both have one and they differ, or one is explicitly first-born (birth_order=1). */
 function byBirthOrder(a: PersonNode, b: PersonNode): Seniority {
-  if (a.birth_order == null || b.birth_order == null) return 'unknown'
-  if (a.birth_order < b.birth_order) return 'senior'
-  if (a.birth_order > b.birth_order) return 'junior'
+  if (a.birth_order != null && b.birth_order != null) {
+    if (a.birth_order < b.birth_order) return 'senior'
+    if (a.birth_order > b.birth_order) return 'junior'
+    return 'unknown'
+  }
+  // GP-14 B4: Một bên có birth_order=1 (con đầu), bên kia trống → bên 1 lớn nhất
+  if (a.birth_order === 1 && b.birth_order == null) return 'senior'
+  if (b.birth_order === 1 && a.birth_order == null) return 'junior'
   return 'unknown'
 }
 
@@ -170,6 +175,55 @@ function uncleAuntTerm(
 
 // ── Core Algorithm ──────────────────────────────────────────────────────────
 
+export type SiblingRelationDesc =
+  | { kind: 'siblings' }
+  | {
+      kind: 'halfSiblings'
+      variant:
+        | 'diffMother'
+        | 'diffFather'
+        | 'missingMother'
+        | 'missingFather'
+        | 'missingParent'
+    }
+
+function classifySiblings(
+  a: PersonNode,
+  b: PersonNode,
+  parentMap: Map<string, string[]>,
+  personsMap: Map<string, PersonNode>
+): SiblingRelationDesc {
+  if (shareAllParents(a, b, parentMap)) {
+    return { kind: 'siblings' }
+  }
+  const parentsA = new Set(parentMap.get(a.id) ?? [])
+  const parentsB = new Set(parentMap.get(b.id) ?? [])
+  const shared = [...parentsA].filter((id) => parentsB.has(id))
+  const sharedParent =
+    shared.length > 0 ? personsMap.get(shared[0]) ?? null : null
+  const sharedGender = sharedParent?.gender ?? 'other'
+
+  // Nếu cả hai bên đều có cha/mẹ khác ngoài người chung -> cùng cha khác mẹ / cùng mẹ khác cha
+  const aHasOther = [...parentsA].some((id) => !parentsB.has(id))
+  const bHasOther = [...parentsB].some((id) => !parentsA.has(id))
+  if (aHasOther && bHasOther) {
+    return {
+      kind: 'halfSiblings',
+      variant: sharedGender === 'female' ? 'diffFather' : 'diffMother'
+    }
+  }
+  // Chỉ một bên có cha/mẹ thứ hai, bên kia còn thiếu
+  return {
+    kind: 'halfSiblings',
+    variant:
+      sharedGender === 'male'
+        ? 'missingMother'
+        : sharedGender === 'female'
+        ? 'missingFather'
+        : 'missingParent'
+  }
+}
+
 /**
  * Giải quyết danh xưng huyết thống giữa A và B
  */
@@ -181,7 +235,8 @@ export function resolveBloodTerms(
   pathA: PersonNode[], // Từ A lên tới LCA (không bao gồm LCA)
   pathB: PersonNode[], // Từ B lên tới LCA (không bao gồm LCA)
   // Whether two children of the common ancestor have the same parents
-  sameParents: (x: PersonNode, y: PersonNode) => boolean = () => true
+  sameParents: (x: PersonNode, y: PersonNode) => boolean = () => true,
+  siblingDesc: SiblingRelationDesc = { kind: 'siblings' }
 ): [string, string, KinshipDescription] {
   const genderA = personA.gender
   const genderB = personB.gender
@@ -230,26 +285,26 @@ export function resolveBloodTerms(
   // Bên Nội/Ngoại của A: theo cha/mẹ trực tiếp của A trên đường lên tổ chung
   const sideA = lineSide(pathA, branchA)
 
-  // Anh chị em ruột (Cùng bố mẹ)
+  // Anh chị em (ruột / cùng cha khác mẹ / chưa rõ mẹ)
   if (depthA === 1 && depthB === 1) {
     if (seniority === 'unknown') {
       return [
         siblingTerm(genderB, 'unknown'),
         siblingTerm(genderA, 'unknown'),
-        uncertain({ kind: 'siblings' }, personA, personB)
+        uncertain(siblingDesc, personA, personB)
       ]
     }
     if (seniority === 'senior') {
       return [
         siblingTerm(genderB, 'younger', personB.birth_order),
         siblingTerm(genderA, 'older', personA.birth_order),
-        { kind: 'siblings' }
+        siblingDesc
       ]
     }
     return [
       siblingTerm(genderB, 'older', personB.birth_order),
       siblingTerm(genderA, 'younger', personA.birth_order),
-      { kind: 'siblings' }
+      siblingDesc
     ]
   }
 
@@ -370,6 +425,11 @@ export function findBloodKinship(
   const dataA = ancA.get(lcaId)!
   const dataB = ancB.get(lcaId)!
 
+  const siblingDesc: SiblingRelationDesc =
+    dataA.depth === 1 && dataB.depth === 1
+      ? classifySiblings(personA, personB, parentMap, personsMap)
+      : { kind: 'siblings' }
+
   const [aCallsB, bCallsA, description] = resolveBloodTerms(
     dataA.depth,
     dataB.depth,
@@ -377,7 +437,8 @@ export function findBloodKinship(
     personB,
     dataA.path,
     dataB.path,
-    (x, y) => shareAllParents(x, y, parentMap)
+    (x, y) => shareAllParents(x, y, parentMap),
+    siblingDesc
   )
 
   const lcaName = personsMap.get(lcaId)?.full_name ?? null

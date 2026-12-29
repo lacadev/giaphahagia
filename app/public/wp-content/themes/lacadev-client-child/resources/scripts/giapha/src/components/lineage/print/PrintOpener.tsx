@@ -1,10 +1,10 @@
 import { __, _n, sprintf } from '@wordpress/i18n'
 
-import { Motif } from '@/components/ui/motif'
 import { toRoman, type BookEntry, type LineageBook } from '@/utils/lineageBook'
 import { buildFamilyGroups, type PrintTemplateId } from '@/utils/printBook'
 
 import LotusIcon from './LotusIcon'
+import PrintMotifSvg from './PrintMotifSvg'
 
 export interface PrintOpenerProps {
   chapterNumber: number
@@ -12,6 +12,7 @@ export interface PrintOpenerProps {
   entries: BookEntry[]
   book: LineageBook
   template: PrintTemplateId
+  branchRootId?: string | null
 }
 
 export default function PrintOpener({
@@ -19,7 +20,8 @@ export default function PrintOpener({
   generation,
   entries,
   book,
-  template
+  template,
+  branchRootId = null
 }: PrintOpenerProps) {
   if (entries.length === 0) return null
 
@@ -38,8 +40,13 @@ export default function PrintOpener({
     chapterNumber
   )
 
-  const groups = buildFamilyGroups(entries, book)
-  const knownGroups = groups.filter((g) => g.key !== '__unknown__')
+  const groups = buildFamilyGroups(entries, book, { branchRootId })
+  const knownGroups = groups.filter(
+    (g) =>
+      g.key !== '__unknown__' &&
+      g.key !== '__first_gen__' &&
+      g.key !== '__branch_root__'
+  )
   const countText = sprintf(
     /* translators: %d: số thành viên trong đời */
     _n('%d người', '%d người', entries.length, 'laca'),
@@ -204,7 +211,7 @@ export default function PrintOpener({
     <section className='gp-sheet gp-sheet--opener' aria-label={title}>
       <div className='gp-opener'>
         <div className='gp-drum gp-opener-drum' aria-hidden='true'>
-          <Motif name='trong-dong' strength='bold' />
+          <PrintMotifSvg name='trong-dong' alpha={0.07} />
         </div>
         <div className='gp-opener-kicker'>{kicker}</div>
         <h1 className='gp-opener-title'>{title}</h1>

@@ -71,25 +71,45 @@ export function spouseRankFromNote(note?: string | null): number {
   return VIETNAMESE_ORDINAL_MAP[token] ?? Infinity
 }
 
+const RELATIVE_LATER_SPOUSE_RE =
+  /^(?:vợ|chồng)\s+(?:thứ\s+)?(?:kế|sau)(?:[\s,.;:()–—-]|$)/iu
+
 /**
- * Spouses in a stable order that does not depend on random ids: rank parsed
- * from the marriage note first, then divorced/former spouses before current
- * spouses (when no explicit rank), then spouse's birth year (unknown last),
- * then when the marriage was added, then its id.
+ * Khoá sắp xếp thứ bậc hôn nhân dùng trong `compareSpouses` (GP-14 A1):
+ * - Thứ bậc 1 rõ ràng ("Vợ cả", "Vợ đầu", "Chồng trước", "Vợ 1") → 1
+ * - Không ghi thứ bậc (rỗng / null / "Vợ" / ghi chú khác) → 1.5 (đứng TRƯỚC "Vợ kế"/"Vợ sau" và "Vợ hai")
+ * - Thứ bậc số rõ ràng >= 2 ("Vợ hai", "Vợ ba", "Vợ 2"...) → 2, 3, ...
+ * - Thứ bậc tương đối ("Vợ kế", "Vợ sau") → 2000 (luôn xếp SAU người không ghi thứ bậc)
+ */
+function spouseSortRank(note?: string | null): number {
+  if (note && RELATIVE_LATER_SPOUSE_RE.test(note.trim())) {
+    return 2000
+  }
+  const r = spouseRankFromNote(note)
+  return r === Infinity ? 1.5 : r
+}
+
+/**
+ * Spouses in a stable order that does not depend on random ids:
+ * 1. Explicit rank ("Vợ cả"=1 < unranked=1.5 < "Vợ hai"=2 < ... < relative "Vợ kế"/"Vợ sau"=2000)
+ * 2. Divorced/former spouses before active spouses (when rank ties — GP-16 H0)
+ * 3. Marriage `createdAt` ascending (GP-14 A1: earlier marriage first)
+ * 4. Spouse's birth year ascending (unknown last)
+ * 5. Relationship id (deterministic tie-breaker)
  */
 export function compareSpouses(a: SpouseOrderKey, b: SpouseOrderKey): number {
-  const ra = spouseRankFromNote(a.note)
-  const rb = spouseRankFromNote(b.note)
+  const ra = spouseSortRank(a.note)
+  const rb = spouseSortRank(b.note)
   if (ra !== rb) return ra < rb ? -1 : 1
   const da = isDivorcedOrFormer(a.status) ? 0 : 1
   const db = isDivorcedOrFormer(b.status) ? 0 : 1
   if (da !== db) return da < db ? -1 : 1
-  const ya = a.person.birth_year ?? Infinity
-  const yb = b.person.birth_year ?? Infinity
-  if (ya !== yb) return ya < yb ? -1 : 1
   const ca = a.createdAt || '\uffff'
   const cb = b.createdAt || '\uffff'
   if (ca !== cb) return ca < cb ? -1 : 1
+  const ya = a.person.birth_year ?? Infinity
+  const yb = b.person.birth_year ?? Infinity
+  if (ya !== yb) return ya < yb ? -1 : 1
   return a.relId < b.relId ? -1 : a.relId > b.relId ? 1 : 0
 }
 

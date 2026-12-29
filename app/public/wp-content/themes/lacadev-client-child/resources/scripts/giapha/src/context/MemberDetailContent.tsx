@@ -58,6 +58,7 @@ import { useI18n } from '@/lib/i18n/useI18n'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { PersonAuditHistory } from '@/pages/AuditLogPage'
 import { type MarriageStatus, OUT_OF_WEDLOCK_NOTE, type Person } from '@/types'
+import { compareBirth } from '@/utils/compareBirth'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import { memberSearchCache } from '@/utils/memberSearchCache'
 import {
@@ -344,11 +345,7 @@ export default function MemberDetailContent({
         ? 1
         : 0
     )
-    cList.sort(
-      (a, b) =>
-        (a.person.birth_order ?? 999) - (b.person.birth_order ?? 999) ||
-        (a.person.birth_year ?? 9999) - (b.person.birth_year ?? 9999)
-    )
+    cList.sort((a, b) => compareBirth(a.person, b.person))
 
     return {
       parents: pList,
@@ -946,7 +943,12 @@ export default function MemberDetailContent({
               <LotusMark size={34} className='shrink-0 text-primary' />
               <div className='min-w-0'>
                 <b className='block font-display text-base font-bold text-ink'>
-                  {t('detailAnnivThisYear', { date: annivInfo.solarDisplay })}
+                  {t(
+                    annivInfo.isThisLunarYear
+                      ? 'detailAnnivThisYear'
+                      : 'detailAnnivUpcoming',
+                    { date: annivInfo.solarDisplay }
+                  )}
                 </b>
                 <p className='mt-0.5 text-sm text-ink-muted'>
                   {t('detailAnnivMeta', {

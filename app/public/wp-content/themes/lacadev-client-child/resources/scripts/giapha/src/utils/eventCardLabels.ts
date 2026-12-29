@@ -91,7 +91,17 @@ export function getEventYearsInfo(
   if (!year) return null
   const diff = year - event.originYear
   if (diff <= 0) return null
-  if (isBirthday) return t('yearsOld', { count: diff })
+  if (isBirthday) {
+    // GP-14 C2: Người đã mất không hiện tuổi như còn sống; nếu có năm mất thì hiện "Thọ N tuổi"
+    if (event.isDeceased) {
+      if (event.deathYear != null) {
+        const lived = event.deathYear - event.originYear
+        return lived > 0 ? t('livedYearsOld', { count: lived }) : null
+      }
+      return null
+    }
+    return t('yearsOld', { count: diff })
+  }
   if (event.type === 'death_anniversary')
     return t('yearsSince', { count: diff })
   return null

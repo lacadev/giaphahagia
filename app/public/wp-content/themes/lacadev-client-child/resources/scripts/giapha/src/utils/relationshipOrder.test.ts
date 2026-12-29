@@ -31,7 +31,7 @@ describe('sortRelationshipGroup', () => {
     expect(ids(sortRelationshipGroup('parent', list))).toEqual(['cha', 'me'])
   })
 
-  test('spouses: by birth year, then when the marriage was added', () => {
+  test('spouses: by when the marriage was added, then birth year (GP-14 A1)', () => {
     const list = [
       rel('c', { birth_year: null }, '2020-01-01'),
       rel('b', { birth_year: 1950 }, '2021-01-01'),
@@ -39,10 +39,10 @@ describe('sortRelationshipGroup', () => {
       rel('d', { birth_year: 1940 }, '2022-01-01')
     ]
     expect(ids(sortRelationshipGroup('spouse', list))).toEqual([
-      'd',
+      'c',
       'a',
       'b',
-      'c'
+      'd'
     ])
   })
 

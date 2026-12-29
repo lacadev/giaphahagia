@@ -151,8 +151,20 @@ export function buildPersonQuickInfo(
       ? t('quickCardGeneration', { n: person.generation })
       : null
 
+  const parentObjs = adj.parentsByPersonId.get(person.id) ?? []
+  const parents = parentObjs.map((p) => p.full_name)
+  const singleParentGender =
+    parentObjs.length === 1 ? parentObjs[0].gender : null
+
+  const isOnlyChild =
+    parentObjs.length > 0 &&
+    parentObjs.every((par) => {
+      const kids = adj.childrenByPersonId.get(par.id) ?? []
+      return kids.every((k) => k.id === person.id)
+    })
+
   const birthOrderLabel = !person.is_in_law
-    ? formatHouseholdRankLabel(person.birth_order)
+    ? formatHouseholdRankLabel(person.birth_order, { isOnlyChild })
     : null
 
   let inLawLabel: string | null = null
@@ -161,11 +173,6 @@ export function buildPersonQuickInfo(
     else if (person.gender === 'female') inLawLabel = t('inLawFemale')
     else inLawLabel = t('inLawOther')
   }
-
-  const parentObjs = adj.parentsByPersonId.get(person.id) ?? []
-  const parents = parentObjs.map((p) => p.full_name)
-  const singleParentGender =
-    parentObjs.length === 1 ? parentObjs[0].gender : null
 
   const spouseEntries = adj.spousesByPersonId.get(person.id) ?? []
   const hasDivorcedSpouse = spouseEntries.some((s) =>

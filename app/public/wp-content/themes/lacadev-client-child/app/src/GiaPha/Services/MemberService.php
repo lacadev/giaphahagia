@@ -828,6 +828,35 @@ final class MemberService
             }
         }
 
+        $marryExistingParentId = null;
+        if ($kind === 'parent' && isset($relationInput['marry_existing_parent_id']) && is_string($relationInput['marry_existing_parent_id']) && trim($relationInput['marry_existing_parent_id']) !== '') {
+            $mpid = trim($relationInput['marry_existing_parent_id']);
+            if (!Validator::isUuid($mpid) || !in_array($mpid, $anchorParentIds, true)) {
+                return Validator::unprocessable(
+                    'relation.marry_existing_parent_id',
+                    __('Người kết hôn cùng phải là cha hoặc mẹ hiện có của thành viên này.', 'laca')
+                );
+            }
+            $marryExistingParentId = $mpid;
+        }
+
+        // GP-14 A8: Thêm anh/chị/em nhanh khi người gốc chỉ có 1 cha/mẹ và cha/mẹ đó có đúng 1 vợ/chồng đang chung sống → nối cả 2
+        if ($kind === 'sibling' && count($anchorParentIds) === 1 && !$otherParentUnknown) {
+            $soleParentRow = PersonRepository::findById($anchorParentIds[0]);
+            if ($soleParentRow !== null) {
+                $soleSpouses = self::getSpousesForCoParentRule($anchorParentIds[0], $soleParentRow);
+                if (count($soleSpouses) === 1 && $soleSpouses[0]['effective_status'] === 'active') {
+                    $autoSpouseId = $soleSpouses[0]['id'];
+                    $uid = get_current_user_id();
+                    if ($uid > 0 && !Capabilities::can(Capabilities::CAP_EDIT, $uid) && !Capabilities::canEditPerson($uid, $autoSpouseId)) {
+                        $coParentSkipped = true;
+                    } else {
+                        $anchorParentIds[] = $autoSpouseId;
+                    }
+                }
+            }
+        }
+
         $txResult = Transaction::run(static function () use (
             $validated,
             $canManagePrivate,
@@ -839,7 +868,8 @@ final class MemberService
             $spouseOrder,
             $marriageStatus,
             $marriageEndedYear,
-            $anchorParentIds
+            $anchorParentIds,
+            $marryExistingParentId
         ) {
             $personRow = PersonRepository::insert($validated['person']);
             if ($personRow instanceof WP_Error) {
@@ -892,6 +922,16 @@ final class MemberService
                     'person_b' => $anchorId,
                     'note'     => null,
                 ];
+                if ($marryExistingParentId !== null) {
+                    $relsToCreate[] = [
+                        'type'       => 'marriage',
+                        'person_a'   => $marryExistingParentId,
+                        'person_b'   => $personId,
+                        'note'       => null,
+                        'status'     => 'active',
+                        'ended_year' => null,
+                    ];
+                }
             } elseif ($kind === 'sibling') {
                 foreach ($anchorParentIds as $pid) {
                     $relsToCreate[] = [

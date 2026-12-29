@@ -234,7 +234,7 @@ describe('computeCompleteness', () => {
     expect(COMPLETENESS_WEIGHTS.unconfirmed_life_status).toBe(2)
     expect(report.passedWeight).toBe(7)
     expect(report.totalWeight).toBe(15)
-    expect(report.percent).toBe(Math.round((7 / 15) * 100))
+    expect(report.percent).toBe(Math.floor((7 / 15) * 100))
   })
 
   test('computes per-branch completeness including child branches into parent branch', () => {
@@ -280,7 +280,7 @@ describe('computeCompleteness', () => {
     expect(parentScore?.memberCount).toBe(2)
     expect(childScore?.memberCount).toBe(1)
     expect(childScore?.percent).toBe(0)
-    expect(parentScore && parentScore.percent < 100).toBe(true)
+    expect(parentScore?.percent != null && parentScore.percent < 100).toBe(true)
   })
 
   test('isSuspectOver105 respects status_confirmed and is_deceased', () => {

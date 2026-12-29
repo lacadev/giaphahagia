@@ -144,6 +144,8 @@ final class DeathAnniversaryService
             : null;
 
         if ($deathSolar === null && $dlYear !== null && $hasLunarDayMonth) {
+            // GP-14 C10: Schema bảng wp_gp_persons chưa có cột cờ death_lunar_leap riêng;
+            // khi chỉ có ngày âm không kèm ngày dương, mặc định leap=false (cờ nhuận chỉ suy ra được khi có đủ ngày dương).
             $converted = LunarCalendar::lunarToSolar($dlYear, $dlMonth, $dlDay, false);
             if ($converted !== null) {
                 $deathSolar = $converted;

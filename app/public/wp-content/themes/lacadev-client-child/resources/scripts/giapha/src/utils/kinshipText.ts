@@ -51,6 +51,19 @@ export function describeKinship(
     case 'siblings':
       text = t('kinshipDescSiblings')
       break
+    case 'halfSiblings':
+      text = t(
+        description.variant === 'diffMother'
+          ? 'kinshipDescHalfSiblingsDiffMother'
+          : description.variant === 'diffFather'
+          ? 'kinshipDescHalfSiblingsDiffFather'
+          : description.variant === 'missingMother'
+          ? 'kinshipDescHalfSiblingsMissingMother'
+          : description.variant === 'missingFather'
+          ? 'kinshipDescHalfSiblingsMissingFather'
+          : 'kinshipDescHalfSiblingsMissingParent'
+      )
+      break
     case 'upperBranch':
       text = t(UPPER_KEYS[description.side])
       break
@@ -107,7 +120,10 @@ export function describeKinship(
       text = t('kinshipDescNone')
       break
   }
-  if (description.commonAncestor !== undefined) {
+  if (
+    description.kind !== 'direct' &&
+    description.commonAncestor !== undefined
+  ) {
     text += ` ${t('kinshipCommonAncestor', {
       name: description.commonAncestor ?? t('kinshipCommonAncestorFallback')
     })}`

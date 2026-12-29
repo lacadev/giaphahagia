@@ -1,5 +1,6 @@
 import { formatIsoDay, vnToday, type Translate } from '@/utils/dateHelpers'
 import { lunarAnniversaryInYear, solarToLunar } from '@/utils/lunarCalendar'
+import { isPersonDeceased } from '@/utils/memberTableFormat'
 import { isDivorcedOrFormer } from '@/utils/spouseLabel'
 
 /**
@@ -63,6 +64,8 @@ export interface FamilyEvent {
   approximate?: boolean
   /** Whether the person is deceased */
   isDeceased: boolean
+  /** Year of death (solar or lunar) for deceased person's birthday label (GP-14 C2) */
+  deathYear?: number | null
   /** Optional location for the event */
   location?: string | null
   /** Optional content/description for the event */
@@ -189,6 +192,9 @@ export function computeEvents(
   const events: FamilyEvent[] = []
 
   for (const p of persons) {
+    const deceased = isPersonDeceased(p)
+    const effectiveDeathYear = p.death_year ?? p.death_lunar_year ?? null
+
     // ── Birthday (solar) ────────────────────────────────────────────
     if (p.birth_month && p.birth_day) {
       const thisYear = today.getFullYear()
@@ -214,7 +220,10 @@ export function computeEvents(
         originYear: p.birth_year || null,
         originMonth: p.birth_month,
         originDay: p.birth_day,
-        isDeceased: p.is_deceased
+        isDeceased: deceased,
+        ...(deceased && effectiveDeathYear != null
+          ? { deathYear: effectiveDeathYear }
+          : {})
       }
       events.push(baseEvent)
 
@@ -235,7 +244,7 @@ export function computeEvents(
 
     // ── Death anniversary (lunar) ────────────────────────────────────
     if (
-      p.is_deceased &&
+      deceased &&
       !options?.excludedDeathPersonIds?.has(p.id) &&
       ((p.death_lunar_month && p.death_lunar_day) ||
         (p.death_month && p.death_day))
@@ -284,10 +293,10 @@ export function computeEvents(
       if (!currentLunarYear) continue
 
       // The first giỗ is in the lunar year after the death, so no
-      // anniversary falls in the lunar year of death or before it. Without a
-      // known death year every year is kept.
+      // anniversary falls in the lunar year of death or before it.
+      // GP-14 C9: nếu thiếu năm âm nhưng có năm dương thì suy ra từ ngày dương (nếu đủ ngày/tháng) hoặc dùng death_year.
       const deathLunarYear =
-        p.death_lunar_year ?? lunarOfSolarDeath?.year ?? null
+        p.death_lunar_year ?? lunarOfSolarDeath?.year ?? p.death_year ?? null
       const anniversaryIn = (lunarYear: number) =>
         deathLunarYear !== null && lunarYear <= deathLunarYear
           ? null
@@ -318,7 +327,7 @@ export function computeEvents(
         originMonth: p.death_lunar_month ?? p.death_month,
         originDay: p.death_lunar_day ?? p.death_day,
         ...(approximate ? { approximate } : {}),
-        isDeceased: p.is_deceased
+        isDeceased: deceased
       }
       events.push(deathEvent)
 

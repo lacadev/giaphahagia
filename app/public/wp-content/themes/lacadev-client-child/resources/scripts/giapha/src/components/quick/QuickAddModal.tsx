@@ -68,18 +68,51 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
   const [spouseOrder, setSpouseOrder] = useState('')
   const [marriageStatus, setMarriageStatus] = useState<MarriageStatus>('active')
   const [marriageEndedYear, setMarriageEndedYear] = useState('')
+  const [marryExistingParent, setMarryExistingParent] = useState(true)
+  const [linkSiblingSoleSpouse, setLinkSiblingSoleSpouse] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [addedCount, setAddedCount] = useState(0)
   const nameInputRef = useRef<HTMLInputElement | null>(null)
   const coParentSelectRef = useRef<HTMLSelectElement | null>(null)
 
+  const existingParents = useMemo(
+    () => (anchor ? adj.parentsByPersonId.get(anchor.id) ?? [] : []),
+    [anchor, adj]
+  )
+
+  const siblingAutoSpouse = useMemo(() => {
+    if (!anchor || kind !== 'sibling' || existingParents.length !== 1) {
+      return null
+    }
+    const soleParent = existingParents[0]
+    const soleParentSpouses = adj.spousesByPersonId.get(soleParent.id) ?? []
+    const rule = resolveCoParentRule({
+      anchor: soleParent,
+      spouses: soleParentSpouses,
+      childKind: 'ruot',
+      selectedValue: '',
+      allPersons: persons
+    })
+    if (rule.mode === 'auto' && rule.defaultValue) {
+      return persons.find((p) => p.id === rule.defaultValue) ?? null
+    }
+    return null
+  }, [anchor, kind, existingParents, adj, persons])
+
   useEffect(() => {
     if (!quickAddModal || !anchor) return
+    const parentsOfAnchor = adj.parentsByPersonId.get(anchor.id) ?? []
     const defaultGender: Gender =
       kind === 'spouse'
         ? anchor.gender === 'male'
           ? 'female'
+          : 'male'
+        : kind === 'parent' && parentsOfAnchor.length === 1
+        ? parentsOfAnchor[0].gender === 'male'
+          ? 'female'
+          : parentsOfAnchor[0].gender === 'female'
+          ? 'male'
           : 'male'
         : 'male'
     const prefix =
@@ -134,6 +167,8 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
     )
     setMarriageStatus('active')
     setMarriageEndedYear('')
+    setMarryExistingParent(true)
+    setLinkSiblingSoleSpouse(true)
     setError(null)
     setAddedCount(0)
 
@@ -230,7 +265,16 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
         isInLaw,
         childKind: childPayload?.child_kind,
         otherParentId: childPayload?.other_parent_id ?? '',
-        otherParentUnknown: childPayload?.other_parent_unknown ?? false,
+        otherParentUnknown:
+          kind === 'sibling' && siblingAutoSpouse
+            ? !linkSiblingSoleSpouse
+            : childPayload?.other_parent_unknown ?? false,
+        marryExistingParentId:
+          kind === 'parent' &&
+          existingParents.length === 1 &&
+          marryExistingParent
+            ? existingParents[0].id
+            : null,
         spouseOrder,
         marriageStatus: kind === 'spouse' ? marriageStatus : undefined,
         marriageEndedYear:
@@ -383,6 +427,62 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
               disabled={saving}
               singleSpouseCheckboxTestId='qa-single-spouse-checkbox'
             />
+          )}
+
+          {kind === 'parent' && existingParents.length === 1 && (
+            <div className='rounded-lg border border-line bg-fill/40 px-3 py-2.5 text-sm'>
+              <label className='vui-check min-h-9 text-sm font-medium text-ink'>
+                <input
+                  type='checkbox'
+                  data-testid='qa-marry-existing-parent-checkbox'
+                  checked={marryExistingParent}
+                  disabled={saving}
+                  onChange={(e) => setMarryExistingParent(e.target.checked)}
+                  className='vui-checkbox size-5'
+                />
+                <span>
+                  {sprintf(
+                    /* translators: %s: họ tên cha/mẹ hiện có của người con */
+                    __('Kết hôn với %s', 'laca'),
+                    existingParents[0].full_name
+                  )}
+                </span>
+              </label>
+            </div>
+          )}
+
+          {kind === 'sibling' && siblingAutoSpouse && (
+            <div className='rounded-lg border border-line bg-fill/40 px-3 py-2.5 text-sm'>
+              <label className='vui-check min-h-9 text-sm font-medium text-ink'>
+                <input
+                  type='checkbox'
+                  data-testid='qa-sibling-sole-spouse-checkbox'
+                  checked={linkSiblingSoleSpouse}
+                  disabled={saving}
+                  onChange={(e) => setLinkSiblingSoleSpouse(e.target.checked)}
+                  className='vui-checkbox size-5'
+                />
+                <span>
+                  {siblingAutoSpouse.gender === 'female'
+                    ? sprintf(
+                        /* translators: %s: họ tên người mẹ */
+                        __('Cũng là con của bà %s', 'laca'),
+                        siblingAutoSpouse.full_name
+                      )
+                    : siblingAutoSpouse.gender === 'male'
+                    ? sprintf(
+                        /* translators: %s: họ tên người cha */
+                        __('Cũng là con của ông %s', 'laca'),
+                        siblingAutoSpouse.full_name
+                      )
+                    : sprintf(
+                        /* translators: %s: họ tên cha/mẹ còn lại */
+                        __('Cũng là con của %s', 'laca'),
+                        siblingAutoSpouse.full_name
+                      )}
+                </span>
+              </label>
+            </div>
           )}
 
           {kind === 'spouse' && (

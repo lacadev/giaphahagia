@@ -91,6 +91,7 @@ export interface QuickAddFormValues {
   isInLaw: boolean
   otherParentId: string
   otherParentUnknown?: boolean
+  marryExistingParentId?: string | null
   childKind?: ChildKind
   spouseOrder: string
   marriageStatus?: MarriageStatus
@@ -136,6 +137,12 @@ export function buildQuickAddPayload(
     if (values.otherParentUnknown) {
       relation.other_parent_unknown = true
     }
+  }
+  if (kind === 'parent' && values.marryExistingParentId?.trim()) {
+    relation.marry_existing_parent_id = values.marryExistingParentId.trim()
+  }
+  if (kind === 'sibling' && values.otherParentUnknown) {
+    relation.other_parent_unknown = true
   }
   if (kind === 'spouse') {
     if (values.spouseOrder.trim() !== '') {

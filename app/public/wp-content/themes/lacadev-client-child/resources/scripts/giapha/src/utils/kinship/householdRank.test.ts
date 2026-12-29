@@ -70,7 +70,7 @@ describe('householdRankName & formatHouseholdRankLabel', () => {
     expect(formatBirthOrderHint(2)).toBe('→ gọi là Ba')
     expect(formatBirthOrderHint(3)).toBe('→ gọi là Bốn')
     expect(formatBirthOrderHint('')).toBeNull()
-    expect(formatBirthOrderHint(20)).toBeNull()
+    expect(formatBirthOrderHint(20)).toBe('→ con thứ 20')
   })
 
   test('splitRankSuffix matches compound ranks before shorter ones', () => {

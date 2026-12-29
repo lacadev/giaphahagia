@@ -35,6 +35,7 @@ import {
   isEffectivelyDeceased
 } from '@/utils/completeness'
 import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
+import { solarToLunar } from '@/utils/lunarCalendar'
 import { memberSearchCache } from '@/utils/memberSearchCache'
 import { stripDivorceFromNote } from '@/utils/spouseLabel'
 
@@ -130,7 +131,8 @@ export default function CompletenessPage() {
     () =>
       computeCompleteness(persons, relationships, {
         lifeStatusCheckFromGeneration:
-          settings.life_status_check_from_generation ?? 13,
+          settings.life_status_check_from_generation ?? undefined,
+        generationStart: settings.generation_start ?? 1,
         branches,
         personBranches
       }),
@@ -138,6 +140,7 @@ export default function CompletenessPage() {
       persons,
       relationships,
       settings.life_status_check_from_generation,
+      settings.generation_start,
       branches,
       personBranches
     ]
@@ -591,12 +594,32 @@ export default function CompletenessPage() {
     setActionError(null)
     const prevDay = issue.person.death_lunar_day
     const prevMonth = issue.person.death_lunar_month
+    const prevLunarYear = issue.person.death_lunar_year
+    let inferredLunarYear: number | undefined
+    if (
+      issue.person.death_lunar_year == null &&
+      issue.person.death_year != null
+    ) {
+      if (issue.person.death_month && issue.person.death_day) {
+        const converted = solarToLunar(
+          issue.person.death_year,
+          issue.person.death_month,
+          issue.person.death_day
+        )
+        inferredLunarYear = converted?.year ?? issue.person.death_year
+      } else {
+        inferredLunarYear = issue.person.death_year
+      }
+    }
     try {
       await updatePerson(issue.person.id, {
         is_deceased: true,
         status_confirmed: true,
         death_lunar_day: d,
-        death_lunar_month: m
+        death_lunar_month: m,
+        ...(inferredLunarYear != null
+          ? { death_lunar_year: inferredLunarYear }
+          : {})
       })
       setDeathDateOpen((prev) => ({ ...prev, [issue.id]: false }))
       memberSearchCache.clear()
@@ -612,7 +635,10 @@ export default function CompletenessPage() {
         async () => {
           await updatePerson(issue.person.id, {
             death_lunar_day: prevDay,
-            death_lunar_month: prevMonth
+            death_lunar_month: prevMonth,
+            ...(inferredLunarYear != null
+              ? { death_lunar_year: prevLunarYear }
+              : {})
           })
         }
       )
@@ -650,15 +676,15 @@ export default function CompletenessPage() {
           <h2 className='font-display text-lg font-bold text-ink sm:text-xl'>
             {activeBranchScore
               ? sprintf(
-                  /* translators: 1: branch name, 2: percent */
-                  __('%1$s hoàn thiện %2$d%%', 'laca'),
+                  /* translators: 1: branch name, 2: percent text or em-dash */
+                  __('%1$s hoàn thiện %2$s', 'laca'),
                   activeBranchScore.branchName,
-                  displayPercent
+                  displayPercent == null ? '—' : `${displayPercent}%`
                 )
               : sprintf(
-                  /* translators: %s: completion percentage with % sign */
+                  /* translators: %s: completion percentage with % sign or em-dash */
                   __('Gia phả hoàn thiện %s', 'laca'),
-                  `${displayPercent}%`
+                  displayPercent == null ? '—' : `${displayPercent}%`
                 )}
           </h2>
           <span className='text-[15px] font-medium text-ink-muted'>
@@ -673,12 +699,14 @@ export default function CompletenessPage() {
         <div
           className='mt-3 h-3 w-full overflow-hidden rounded-full bg-surface'
           role='progressbar'
-          aria-valuenow={displayPercent}
+          aria-valuenow={displayPercent ?? 0}
           aria-valuemin={0}
           aria-valuemax={100}>
           <div
             className='h-full rounded-full bg-primary transition-all duration-300'
-            style={{ width: `${Math.min(100, Math.max(0, displayPercent))}%` }}
+            style={{
+              width: `${Math.min(100, Math.max(0, displayPercent ?? 0))}%`
+            }}
           />
         </div>
 
@@ -693,9 +721,9 @@ export default function CompletenessPage() {
                 selectedBranchId === 'all' ? 'primary' : 'secondary'
               }>
               {sprintf(
-                /* translators: %s: overall percent with % sign */
+                /* translators: %s: overall percent with % sign or em-dash */
                 __('Toàn dòng họ (%s)', 'laca'),
-                `${report.percent}%`
+                report.percent == null ? '—' : `${report.percent}%`
               )}
             </button>
             {report.branchScores.map((bs) => (
@@ -709,7 +737,7 @@ export default function CompletenessPage() {
                 }>
                 <span>{bs.branchName}</span>
                 <span className='rounded-full bg-canvas/80 px-2 py-0.5 text-xs font-semibold text-ink'>
-                  {bs.percent}%
+                  {bs.percent == null ? '—' : `${bs.percent}%`}
                 </span>
               </button>
             ))}

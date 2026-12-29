@@ -40,9 +40,27 @@ final class LongevityService
      *   can_chi: string
      * }|null
      */
-    public static function extractBirthLunar(array $person): ?array
+    /**
+     * Kiểm tra người có đã mất hay không (khớp 1:1 với `isPersonDeceased` / `isEffectivelyDeceased` phía TS — GP-14 C6).
+     *
+     * @param array<string, mixed> $person
+     */
+    public static function isEffectivelyDeceased(array $person): bool
     {
         if (!empty($person['is_deceased'])) {
+            return true;
+        }
+        foreach (['death_year', 'death_month', 'death_day', 'death_lunar_year', 'death_lunar_month', 'death_lunar_day'] as $k) {
+            if (isset($person[$k]) && is_numeric($person[$k]) && (int) $person[$k] > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function extractBirthLunar(array $person): ?array
+    {
+        if (self::isEffectivelyDeceased($person)) {
             return null;
         }
         $by = isset($person['birth_year']) && is_numeric($person['birth_year']) ? (int) $person['birth_year'] : 0;
@@ -165,9 +183,8 @@ final class LongevityService
             return [];
         }
 
-        $targetLunarYear  = (int) $targetLunar['year'];
-        $targetLunarMonth = (int) $targetLunar['month'];
-        $targetLunarDay   = (int) $targetLunar['day'];
+        $targetSolarIso  = $targetSolar->format('Y-m-d');
+        $targetLunarYear = (int) $targetLunar['year'];
 
         $celebrants = self::milestonesForLunarYear($targetLunarYear, $persons, $settings);
         $matches    = [];
@@ -175,8 +192,19 @@ final class LongevityService
             if ($c['estimated'] || $c['birth_lunar_month'] === null || $c['birth_lunar_day'] === null) {
                 continue;
             }
-            if ((int) $c['birth_lunar_month'] === $targetLunarMonth && (int) $c['birth_lunar_day'] === $targetLunarDay) {
-                $c['celebration_solar_date'] = $targetSolar->format('Y-m-d');
+            // GP-14 C7: Dùng LunarCalendar::lunarAnniversaryInYear để kẹp ngày 30 ở tháng thiếu và xử lý tháng nhuận, khớp TS.
+            $annivSolar = LunarCalendar::lunarAnniversaryInYear(
+                $targetLunarYear,
+                (int) $c['birth_lunar_month'],
+                (int) $c['birth_lunar_day'],
+                !empty($c['birth_lunar_leap'])
+            );
+            if ($annivSolar === null) {
+                continue;
+            }
+            $annivIso = sprintf('%04d-%02d-%02d', $annivSolar['year'], $annivSolar['month'], $annivSolar['day']);
+            if ($annivIso === $targetSolarIso) {
+                $c['celebration_solar_date'] = $targetSolarIso;
                 $matches[]                   = $c;
             }
         }

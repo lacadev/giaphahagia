@@ -1,6 +1,10 @@
+import type { TranslationKey } from '@/lib/i18n/messages'
 import type { Translate } from '@/utils/dateHelpers'
 import { vnToday } from '@/utils/dateHelpers'
-import { formatHouseholdRankLabel } from '@/utils/kinship/householdRank'
+import {
+  formatHouseholdRankLabel,
+  isOnlyChildPerson
+} from '@/utils/kinship/householdRank'
 import { isStoredLunarLeap } from '@/utils/lineageBook'
 import {
   lunarAnniversaryInYear,
@@ -22,7 +26,18 @@ export function getPersonInitial(fullName: string): string {
   return parts[parts.length - 1].charAt(0).toUpperCase()
 }
 
-export function isPersonDeceased(person: Person): boolean {
+export function isPersonDeceased(
+  person: Pick<
+    Person,
+    | 'is_deceased'
+    | 'death_year'
+    | 'death_month'
+    | 'death_day'
+    | 'death_lunar_year'
+    | 'death_lunar_month'
+    | 'death_lunar_day'
+  >
+): boolean {
   return Boolean(
     person.is_deceased ||
       person.death_year ||
@@ -51,19 +66,35 @@ export function formatLifeSpan(person: Person, t: Translate): string {
   return t('tableUnknownBirthYear')
 }
 
-/** Xưng hô ngắn trước tên trong cột "Cha mẹ / vợ chồng": cụ (đời 1-2), ông/bà. */
-function honorificPrefix(person: Person): string {
-  const gen = person.generation ?? 99
-  if (gen <= 2) return 'cụ'
+/** Xưng hô ngắn trước tên trong cột "Cha mẹ / vợ chồng": cụ (2 đời đầu của sổ), ông/bà (GP-14 D6). */
+function honorificPrefix(person: Person, generationStart = 1): string {
+  const gen = person.generation
+  if (gen != null && gen - generationStart + 1 <= 2) return 'cụ'
   if (person.gender === 'female') return 'bà'
   if (person.gender === 'male') return 'ông'
   return ''
 }
 
-function namedWithHonorific(person: Person): string {
-  const prefix = honorificPrefix(person)
+function namedWithHonorific(person: Person, generationStart = 1): string {
+  const prefix = honorificPrefix(person, generationStart)
   const name = person.full_name.trim()
   return prefix ? `${prefix} ${name}` : name
+}
+
+function resolveGenerationStart(
+  personMap: Map<string, Person>,
+  explicitStart?: number
+): number {
+  if (explicitStart != null && Number.isFinite(explicitStart)) {
+    return explicitStart
+  }
+  let minGen = Infinity
+  for (const p of personMap.values()) {
+    if (p.generation != null && p.generation < minGen) {
+      minGen = p.generation
+    }
+  }
+  return Number.isFinite(minGen) ? minGen : 1
 }
 
 function findMarriageRelation(
@@ -148,8 +179,10 @@ export function formatFamilyRelationSummary(
   childrenOf: Map<string, string[]>,
   relationships: Relationship[],
   personMap: Map<string, Person>,
-  t: Translate
+  t: Translate,
+  generationStart?: number
 ): string {
+  const genStart = resolveGenerationStart(personMap, generationStart)
   const parentIds = parentsOf.get(person.id) ?? []
   const parents = parentIds
     .map((id) => personMap.get(id))
@@ -164,7 +197,7 @@ export function formatFamilyRelationSummary(
     })
     const joined = ordered
       .slice(0, 2)
-      .map((p) => namedWithHonorific(p))
+      .map((p) => namedWithHonorific(p, genStart))
       .join(' & ')
     return t('tableChildOf', { parents: joined })
   }
@@ -177,7 +210,7 @@ export function formatFamilyRelationSummary(
   if (spouses.length > 0) {
     // Nếu là dâu/rể hoặc không có cha mẹ thì mô tả qua người bạn đời đầu tiên
     const partner = spouses[0]
-    const partnerLabel = namedWithHonorific(partner)
+    const partnerLabel = namedWithHonorific(partner, genStart)
     const { label, partnerSpouseCount, note } = resolvePartnerSpouseRank(
       person,
       partner.id,
@@ -250,7 +283,9 @@ export function formatFamilyRoleBadge(
   }
 
   if (person.birth_order != null && person.birth_order >= 1) {
-    const label = formatHouseholdRankLabel(person.birth_order)
+    const label = formatHouseholdRankLabel(person.birth_order, {
+      isOnlyChild: isOnlyChildPerson(person.id, relationships)
+    })
     if (label) {
       return {
         label,
@@ -262,14 +297,14 @@ export function formatFamilyRoleBadge(
   return null
 }
 
-const WEEKDAYS_VI = [
-  'Chủ Nhật',
-  'Thứ Hai',
-  'Thứ Ba',
-  'Thứ Tư',
-  'Thứ Năm',
-  'Thứ Sáu',
-  'Thứ Bảy'
+const WEEKDAY_KEYS: readonly TranslationKey[] = [
+  'weekdaySun',
+  'weekdayMon',
+  'weekdayTue',
+  'weekdayWed',
+  'weekdayThu',
+  'weekdayFri',
+  'weekdaySat'
 ]
 
 function pad2(n: number): string {
@@ -282,6 +317,10 @@ export interface NextDeathAnniversaryInfo {
   kindLabel: string
   daysUntil: number
   lunarDayMonthShort: string
+  /** Năm âm lịch của kỳ giỗ được chọn (GP-14 C1). */
+  chosenLunarYear: number
+  /** true khi kỳ giỗ rơi vào năm âm lịch hiện tại ("Giỗ năm nay"), false khi sang năm sau ("Giỗ sắp tới"). */
+  isThisLunarYear: boolean
 }
 
 /**
@@ -316,18 +355,18 @@ export function computeNextDeathAnniversary(
       lYear = converted.year
       lLeap = converted.leap
     }
-  } else if (
-    lYear == null &&
-    person.death_year &&
-    person.death_month &&
-    person.death_day
-  ) {
-    const converted = solarToLunar(
-      person.death_year,
-      person.death_month,
-      person.death_day
-    )
-    if (converted) lYear = converted.year
+  } else if (lYear == null && person.death_year) {
+    if (person.death_month && person.death_day) {
+      const converted = solarToLunar(
+        person.death_year,
+        person.death_month,
+        person.death_day
+      )
+      lYear = converted?.year ?? person.death_year
+    } else {
+      // GP-14 C9: thiếu năm âm nhưng có năm dương -> không xếp giỗ vào/trước năm mất
+      lYear = person.death_year
+    }
   }
 
   if (!lDay || !lMonth) return null
@@ -371,12 +410,15 @@ export function computeNextDeathAnniversary(
   const daysUntil = Math.round(
     (targetDt.getTime() - today.getTime()) / 86_400_000
   )
-  const weekday = WEEKDAYS_VI[targetDt.getDay()] ?? ''
+  const weekdayKey = WEEKDAY_KEYS[targetDt.getDay()]
+  const weekday = weekdayKey ? t(weekdayKey) : ''
   const solarDisplay = `${weekday} ${pad2(chosenSolar.day)}/${pad2(
     chosenSolar.month
   )}/${chosenSolar.year}`.trim()
 
-  const lunarMonthText = lLeap ? `${lMonth} nhuận` : `${lMonth}`
+  const lunarMonthText = lLeap
+    ? t('lunarMonthLeapSuffix', { month: lMonth })
+    : `${lMonth}`
   const lunarDayMonthShort = `${lDay}/${lunarMonthText}`
   const yearCanChi = lunarYearName(chosenLunarYear)
   const lunarDisplay = `${lunarDayMonthShort} ${yearCanChi}`
@@ -394,6 +436,8 @@ export function computeNextDeathAnniversary(
     lunarDisplay,
     kindLabel,
     daysUntil,
-    lunarDayMonthShort
+    lunarDayMonthShort,
+    chosenLunarYear,
+    isThisLunarYear: chosenLunarYear === todayLunar.year
   }
 }

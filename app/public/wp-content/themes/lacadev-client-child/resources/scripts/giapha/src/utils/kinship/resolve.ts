@@ -101,6 +101,66 @@ function spouseOfAncestor(
   }
 }
 
+/**
+ * Giải quyết xưng hô giữa vợ/chồng của cha/mẹ (`partner`) và người con (`child`)
+ * khi `partner` chưa được nối trực tiếp làm cha/mẹ của `child` (GP-14 B1 + GP-16 H0):
+ * - Nếu con đã có >= 2 cha/mẹ được ghi (không gồm `partner`) → Dì (mẹ kế) / Dượng / Con.
+ * - Nếu con chỉ có 1 cha/mẹ (`parent`) và `parent` có đúng 1 vợ/chồng → Bố/Mẹ + Con (kèm cờ phỏng đoán `spouseOfAncestor`).
+ * - Nếu con chỉ có 1 cha/mẹ (`parent`) nhưng `parent` có >= 2 vợ/chồng → "Mẹ hoặc mẹ kế" / "Bố hoặc bố dượng" + Con (chưa xác định).
+ */
+function resolvePartnerOfParent(
+  partner: PersonNode,
+  parent: PersonNode,
+  child: PersonNode,
+  graph: KinshipGraph,
+  perspective: 'partnerCallsChild' | 'childCallsPartner'
+): {
+  childCallsPartner: string
+  partnerCallsChild: string
+  description: KinshipDescription
+} {
+  const childParents = new Set(graph.parentMap.get(child.id) ?? [])
+  const parentSpouses = new Set(graph.spouseMap.get(parent.id) ?? [])
+
+  if (childParents.size === 1) {
+    const role = byGenderOf(partner.gender, 'husband', 'wife', 'spouse')
+    const baseDesc: KinshipDescription = {
+      kind: 'spouseOfAncestor',
+      ancestor: parent.full_name,
+      spouse: partner.full_name,
+      role,
+      child: { id: child.id, name: child.full_name }
+    }
+    if (parentSpouses.size === 1) {
+      return {
+        childCallsPartner: byGenderOf(partner.gender, 'Bố', 'Mẹ', 'Bố/Mẹ'),
+        partnerCallsChild: 'Con',
+        description: baseDesc
+      }
+    }
+    return {
+      childCallsPartner: byGenderOf(
+        partner.gender,
+        'Bố hoặc bố dượng',
+        'Mẹ hoặc mẹ kế',
+        'Bố/Mẹ hoặc bố dượng/mẹ kế'
+      ),
+      partnerCallsChild: 'Con',
+      description: { ...baseDesc, uncertain: true }
+    }
+  }
+
+  const step = stepTerms(partner)
+  return {
+    childCallsPartner: step.stepParent,
+    partnerCallsChild: step.stepChild,
+    description:
+      perspective === 'partnerCallsChild'
+        ? { kind: 'stepChild', name: parent.full_name }
+        : { kind: 'stepParent', name: parent.full_name }
+  }
+}
+
 /** A is married to someone related by blood to B. */
 function viaSpouseOfA(
   personA: PersonNode,
@@ -117,12 +177,18 @@ function viaSpouseOfA(
 
     // B is the child of A's spouse but not A's own child.
     if (isParentOf(spouseA, personB, graph)) {
-      const step = stepTerms(personA)
+      const resolved = resolvePartnerOfParent(
+        personA,
+        spouseA,
+        personB,
+        graph,
+        'partnerCallsChild'
+      )
       return {
         ...res,
-        aCallsB: step.stepChild,
-        bCallsA: step.stepParent,
-        description: { kind: 'stepChild', name: spouseA.full_name },
+        aCallsB: resolved.partnerCallsChild,
+        bCallsA: resolved.childCallsPartner,
+        description: resolved.description,
         pathLabels
       }
     }
@@ -175,12 +241,18 @@ function viaSpouseOfB(
 
     // A is the child of B's spouse but not B's own child.
     if (isParentOf(spouseB, personA, graph)) {
-      const step = stepTerms(personB)
+      const resolved = resolvePartnerOfParent(
+        personB,
+        spouseB,
+        personA,
+        graph,
+        'childCallsPartner'
+      )
       return {
         ...res,
-        aCallsB: step.stepParent,
-        bCallsA: step.stepChild,
-        description: { kind: 'stepParent', name: spouseB.full_name },
+        aCallsB: resolved.childCallsPartner,
+        bCallsA: resolved.partnerCallsChild,
+        description: resolved.description,
         pathLabels
       }
     }
@@ -247,7 +319,8 @@ function viaBothSpouses(
         ...carryUncertain(res.description)
       }
 
-      // One spouse is married to an ancestor of the other spouse ("Bà nội").
+      // One spouse is married to an ancestor of the other spouse ("Bà nội"),
+      // or to a direct parent of the other spouse ("Mẹ chồng" / "Bố vợ" — GP-14 B2).
       const ancestralB = spouseOfAncestor(
         personB,
         spouseB,
@@ -264,10 +337,21 @@ function viaBothSpouses(
       } else if (ancestralA) {
         bCallsA = ancestralA.term
         description = ancestralA.description
+      } else if (isParentOf(spouseB, spouseA, graph)) {
+        aCallsB =
+          byGenderOf(personB.gender, 'Bố', 'Mẹ', 'Bố/Mẹ') +
+          spouseSuffix(personA, spouseA)
+      } else if (isParentOf(spouseA, spouseB, graph)) {
+        bCallsA =
+          byGenderOf(personA.gender, 'Bố', 'Mẹ', 'Bố/Mẹ') +
+          spouseSuffix(personB, spouseB)
       }
 
-      // Đặc biệt: Anh em cột chèo / Chị em dâu (nếu spouseA và spouseB là anh chị em ruột)
-      if (res.description.kind === 'siblings') {
+      // Đặc biệt: Anh em cột chèo / Chị em dâu (nếu spouseA và spouseB là anh chị em ruột hoặc cùng cha khác mẹ)
+      if (
+        res.description.kind === 'siblings' ||
+        res.description.kind === 'halfSiblings'
+      ) {
         if (
           personA.gender === 'male' &&
           personB.gender === 'male' &&

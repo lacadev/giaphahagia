@@ -191,6 +191,14 @@ const IN_LAW_COMMON = new Map<string, GenderTerms>([
   ['Bà Bác', KEEP('Ông Bác')],
   ['Ông Cậu', KEEP('Bà Mợ')],
   ['Bà Dì', KEEP('Ông Dượng')],
+  ['Ông họ', KEEP('Bà họ')],
+  ['Bà họ', KEEP('Ông họ')],
+  ['Ông/Bà họ', byGender('Ông họ', 'Bà họ', 'Ông/Bà họ')],
+  ['Cụ ông họ', KEEP('Cụ bà họ')],
+  ['Cụ bà họ', KEEP('Cụ ông họ')],
+  ['Cụ ông/bà họ', byGender('Cụ ông họ', 'Cụ bà họ', 'Cụ ông/bà họ')],
+  ['Cụ họ', KEEP('Cụ họ')],
+  ['Kỵ họ', KEEP('Kỵ họ')],
   ['Cậu họ', KEEP('Mợ họ')],
   ['Dì họ', KEEP('Dượng họ')],
   ['Cô họ', KEEP('Dượng họ')],
@@ -249,6 +257,9 @@ const IN_LAW_CALLED_BY_RELATIVE = new Map<string, GenderTerms>([
  */
 const SPOUSE_OF_RELATIVE = new Map<string, GenderTerms>([
   ...IN_LAW_COMMON,
+  ['Bố', byGender('Bố', 'Mẹ', 'Bố/Mẹ')],
+  ['Mẹ', byGender('Bố', 'Mẹ', 'Bố/Mẹ')],
+  ['Bố/Mẹ', byGender('Bố', 'Mẹ', 'Bố/Mẹ')],
   ['Bác họ', byGender('Bác trai họ', 'Bác gái họ', 'Bác gái/trai họ')],
   ['Anh trai', byGender('Anh rể', 'Chị dâu')],
   ['Chị gái', byGender('Anh rể', 'Chị dâu')],
@@ -256,15 +267,28 @@ const SPOUSE_OF_RELATIVE = new Map<string, GenderTerms>([
   ['Chị/Em gái', byGender('Anh/Em rể', 'Chị/Em dâu', 'Dâu/Rể')]
 ])
 
-function lookupInLaw(
+const GENERATION_PREFIX_RE =
+  /^(Cụ ông\/bà|Cụ ông|Cụ bà|Ông\/Bà|Ông|Bà|Cụ|Kỵ|Sơ|Tiệm|Tiểu|Diễn|Di|Tổ đời \d+)\s+(.+)$/u
+
+function adaptGenerationPrefix(prefix: string, gender: Gender): string {
+  if (prefix === 'Ông' || prefix === 'Bà' || prefix === 'Ông/Bà') {
+    return byGenderOf(gender, 'Ông', 'Bà', 'Ông/Bà')
+  }
+  if (prefix === 'Cụ ông' || prefix === 'Cụ bà' || prefix === 'Cụ ông/bà') {
+    return byGenderOf(gender, 'Cụ ông', 'Cụ bà', 'Cụ ông/bà')
+  }
+  return prefix
+}
+
+function lookupInLawCore(
   table: Map<string, GenderTerms>,
   relativeTerm: string,
   gender: Gender
-): string {
+): string | null {
   const entry = table.get(relativeTerm)
   if (entry) return entry[gender]
 
-  // Tách số thứ tự miền Trung ở cuối danh xưng (vd "Chú Ba" → "Thím Ba", "Bác Hai" → "Bác Hai (gái)"/"Bác Hai (trai)")
+  // Tách số thứ tự miền Trung ở cuối danh xưng (vd "Chú Ba" → "Thím Ba", "Anh Hai" → "Chị Hai", "Chị Ba" → "Anh Ba")
   const { base, rank } = splitRankSuffix(relativeTerm)
   if (rank) {
     if (base === 'Bác') {
@@ -275,17 +299,33 @@ function lookupInLaw(
         `Bác ${rank} (gái/trai)`
       )
     }
-    if (base === 'Anh') {
-      const siblingEntry = table.get('Anh trai')
-      if (siblingEntry) return siblingEntry[gender]
-    }
-    if (base === 'Chị') {
-      const siblingEntry = table.get('Chị gái')
-      if (siblingEntry) return siblingEntry[gender]
+    if (base === 'Anh' || base === 'Chị' || base === 'Anh/Chị') {
+      return byGenderOf(gender, `Anh ${rank}`, `Chị ${rank}`, `Anh/Chị ${rank}`)
     }
     const baseEntry = table.get(base)
     if (baseEntry) {
       return `${baseEntry[gender]} ${rank}`
+    }
+  }
+
+  return null
+}
+
+function lookupInLaw(
+  table: Map<string, GenderTerms>,
+  relativeTerm: string,
+  gender: Gender
+): string {
+  const direct = lookupInLawCore(table, relativeTerm, gender)
+  if (direct) return direct
+
+  // GP-14 B3: Tách tiền tố thế hệ (Ông/Bà/Cụ ông/Cụ bà/Kỵ/...) rồi tra từ lõi và gắn lại tiền tố theo giới người dâu/rể
+  const prefMatch = GENERATION_PREFIX_RE.exec(relativeTerm)
+  if (prefMatch) {
+    const [, prefix, core] = prefMatch
+    const resolvedCore = lookupInLawCore(table, core, gender)
+    if (resolvedCore) {
+      return `${adaptGenerationPrefix(prefix, gender)} ${resolvedCore}`
     }
   }
 

@@ -4,6 +4,12 @@ import type {
 } from '@/components/relationship/relationshipTypes'
 import type { TranslationKey, TranslationValues } from '@/lib/i18n/messages'
 import type { Person, Relationship } from '@/types'
+import {
+  isDivorcedOrFormer,
+  isPureRankSpouseNote,
+  spouseRoleLabel
+} from '@/utils/spouseLabel'
+import { compareSpouses } from '@/utils/treeHelpers'
 
 type Translate = (key: TranslationKey, values?: TranslationValues) => string
 
@@ -107,7 +113,48 @@ export function buildRelationshipData(
     } else if (spousePerson.gender === 'male') {
       noteLabel = t('sonInLawOf', { name: childPerson.full_name })
     }
-    if (r.note) noteLabel += ` - ${r.note}`
+
+    // GP-14 A4: Không nối nguyên note thuần thứ bậc ("Vợ cả", "Chồng") khi chỉ có 1 vợ/chồng;
+    // khi người con có >= 2 vợ/chồng thì dùng nhãn chuẩn `spouseRoleLabel` theo đúng thứ tự `compareSpouses`.
+    const childMarriages = relationships
+      .filter(
+        (m) =>
+          m.type === 'marriage' &&
+          (m.person_a === childPerson.id || m.person_b === childPerson.id)
+      )
+      .map((m) => {
+        const spId = m.person_a === childPerson.id ? m.person_b : m.person_a
+        const sp = byId.get(spId)
+        return sp
+          ? {
+              person: sp,
+              note: m.note ?? null,
+              status: m.status ?? 'active',
+              createdAt: m.created_at ?? '',
+              relId: m.id
+            }
+          : null
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort(compareSpouses)
+
+    if (childMarriages.length >= 2) {
+      const idx = childMarriages.findIndex((m) => m.relId === r.id)
+      const hasDivorcedSpouse = childMarriages.some((m) =>
+        isDivorcedOrFormer(m.status)
+      )
+      const role = spouseRoleLabel({
+        note: r.note,
+        spouseGender: spousePerson.gender,
+        spouseCount: childMarriages.length,
+        orderIndex: idx >= 0 ? idx : 0,
+        status: r.status ?? 'active',
+        hasDivorcedSpouse
+      })
+      if (role) noteLabel += ` - ${role}`
+    } else if (r.note && !isPureRankSpouseNote(r.note)) {
+      noteLabel += ` - ${r.note}`
+    }
 
     formattedRels.push({
       id: `${r.id}_inlaw`,

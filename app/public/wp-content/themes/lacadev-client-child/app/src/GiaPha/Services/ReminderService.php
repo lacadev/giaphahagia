@@ -618,16 +618,7 @@ final class ReminderService
                         '',
                     ];
                     foreach ($celebrants as $c) {
-                        $estNote = !empty($c['estimated']) ? ' ' . __('(ước tính)', 'laca') : '';
-                        $lines[] = sprintf(
-                            /* translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi */
-                            __('- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)', 'laca'),
-                            (string) $c['full_name'],
-                            (int) $c['lunar_age'],
-                            $estNote,
-                            (int) $c['birth_year'],
-                            (string) $c['can_chi']
-                        );
+                        $lines[] = self::formatLongevityDigestLine($c);
                     }
                     $lines[] = '';
                     $lines[] = __('Xem đầy đủ trang Mừng thọ: ', 'laca') . home_url('/gia-pha/mung-tho');
@@ -701,6 +692,46 @@ final class ReminderService
             'birthday_count'    => $birthdayCount,
             'skipped_duplicate' => $skippedDuplicate,
         ];
+    }
+
+    /**
+     * Định dạng 1 dòng trong email tổng hợp mừng thọ (GP-14 C8):
+     * Nếu năm âm lịch sinh khác năm dương lịch sinh (vd sinh đầu năm trước Tết) thì ghi rõ cả hai
+     * ("Sinh năm 1957 (âm lịch Bính Thân 1956)") để tránh ghép năm dương với can chi năm âm khác năm.
+     *
+     * @param array<string, mixed> $c
+     */
+    public static function formatLongevityDigestLine(array $c): string
+    {
+        $estNote        = !empty($c['estimated']) ? ' ' . __('(ước tính)', 'laca') : '';
+        $birthYear      = (int) ($c['birth_year'] ?? 0);
+        $birthLunarYear = isset($c['birth_lunar_year']) && is_numeric($c['birth_lunar_year'])
+            ? (int) $c['birth_lunar_year']
+            : $birthYear;
+        $canChi         = (string) ($c['can_chi'] ?? '');
+
+        if ($birthLunarYear !== $birthYear && $birthLunarYear > 0) {
+            return sprintf(
+                /* translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh dương, 5: can chi năm âm, 6: năm sinh âm */
+                __('- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (âm lịch %5$s %6$d)', 'laca'),
+                (string) ($c['full_name'] ?? ''),
+                (int) ($c['lunar_age'] ?? 0),
+                $estNote,
+                $birthYear,
+                $canChi,
+                $birthLunarYear
+            );
+        }
+
+        return sprintf(
+            /* translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi */
+            __('- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)', 'laca'),
+            (string) ($c['full_name'] ?? ''),
+            (int) ($c['lunar_age'] ?? 0),
+            $estNote,
+            $birthYear,
+            $canChi
+        );
     }
 
     /**

@@ -196,6 +196,16 @@ final class PersonsController extends BaseController
                     ['status' => 403]
                 );
             }
+            $marryParentId = isset($rel['marry_existing_parent_id']) && is_string($rel['marry_existing_parent_id'])
+                ? trim($rel['marry_existing_parent_id'])
+                : '';
+            if ($marryParentId !== '' && !Capabilities::canEditPerson($uid, $marryParentId)) {
+                return new WP_Error(
+                    'giapha_forbidden',
+                    __('Cha/mẹ kết hôn cùng nằm ngoài phạm vi chi bạn quản lý.', 'laca'),
+                    ['status' => 403]
+                );
+            }
         }
 
         $canManagePrivate = Capabilities::can(Capabilities::CAP_MANAGE);

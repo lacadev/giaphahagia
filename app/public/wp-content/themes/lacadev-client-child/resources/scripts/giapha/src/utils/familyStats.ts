@@ -9,7 +9,7 @@ import {
 
 /** Person columns the stats need; select only these to keep the query small. */
 export const STATS_PERSON_COLUMNS =
-  'id, gender, is_in_law, is_deceased, birth_order, generation, birth_year, birth_month, birth_day, death_year, death_month, death_day, full_name'
+  'id, gender, is_in_law, is_deceased, birth_order, generation, birth_year, birth_month, birth_day, death_year, death_month, death_day, death_lunar_year, death_lunar_month, death_lunar_day, full_name'
 
 /** Relationship columns the stats need (only marriages are counted). */
 export const STATS_RELATIONSHIP_COLUMNS = 'type, person_a, person_b'
@@ -29,7 +29,11 @@ export type StatsPerson = Pick<
   | 'death_month'
   | 'death_day'
   | 'full_name'
->
+> & {
+  death_lunar_year?: number | null
+  death_lunar_month?: number | null
+  death_lunar_day?: number | null
+}
 
 export type StatsRelationship = Pick<
   Relationship,
@@ -88,14 +92,24 @@ export function computeLifespan(
 
   for (const p of persons) {
     if (!p.birth_year) continue
-    if (p.death_year) {
+    const effectiveDeathYear = p.death_year ?? p.death_lunar_year ?? null
+    const effectivelyDeceased = Boolean(
+      p.is_deceased ||
+        p.death_year ||
+        p.death_month ||
+        p.death_day ||
+        p.death_lunar_year ||
+        p.death_lunar_month ||
+        p.death_lunar_day
+    )
+    if (effectiveDeathYear) {
       const result = calculateAge(
         p.birth_year,
         p.birth_month,
         p.birth_day,
-        p.death_year,
-        p.death_month,
-        p.death_day,
+        effectiveDeathYear,
+        p.death_year ? p.death_month : null,
+        p.death_year ? p.death_day : null,
         true
       )
       if (!result || result.age < 0) continue
@@ -109,7 +123,7 @@ export function computeLifespan(
       d.sum += result.age
       d.count++
       decades.set(decade, d)
-    } else if (!p.is_deceased) {
+    } else if (!effectivelyDeceased) {
       const result = calculateAge(
         p.birth_year,
         p.birth_month,

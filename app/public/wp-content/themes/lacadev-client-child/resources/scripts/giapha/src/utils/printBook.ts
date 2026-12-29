@@ -246,7 +246,8 @@ export function buildChartForest(book: LineageBook): ChartNode[] {
  */
 export function buildFamilyGroups(
   generationEntries: BookEntry[],
-  book: LineageBook
+  book: LineageBook,
+  options?: { branchRootId?: string | null }
 ): FamilyGroup[] {
   const bloodGenEntries = generationEntries.filter((e) => !e.person.is_in_law)
   if (bloodGenEntries.length === 0) return []
@@ -259,6 +260,18 @@ export function buildFamilyGroups(
     bookOrder.set(e.person.id, idx)
   })
 
+  // GP-14 G1: Xác định đời nhỏ nhất trong sách (đời đầu) và người gốc chi (khi in theo chi)
+  let minGenInBook: number | null = null
+  for (const g of book.generations) {
+    if (
+      g.generation != null &&
+      (minGenInBook === null || g.generation < minGenInBook)
+    ) {
+      minGenInBook = g.generation
+    }
+  }
+  const branchRootId = options?.branchRootId ?? null
+
   interface GroupBucket {
     group: FamilyGroup
     primaryOrder: number
@@ -266,6 +279,46 @@ export function buildFamilyGroups(
   }
 
   const buckets = new Map<string, GroupBucket>()
+
+  const pushUnparentedEntry = (entry: BookEntry) => {
+    let key = '__unknown__'
+    let label = __('Chưa rõ cha mẹ trong sách', 'laca')
+    let primaryOrder = Infinity
+
+    if (branchRootId && entry.person.id === branchRootId) {
+      key = '__branch_root__'
+      label = __('Trưởng chi', 'laca')
+      primaryOrder = -2
+    } else if (
+      minGenInBook !== null &&
+      entry.person.generation === minGenInBook
+    ) {
+      key = '__first_gen__'
+      label = __('Đời đầu trong sách', 'laca')
+      primaryOrder = -1
+    }
+
+    let b = buckets.get(key)
+    if (!b) {
+      b = {
+        group: {
+          key,
+          father: null,
+          fatherRef: null,
+          mother: null,
+          motherRef: null,
+          spouseRoleLabel: null,
+          hasMultipleSpouses: false,
+          label,
+          entries: []
+        },
+        primaryOrder,
+        spouseOrder: Infinity
+      }
+      buckets.set(key, b)
+    }
+    b.group.entries.push(entry)
+  }
 
   for (const entry of bloodGenEntries) {
     let father =
@@ -301,53 +354,8 @@ export function buildFamilyGroups(
       Boolean(resolvedFatherEntry && !resolvedFatherEntry.person.is_in_law) ||
       Boolean(resolvedMotherEntry && !resolvedMotherEntry.person.is_in_law)
 
-    if (!father && !mother) {
-      const key = '__unknown__'
-      let b = buckets.get(key)
-      if (!b) {
-        b = {
-          group: {
-            key,
-            father: null,
-            fatherRef: null,
-            mother: null,
-            motherRef: null,
-            spouseRoleLabel: null,
-            hasMultipleSpouses: false,
-            label: __('Chưa rõ cha mẹ trong sách', 'laca'),
-            entries: []
-          },
-          primaryOrder: Infinity,
-          spouseOrder: Infinity
-        }
-        buckets.set(key, b)
-      }
-      b.group.entries.push(entry)
-      continue
-    }
-
-    if (!hasParentInBook) {
-      const key = '__unknown__'
-      let b = buckets.get(key)
-      if (!b) {
-        b = {
-          group: {
-            key,
-            father: null,
-            fatherRef: null,
-            mother: null,
-            motherRef: null,
-            spouseRoleLabel: null,
-            hasMultipleSpouses: false,
-            label: __('Chưa rõ cha mẹ trong sách', 'laca'),
-            entries: []
-          },
-          primaryOrder: Infinity,
-          spouseOrder: Infinity
-        }
-        buckets.set(key, b)
-      }
-      b.group.entries.push(entry)
+    if ((!father && !mother) || !hasParentInBook) {
+      pushUnparentedEntry(entry)
       continue
     }
 

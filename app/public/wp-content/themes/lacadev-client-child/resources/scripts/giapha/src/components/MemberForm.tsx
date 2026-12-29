@@ -108,6 +108,7 @@ export default function MemberForm({
     initialDataProp?.grave_photo_url ?? null
   )
   const [isInLaw, setIsInLaw] = useState<boolean>(init.isInLaw)
+  const userTouchedInLawRef = useRef(false)
 
   const [birthOrder, setBirthOrder] = useState<number | ''>(init.birthOrder)
   const [draftRelationshipRows, setDraftRelationshipRows] = useState<
@@ -353,7 +354,10 @@ export default function MemberForm({
             gender={gender}
             onGenderChange={setGender}
             isInLaw={isInLaw}
-            onIsInLawChange={setIsInLaw}
+            onIsInLawChange={(checked) => {
+              userTouchedInLawRef.current = true
+              setIsInLaw(checked)
+            }}
             birthOrder={birthOrder}
             onBirthOrderChange={setBirthOrder}
             computedGeneration={computedGeneration}
@@ -441,6 +445,16 @@ export default function MemberForm({
           onRowsChange={(nextRows) => {
             setDraftRelationshipRows(nextRows)
             setShowCoParentErrors(false)
+            // GP-14 A7: Có dòng "Vợ/Chồng của X" và không có dòng "Con của" -> mặc định isInLaw = true (người dùng vẫn bỏ tick được)
+            if (!isEditing && !userTouchedInLawRef.current) {
+              const hasSpouseRow = nextRows.some(
+                (r) => r.role === 'spouse_of' && Boolean(r.targetId)
+              )
+              const hasChildOfRow = nextRows.some(
+                (r) => r.role === 'child_of' && Boolean(r.targetId)
+              )
+              setIsInLaw(hasSpouseRow && !hasChildOfRow)
+            }
           }}
           showCoParentErrors={showCoParentErrors}
         />

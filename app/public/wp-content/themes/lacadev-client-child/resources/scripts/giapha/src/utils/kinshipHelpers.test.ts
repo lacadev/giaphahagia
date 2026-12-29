@@ -192,10 +192,10 @@ describe('computeKinship', () => {
     expect(r.bCallsA).toBe('Con rể')
   })
 
-  test("wife's younger sister is Em vợ (single spaces)", () => {
+  test("wife's younger sister is Em vợ and calls older sister's husband Anh Ba (GP-14 B7)", () => {
     const r = kin('anh', 'emVo')!
     expect(r.aCallsB).toBe('Em vợ')
-    expect(r.bCallsA).toBe('Anh rể')
+    expect(r.bCallsA).toBe('Anh Ba')
   })
 
   test("sister's husband is Em rể, not a cousin-in-law", () => {

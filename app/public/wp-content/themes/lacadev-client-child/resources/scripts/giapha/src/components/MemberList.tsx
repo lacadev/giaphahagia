@@ -244,9 +244,17 @@ export default function MemberList({
       deferredSortOption,
       personMap,
       parentsOf,
-      spousesOf
+      spousesOf,
+      relationships
     )
-  }, [filteredPersons, deferredSortOption, personMap, parentsOf, spousesOf])
+  }, [
+    filteredPersons,
+    deferredSortOption,
+    personMap,
+    parentsOf,
+    spousesOf,
+    relationships
+  ])
 
   const batchKey = `${deferredSearchTerm}\u0000${deferredFilterOption}\u0000${deferredSortOption}\u0000${selectedGens.join(
     ','

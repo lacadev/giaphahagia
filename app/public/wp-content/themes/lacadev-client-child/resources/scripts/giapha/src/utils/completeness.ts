@@ -78,12 +78,12 @@ export interface BranchCompletenessScore {
   memberCount: number
   passedWeight: number
   totalWeight: number
-  percent: number
+  percent: number | null
   issueCount: number
 }
 
 export interface CompletenessReport {
-  percent: number
+  percent: number | null
   passedWeight: number
   totalWeight: number
   issues: CompletenessIssue[]
@@ -93,7 +93,9 @@ export interface CompletenessReport {
 }
 
 export interface CompletenessOptions {
+  /** Ngưỡng đời tuyệt đối (nếu cấu hình rõ); mặc định tính tương đối theo `generationStart + 2` (đời thứ 3 của sổ — GP-14 D3). */
   lifeStatusCheckFromGeneration?: number
+  generationStart?: number
   currentLunarYear?: number
   branches?: BranchItem[]
   personBranches?: Record<string, string>
@@ -161,7 +163,7 @@ export function getIssueGroupTitle(type: CompletenessIssueType): string {
     case 'missing_single_spouse_parent':
       return __('Con chưa nối mẹ/cha, mà cha/mẹ chỉ có 1 vợ/chồng', 'laca')
     case 'missing_second_parent':
-      return __('Chưa rõ mẹ / cha (con bà nào)', 'laca')
+      return __('Chưa nối đủ cha / mẹ', 'laca')
     case 'divorce_note_marriage':
       return __(
         'Ghi chú vợ chồng có chữ ly hôn / ly dị / chồng trước / vợ trước',
@@ -220,7 +222,18 @@ export function computeCompleteness(
   relationships: Relationship[],
   options: CompletenessOptions = {}
 ): CompletenessReport {
-  const fromGen = options.lifeStatusCheckFromGeneration ?? 13
+  // GP-14 D3: Ngưỡng kiểm tra "chưa rõ còn sống hay đã mất" tính tương đối từ đời thứ 3 của sổ
+  // (`generationStart + 2`), vẫn cho phép ghi đè qua `lifeStatusCheckFromGeneration`.
+  let inferredMinGen = Infinity
+  for (const p of persons) {
+    if (p.generation != null && p.generation < inferredMinGen) {
+      inferredMinGen = p.generation
+    }
+  }
+  const effectiveGenStart =
+    options.generationStart ??
+    (Number.isFinite(inferredMinGen) ? inferredMinGen : 11)
+  const fromGen = options.lifeStatusCheckFromGeneration ?? effectiveGenStart + 2
   const currentLunarYear = options.currentLunarYear ?? getCurrentLunarYearVn()
   const branches = options.branches ?? []
   const personBranches = options.personBranches ?? {}
@@ -715,13 +728,14 @@ export function computeCompleteness(
       memberCount: st?.members.size ?? 0,
       passedWeight: pW,
       totalWeight: tW,
-      percent: tW === 0 ? 100 : Math.round((pW / tW) * 100),
+      // GP-14 D4: Làm tròn xuống (Math.floor) để không báo 100% khi vẫn còn mục thiếu; không có mục kiểm thì trả null (hiển thị "—").
+      percent: tW === 0 ? null : Math.floor((pW / tW) * 100),
       issueCount: st?.issueCount ?? 0
     }
   })
 
   const percent =
-    totalWeight === 0 ? 100 : Math.round((passedWeight / totalWeight) * 100)
+    totalWeight === 0 ? null : Math.floor((passedWeight / totalWeight) * 100)
 
   return {
     percent,

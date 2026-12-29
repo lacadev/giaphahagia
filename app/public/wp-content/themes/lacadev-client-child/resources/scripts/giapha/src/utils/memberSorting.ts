@@ -1,7 +1,8 @@
-import { Person } from '@/types'
+import { Person, Relationship } from '@/types'
 
 import { compareBirth } from './compareBirth'
 import { compareByGivenName } from './givenName'
+import { compareSpouses } from './treeHelpers'
 
 type ParentsOf = Map<string, string[]>
 type SpousesOf = Map<string, string[]>
@@ -82,8 +83,31 @@ export function sortPersonsByGeneration(
   sortOption: string,
   personMap: Map<string, Person>,
   parentsOf: ParentsOf,
-  spousesOf: SpousesOf
+  spousesOf: SpousesOf,
+  relationships?: Relationship[]
 ): FamilySortedPerson[] {
+  const marriageMetaByPair = new Map<
+    string,
+    {
+      note?: string | null
+      status?: Relationship['status']
+      createdAt: string
+      relId: string
+    }
+  >()
+  if (relationships) {
+    for (const r of relationships) {
+      if (r.type !== 'marriage') continue
+      const meta = {
+        note: r.note ?? null,
+        status: r.status ?? 'active',
+        createdAt: r.created_at ?? '',
+        relId: r.id
+      }
+      marriageMetaByPair.set(`${r.person_a}|${r.person_b}`, meta)
+      marriageMetaByPair.set(`${r.person_b}|${r.person_a}`, meta)
+    }
+  }
   // 3. Group the filtered persons into their families
   const families = new Map<string, Person[]>()
   filteredPersons.forEach((p) => {
@@ -153,6 +177,24 @@ export function sortPersonsByGeneration(
       // Same bloodline partner (e.g. one is bloodline, other is spouse)
       if (a.is_in_law !== b.is_in_law) {
         return a.is_in_law ? 1 : -1 // Bloodline first
+      }
+
+      // GP-14 A9: Cùng là vợ/chồng của một người trong họ -> xếp theo compareSpouses (thứ bậc, createdAt...)
+      if (a.is_in_law && b.is_in_law && refA.id !== a.id && refA.id !== b.id) {
+        const metaA = marriageMetaByPair.get(`${refA.id}|${a.id}`)
+        const metaB = marriageMetaByPair.get(`${refA.id}|${b.id}`)
+        if (metaA && metaB) {
+          return compareSpouses(
+            { person: a, ...metaA },
+            { person: b, ...metaB }
+          )
+        }
+        const spOrder = spousesOf.get(refA.id) || []
+        const idxA = spOrder.indexOf(a.id)
+        const idxB = spOrder.indexOf(b.id)
+        if (idxA !== -1 && idxB !== -1 && idxA !== idxB) {
+          return idxA - idxB
+        }
       }
 
       // Both are spouses or both bloodline? Sort by age

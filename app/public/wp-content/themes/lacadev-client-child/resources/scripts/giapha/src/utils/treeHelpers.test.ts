@@ -100,7 +100,7 @@ describe('buildAdjacencyLists', () => {
     ])
   })
 
-  test('orders spouses by birth year, then marriage created_at, not by id', () => {
+  test('orders unranked spouses by marriage created_at, then birth year, not by id (GP-14 A1)', () => {
     const ps = [
       person('h', 'male'),
       person('w1', 'female', { birth_year: 1950 }),
@@ -122,7 +122,7 @@ describe('buildAdjacencyLists', () => {
       ],
       new Map(ps.map((x) => [x.id, x]))
     )
-    const order = ['w1', 'w2', 'w3', 'w4']
+    const order = ['w2', 'w3', 'w4', 'w1']
     expect(a.spousesByPersonId.get('h')!.map((s) => s.person.id)).toEqual(order)
     const b = buildAdjacencyLists(
       [

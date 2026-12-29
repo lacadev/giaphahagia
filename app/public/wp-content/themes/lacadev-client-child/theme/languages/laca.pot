@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T12:21:30+00:00\n"
+"POT-Creation-Date: 2026-12-29T02:55:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laca\n"
@@ -308,11 +308,11 @@ msgstr ""
 msgid "Quản trị gia phả"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:478
+#: app/src/GiaPha/Database/Schema.php:480
 msgid "Chi ông Hà Văn Hanh"
 msgstr ""
 
-#: app/src/GiaPha/Database/Schema.php:527
+#: app/src/GiaPha/Database/Schema.php:529
 #: app/src/GiaPha/Rest/GalleryController.php:706
 msgid "Ảnh tư liệu dòng họ"
 msgstr ""
@@ -642,7 +642,7 @@ msgstr ""
 
 #: app/src/GiaPha/Models/GalleryAlbumRepository.php:284
 #: app/src/GiaPha/Rest/GalleryController.php:716
-#: app/src/GiaPha/Services/DataTransferService.php:307
+#: app/src/GiaPha/Services/DataTransferService.php:316
 msgid "Album ảnh dòng họ"
 msgstr ""
 
@@ -742,12 +742,12 @@ msgstr ""
 #: app/src/GiaPha/Rest/DocumentsController.php:676
 #: app/src/GiaPha/Services/MemberService.php:45
 #: app/src/GiaPha/Services/MemberService.php:126
-#: app/src/GiaPha/Services/MemberService.php:185
-#: app/src/GiaPha/Services/MemberService.php:213
-#: app/src/GiaPha/Services/MemberService.php:468
-#: app/src/GiaPha/Services/MemberService.php:516
-#: app/src/GiaPha/Services/MemberService.php:557
-#: app/src/GiaPha/Services/MemberService.php:610
+#: app/src/GiaPha/Services/MemberService.php:186
+#: app/src/GiaPha/Services/MemberService.php:219
+#: app/src/GiaPha/Services/MemberService.php:1009
+#: app/src/GiaPha/Services/MemberService.php:1057
+#: app/src/GiaPha/Services/MemberService.php:1098
+#: app/src/GiaPha/Services/MemberService.php:1151
 msgid "Không tìm thấy thành viên."
 msgstr ""
 
@@ -763,31 +763,31 @@ msgstr ""
 msgid "Không thể cập nhật nguồn tư liệu."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:166
-#: app/src/GiaPha/Services/MemberService.php:413
-#: app/src/GiaPha/Services/MemberService.php:658
-#: app/src/GiaPha/Services/MemberService.php:820
+#: app/src/GiaPha/Models/RelationshipRepository.php:181
+#: app/src/GiaPha/Services/MemberService.php:950
+#: app/src/GiaPha/Services/MemberService.php:1203
+#: app/src/GiaPha/Services/MemberService.php:1627
 msgid "Mối quan hệ này đã tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:171
+#: app/src/GiaPha/Models/RelationshipRepository.php:186
 msgid "Không thể lưu mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:175
+#: app/src/GiaPha/Models/RelationshipRepository.php:190
 msgid "Không thể đọc lại mối quan hệ vừa tạo."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:216
+#: app/src/GiaPha/Models/RelationshipRepository.php:245
 msgid "Không thể cập nhật mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Models/RelationshipRepository.php:220
-#: app/src/GiaPha/Rest/RelationshipsController.php:166
-#: app/src/GiaPha/Rest/RelationshipsController.php:189
-#: app/src/GiaPha/Services/MemberService.php:857
-#: app/src/GiaPha/Services/MemberService.php:909
-#: app/src/GiaPha/Services/MemberService.php:915
+#: app/src/GiaPha/Models/RelationshipRepository.php:249
+#: app/src/GiaPha/Rest/RelationshipsController.php:212
+#: app/src/GiaPha/Rest/RelationshipsController.php:235
+#: app/src/GiaPha/Services/MemberService.php:1670
+#: app/src/GiaPha/Services/MemberService.php:1934
+#: app/src/GiaPha/Services/MemberService.php:1940
 msgid "Không tìm thấy mối quan hệ."
 msgstr ""
 
@@ -863,7 +863,7 @@ msgid "Chỉ có thể gán tài khoản thành viên đã được duyệt làm
 msgstr ""
 
 #: app/src/GiaPha/Rest/DataController.php:144
-#: app/src/GiaPha/Services/DataTransferService.php:749
+#: app/src/GiaPha/Services/DataTransferService.php:758
 msgid "Danh sách cập nhật ngày giỗ âm lịch không hợp lệ."
 msgstr ""
 
@@ -998,7 +998,7 @@ msgid "Hành động duyệt ảnh không hợp lệ."
 msgstr ""
 
 #: app/src/GiaPha/Rest/GalleryController.php:915
-#: app/src/GiaPha/Rest/PersonsController.php:247
+#: app/src/GiaPha/Rest/PersonsController.php:381
 msgid "Vui lòng chọn tệp ảnh để tải lên."
 msgstr ""
 
@@ -1043,82 +1043,124 @@ msgstr ""
 msgid "Không tìm thấy tệp."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:161
+#: app/src/GiaPha/Rest/PersonsController.php:177
 msgid ""
 "Thành viên này nằm ngoài phạm vi chi bạn quản lý. Vui lòng gửi đề xuất để "
 "duyệt."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:169
+#: app/src/GiaPha/Rest/PersonsController.php:185
 msgid ""
 "Không thể thêm cha/mẹ cho người khởi chi vì ở ngoài phạm vi chi bạn quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:179
+#: app/src/GiaPha/Rest/PersonsController.php:195
 msgid "Cha/mẹ liên kết nằm ngoài phạm vi chi bạn quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:203
+#: app/src/GiaPha/Rest/PersonsController.php:205
+msgid "Cha/mẹ kết hôn cùng nằm ngoài phạm vi chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:229
 msgid "Bạn chỉ có quyền sửa thành viên thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:221
+#: app/src/GiaPha/Rest/PersonsController.php:247
 msgid "Bạn không có quyền xoá thành viên này (hoặc đây là người khởi chi)."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:239
+#: app/src/GiaPha/Rest/PersonsController.php:286
+#: app/src/GiaPha/Services/MemberService.php:478
+msgid "Thiếu danh sách thứ tự con cần cập nhật."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:292
+msgid "Bạn chỉ có quyền sắp xếp thứ tự con thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:322
+msgid ""
+"Trưởng chi chỉ có thể khôi phục thành viên có quan hệ thuộc chi mình quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:338
+#: app/src/GiaPha/Rest/RelationshipsController.php:179
+#: app/src/GiaPha/Rest/RelationshipsController.php:182
+#: app/src/GiaPha/Rest/RelationshipsController.php:185
+#: app/src/GiaPha/Services/SubmissionService.php:677
+msgid "Thành viên liên kết nằm ngoài chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:345
+msgid "Không thể khôi phục quan hệ cha/mẹ cho người khởi chi."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:354
+msgid "Bạn không có quyền khôi phục thành viên này."
+msgstr ""
+
+#: app/src/GiaPha/Rest/PersonsController.php:373
 msgid "Bạn chỉ có quyền cập nhật ảnh cho thành viên thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:263
+#: app/src/GiaPha/Rest/PersonsController.php:397
 msgid "Bạn chỉ có quyền xoá ảnh của thành viên thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:280
+#: app/src/GiaPha/Rest/PersonsController.php:414
 msgid ""
 "Bạn chỉ có quyền cập nhật ảnh mộ phần của thành viên thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:287
+#: app/src/GiaPha/Rest/PersonsController.php:421
 msgid "Vui lòng chọn tệp ảnh mộ phần để tải lên."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:302
+#: app/src/GiaPha/Rest/PersonsController.php:436
 msgid "Bạn chỉ có quyền xoá ảnh mộ phần của thành viên thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/PersonsController.php:322
+#: app/src/GiaPha/Rest/PersonsController.php:456
 msgid "Danh sách cập nhật thế hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:84
+#: app/src/GiaPha/Rest/RelationshipsController.php:120
 msgid "Cả hai thành viên trong mối quan hệ phải thuộc chi bạn quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:91
+#: app/src/GiaPha/Rest/RelationshipsController.php:127
+#: app/src/GiaPha/Rest/RelationshipsController.php:294
+#: app/src/GiaPha/Services/SubmissionService.php:684
 msgid ""
 "Không thể gắn cha/mẹ cho người khởi chi vì nằm ngoài phạm vi chi của bạn."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:122
+#: app/src/GiaPha/Rest/RelationshipsController.php:164
 msgid "Trưởng chi phải gắn thành viên mới với người thuộc chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:136
-#: app/src/GiaPha/Rest/RelationshipsController.php:139
-msgid "Thành viên liên kết nằm ngoài chi bạn quản lý."
-msgstr ""
-
-#: app/src/GiaPha/Rest/RelationshipsController.php:142
+#: app/src/GiaPha/Rest/RelationshipsController.php:188
 msgid "Không thể gắn cha/mẹ cho người khởi chi."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:172
+#: app/src/GiaPha/Rest/RelationshipsController.php:218
+#: app/src/GiaPha/Rest/RelationshipsController.php:271
 msgid "Bạn không có quyền sửa mối quan hệ ngoài chi của mình."
 msgstr ""
 
-#: app/src/GiaPha/Rest/RelationshipsController.php:195
+#: app/src/GiaPha/Rest/RelationshipsController.php:241
 msgid "Bạn không có quyền xoá mối quan hệ ngoài chi của mình."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:265
+#: app/src/GiaPha/Services/MemberService.php:1756
+#: app/src/GiaPha/Services/MemberService.php:1778
+msgid "Không tìm thấy mối quan hệ cần thay thế."
+msgstr ""
+
+#: app/src/GiaPha/Rest/RelationshipsController.php:287
+msgid "Cả hai thành viên trong mối quan hệ mới phải thuộc chi bạn quản lý."
 msgstr ""
 
 #: app/src/GiaPha/Rest/RemindersController.php:104
@@ -1177,9 +1219,9 @@ msgid "Loại đóng góp không hợp lệ."
 msgstr ""
 
 #: app/src/GiaPha/Rest/SubmissionsController.php:168
-#: app/src/GiaPha/Rest/SubmissionsController.php:195
-#: app/src/GiaPha/Services/SubmissionService.php:579
-#: app/src/GiaPha/Services/SubmissionService.php:823
+#: app/src/GiaPha/Rest/SubmissionsController.php:201
+#: app/src/GiaPha/Services/SubmissionService.php:586
+#: app/src/GiaPha/Services/SubmissionService.php:939
 msgid "Không tìm thấy mục đóng góp."
 msgstr ""
 
@@ -1187,7 +1229,11 @@ msgstr ""
 msgid "Bạn chỉ có quyền duyệt đề xuất liên quan tới chi mình quản lý."
 msgstr ""
 
-#: app/src/GiaPha/Rest/SubmissionsController.php:200
+#: app/src/GiaPha/Rest/SubmissionsController.php:185
+msgid "Trường override_payload không hợp lệ, vui lòng gửi qua khoá override."
+msgstr ""
+
+#: app/src/GiaPha/Rest/SubmissionsController.php:206
 msgid "Bạn chỉ có quyền từ chối đề xuất liên quan tới chi mình quản lý."
 msgstr ""
 
@@ -1446,7 +1492,7 @@ msgstr ""
 msgid "Thành viên đã bị xoá; hãy khôi phục từ bản ghi xoá trước."
 msgstr ""
 
-#: app/src/GiaPha/Services/AuditLog.php:395
+#: app/src/GiaPha/Services/AuditLog.php:397
 msgid "[đã cập nhật]"
 msgstr ""
 
@@ -1472,98 +1518,100 @@ msgstr ""
 msgid "giờ %s"
 msgstr ""
 
-#: app/src/GiaPha/Services/CronScheduler.php:52
+#: app/src/GiaPha/Services/CronScheduler.php:57
 msgid "Mỗi tháng một lần"
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:227
+#: app/src/GiaPha/Services/DataTransferService.php:236
 msgid "Không thể xoá dữ liệu cũ khi phục hồi."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:419
-#: app/src/GiaPha/Services/DataTransferService.php:476
-#: app/src/GiaPha/Services/DataTransferService.php:759
+#: app/src/GiaPha/Services/DataTransferService.php:428
+#: app/src/GiaPha/Services/DataTransferService.php:485
+#: app/src/GiaPha/Services/DataTransferService.php:768
 #: app/src/GiaPha/Services/GenerationService.php:55
 #: app/src/GiaPha/Services/MemberService.php:40
 #: app/src/GiaPha/Services/MemberService.php:116
-#: app/src/GiaPha/Services/MemberService.php:180
-#: app/src/GiaPha/Services/MemberService.php:463
-#: app/src/GiaPha/Services/MemberService.php:511
-#: app/src/GiaPha/Services/MemberService.php:553
-#: app/src/GiaPha/Services/MemberService.php:606
+#: app/src/GiaPha/Services/MemberService.php:181
+#: app/src/GiaPha/Services/MemberService.php:456
+#: app/src/GiaPha/Services/MemberService.php:473
+#: app/src/GiaPha/Services/MemberService.php:1004
+#: app/src/GiaPha/Services/MemberService.php:1052
+#: app/src/GiaPha/Services/MemberService.php:1094
+#: app/src/GiaPha/Services/MemberService.php:1147
 msgid "Mã thành viên không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:422
-#: app/src/GiaPha/Services/DataTransferService.php:479
+#: app/src/GiaPha/Services/DataTransferService.php:431
+#: app/src/GiaPha/Services/DataTransferService.php:488
 msgid "Không thể gộp cùng một thành viên."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:428
+#: app/src/GiaPha/Services/DataTransferService.php:437
 msgid "Không tìm thấy thành viên cần gộp."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:505
+#: app/src/GiaPha/Services/DataTransferService.php:514
 msgid "Thành viên được giữ lại không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:508
+#: app/src/GiaPha/Services/DataTransferService.php:517
 msgid "Thành viên cần gộp không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:755
+#: app/src/GiaPha/Services/DataTransferService.php:764
 msgid "Dữ liệu cập nhật ngày giỗ âm lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:766
+#: app/src/GiaPha/Services/DataTransferService.php:775
 msgid "Ngày mất âm lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:861
+#: app/src/GiaPha/Services/DataTransferService.php:870
 msgid "Cấu trúc tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:865
+#: app/src/GiaPha/Services/DataTransferService.php:874
 msgid "Tệp sao lưu không có thành viên nào."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:875
+#: app/src/GiaPha/Services/DataTransferService.php:884
 msgid "Số lượng bản ghi vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:883
+#: app/src/GiaPha/Services/DataTransferService.php:892
 msgid "Số lượng dòng không khớp với thông tin kiểm đếm."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:892
+#: app/src/GiaPha/Services/DataTransferService.php:901
 msgid "Mã thành viên trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:896
+#: app/src/GiaPha/Services/DataTransferService.php:905
 msgid "Có mã thành viên trùng lặp trong tệp sao lưu."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:911
+#: app/src/GiaPha/Services/DataTransferService.php:920
 msgid "Dữ liệu quan hệ trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:918
+#: app/src/GiaPha/Services/DataTransferService.php:927
 msgid "Quan hệ tham chiếu tới thành viên không có trong tệp."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:933
+#: app/src/GiaPha/Services/DataTransferService.php:942
 msgid "Mã thành viên thông tin riêng tư không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:963
+#: app/src/GiaPha/Services/DataTransferService.php:972
 msgid "Dữ liệu sự kiện trong tệp sao lưu không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1045
+#: app/src/GiaPha/Services/DataTransferService.php:1077
 msgid "Mối quan hệ bị trùng lặp trong tệp sao lưu."
 msgstr ""
 
-#: app/src/GiaPha/Services/DataTransferService.php:1047
+#: app/src/GiaPha/Services/DataTransferService.php:1079
 msgid "Không thể nhập mối quan hệ."
 msgstr ""
 
@@ -1759,7 +1807,7 @@ msgid "Danh sách thành viên trong tệp JSON không hợp lệ."
 msgstr ""
 
 #: app/src/GiaPha/Services/JsonImporter.php:58
-#: app/src/GiaPha/Services/MemberService.php:710
+#: app/src/GiaPha/Services/MemberService.php:1367
 msgid "Dữ liệu thành viên không hợp lệ."
 msgstr ""
 
@@ -1772,28 +1820,20 @@ msgid "Trùng UUID thành viên trong tệp JSON."
 msgstr ""
 
 #: app/src/GiaPha/Services/JsonImporter.php:80
-#: app/src/GiaPha/Services/MemberService.php:739
-#: app/src/GiaPha/Services/SubmissionService.php:965
+#: app/src/GiaPha/Services/MemberService.php:1396
+#: app/src/GiaPha/Services/SubmissionService.php:1082
 msgid "Dữ liệu quan hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/JsonImporter.php:84
-msgid "Loại quan hệ không hợp lệ."
-msgstr ""
-
-#: app/src/GiaPha/Services/JsonImporter.php:89
-msgid "Quan hệ có mã thành viên không hợp lệ."
-msgstr ""
-
-#: app/src/GiaPha/Services/JsonImporter.php:92
+#: app/src/GiaPha/Services/JsonImporter.php:90
 msgid "Quan hệ trỏ tới thành viên không có trong tệp."
 msgstr ""
 
-#: app/src/GiaPha/Services/JsonImporter.php:177
+#: app/src/GiaPha/Services/JsonImporter.php:169
 msgid "Không thể chèn thành viên khi nhập JSON."
 msgstr ""
 
-#: app/src/GiaPha/Services/JsonImporter.php:231
+#: app/src/GiaPha/Services/JsonImporter.php:239
 msgid "Không thể chèn quan hệ khi nhập JSON."
 msgstr ""
 
@@ -1866,8 +1906,8 @@ msgid "Không thể di chuyển tệp ảnh."
 msgstr ""
 
 #: app/src/GiaPha/Services/MemberService.php:86
-#: app/src/GiaPha/Services/MemberService.php:361
-#: app/src/GiaPha/Services/MemberService.php:801
+#: app/src/GiaPha/Services/MemberService.php:886
+#: app/src/GiaPha/Services/MemberService.php:1608
 msgid "Không thể lưu thông tin riêng tư."
 msgstr ""
 
@@ -1875,93 +1915,229 @@ msgstr ""
 msgid "Không thể cập nhật thông tin riêng tư."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:200
+#: app/src/GiaPha/Services/MemberService.php:201
 msgid "Không thể xoá thành viên đang có mối quan hệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:254
-msgid "Thông tin thành viên không hợp lệ."
+#: app/src/GiaPha/Services/MemberService.php:268
+msgid "Thiếu dữ liệu thành viên cần khôi phục."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:257
-msgid "Thông tin quan hệ không hợp lệ."
+#: app/src/GiaPha/Services/MemberService.php:273
+msgid "Mã thành viên cần khôi phục không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:270
-msgid "Mã thành viên gốc không hợp lệ."
+#: app/src/GiaPha/Services/MemberService.php:279
+#: app/src/GiaPha/Services/MemberService.php:368
+msgid "Thành viên với mã này đã tồn tại trong gia phả."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:275
-msgid "Không tìm thấy thành viên liên kết."
+#: app/src/GiaPha/Services/MemberService.php:328
+msgid "Mối quan hệ khôi phục không liên kết với thành viên này."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:282
+#: app/src/GiaPha/Services/MemberService.php:381
+msgid "Không thể khôi phục thông tin riêng tư."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:394
+msgid "Quan hệ khôi phục tạo vòng lặp tổ tiên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:452
+msgid "Mục cập nhật thứ tự không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:461
+msgid "Thứ tự trong nhà phải từ 1 đến 100."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:482
+msgid "Danh sách thứ tự con không được rỗng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:485
+msgid "Số lượng thành viên vượt quá giới hạn."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:491
+msgid "Danh sách chứa thành viên bị trùng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:501
+msgid "Không tìm thấy thành viên cần đổi thứ tự."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:631
+msgid "Loại con không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:641
+#: app/src/GiaPha/Services/SubmissionService.php:1119
 msgid "Mã cha/mẹ còn lại không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:285
-#: app/src/GiaPha/Services/MemberService.php:336
+#: app/src/GiaPha/Services/MemberService.php:644
+#: app/src/GiaPha/Services/SubmissionService.php:1122
 msgid "Cha và mẹ không thể là cùng một người."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:288
+#: app/src/GiaPha/Services/MemberService.php:647
 msgid "Không tìm thấy cha/mẹ liên kết."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:321
+#: app/src/GiaPha/Services/MemberService.php:654
+msgid "Cha/mẹ còn lại phải là vợ hoặc chồng của thành viên gốc."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:662
+#: app/src/GiaPha/Services/MemberService.php:1534
+msgid ""
+"Con ngoài giá thú không thể chọn vợ hoặc chồng chính thức làm cha/mẹ còn lại."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:677
+msgid "Vui lòng chọn mẹ/cha của người con."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:704
+msgid "Thông tin thành viên không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:707
+msgid "Thông tin quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:720
+msgid "Mã thành viên gốc không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:725
+msgid "Không tìm thấy thành viên liên kết."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:748
+#: app/src/GiaPha/Services/MemberService.php:1422
+#: app/src/GiaPha/Services/MemberService.php:1681
+#: app/src/GiaPha/Services/Validator.php:490
+msgid "Ghi chú ngoài giá thú chỉ được dùng cho quan hệ cha mẹ – con."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:790
 msgid "Thành viên này đã có đủ cha và mẹ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:329
+#: app/src/GiaPha/Services/MemberService.php:798
 msgid ""
 "Thành viên này chưa có thông tin cha mẹ nên chưa thể thêm anh/chị/em cùng "
 "cha mẹ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:654
-#: app/src/GiaPha/Services/MemberService.php:781
+#: app/src/GiaPha/Services/MemberService.php:837
+msgid "Người kết hôn cùng phải là cha hoặc mẹ hiện có của thành viên này."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1199
+#: app/src/GiaPha/Services/MemberService.php:1482
+#: app/src/GiaPha/Services/MemberService.php:1765
 msgid "Không tìm thấy thành viên liên quan."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:686
+#: app/src/GiaPha/Services/MemberService.php:1215
+#: app/src/GiaPha/Services/MemberService.php:1445
+msgid "Loại con chỉ được dùng cho quan hệ cha mẹ – con."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1219
+#: app/src/GiaPha/Services/MemberService.php:1278
+#: app/src/GiaPha/Services/MemberService.php:1495
+#: app/src/GiaPha/Services/MemberService.php:1572
+msgid "Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1343
 msgid "Danh sách tạo hàng loạt không được rỗng."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:692
+#: app/src/GiaPha/Services/MemberService.php:1349
 msgid "Số lượng thành viên trong một lượt vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:700
+#: app/src/GiaPha/Services/MemberService.php:1357
 msgid "Số lượng quan hệ trong một lượt vượt quá giới hạn cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:717
+#: app/src/GiaPha/Services/MemberService.php:1374
 msgid "Mã tạm bị trùng lặp."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:751
-#: app/src/GiaPha/Services/Validator.php:415
+#: app/src/GiaPha/Services/MemberService.php:1408
+#: app/src/GiaPha/Services/Validator.php:472
 msgid "Mã thành viên thứ nhất không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:754
-#: app/src/GiaPha/Services/Validator.php:420
+#: app/src/GiaPha/Services/MemberService.php:1411
+#: app/src/GiaPha/Services/Validator.php:477
 msgid "Mã thành viên thứ hai không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:757
-#: app/src/GiaPha/Services/Validator.php:424
+#: app/src/GiaPha/Services/MemberService.php:1414
+#: app/src/GiaPha/Services/Validator.php:481
 msgid "Không thể tạo quan hệ với chính mình."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:852
-#: app/src/GiaPha/Services/MemberService.php:904
+#: app/src/GiaPha/Services/MemberService.php:1665
+#: app/src/GiaPha/Services/MemberService.php:1929
 msgid "Mã mối quan hệ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/MemberService.php:872
-#: app/src/GiaPha/Services/MemberService.php:876
+#: app/src/GiaPha/Services/MemberService.php:1688
+#: app/src/GiaPha/Services/MemberService.php:1692
 msgid "Mốc thời gian không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1751
+msgid "Mã mối quan hệ cũ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1772
+msgid "Không thể đổi mối quan hệ vì sẽ tạo vòng lặp tổ tiên."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1782
+msgid "Mối quan hệ mới đã tồn tại."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1820
+msgid "Danh sách cần nối không được rỗng."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1823
+msgid "Số lượng dòng vượt quá giới hạn 200 mỗi lượt."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1830
+msgid "Mục nối quan hệ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1835
+msgid "Mã cha/mẹ không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1838
+msgid "Mã người con không hợp lệ."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1841
+msgid "Không thể tự nối quan hệ với chính mình."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1858
+msgid "Không tìm thấy một hoặc nhiều thành viên trong danh sách."
+msgstr ""
+
+#: app/src/GiaPha/Services/MemberService.php:1884
+msgid "Không thể nối vì sẽ tạo vòng lặp tổ tiên."
 msgstr ""
 
 #: app/src/GiaPha/Services/ReminderService.php:80
@@ -2112,44 +2288,51 @@ msgid ""
 "Kính báo danh sách các cụ, ông bà tròn mốc mừng thọ trong năm %1$s của %2$s:"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:621
-msgid "(ước tính)"
-msgstr ""
-
-#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi
 #: app/src/GiaPha/Services/ReminderService.php:624
-#, php-format
-msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)"
-msgstr ""
-
-#: app/src/GiaPha/Services/ReminderService.php:633
 msgid "Xem đầy đủ trang Mừng thọ: "
 msgstr ""
 
 #. translators: 1: tên trang, 2: số cụ sắp mừng thọ
-#: app/src/GiaPha/Services/ReminderService.php:659
+#: app/src/GiaPha/Services/ReminderService.php:650
 #, php-format
 msgid "[%1$s] Nhắc mừng thọ sắp tới trong 7 ngày (%2$d cụ)"
 msgstr ""
 
 #. translators: %s: tên trang
-#: app/src/GiaPha/Services/ReminderService.php:666
+#: app/src/GiaPha/Services/ReminderService.php:657
 #, php-format
 msgid "Kính báo ngày sinh âm lịch mừng thọ sắp tới trong 7 ngày của %s:"
 msgstr ""
 
 #. translators: 1: họ tên, 2: tuổi âm, 3: ngày dương, 4: ngày âm, 5: tháng âm
-#: app/src/GiaPha/Services/ReminderService.php:675
+#: app/src/GiaPha/Services/ReminderService.php:666
 #, php-format
 msgid ""
 "- %1$s — Mừng thọ %2$d tuổi (tuổi âm) — Ngày %3$s (Âm lịch %4$02d/%5$02d)"
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:685
+#: app/src/GiaPha/Services/ReminderService.php:676
 msgid "Xem trang Mừng thọ: "
 msgstr ""
 
-#: app/src/GiaPha/Services/ReminderService.php:742
+#: app/src/GiaPha/Services/ReminderService.php:706
+msgid "(ước tính)"
+msgstr ""
+
+#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh dương, 5: can chi năm âm, 6: năm sinh âm
+#: app/src/GiaPha/Services/ReminderService.php:716
+#, php-format
+msgid ""
+"- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (âm lịch %5$s %6$d)"
+msgstr ""
+
+#. translators: 1: họ tên, 2: tuổi âm, 3: ghi chú ước tính, 4: năm sinh, 5: can chi
+#: app/src/GiaPha/Services/ReminderService.php:728
+#, php-format
+msgid "- %1$s — Mừng thọ %2$d tuổi (tuổi âm)%3$s — Sinh năm %4$d (%5$s)"
+msgstr ""
+
+#: app/src/GiaPha/Services/ReminderService.php:773
 msgid "Huỷ nhận email nhắc tự động: "
 msgstr ""
 
@@ -2173,95 +2356,103 @@ msgstr ""
 msgid "Thông tin đề xuất giống hệt dữ liệu hiện có."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:574
-#: app/src/GiaPha/Services/SubmissionService.php:818
+#: app/src/GiaPha/Services/SubmissionService.php:581
+#: app/src/GiaPha/Services/SubmissionService.php:934
 msgid "Mã đóng góp không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:582
-#: app/src/GiaPha/Services/SubmissionService.php:826
+#: app/src/GiaPha/Services/SubmissionService.php:589
+#: app/src/GiaPha/Services/SubmissionService.php:942
 msgid "Mục đóng góp này đã được xử lý trước đó."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:720
+#: app/src/GiaPha/Services/SubmissionService.php:691
+msgid "Cha/mẹ còn lại nằm ngoài chi bạn quản lý."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:823
 msgid "Thành viên được đề xuất sửa không còn tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:750
+#: app/src/GiaPha/Services/SubmissionService.php:853
 msgid "Hồ sơ đã thay đổi sau khi đề xuất được gửi. Xác nhận ghi đè để áp dụng."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:807
-msgid "Loại đóng góp này cần duyệt ở tab Ảnh."
-msgstr ""
-
-#: app/src/GiaPha/Services/SubmissionService.php:887
-msgid "Tự động hết hạn chờ duyệt."
+#: app/src/GiaPha/Services/SubmissionService.php:870
+msgid "Cha/mẹ đề xuất nằm ngoài chi bạn quản lý."
 msgstr ""
 
 #: app/src/GiaPha/Services/SubmissionService.php:923
+msgid "Loại đóng góp này cần duyệt ở tab Ảnh."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:1003
+msgid "Tự động hết hạn chờ duyệt."
+msgstr ""
+
+#: app/src/GiaPha/Services/SubmissionService.php:1039
 #: block-gutenberg/giaphahagia-blocks-site/gp-gallery/render.php:115
 msgid "Vui lòng nhập họ tên người gửi."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:954
+#: app/src/GiaPha/Services/SubmissionService.php:1071
 msgid "Tối đa 10 mối quan hệ trong một lần đề xuất."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:969
+#: app/src/GiaPha/Services/SubmissionService.php:1086
 msgid "Loại quan hệ chỉ nhận: cha/mẹ, con, hoặc vợ/chồng."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:973
+#: app/src/GiaPha/Services/SubmissionService.php:1090
 msgid "Vui lòng chọn thành viên liên kết hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:986
+#: app/src/GiaPha/Services/SubmissionService.php:1133
 msgid ""
 "Quan hệ mâu thuẫn: không thể gắn hai quan hệ khác nhau với cùng một thành "
 "viên."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1001
+#: app/src/GiaPha/Services/SubmissionService.php:1148
 msgid "Một người không thể có quá 2 cha mẹ ruột."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1013
+#: app/src/GiaPha/Services/SubmissionService.php:1172
 msgid "Có thành viên liên kết không tồn tại trong gia phả."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1034
+#: app/src/GiaPha/Services/SubmissionService.php:1221
 msgid "Thành viên được chọn đã có đủ 2 cha mẹ ruột."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1084
+#: app/src/GiaPha/Services/SubmissionService.php:1271
 msgid "Không thể lưu đóng góp vào hàng đợi."
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1208
+#: app/src/GiaPha/Services/SubmissionService.php:1395
 msgid "Đóng góp thành viên mới"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1209
+#: app/src/GiaPha/Services/SubmissionService.php:1396
 msgid "Đề xuất chỉnh sửa thông tin"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1210
+#: app/src/GiaPha/Services/SubmissionService.php:1397
 msgid "Ảnh tải lên thư viện"
 msgstr ""
 
-#: app/src/GiaPha/Services/SubmissionService.php:1212
+#: app/src/GiaPha/Services/SubmissionService.php:1399
 msgid "Đóng góp mới"
 msgstr ""
 
 #. translators: 1: tên trang, 2: loại đóng góp
-#: app/src/GiaPha/Services/SubmissionService.php:1218
+#: app/src/GiaPha/Services/SubmissionService.php:1405
 #, php-format
 msgid "[%1$s] Có %2$s chờ duyệt"
 msgstr ""
 
 #. translators: 1: loại đóng góp, 2: người gửi, 3: tổng số mục chờ duyệt, 4: liên kết khu duyệt
-#: app/src/GiaPha/Services/SubmissionService.php:1224
+#: app/src/GiaPha/Services/SubmissionService.php:1411
 #, php-format
 msgid ""
 "Kính gửi Ban quản trị,\n"
@@ -2272,76 +2463,76 @@ msgid ""
 "Xem và duyệt tại: %4$s\n"
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:76
-#: app/src/GiaPha/Services/Validator.php:88
-#: app/src/GiaPha/Services/Validator.php:108
-#: app/src/GiaPha/Services/Validator.php:120
+#: app/src/GiaPha/Services/Validator.php:104
+#: app/src/GiaPha/Services/Validator.php:116
+#: app/src/GiaPha/Services/Validator.php:136
+#: app/src/GiaPha/Services/Validator.php:148
 msgid "Trường bắt buộc không được để trống."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:82
+#: app/src/GiaPha/Services/Validator.php:110
 msgid "Giá trị chuỗi không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:114
+#: app/src/GiaPha/Services/Validator.php:142
 msgid "Giá trị văn bản không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:140
+#: app/src/GiaPha/Services/Validator.php:168
 msgid "Giá trị không nằm trong danh sách cho phép."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:156
-#: app/src/GiaPha/Services/Validator.php:166
+#: app/src/GiaPha/Services/Validator.php:184
+#: app/src/GiaPha/Services/Validator.php:194
 msgid "Giá trị phải là số nguyên."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:170
+#: app/src/GiaPha/Services/Validator.php:198
 msgid "Giá trị số nằm ngoài phạm vi hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:350
+#: app/src/GiaPha/Services/Validator.php:378
 msgid "Mã đơn vị hành chính không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:385
+#: app/src/GiaPha/Services/Validator.php:413
 msgid "Ngày sinh dương lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:394
+#: app/src/GiaPha/Services/Validator.php:422
 msgid "Ngày mất dương lịch không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:461
+#: app/src/GiaPha/Services/Validator.php:540
 msgid "Ngày sự kiện không hợp lệ (định dạng YYYY-MM-DD)."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:467
+#: app/src/GiaPha/Services/Validator.php:546
 msgid "Ngày sự kiện không tồn tại."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:497
+#: app/src/GiaPha/Services/Validator.php:576
 msgid "Kiểu lặp sự kiện không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:520
+#: app/src/GiaPha/Services/Validator.php:599
 msgid "Giờ không đúng định dạng HH:MM."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:527
+#: app/src/GiaPha/Services/Validator.php:606
 msgid "Giờ không hợp lệ (định dạng HH:MM từ 00:00 đến 23:59)."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:561
+#: app/src/GiaPha/Services/Validator.php:640
 msgid "Toạ độ không hợp lệ."
 msgstr ""
 
-#: app/src/GiaPha/Services/Validator.php:565
+#: app/src/GiaPha/Services/Validator.php:644
 msgid "Toạ độ nằm ngoài phạm vi cho phép."
 msgstr ""
 
 #. translators: %d: số ký tự tối đa
-#: app/src/GiaPha/Services/Validator.php:634
+#: app/src/GiaPha/Services/Validator.php:721
 #, php-format
 msgid "Nội dung vượt quá giới hạn %d ký tự."
 msgstr ""
@@ -9152,6 +9343,14 @@ msgid ""
 "người còn sống sẽ được ẩn hoàn toàn ngay từ máy chủ."
 msgstr ""
 
+msgid "Đưa vợ/chồng đã ly hôn vào lịch giỗ"
+msgstr ""
+
+msgid ""
+"Mặc định tắt: vợ/chồng đã ly hôn không tự đưa vào lịch giỗ chung của dòng "
+"họ; trang cá nhân của người con vẫn hiển thị ngày giỗ cha/mẹ ruột."
+msgstr ""
+
 msgid "Đời của người đứng đầu cây"
 msgstr ""
 
@@ -9381,7 +9580,49 @@ msgstr ""
 msgid "Theo đời (Giảm dần)"
 msgstr ""
 
+msgid "Đã cập nhật \"%s\"."
+msgstr ""
+
+msgid "Không thể lưu thay đổi."
+msgstr ""
+
+msgid "Sửa tại chỗ tên %s"
+msgstr ""
+
+msgid "Sửa họ tên tại chỗ"
+msgstr ""
+
+msgid "Sửa năm sinh"
+msgstr ""
+
+msgid "+ Sinh"
+msgstr ""
+
+msgid "Sửa năm mất"
+msgstr ""
+
+msgid "? Mất"
+msgstr ""
+
+msgid "Thứ tự trong nhà"
+msgstr ""
+
+msgid "Sửa thứ tự trong nhà"
+msgstr ""
+
+msgid "+ Thứ tự"
+msgstr ""
+
+msgid "Bấm để đánh dấu còn sống"
+msgstr ""
+
+msgid "Bấm để đánh dấu đã mất"
+msgstr ""
+
 msgid "Thêm con cho %s"
+msgstr ""
+
+msgid "Sửa nhanh thông tin %s"
 msgstr ""
 
 msgid "Chỉ xem chi"
@@ -9495,7 +9736,253 @@ msgstr ""
 msgid "Chi nhánh: %s"
 msgstr ""
 
+msgid "In gia phả / Lưu PDF"
+msgstr ""
+
 msgid "Chỉ mục tên thành viên"
+msgstr ""
+
+msgid "Lời nói đầu"
+msgstr ""
+
+msgid "Phả đồ"
+msgstr ""
+
+msgid "Danh sách theo đời"
+msgstr ""
+
+msgid "Chỉ mục tên"
+msgstr ""
+
+msgid "%s tộc gia phả"
+msgstr ""
+
+msgid "Gia phả dòng họ"
+msgstr ""
+
+msgid ""
+"%1$s · từ đời %2$s đến đời %3$s. Số trước tên là số mục trong phần phả ký."
+msgstr ""
+
+msgid "Từ đời %1$s đến đời %2$s. Số trước tên là số mục trong phần phả ký."
+msgstr ""
+
+msgid "Số trước tên là số mục trong phần phả ký."
+msgstr ""
+
+msgid "Đời %s"
+msgstr ""
+
+msgid ""
+"đã mất. Phả đồ dài nhiều trang tự động lặp lại hàng tên đời ở đầu mỗi trang."
+msgstr ""
+
+msgid "%s TỘC"
+msgstr ""
+
+msgid "DÒNG HỌ"
+msgstr ""
+
+msgid "Bìa sách gia phả"
+msgstr ""
+
+msgid "Bản lưu tại nhà thờ họ"
+msgstr ""
+
+msgid "Biên soạn năm %s"
+msgstr ""
+
+msgid "Lịch giỗ trong năm"
+msgstr ""
+
+msgid ""
+"Theo âm lịch. Ngày dương lịch đổi mỗi năm, xem chi tiết trên trang gia phả."
+msgstr ""
+
+msgid "%d ngày giỗ"
+msgid_plural "%d ngày giỗ"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "tháng nhuận"
+msgstr ""
+
+msgid "Không có ngày giỗ"
+msgstr ""
+
+msgid "Năm tháng thiếu (chỉ có 29 ngày) làm giỗ ngày 29."
+msgstr ""
+
+msgid "Năm không có tháng nhuận làm giỗ tháng thường."
+msgstr ""
+
+msgid "ông"
+msgstr ""
+
+msgid "bà"
+msgstr ""
+
+msgid "và"
+msgstr ""
+
+msgid "Con trai"
+msgstr ""
+
+msgid "Con gái"
+msgstr ""
+
+msgid "Con"
+msgstr ""
+
+msgid "%1$s (%2$s) của %3$s."
+msgstr ""
+
+msgid "%1$s của %2$s."
+msgstr ""
+
+msgid "giỗ %s"
+msgstr ""
+
+msgid "Các con:"
+msgstr ""
+
+msgid "(con ngoài giá thú)"
+msgstr ""
+
+msgid "Tên khác: %s"
+msgstr ""
+
+msgid "An táng"
+msgstr ""
+
+msgid "%1$s của %2$s"
+msgstr ""
+
+msgid "Con của %s"
+msgstr ""
+
+msgid "Giỗ:"
+msgstr ""
+
+msgid "Gia đình bà %s"
+msgstr ""
+
+msgid "Gia đình ông %s"
+msgstr ""
+
+msgid "Gia đình %s"
+msgstr ""
+
+msgid "Giỗ: %s"
+msgstr ""
+
+msgid "Con với %1$s %2$s"
+msgstr ""
+
+msgid "Các con (%s)"
+msgstr ""
+
+msgid "Thứ"
+msgstr ""
+
+msgid "Năm sinh – mất"
+msgstr ""
+
+msgid "Mục"
+msgstr ""
+
+msgid "Sinh %s."
+msgstr ""
+
+msgid "Mất %s."
+msgstr ""
+
+msgid "An táng tại %s."
+msgstr ""
+
+msgid "con:"
+msgstr ""
+
+msgid "Đời thứ %s"
+msgstr ""
+
+msgid "%d người"
+msgid_plural "%d người"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Sinh – Mất"
+msgstr ""
+
+msgid "Vợ / Chồng"
+msgstr ""
+
+msgid "Phả ký đời thứ %s"
+msgstr ""
+
+msgid "Phả ký chưa rõ đời"
+msgstr ""
+
+msgid "Khu · Hàng · Số"
+msgstr ""
+
+msgid ""
+"Xếp theo tên gọi (chữ cuối của họ tên). Tra theo số mục trong phần phả ký."
+msgstr ""
+
+msgid "Chương %d"
+msgstr ""
+
+msgid "Gồm %1$s, %2$s."
+msgstr ""
+
+msgid "Gồm %1$s, con cháu của các ông bà đời %2$s."
+msgstr ""
+
+msgid "Gồm %s."
+msgstr ""
+
+msgid "%1$s Lập thành %2$d gia đình trong họ."
+msgstr ""
+
+msgid "và bà %s"
+msgstr ""
+
+msgid "Chưa ghi phối ngẫu"
+msgstr ""
+
+msgid "%d chồng"
+msgid_plural "%d chồng"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d vợ"
+msgid_plural "%d bà"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "… và %d thành viên khác trong chương này."
+msgstr ""
+
+msgid "… và %d thành viên khác."
+msgstr ""
+
+msgid "Ban biên soạn gia phả họ %s"
+msgstr ""
+
+msgid "Ban biên soạn gia phả"
+msgstr ""
+
+msgid "Cách đọc số mục"
+msgstr ""
+
+msgid ""
+"Mỗi người trong sách có một số mục dạng chữ số La Mã và số thứ tự, ví dụ "
+"XII.3 là người thứ ba của đời thứ XII. Trong mục của cha mẹ, tên mỗi người "
+"con có kèm số mục để tiện lật tới mục riêng của người đó."
+msgstr ""
+
+msgid "Năm %s"
 msgstr ""
 
 msgid "Gõ tìm (có dấu hoặc không dấu)…"
@@ -9638,6 +10125,24 @@ msgstr ""
 msgid "Giờ sinh (tùy chọn)"
 msgstr ""
 
+msgid "Thứ bậc hôn nhân"
+msgstr ""
+
+msgid "— Không ghi —"
+msgstr ""
+
+msgid "Vợ cả"
+msgstr ""
+
+msgid "Vợ hai"
+msgstr ""
+
+msgid "Vợ ba"
+msgstr ""
+
+msgid "Vợ kế"
+msgstr ""
+
 msgid "Đã đánh dấu \"%s\" còn sống."
 msgstr ""
 
@@ -9660,11 +10165,20 @@ msgid "Đóng bảng thao tác nhanh"
 msgstr ""
 
 msgid ""
-"Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Thao tác "
-"này không thể hoàn tác."
+"Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Bạn có thể "
+"bấm Hoàn tác trong 10 giây sau khi xoá."
 msgstr ""
 
 msgid "Đang xoá…"
+msgstr ""
+
+msgid "Xoá thành viên"
+msgstr ""
+
+msgid "Sửa thông tin nhanh"
+msgstr ""
+
+msgid "Sửa quan hệ"
 msgstr ""
 
 msgid "Thêm cha/mẹ"
@@ -9680,9 +10194,6 @@ msgid "Đánh dấu đã mất"
 msgstr ""
 
 msgid "Sửa đầy đủ"
-msgstr ""
-
-msgid "Xoá thành viên"
 msgstr ""
 
 msgid "Đề xuất thêm con"
@@ -9701,9 +10212,6 @@ msgid "Báo người này đã mất"
 msgstr ""
 
 msgid "Đề xuất sửa thông tin"
-msgstr ""
-
-msgid "Con"
 msgstr ""
 
 msgid "Vợ / chồng"
@@ -9762,10 +10270,10 @@ msgstr ""
 msgid "Vui lòng nhập đầy đủ họ và tên."
 msgstr ""
 
-msgid "Vui lòng chọn mẹ/cha của người con (hoặc chọn \"Chưa rõ mẹ/cha\")."
+msgid "Đã thêm \"%s\" vào gia phả."
 msgstr ""
 
-msgid "Đã thêm \"%s\" vào gia phả."
+msgid "Chưa nối mẹ vì ngoài chi bạn quản lý."
 msgstr ""
 
 msgid "Không thể thêm thành viên. Vui lòng thử lại."
@@ -9777,28 +10285,16 @@ msgstr ""
 msgid "Đã thêm %d người — tiếp tục nhập người kế tiếp."
 msgstr ""
 
-msgid "Cha của người con"
+msgid "Kết hôn với %s"
 msgstr ""
 
-msgid "Mẹ của người con"
+msgid "Cũng là con của bà %s"
 msgstr ""
 
-msgid "— Chọn mẹ/cha của người con —"
+msgid "Cũng là con của ông %s"
 msgstr ""
 
-msgid "Chưa rõ (chỉ gắn với người này)"
-msgstr ""
-
-msgid "Thứ bậc hôn nhân"
-msgstr ""
-
-msgid "Vợ cả"
-msgstr ""
-
-msgid "Vợ kế"
-msgstr ""
-
-msgid "Không ghi"
+msgid "Cũng là con của %s"
 msgstr ""
 
 msgid "Là dâu/rể (không cùng huyết thống)"
@@ -9848,6 +10344,187 @@ msgstr ""
 msgid "Lưu đã mất"
 msgstr ""
 
+msgid "Đã cập nhật thông tin \"%s\"."
+msgstr ""
+
+msgid "Không thể lưu thay đổi. Vui lòng thử lại."
+msgstr ""
+
+msgid "Đã gỡ quan hệ giữa %1$s và %2$s."
+msgstr ""
+
+msgid "Không thể gỡ mối quan hệ này."
+msgstr ""
+
+msgid "Đã đổi người liên kết trong quan hệ."
+msgstr ""
+
+msgid "Không thể đổi người trong quan hệ."
+msgstr ""
+
+msgid "Đã cập nhật thứ bậc hôn nhân."
+msgstr ""
+
+msgid "Không thể cập nhật thứ bậc."
+msgstr ""
+
+msgid "Năm kết thúc hôn nhân không hợp lệ."
+msgstr ""
+
+msgid "Không thể cập nhật tình trạng hôn nhân."
+msgstr ""
+
+msgid "Đã đổi thứ tự các con."
+msgstr ""
+
+msgid "Không thể đổi thứ tự con."
+msgstr ""
+
+msgid "Đã đổi cha/mẹ còn lại cho \"%s\"."
+msgstr ""
+
+msgid "Đã gỡ cha/mẹ còn lại của \"%s\"."
+msgstr ""
+
+msgid "Đã gắn cha/mẹ còn lại cho \"%s\"."
+msgstr ""
+
+msgid "Không thể đổi cha/mẹ cho người con này."
+msgstr ""
+
+msgid "Đã nối quan hệ mới."
+msgstr ""
+
+msgid "Không thể tạo mối quan hệ này."
+msgstr ""
+
+msgid "Đóng hộp sửa nhanh"
+msgstr ""
+
+msgid "Mục chỉnh sửa nhanh"
+msgstr ""
+
+msgid "Thông tin"
+msgstr ""
+
+msgid "Quan hệ (%d)"
+msgstr ""
+
+msgid "Tên khác / Tự / Huý"
+msgstr ""
+
+msgid "Là dâu/rể"
+msgstr ""
+
+msgid "Ngày / Tháng / Năm sinh (dương lịch)"
+msgstr ""
+
+msgid "Ngày / Tháng / Năm mất (dương lịch)"
+msgstr ""
+
+msgid "Âm lịch tự tính: %1$d/%2$d/%3$d"
+msgstr ""
+
+msgid "Chưa ghi nhận cha mẹ."
+msgstr ""
+
+msgid "Mẹ"
+msgstr ""
+
+msgid "Cha"
+msgstr ""
+
+msgid "Đổi người"
+msgstr ""
+
+msgid ""
+"Gỡ quan hệ cha/mẹ – con giữa %1$s và %2$s? Hai người vẫn còn trong gia phả."
+msgstr ""
+
+msgid "Xác nhận gỡ"
+msgstr ""
+
+msgid "Chọn cha/mẹ mới…"
+msgstr ""
+
+msgid "Lưu đổi"
+msgstr ""
+
+msgid "Chưa ghi nhận vợ/chồng."
+msgstr ""
+
+msgid "Thứ bậc của %s"
+msgstr ""
+
+msgid "Tự ghi…"
+msgstr ""
+
+msgid "Lưu năm"
+msgstr ""
+
+msgid "VD: Chồng trước, Đã ly hôn…"
+msgstr ""
+
+msgid "Gỡ quan hệ vợ chồng giữa %1$s và %2$s? Hai người vẫn còn trong gia phả."
+msgstr ""
+
+msgid "Chọn vợ/chồng mới…"
+msgstr ""
+
+msgid "Chưa ghi nhận người con nào."
+msgstr ""
+
+msgid "Đưa %s lên trước"
+msgstr ""
+
+msgid "Đưa %s xuống sau"
+msgstr ""
+
+msgid "Con của ông:"
+msgstr ""
+
+msgid "Con của bà:"
+msgstr ""
+
+msgid "Con của:"
+msgstr ""
+
+msgid "— Chưa rõ —"
+msgstr ""
+
+msgid "Thêm quan hệ có sẵn"
+msgstr ""
+
+msgid "Nối với người đã có trong gia phả"
+msgstr ""
+
+msgid "%s là…"
+msgstr ""
+
+msgid "Vợ / Chồng của…"
+msgstr ""
+
+msgid "Cha / Mẹ của…"
+msgstr ""
+
+msgid "Con của…"
+msgstr ""
+
+msgid "Chọn thành viên đã có…"
+msgstr ""
+
+msgid "Thứ bậc hôn nhân (tuỳ chọn)"
+msgstr ""
+
+msgid "Đang nối…"
+msgstr ""
+
+msgid "Nối quan hệ"
+msgstr ""
+
+msgid "Mở form đầy đủ"
+msgstr ""
+
 msgid "Chỉnh sửa nhanh"
 msgstr ""
 
@@ -9873,6 +10550,69 @@ msgid "Hoàn tác"
 msgstr ""
 
 msgid "Đóng thông báo"
+msgstr ""
+
+msgid "Loại con"
+msgstr ""
+
+msgid "Con ruột"
+msgstr ""
+
+msgid "Con rơi (ngoài giá thú)"
+msgstr ""
+
+msgid "Người cùng nhận nuôi"
+msgstr ""
+
+msgid "%s của người con"
+msgstr ""
+
+msgid "Tìm nhanh %s có sẵn trong gia phả…"
+msgstr ""
+
+msgid "Lọc danh sách cha/mẹ có sẵn"
+msgstr ""
+
+msgid "— Chọn người cùng nhận nuôi —"
+msgstr ""
+
+msgid "— Chọn %s của người con —"
+msgstr ""
+
+msgid "Tình trạng hôn nhân"
+msgstr ""
+
+msgid "Đang chung sống"
+msgstr ""
+
+msgid "Goá"
+msgstr ""
+
+msgid "Đã ly hôn"
+msgstr ""
+
+msgid "Năm ly hôn (tuỳ chọn)"
+msgstr ""
+
+msgid "Năm (tuỳ chọn)"
+msgstr ""
+
+msgid "Con rơi"
+msgstr ""
+
+msgid "Mẹ: chưa rõ"
+msgstr ""
+
+msgid "Cha: chưa rõ"
+msgstr ""
+
+msgid "Cha/mẹ còn lại: chưa rõ"
+msgstr ""
+
+msgid "Bổ sung"
+msgstr ""
+
+msgid "Đề xuất bổ sung"
 msgstr ""
 
 msgid "Điều khiển thu phóng sơ đồ"
@@ -9906,6 +10646,12 @@ msgid "Âm lịch: %1$d/%2$d/%3$d"
 msgstr ""
 
 msgid "Bỏ qua"
+msgstr ""
+
+msgid "Quan hệ"
+msgstr ""
+
+msgid "Thao tác khác"
 msgstr ""
 
 msgid "Báo đã mất"
@@ -9966,9 +10712,6 @@ msgid "Từ chối"
 msgstr ""
 
 msgid "Gộp trùng"
-msgstr ""
-
-msgid "Quan hệ"
 msgstr ""
 
 msgid "Sự kiện"
@@ -10138,10 +10881,30 @@ msgstr ""
 msgid "Không thể hoàn tác."
 msgstr ""
 
-msgid "Đã bổ sung quan hệ cha/mẹ cho %1$s (%2$s)."
+msgid "Đã nối quan hệ cha/mẹ cho %1$s (%2$s)."
 msgstr ""
 
 msgid "Không thể bổ sung quan hệ cha/mẹ."
+msgstr ""
+
+msgid "Đã nối cha/mẹ cho %d người con."
+msgstr ""
+
+msgid "Không thể nối hàng loạt. Vui lòng thử lại."
+msgstr ""
+
+msgid ""
+"Chuyển hôn nhân giữa %1$s và %2$s sang tình trạng \"Đã ly hôn\"? (Không xoá "
+"quan hệ và không ảnh hưởng con cái.)"
+msgstr ""
+
+msgid "Đã chuyển hôn nhân %1$s – %2$s sang tình trạng Đã ly hôn."
+msgstr ""
+
+msgid "Đã chuyển %d quan hệ hôn nhân sang tình trạng Đã ly hôn."
+msgstr ""
+
+msgid "Không thể chuyển hàng loạt tình trạng hôn nhân."
 msgstr ""
 
 msgid "Đã cập nhật thứ tự con %2$d cho %1$s."
@@ -10173,7 +10936,7 @@ msgid ""
 "xác."
 msgstr ""
 
-msgid "%1$s hoàn thiện %2$d%%"
+msgid "%1$s hoàn thiện %2$s"
 msgstr ""
 
 msgid "Gia phả hoàn thiện %s"
@@ -10202,7 +10965,28 @@ msgstr ""
 msgid "Thông tin gia phả ở nhóm này đã rất đầy đủ."
 msgstr ""
 
+msgid "Nối tất cả (%d)"
+msgstr ""
+
+msgid "Chuyển cả nhóm (%d)"
+msgstr ""
+
 msgid "Tôi biết, đề xuất bổ sung"
+msgstr ""
+
+msgid "Nối với bà %s"
+msgstr ""
+
+msgid "Nối với ông %s"
+msgstr ""
+
+msgid "Nối với %s"
+msgstr ""
+
+msgid "Đang chuyển…"
+msgstr ""
+
+msgid "Chuyển sang tình trạng Đã ly hôn"
 msgstr ""
 
 msgid "Chọn mẹ / cha"
@@ -10242,6 +11026,43 @@ msgid "Sửa đủ"
 msgstr ""
 
 msgid "Mở trang chi tiết"
+msgstr ""
+
+msgid "Đóng hộp xem trước"
+msgstr ""
+
+msgid "Xem trước danh sách nối mẹ / cha"
+msgstr ""
+
+msgid ""
+"Chỉ liệt kê con của người có đúng 1 vợ/chồng. Bạn có thể bỏ chọn những dòng "
+"không muốn nối (ví dụ con riêng)."
+msgstr ""
+
+msgid "bà %s"
+msgstr ""
+
+msgid "ông %s"
+msgstr ""
+
+msgid "Đã chọn %1$d / %2$d dòng"
+msgstr ""
+
+msgid "Xác nhận nối"
+msgstr ""
+
+msgid "Đóng hộp xác nhận"
+msgstr ""
+
+msgid "Xác nhận chuyển sang tình trạng Đã ly hôn"
+msgstr ""
+
+msgid ""
+"Chỉ đánh dấu tình trạng hôn nhân, không xoá quan hệ vợ chồng và không ảnh "
+"hưởng quan hệ cha mẹ – con."
+msgstr ""
+
+msgid "Xác nhận chuyển"
 msgstr ""
 
 msgid "Gửi đóng góp thất bại. Vui lòng thử lại."
@@ -10353,7 +11174,13 @@ msgstr ""
 msgid "Gửi chờ duyệt"
 msgstr ""
 
+msgid "Xuất sách PDF với 6 mẫu in trang nghiêm, chọn cả họ hoặc từng chi"
+msgstr ""
+
 msgid "Xem bản chụp sổ gia phả, tờ tấu, sắc phong và nguồn gốc thông tin"
+msgstr ""
+
+msgid "Gia phả hoàn thiện %1$s · %2$d mục cần bổ sung"
 msgstr ""
 
 msgid ""
@@ -10692,6 +11519,96 @@ msgstr ""
 msgid "Cả dòng họ"
 msgstr ""
 
+msgid "Sách đầy đủ"
+msgstr ""
+
+msgid "Mỗi người một mục, chữ to, đủ chi tiết"
+msgstr ""
+
+msgid "Theo gia đình"
+msgstr ""
+
+msgid "Mỗi gia đình một khối, con của từng bà xếp bảng"
+msgstr ""
+
+msgid "Bản gọn hai cột"
+msgstr ""
+
+msgid "Ít trang nhất, chữ nhỏ"
+msgstr ""
+
+msgid "Sách gọn"
+msgstr ""
+
+msgid "Như A, mỗi người ba dòng"
+msgstr ""
+
+msgid "Sách không lặp"
+msgstr ""
+
+msgid "Như A, danh sách con chỉ ghi tên và số mục"
+msgstr ""
+
+msgid "Mỗi người một dòng, nhóm theo cha mẹ"
+msgstr ""
+
+msgid "Gia phả họ %1$s – Mẫu %2$s"
+msgstr ""
+
+msgid "Gia phả dòng họ – Mẫu %s"
+msgstr ""
+
+msgid "Cài đặt in gia phả"
+msgstr ""
+
+msgid "In gia phả"
+msgstr ""
+
+msgid "Xem bản đọc web"
+msgstr ""
+
+msgid "In màu"
+msgstr ""
+
+msgid "Đen trắng"
+msgstr ""
+
+msgid "Tuỳ chọn"
+msgstr ""
+
+msgid "In / Lưu PDF"
+msgstr ""
+
+msgid "Chọn mẫu sách in"
+msgstr ""
+
+msgid "Phạm vi in"
+msgstr ""
+
+msgid "Quê gốc in trên bìa (tuỳ chọn)"
+msgstr ""
+
+msgid "Ví dụ: Làng An Hòa"
+msgstr ""
+
+msgid "Phần in kèm"
+msgstr ""
+
+msgid "Bìa"
+msgstr ""
+
+msgid "Chỉ mục"
+msgstr ""
+
+msgid ""
+"Dùng Chrome hoặc Edge trên máy tính: chọn Đích \"Lưu dưới dạng PDF\", khổ "
+"A4, Lề \"Mặc định\", bật \"Đồ họa nền\". Trình duyệt khác vẫn in được nhưng "
+"có thể thiếu đầu trang và số trang."
+msgstr ""
+
+msgid "Số trang chính xác xem trong hộp thoại in"
+msgstr ""
+
 msgid "Sinh âm lịch: %1$d/%2$d"
 msgstr ""
 
@@ -10896,6 +11813,21 @@ msgstr ""
 msgid "Chưa gắn quan hệ với thành viên có sẵn."
 msgstr ""
 
+msgid "Là con nuôi của"
+msgstr ""
+
+msgid "Là con ngoài giá thú của"
+msgstr ""
+
+msgid "và %s"
+msgstr ""
+
+msgid "Chọn %s khi duyệt:"
+msgstr ""
+
+msgid "— Giữ nguyên chưa rõ mẹ/cha —"
+msgstr ""
+
 msgid "Trường thông tin"
 msgstr ""
 
@@ -10908,7 +11840,13 @@ msgstr ""
 msgid "Đường dẫn bạn truy cập không tồn tại trong ứng dụng gia phả."
 msgstr ""
 
-msgid "Chưa rõ mẹ / cha (con bà nào)"
+msgid "Con chưa nối mẹ/cha, mà cha/mẹ chỉ có 1 vợ/chồng"
+msgstr ""
+
+msgid "Chưa nối đủ cha / mẹ"
+msgstr ""
+
+msgid "Ghi chú vợ chồng có chữ ly hôn / ly dị / chồng trước / vợ trước"
 msgstr ""
 
 msgid "Đã mất nhưng chưa có ngày giỗ"
@@ -10932,6 +11870,18 @@ msgstr ""
 msgid "Tuổi âm hiện tại là %d tuổi nhưng vẫn ghi còn sống"
 msgstr ""
 
+msgid "Chưa rõ mẹ/cha"
+msgstr ""
+
+msgid "Chưa nối với mẹ — có thể là bà %s"
+msgstr ""
+
+msgid "Chưa nối với cha — có thể là ông %s"
+msgstr ""
+
+msgid "Chưa nối với cha/mẹ còn lại — có thể là %s"
+msgstr ""
+
 msgid "Chưa rõ con bà nào (cha: %s)"
 msgstr ""
 
@@ -10951,6 +11901,9 @@ msgid "Đời %d — chưa xác nhận còn sống hay đã mất"
 msgstr ""
 
 msgid "Đã có %d người con nhưng chưa ghi vợ / chồng"
+msgstr ""
+
+msgid "Hôn nhân với %1$s đang ghi chú \"%2$s\" (chưa đặt tình trạng Đã ly hôn)"
 msgstr ""
 
 msgid "%1$s (trước đây: %2$s)"
@@ -11010,6 +11963,9 @@ msgstr ""
 msgid "Hai Mươi"
 msgstr ""
 
+msgid "Con một"
+msgstr ""
+
 msgid "Thứ Hai (con đầu)"
 msgstr ""
 
@@ -11019,274 +11975,154 @@ msgstr ""
 msgid "Con thứ %d"
 msgstr ""
 
+msgid "→ con thứ %d"
+msgstr ""
+
 msgid "→ gọi là %s (con đầu)"
 msgstr ""
 
 msgid "→ gọi là %s"
 msgstr ""
 
-msgid "Sổ gia phả"
+msgid "Chưa rõ cha/mẹ còn lại"
 msgstr ""
 
-msgid "Tờ tấu"
+msgid "Con ngoài giá thú, chưa rõ mẹ"
 msgstr ""
 
-msgid "Sắc phong"
+msgid "Con ngoài giá thú, chưa rõ cha"
 msgstr ""
 
-msgid "Văn bia"
+msgid "Con ngoài giá thú, chưa rõ cha/mẹ"
 msgstr ""
 
-msgid "Tư liệu khác"
+msgid "Con với bà %s"
 msgstr ""
 
-msgid "Toàn bộ"
+msgid "Con với ông %s"
 msgstr ""
 
-msgid "trang %s"
+msgid "Con với %s"
 msgstr ""
 
-msgid "Nguồn: %1$s tr. %2$s"
+msgid "%1$s %2$s %3$s"
 msgstr ""
 
-msgid "Nguồn: %s"
+msgid "%1$s %2$s"
 msgstr ""
 
-msgid "Đã cập nhật \"%s\"."
+msgid "con bà %s"
 msgstr ""
 
-msgid "Không thể lưu thay đổi."
+msgid "con ông %s"
 msgstr ""
 
-msgid "Sửa tại chỗ tên %s"
+msgid "con của %s"
 msgstr ""
 
-msgid "Sửa họ tên tại chỗ"
+msgid "Chưa rõ cha mẹ trong sách"
 msgstr ""
 
-msgid "Sửa năm sinh"
+msgid "Trưởng chi"
 msgstr ""
 
-msgid "+ Sinh"
+msgid "Đời đầu trong sách"
 msgstr ""
 
-msgid "Sửa năm mất"
+msgid "ông %1$s (%2$s)"
 msgstr ""
 
-msgid "? Mất"
+msgid "bà %1$s (%2$s)"
 msgstr ""
 
-msgid "Thứ tự trong nhà"
+msgid "Con của %1$s và %2$s"
 msgstr ""
 
-msgid "Sửa thứ tự trong nhà"
+msgid "Tháng Giêng"
 msgstr ""
 
-msgid "+ Thứ tự"
+msgid "Tháng Hai"
 msgstr ""
 
-msgid "Bấm để đánh dấu còn sống"
+msgid "Tháng Ba"
 msgstr ""
 
-msgid "Bấm để đánh dấu đã mất"
+msgid "Tháng Tư"
 msgstr ""
 
-msgid "Sửa nhanh thông tin %s"
+msgid "Tháng Năm"
 msgstr ""
 
-msgid "— Không ghi —"
+msgid "Tháng Sáu"
 msgstr ""
 
-msgid "Vợ hai"
+msgid "Tháng Bảy"
 msgstr ""
 
-msgid "Vợ ba"
+msgid "Tháng Tám"
 msgstr ""
 
-msgid ""
-"Bạn chắc chắn muốn xoá \"%1$s\" và gỡ %2$d mối quan hệ liên quan? Bạn có thể "
-"bấm Hoàn tác trong 10 giây sau khi xoá."
+msgid "Tháng Chín"
 msgstr ""
 
-msgid "Sửa thông tin nhanh"
+msgid "Tháng Mười"
 msgstr ""
 
-msgid "Sửa quan hệ"
+msgid "Tháng Một (11)"
 msgstr ""
 
-msgid "Đã cập nhật thông tin \"%s\"."
+msgid "Tháng Chạp"
 msgstr ""
 
-msgid "Không thể lưu thay đổi. Vui lòng thử lại."
+msgid "Nơi khác"
 msgstr ""
 
-msgid "Đã gỡ quan hệ giữa %1$s và %2$s."
+msgid "Từ đời thứ %1$s đến đời thứ %2$s"
 msgstr ""
 
-msgid "Không thể gỡ mối quan hệ này."
+msgid "%1$s · %2$d"
 msgstr ""
 
-msgid "Đã đổi người liên kết trong quan hệ."
+msgid "Chi ông %s"
 msgstr ""
 
-msgid "Không thể đổi người trong quan hệ."
+msgid "Chi bà %s"
 msgstr ""
 
-msgid "Đã cập nhật thứ bậc hôn nhân."
+msgid "Chi %s"
 msgstr ""
 
-msgid "Không thể cập nhật thứ bậc."
+msgid "mất %d"
 msgstr ""
 
-msgid "Đã đổi thứ tự các con."
+msgid "sinh %d"
 msgstr ""
 
-msgid "Không thể đổi thứ tự con."
+msgid "Năm %1$s %2$d"
 msgstr ""
 
-msgid "Đã đổi cha/mẹ còn lại cho \"%s\"."
+msgid "nhằm %1$d/%2$s năm %3$s"
 msgstr ""
 
-msgid "Đã gỡ cha/mẹ còn lại của \"%s\"."
+msgid "nhằm %1$d/%2$s âm lịch"
 msgstr ""
 
-msgid "Đã gắn cha/mẹ còn lại cho \"%s\"."
+msgid "%1$d/%2$s âm"
 msgstr ""
 
-msgid "Không thể đổi cha/mẹ cho người con này."
+msgid "Mùng %1$d tháng %2$s âm lịch"
 msgstr ""
 
-msgid "Đã nối quan hệ mới."
+msgid "%1$d tháng %2$s âm lịch"
 msgstr ""
 
-msgid "Không thể tạo mối quan hệ này."
+msgid "khu %s"
 msgstr ""
 
-msgid "Đóng hộp sửa nhanh"
+msgid "hàng %s"
 msgstr ""
 
-msgid "Mục chỉnh sửa nhanh"
-msgstr ""
-
-msgid "Thông tin"
-msgstr ""
-
-msgid "Quan hệ (%d)"
-msgstr ""
-
-msgid "Tên khác / Tự / Huý"
-msgstr ""
-
-msgid "Là dâu/rể"
-msgstr ""
-
-msgid "Ngày / Tháng / Năm sinh (dương lịch)"
-msgstr ""
-
-msgid "Ngày / Tháng / Năm mất (dương lịch)"
-msgstr ""
-
-msgid "Âm lịch tự tính: %1$d/%2$d/%3$d"
-msgstr ""
-
-msgid "Chưa ghi nhận cha mẹ."
-msgstr ""
-
-msgid "Mẹ"
-msgstr ""
-
-msgid "Cha"
-msgstr ""
-
-msgid "Đổi người"
-msgstr ""
-
-msgid ""
-"Gỡ quan hệ cha/mẹ – con giữa %1$s và %2$s? Hai người vẫn còn trong gia phả."
-msgstr ""
-
-msgid "Xác nhận gỡ"
-msgstr ""
-
-msgid "Chọn cha/mẹ mới…"
-msgstr ""
-
-msgid "Lưu đổi"
-msgstr ""
-
-msgid "Vợ / Chồng"
-msgstr ""
-
-msgid "Chưa ghi nhận vợ/chồng."
-msgstr ""
-
-msgid "Thứ bậc của %s"
-msgstr ""
-
-msgid "Tự ghi…"
-msgstr ""
-
-msgid "VD: Chồng trước, Đã ly hôn…"
-msgstr ""
-
-msgid "Gỡ quan hệ vợ chồng giữa %1$s và %2$s? Hai người vẫn còn trong gia phả."
-msgstr ""
-
-msgid "Chọn vợ/chồng mới…"
-msgstr ""
-
-msgid "Chưa ghi nhận người con nào."
-msgstr ""
-
-msgid "Đưa %s lên trước"
-msgstr ""
-
-msgid "Đưa %s xuống sau"
-msgstr ""
-
-msgid "Con của ông:"
-msgstr ""
-
-msgid "Con của bà:"
-msgstr ""
-
-msgid "— Chưa rõ —"
-msgstr ""
-
-msgid "Thêm quan hệ có sẵn"
-msgstr ""
-
-msgid "Nối với người đã có trong gia phả"
-msgstr ""
-
-msgid "%s là…"
-msgstr ""
-
-msgid "Vợ / Chồng của…"
-msgstr ""
-
-msgid "Cha / Mẹ của…"
-msgstr ""
-
-msgid "Con của…"
-msgstr ""
-
-msgid "Chọn thành viên đã có…"
-msgstr ""
-
-msgid "Thứ bậc hôn nhân (tuỳ chọn)"
-msgstr ""
-
-msgid "Đang nối…"
-msgstr ""
-
-msgid "Nối quan hệ"
-msgstr ""
-
-msgid "Mở form đầy đủ"
-msgstr ""
-
-msgid "Thao tác khác"
+msgid "mộ số %s"
 msgstr ""
 
 msgid "Thứ tự phải là số nguyên từ 1 đến 100."
@@ -11322,73 +12158,104 @@ msgstr ""
 msgid "Năm mất phải từ 1000 đến 2100."
 msgstr ""
 
+msgid "Cha/mẹ còn lại"
+msgstr ""
+
+msgid "người"
+msgstr ""
+
+msgid "Vui lòng chọn mẹ của người con."
+msgstr ""
+
+msgid "Vui lòng chọn cha của người con."
+msgstr ""
+
+msgid "Chưa rõ con bà nào"
+msgstr ""
+
+msgid "Chưa rõ con ông nào"
+msgstr ""
+
+msgid "Chỉ ông này nhận nuôi"
+msgstr ""
+
+msgid "Chỉ bà này nhận nuôi"
+msgstr ""
+
+msgid "Chỉ người này nhận nuôi"
+msgstr ""
+
+msgid "%1$s: %2$s (tự động)"
+msgstr ""
+
+msgid "Không phải con %s"
+msgstr ""
+
+msgid "Cả hai cùng nhận nuôi (%s)"
+msgstr ""
+
+msgid "Cùng %1$s (%2$s) nhận nuôi"
+msgstr ""
+
+msgid "Vui lòng chọn người cùng nhận nuôi hoặc chỉ mình thành viên này."
+msgstr ""
+
+msgid "Người cùng nhận nuôi phải là vợ hoặc chồng của thành viên gốc."
+msgstr ""
+
+msgid "Sổ gia phả"
+msgstr ""
+
+msgid "Tờ tấu"
+msgstr ""
+
+msgid "Sắc phong"
+msgstr ""
+
+msgid "Văn bia"
+msgstr ""
+
+msgid "Tư liệu khác"
+msgstr ""
+
+msgid "Toàn bộ"
+msgstr ""
+
+msgid "trang %s"
+msgstr ""
+
+msgid "Nguồn: %1$s tr. %2$s"
+msgstr ""
+
+msgid "Nguồn: %s"
+msgstr ""
+
+msgid "Đã ly hôn (%d)"
+msgstr ""
+
+msgid "Goá (%d)"
+msgstr ""
+
+msgid "Vợ trước"
+msgstr ""
+
+msgid "Chồng trước"
+msgstr ""
+
+msgid "Vợ/Chồng trước"
+msgstr ""
+
+msgid "Vợ sau"
+msgstr ""
+
+msgid "Chồng sau"
+msgstr ""
+
+msgid "Vợ/Chồng sau"
+msgstr ""
+
 msgid "Chồng %d"
 msgstr ""
 
 msgid "Vợ/Chồng %d"
-msgstr ""
-
-msgid "Là con của bà %s"
-msgstr ""
-
-msgid "Là con của ông %s"
-msgstr ""
-
-msgid "Cũng là con của %s"
-msgstr ""
-
-msgid "Đã nối quan hệ cha/mẹ cho %1$s (%2$s)."
-msgstr ""
-
-msgid "Đã nối cha/mẹ cho %d người con."
-msgstr ""
-
-msgid "Không thể nối hàng loạt. Vui lòng thử lại."
-msgstr ""
-
-msgid "Nối mẹ cho %d người con"
-msgstr ""
-
-msgid "Nối mẹ/cha cho %d người con"
-msgstr ""
-
-msgid "Nối với bà %s"
-msgstr ""
-
-msgid "Nối với ông %s"
-msgstr ""
-
-msgid "Nối với %s"
-msgstr ""
-
-msgid "Đóng hộp xem trước"
-msgstr ""
-
-msgid "Xem trước danh sách nối mẹ / cha"
-msgstr ""
-
-msgid ""
-"Chỉ liệt kê con của người có đúng 1 vợ/chồng. Bạn có thể bỏ chọn những dòng "
-"không muốn nối (ví dụ con riêng)."
-msgstr ""
-
-msgid "bà %s"
-msgstr ""
-
-msgid "ông %s"
-msgstr ""
-
-msgid "Đã chọn %1$d / %2$d dòng"
-msgstr ""
-
-msgid "Xác nhận nối"
-msgstr ""
-
-msgid "Chưa nối với mẹ — có thể là bà %s"
-msgstr ""
-
-msgid "Chưa nối với cha — có thể là ông %s"
-msgstr ""
-
-msgid "Chưa nối với cha/mẹ còn lại — có thể là %s"
 msgstr ""

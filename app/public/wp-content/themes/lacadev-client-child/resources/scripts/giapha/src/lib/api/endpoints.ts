@@ -131,6 +131,7 @@ export interface QuickAddPayload {
     anchor_id: string
     other_parent_id?: string | null
     other_parent_unknown?: boolean
+    marry_existing_parent_id?: string | null
     child_kind?: ChildKind
     spouse_order?: string | null
     status?: MarriageStatus

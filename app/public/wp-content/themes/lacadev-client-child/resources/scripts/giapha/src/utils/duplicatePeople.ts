@@ -1,5 +1,33 @@
 import { normalizeSearchText } from '@/utils/search'
 
+/**
+ * Tên giữ chỗ (chưa rõ danh tính / GEDCOM unknown) không dùng để quét trùng người (GP-14 D2).
+ */
+const PLACEHOLDER_NAMES = new Set([
+  'vo danh',
+  'khuyet danh',
+  'chua ro',
+  'khong ro',
+  'chua biet',
+  'khong ten',
+  'unknown',
+  'unnamed',
+  'no name',
+  'n/a',
+  '?',
+  '...'
+])
+
+export function isPlaceholderName(normalizedName: string): boolean {
+  const clean = normalizedName.trim()
+  if (!clean) return true
+  if (PLACEHOLDER_NAMES.has(clean)) return true
+  if (/^(?:[?._\-/]+|vo danh\b|khuyet danh\b|unknown\b)/i.test(clean)) {
+    return true
+  }
+  return false
+}
+
 export interface PossibleDuplicate {
   id: string
   full_name: string
@@ -15,7 +43,7 @@ export function findPossibleDuplicates(
   birthYear: number | null
 ): PossibleDuplicate[] {
   const name = normalizeSearchText(fullName)
-  if (name === '') return []
+  if (name === '' || isPlaceholderName(name)) return []
 
   return persons.filter(
     (p) =>
@@ -73,7 +101,7 @@ export function groupPossibleDuplicates(
   const byName = new Map<string, DuplicateScanPerson[]>()
   for (const person of persons) {
     const name = normalizeSearchText(person.full_name)
-    if (name === '') continue
+    if (name === '' || isPlaceholderName(name)) continue
     const list = byName.get(name)
     if (list) list.push(person)
     else byName.set(name, [person])

@@ -31,6 +31,15 @@ export function byGenderOf<T extends string>(
 export type KinshipDescription = (
   | { kind: 'direct' }
   | { kind: 'siblings' }
+  | {
+      kind: 'halfSiblings'
+      variant:
+        | 'diffMother'
+        | 'diffFather'
+        | 'missingMother'
+        | 'missingFather'
+        | 'missingParent'
+    }
   | { kind: 'upperBranch'; side: KinshipSide }
   | { kind: 'cousins'; side: KinshipSide }
   | { kind: 'relatives'; side: KinshipSide }
@@ -118,7 +127,11 @@ export interface KinshipResult extends KinshipTerms {
 
 /** True for a term that offers several alternatives or is only "Họ hàng". */
 export function isAmbiguousTerm(term: string): boolean {
-  return term.includes('/') || term.toLowerCase().includes('họ hàng')
+  return (
+    term.includes('/') ||
+    term.includes(' hoặc ') ||
+    term.toLowerCase().includes('họ hàng')
+  )
 }
 
 export interface PersonNode {

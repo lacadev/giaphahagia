@@ -179,14 +179,16 @@
   position: absolute;
   left: 50%;
   border-radius: 50%;
-  overflow: hidden;
   translate: -50% -50%;
   pointer-events: none;
 }
 
-.gp-print .gp-drum > div {
+.gp-print .gp-drum > div,
+.gp-print .gp-drum > svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .gp-print .gp-cover-drum {
@@ -194,12 +196,11 @@
   width: 140mm;
   height: 140mm;
   color: var(--gp-print-cover-gold);
-  opacity: 0.28;
-  border: 1pt solid var(--gp-print-cover-gold);
+  border: 1pt solid color-mix(in srgb, var(--gp-print-cover-gold) 28%, transparent);
 }
 
 .gp-print[data-in='den'] .gp-cover-drum {
-  opacity: 0.3;
+  border-color: rgb(17 17 17 / 0.3);
 }
 
 .gp-print .gp-cover-body {
@@ -434,7 +435,6 @@
   width: 120mm;
   height: 120mm;
   color: var(--gp-p-gold);
-  opacity: 0.16;
 }
 
 .gp-print .gp-opener-kicker {

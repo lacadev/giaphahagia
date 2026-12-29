@@ -48,19 +48,57 @@ export function householdRankName(
 }
 
 /**
+ * Kiểm tra một thành viên có phải con một trong dữ liệu hiện có hay không (GP-14 B9):
+ * Phải có ít nhất 1 cha/mẹ được ghi, và KHÔNG có người con nào khác chung cha hoặc chung mẹ.
+ */
+export function isOnlyChildPerson(
+  personId: string,
+  relationships: ReadonlyArray<{
+    type: string
+    person_a: string
+    person_b: string
+  }>
+): boolean {
+  const parentIds = new Set<string>()
+  for (const r of relationships) {
+    if (
+      (r.type === 'biological_child' || r.type === 'adopted_child') &&
+      r.person_b === personId
+    ) {
+      parentIds.add(r.person_a)
+    }
+  }
+  if (parentIds.size === 0) return false
+  for (const r of relationships) {
+    if (
+      (r.type === 'biological_child' || r.type === 'adopted_child') &&
+      r.person_b !== personId &&
+      parentIds.has(r.person_a)
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+/**
  * Nhãn hiển thị thứ tự con trong nhà:
- *  - 1 → "Thứ Hai (con đầu)"
+ *  - 1 (con một) → "Con một"
+ *  - 1 (có anh/chị/em) → "Thứ Hai (con đầu)"
  *  - 2..19 → "Thứ Ba", "Thứ Bốn", …
  *  - > 19 → "Con thứ N"
  */
 export function formatHouseholdRankLabel(
-  birthOrder: number | null | undefined
+  birthOrder: number | null | undefined,
+  options?: { isOnlyChild?: boolean }
 ): string | null {
   if (birthOrder == null || !Number.isInteger(birthOrder) || birthOrder < 1) {
     return null
   }
   if (birthOrder === 1) {
-    return __('Thứ Hai (con đầu)', 'laca')
+    return options?.isOnlyChild
+      ? __('Con một', 'laca')
+      : __('Thứ Hai (con đầu)', 'laca')
   }
   const rank = householdRankName(birthOrder)
   if (rank) {
@@ -72,15 +110,20 @@ export function formatHouseholdRankLabel(
 }
 
 /**
- * Gợi ý gọn cho ô nhập số thứ tự con: "→ gọi là Hai (con đầu)" / "→ gọi là Ba".
+ * Gợi ý gọn cho ô nhập số thứ tự con: "→ gọi là Hai (con đầu)" / "→ gọi là Ba" / "→ con thứ 20".
  */
 export function formatBirthOrderHint(
   birthOrder: number | '' | null | undefined
 ): string | null {
   if (birthOrder === '' || birthOrder == null) return null
-  const rank = householdRankName(Number(birthOrder))
-  if (!rank) return null
-  if (Number(birthOrder) === 1) {
+  const num = Number(birthOrder)
+  if (!Number.isInteger(num) || num < 1) return null
+  const rank = householdRankName(num)
+  if (!rank) {
+    /* translators: %d: số thứ tự con (> 19) */
+    return sprintf(__('→ con thứ %d', 'laca'), num)
+  }
+  if (num === 1) {
     /* translators: %s: tên thứ con đầu (Hai) */
     return sprintf(__('→ gọi là %s (con đầu)', 'laca'), rank)
   }

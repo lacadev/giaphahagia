@@ -1,3 +1,5 @@
+import { __, sprintf } from '@wordpress/i18n'
+
 /**
  * Chuyển giờ 24h (HH:MM) sang tên giờ Địa Chi Việt Nam (GP-08 P8).
  * Khớp 1-1 với PHP `App\GiaPha\Services\CanChiHour::fromTime()`.
@@ -43,7 +45,8 @@ export function canChiHour(time?: string | null): CanChiHourResult | null {
   return {
     hhmm,
     branch,
-    label: `giờ ${branch}`
+    /* translators: %s: tên Địa Chi của giờ (Tý, Sửu, Dần…) */
+    label: sprintf(__('giờ %s', 'laca'), branch)
   }
 }
 

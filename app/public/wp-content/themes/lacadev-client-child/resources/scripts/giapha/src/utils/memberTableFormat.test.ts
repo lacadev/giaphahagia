@@ -316,19 +316,19 @@ describe('memberTableFormat', () => {
     ]
 
     expect(
-      formatFamilyRelationSummary(hoi, pOf, sOf, cOf, rList, pMap, t)
+      formatFamilyRelationSummary(hoi, pOf, sOf, cOf, rList, pMap, t, 1)
     ).toBe('Con ông Hà Văn Hanh & bà Đoàn Thị Khái')
     expect(
-      formatFamilyRelationSummary(khai, pOf, sOf, cOf, rList, pMap, t)
+      formatFamilyRelationSummary(khai, pOf, sOf, cOf, rList, pMap, t, 1)
     ).toBe('Vợ ông Hà Văn Hanh')
     expect(
-      formatFamilyRelationSummary(tien, pOf, sOf, cOf, rList, pMap, t)
+      formatFamilyRelationSummary(tien, pOf, sOf, cOf, rList, pMap, t, 1)
     ).toBe('Vợ cả ông Hà Văn Hợi')
     expect(
-      formatFamilyRelationSummary(bay, pOf, sOf, cOf, rList, pMap, t)
+      formatFamilyRelationSummary(bay, pOf, sOf, cOf, rList, pMap, t, 1)
     ).toBe('Vợ kế ông Hà Văn Hợi')
     expect(
-      formatFamilyRelationSummary(hai, pOf, sOf, cOf, rList, pMap, t)
+      formatFamilyRelationSummary(hai, pOf, sOf, cOf, rList, pMap, t, 1)
     ).toBe('Con ông Hà Hòa')
   })
 

@@ -179,11 +179,15 @@ describe('computeEvents: death anniversaries (giỗ)', () => {
     })
   })
 
-  test('living people have no anniversary', () => {
+  test('living people without any death date have no anniversary (GP-14 C5)', () => {
     const person = deceased({
       is_deceased: false,
-      death_lunar_month: 1,
-      death_lunar_day: 1
+      death_lunar_month: null,
+      death_lunar_day: null,
+      death_lunar_year: null,
+      death_year: null,
+      death_month: null,
+      death_day: null
     })
     expect(deathEvents(person, day(2025, 1, 1))).toEqual([])
   })

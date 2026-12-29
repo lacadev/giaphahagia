@@ -298,6 +298,11 @@ export function getMessages() {
     kinshipNeutralGenderHint: __("Có người ghi giới tính Khác nên cách gọi ghi cả dạng nam và nữ.", 'laca'),
     kinshipDescDirect: __("Quan hệ Trực hệ", 'laca'),
     kinshipDescSiblings: __("Anh chị em ruột", 'laca'),
+    kinshipDescHalfSiblingsDiffMother: __("Anh/chị/em cùng cha khác mẹ", 'laca'),
+    kinshipDescHalfSiblingsDiffFather: __("Anh/chị/em cùng mẹ khác cha", 'laca'),
+    kinshipDescHalfSiblingsMissingMother: __("Anh/chị/em (chưa rõ mẹ)", 'laca'),
+    kinshipDescHalfSiblingsMissingFather: __("Anh/chị/em (chưa rõ cha)", 'laca'),
+    kinshipDescHalfSiblingsMissingParent: __("Anh/chị/em (chưa rõ cha/mẹ)", 'laca'),
     kinshipDescUpperPaternal: __("Bên Nội (Vế trên)", 'laca'),
     kinshipDescUpperMaternal: __("Bên Ngoại (Vế trên)", 'laca'),
     kinshipDescUpperUnknownSide: __("Vế trên, chưa rõ bên Nội hay Ngoại (cha/mẹ ghi giới tính Khác)", 'laca'),
@@ -1578,7 +1583,11 @@ export function getMessages() {
     detailMoreChildren: __("+{count} người", 'laca'),
     detailShowLessChildren: _x("Thu gọn", "detailShowLessChildren", 'laca'),
     /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
+    livedYearsOld: __("Thọ {count} tuổi", 'laca'),
+    /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
     detailAnnivThisYear: __("Giỗ năm nay: {date}", 'laca'),
+    /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
+    detailAnnivUpcoming: __("Giỗ sắp tới: {date}", 'laca'),
     detailAnnivToday: __("hôm nay", 'laca'),
     /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
     detailAnnivDaysLeft: __("còn {days} ngày", 'laca'),
@@ -1590,6 +1599,17 @@ export function getMessages() {
     /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
     detailAnnivMeta: __("Âm lịch {lunar} · {kind} · {left}", 'laca'),
     detailManageRelationships: __("Quản lý quan hệ", 'laca'),
+    weekdaySun: __("Chủ Nhật", 'laca'),
+    weekdayMon: __("Thứ Hai", 'laca'),
+    weekdayTue: __("Thứ Ba", 'laca'),
+    weekdayWed: __("Thứ Tư", 'laca'),
+    weekdayThu: __("Thứ Năm", 'laca'),
+    weekdayFri: __("Thứ Sáu", 'laca'),
+    weekdaySat: __("Thứ Bảy", 'laca'),
+    /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
+    lunarMonthLeapSuffix: __("{month} nhuận", 'laca'),
+    /* translators: giữ nguyên các biến trong {ngoặc nhọn} */
+    canChiHourFormat: __("giờ {chi}", 'laca'),
   }
 }
 

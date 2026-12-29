@@ -617,12 +617,14 @@ function GenerationListBlock({
   generation,
   entries,
   book,
-  isFirst
+  isFirst,
+  branchRootId = null
 }: {
   generation: number | null
   entries: BookEntry[]
   book: LineageBook
   isFirst: boolean
+  branchRootId?: string | null
 }) {
   const title =
     generation != null
@@ -637,7 +639,7 @@ function GenerationListBlock({
     _n('%d người', '%d người', entries.length, 'laca'),
     entries.length
   )
-  const groups = buildFamilyGroups(entries, book)
+  const groups = buildFamilyGroups(entries, book, { branchRootId })
 
   return (
     <div>
@@ -723,6 +725,7 @@ export interface PrintGenerationBodyProps {
   book: LineageBook
   template: PrintTemplateId
   isFirst: boolean
+  branchRootId?: string | null
 }
 
 export function PrintGenerationBody({
@@ -730,7 +733,8 @@ export function PrintGenerationBody({
   entries,
   book,
   template,
-  isFirst
+  isFirst,
+  branchRootId = null
 }: PrintGenerationBodyProps) {
   const refMap = buildRefMap(book)
 
@@ -770,6 +774,7 @@ export function PrintGenerationBody({
         entries={entries}
         book={book}
         isFirst={isFirst}
+        branchRootId={branchRootId}
       />
     )
   }

@@ -1,8 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n'
 
 import SealMark from '@/components/motifs/SealMark'
-import { Motif } from '@/components/ui/motif'
 import type { CoverMeta } from '@/utils/printBook'
+
+import PrintMotifSvg from './PrintMotifSvg'
 
 export interface PrintCoverProps {
   surname: string | null
@@ -32,19 +33,15 @@ export default function PrintCover({
     <section
       className='gp-sheet gp-sheet--cover'
       aria-label={__('Bìa sách gia phả', 'laca')}>
-      <Motif
-        name='hoi-van'
-        strength='bold'
-        className='gp-cover-band gp-cover-band--top'
-      />
-      <Motif
-        name='hoi-van'
-        strength='bold'
-        className='gp-cover-band gp-cover-band--bottom'
-      />
-      {/* Không đặt mask trực tiếp lên .vui-motif: cắt tròn ở div bọc ngoài */}
+      <div className='gp-cover-band gp-cover-band--top' aria-hidden='true'>
+        <PrintMotifSvg name='hoi-van' alpha={0.35} />
+      </div>
+      <div className='gp-cover-band gp-cover-band--bottom' aria-hidden='true'>
+        <PrintMotifSvg name='hoi-van' alpha={0.35} />
+      </div>
+      {/* Hoa văn vector thuần (tự clipPath tròn, không CSS opacity/pattern) để PDF không raster hoá */}
       <div className='gp-drum gp-cover-drum' aria-hidden='true'>
-        <Motif name='trong-dong' strength='bold' />
+        <PrintMotifSvg name='trong-dong' alpha={isBw ? 0.12 : 0.1} />
       </div>
       <div className='gp-cover-frame' aria-hidden='true' />
 

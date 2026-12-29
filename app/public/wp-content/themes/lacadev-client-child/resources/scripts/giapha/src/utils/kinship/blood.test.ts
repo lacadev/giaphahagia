@@ -50,9 +50,15 @@ describe('siblings when who is older is unknown', () => {
     expect(siblings({ birth_year: 1950 }, {}).description.uncertain).toBe(true)
   })
 
-  test('one has a birth order and the other a year: uncertain', () => {
-    const r = siblings({ birth_order: 1 }, { birth_year: 1950 })
+  test('one has birth_order=2 (not first-born) and the other a year: uncertain', () => {
+    const r = siblings({ birth_order: 2 }, { birth_year: 1950 })
     expect(r.description.uncertain).toBe(true)
+  })
+
+  test('one has birth_order=1 and the other is blank: first-born is senior (GP-14 B4)', () => {
+    const r = siblings({ birth_order: 1 }, { birth_year: 1950 })
+    expect(r.description.uncertain).toBeUndefined()
+    expect(r.bCallsA).toBe('Anh Hai')
   })
 
   test('both have a birth year: as before', () => {

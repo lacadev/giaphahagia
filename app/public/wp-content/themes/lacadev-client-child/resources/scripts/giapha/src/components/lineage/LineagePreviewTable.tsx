@@ -96,7 +96,9 @@ export default function LineagePreviewTable({
                   {u.old_is_in_law
                     ? u.gender === 'male'
                       ? t('inLawMale')
-                      : t('inLawFemale')
+                      : u.gender === 'female'
+                      ? t('inLawFemale')
+                      : t('inLawOther')
                     : '—'}
                 </span>
                 {u.old_is_in_law !== u.new_is_in_law && (
@@ -108,7 +110,9 @@ export default function LineagePreviewTable({
                       {u.new_is_in_law
                         ? u.gender === 'male'
                           ? t('inLawMale')
-                          : t('inLawFemale')
+                          : u.gender === 'female'
+                          ? t('inLawFemale')
+                          : t('inLawOther')
                         : t('bloodline')}
                     </span>
                   </>

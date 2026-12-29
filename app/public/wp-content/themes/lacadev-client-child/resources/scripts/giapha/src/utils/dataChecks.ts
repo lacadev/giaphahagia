@@ -185,7 +185,7 @@ export function runDataChecks(
         params: { name: p.full_name }
       })
     }
-    if (p.is_deceased && p.death_year == null) {
+    if (p.is_deceased && p.death_year == null && p.death_lunar_year == null) {
       findings.push({
         kind: 'missingDeathYear',
         people: [ref(p)],

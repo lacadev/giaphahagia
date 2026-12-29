@@ -3,7 +3,10 @@ import { __, sprintf } from '@wordpress/i18n'
 import { Gender, MarriageStatus, OUT_OF_WEDLOCK_NOTE } from '@/types'
 
 import { compareBirth } from './compareBirth'
-import { formatHouseholdRankLabel } from './kinship/householdRank'
+import {
+  formatHouseholdRankLabel,
+  isOnlyChildPerson
+} from './kinship/householdRank'
 import { solarToLunar } from './lunarCalendar'
 import {
   isDivorcedOrFormer,
@@ -634,7 +637,9 @@ export function buildLineageBook(
       person,
       ordinal,
       ref: refById.get(person.id) ?? bookRef(person.generation, ordinal),
-      orderLabel: formatHouseholdRankLabel(person.birth_order),
+      orderLabel: formatHouseholdRankLabel(person.birth_order, {
+        isOnlyChild: isOnlyChildPerson(person.id, relationships)
+      }),
       parents: (parentRows.get(person.id) ?? [])
         .map((row) => byId.get(row.id))
         .filter((p): p is LineageBookPerson => Boolean(p))

@@ -92,7 +92,8 @@ export default function BranchesPage() {
     () =>
       computeCompleteness(persons, relationships, {
         lifeStatusCheckFromGeneration:
-          settings.life_status_check_from_generation ?? 13,
+          settings.life_status_check_from_generation ?? undefined,
+        generationStart: settings.generation_start ?? 1,
         branches,
         personBranches
       }),
@@ -100,6 +101,7 @@ export default function BranchesPage() {
       persons,
       relationships,
       settings.life_status_check_from_generation,
+      settings.generation_start,
       branches,
       personBranches
     ]
@@ -306,7 +308,7 @@ export default function BranchesPage() {
               ? branches.find((b) => b.id === branch.parent_branch_id)
               : null
             const score = scoreByBranchId.get(branch.id)
-            const percent = score?.percent ?? 100
+            const percent = score ? score.percent : null
             const memberCount = branch.member_count ?? score?.memberCount ?? 0
 
             return (
@@ -395,7 +397,7 @@ export default function BranchesPage() {
                       {__('Hoàn thiện thông tin', 'laca')}
                     </span>
                     <span className='mt-0.5 block text-lg font-bold text-primary tabular-nums'>
-                      {percent}%
+                      {percent == null ? '—' : `${percent}%`}
                     </span>
                   </div>
                 </div>

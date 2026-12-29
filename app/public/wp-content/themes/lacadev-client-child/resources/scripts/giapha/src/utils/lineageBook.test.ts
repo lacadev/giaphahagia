@@ -423,7 +423,7 @@ describe('burialPlaceOf', () => {
 })
 
 describe('spouse order', () => {
-  test('same order as the tree: birth year, then created_at, not id', () => {
+  test('same order as the tree: created_at, then birth year, not id (GP-14 A1)', () => {
     const ps = [
       person({ id: 'h', generation: 1 }),
       person({ id: 'w1', gender: 'female', birth_year: 1950, is_in_law: true }),
@@ -440,7 +440,7 @@ describe('spouse order', () => {
       .flatMap((g) => g.entries)
       .find((e) => e.person.id === 'h')!
     const bookOrder = entry.spouses.map((s) => s.person.id)
-    expect(bookOrder).toEqual(['w1', 'w2', 'w3'])
+    expect(bookOrder).toEqual(['w2', 'w3', 'w1'])
     const adj = buildAdjacencyLists(
       rels.map((r) => ({
         ...r,

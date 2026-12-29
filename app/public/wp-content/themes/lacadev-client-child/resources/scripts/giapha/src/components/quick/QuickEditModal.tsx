@@ -1902,7 +1902,9 @@ export default function QuickEditModal({
                                 className='text-xs font-medium text-ink-muted'>
                                 {person.gender === 'female'
                                   ? __('Con của ông:', 'laca')
-                                  : __('Con của bà:', 'laca')}
+                                  : person.gender === 'male'
+                                  ? __('Con của bà:', 'laca')
+                                  : __('Con của:', 'laca')}
                               </label>
                               <select
                                 id={`qe-child-mother-${other.id}`}

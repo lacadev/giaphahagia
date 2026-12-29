@@ -159,7 +159,8 @@ export default function DashboardHomePage() {
     () =>
       computeCompleteness(persons, relationships, {
         lifeStatusCheckFromGeneration:
-          settings.life_status_check_from_generation ?? 13,
+          settings.life_status_check_from_generation ?? undefined,
+        generationStart: settings.generation_start ?? 1,
         branches,
         personBranches
       }),
@@ -167,6 +168,7 @@ export default function DashboardHomePage() {
       persons,
       relationships,
       settings.life_status_check_from_generation,
+      settings.generation_start,
       branches,
       personBranches
     ]
@@ -233,9 +235,9 @@ export default function DashboardHomePage() {
     {
       title: __('Thông tin còn thiếu', 'laca'),
       description: sprintf(
-        /* translators: 1: percent, 2: missing item count */
-        __('Gia phả hoàn thiện %1$d%% · %2$d mục cần bổ sung', 'laca'),
-        completeness.percent,
+        /* translators: 1: percent text or em-dash, 2: missing item count */
+        __('Gia phả hoàn thiện %1$s · %2$d mục cần bổ sung', 'laca'),
+        completeness.percent == null ? '—' : `${completeness.percent}%`,
         completeness.issues.length
       ),
       icon: ClipboardList,
@@ -471,19 +473,18 @@ export default function DashboardHomePage() {
             <div className='min-w-0'>
               <p className='text-[15px] font-semibold text-ink group-hover:text-primary'>
                 {sprintf(
-                  /* translators: 1: percent, 2: missing item count */
-                  __(
-                    'Gia phả hoàn thiện %1$d%% · %2$d mục cần bổ sung',
-                    'laca'
-                  ),
-                  completeness.percent,
+                  /* translators: 1: percent text or em-dash, 2: missing item count */
+                  __('Gia phả hoàn thiện %1$s · %2$d mục cần bổ sung', 'laca'),
+                  completeness.percent == null
+                    ? '—'
+                    : `${completeness.percent}%`,
                   completeness.issues.length
                 )}
               </p>
               <div className='mt-2 h-2 w-full max-w-xs overflow-hidden rounded-full bg-surface'>
                 <div
                   className='h-full rounded-full bg-primary'
-                  style={{ width: `${completeness.percent}%` }}
+                  style={{ width: `${completeness.percent ?? 0}%` }}
                 />
               </div>
             </div>

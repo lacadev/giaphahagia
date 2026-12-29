@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 final class Schema
 {
-    public const DB_VERSION = '1.6.0';
+    public const DB_VERSION = '1.6.1';
     public const OPTION_KEY = 'giapha_db_version';
 
     public static function personsTable(): string
@@ -474,8 +474,11 @@ final class Schema
         $sql[] = "CREATE TABLE {$viewDedupe} (
             hash CHAR(64) NOT NULL,
             view_date DATE NOT NULL,
+            ip_key CHAR(24) NOT NULL DEFAULT '',
+            obj_key CHAR(24) NOT NULL DEFAULT '',
             PRIMARY KEY  (hash),
-            KEY view_date (view_date)
+            KEY view_date (view_date),
+            KEY ip_date (ip_key, view_date, obj_key)
         ) ENGINE=InnoDB {$charsetCollate};";
 
         foreach ($sql as $statement) {

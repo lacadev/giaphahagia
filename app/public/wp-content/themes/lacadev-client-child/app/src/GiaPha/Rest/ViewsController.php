@@ -88,7 +88,11 @@ final class ViewsController extends BaseController
         }
         $objectId = $targetCheck;
 
-        $ua = trim((string) ($request->get_header('user-agent') ?: ($_SERVER['HTTP_USER_AGENT'] ?? '')));
+        $ua = substr(
+            trim((string) ($request->get_header('user-agent') ?: ($_SERVER['HTTP_USER_AGENT'] ?? ''))),
+            0,
+            255
+        );
 
         $skipCount = Capabilities::can(Capabilities::CAP_MANAGE)
             || $ua === ''
@@ -96,10 +100,8 @@ final class ViewsController extends BaseController
 
         $counted = false;
         if (!$skipCount) {
+            // GP-19b: Không xoá transient summary sau mỗi lượt; summary tự làm mới sau TTL 5 phút.
             $counted = ViewStatsRepository::recordIfNew($type, $objectId, null, $ua);
-            if ($counted) {
-                self::invalidateSummaryCache();
-            }
         }
 
         return self::noStoreResponse([

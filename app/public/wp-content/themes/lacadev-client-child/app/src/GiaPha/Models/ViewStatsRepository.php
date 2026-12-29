@@ -23,9 +23,15 @@ final class ViewStatsRepository
 {
     public const TYPES = ['site', 'album', 'person'];
 
+    /** Một IP tối đa 5 máy (UA khác nhau) được tính cho cùng 1 đối tượng trong 1 ngày (GP-19b). */
+    public const MAX_DEVICES_PER_IP_OBJECT_DAY = 5;
+
+    /** Một IP tối đa 300 lượt được tính mỗi ngày, cộng mọi đối tượng (GP-19b). */
+    public const MAX_VIEWS_PER_IP_DAY = 300;
+
     /**
-     * Ghi nhận 1 lượt xem nếu máy này chưa được tính hôm nay.
-     * Trả true khi tăng lượt xem, false khi trùng trong ngày hoặc loại không hợp lệ.
+     * Ghi nhận 1 lượt xem nếu máy này chưa được tính hôm nay và IP chưa vượt trần ngày.
+     * Trả true khi tăng lượt xem, false khi trùng trong ngày, vượt trần hoặc loại không hợp lệ.
      */
     public static function recordIfNew(
         string $type,
@@ -45,26 +51,63 @@ final class ViewStatsRepository
             ? $uaOverride
             : (isset($_SERVER['HTTP_USER_AGENT']) && is_string($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '');
 
-        $hash = hash(
+        $ipHash = GuestGuard::getIpHash();
+        $ipKey  = substr($ipHash, 0, 24);
+        $objKey = substr(hash('sha256', $type . '|' . $objectId), 0, 24);
+        $hash   = hash(
             'sha256',
-            GuestGuard::getIpHash() . '|' . substr($ua, 0, 255) . '|' . $type . '|' . $objectId . '|' . $date
+            $ipHash . '|' . substr($ua, 0, 255) . '|' . $type . '|' . $objectId . '|' . $date
         );
 
         global $wpdb;
         $dedupeTable = Schema::viewDedupeTable();
         $statsTable  = Schema::viewStatsTable();
 
+        // 1. Trùng hash trong ngày -> dừng ngay bằng 1 query SELECT, không kiểm trần và không ghi dedupe.
+        $exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT 1 FROM {$dedupeTable} WHERE hash = %s LIMIT 1",
+                $hash
+            )
+        );
+        if ($exists !== null) {
+            return false;
+        }
+
+        // 2. Kiểm trần theo IP trong 1 query: <= 5 máy/đối tượng/ngày và <= 300 lượt/IP/ngày.
+        $caps = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT COUNT(*) AS day_total, COALESCE(SUM(obj_key = %s), 0) AS obj_total
+                 FROM {$dedupeTable}
+                 WHERE ip_key = %s AND view_date = %s",
+                $objKey,
+                $ipKey,
+                $date
+            ),
+            ARRAY_A
+        );
+        $dayTotal = is_array($caps) ? (int) ($caps['day_total'] ?? 0) : 0;
+        $objTotal = is_array($caps) ? (int) ($caps['obj_total'] ?? 0) : 0;
+        if ($objTotal >= self::MAX_DEVICES_PER_IP_OBJECT_DAY || $dayTotal >= self::MAX_VIEWS_PER_IP_DAY) {
+            return false;
+        }
+
+        // 3. Ghi dedupe an toàn với request song song (INSERT IGNORE).
         $wpdb->query(
             $wpdb->prepare(
-                "INSERT IGNORE INTO {$dedupeTable} (hash, view_date) VALUES (%s, %s)",
+                "INSERT IGNORE INTO {$dedupeTable} (hash, view_date, ip_key, obj_key)
+                 VALUES (%s, %s, %s, %s)",
                 $hash,
-                $date
+                $date,
+                $ipKey,
+                $objKey
             )
         );
         if ((int) $wpdb->rows_affected === 0) {
             return false;
         }
 
+        // 4. Cộng dồn vào bảng thống kê theo ngày.
         $wpdb->query(
             $wpdb->prepare(
                 "INSERT INTO {$statsTable} (object_type, object_id, view_date, views)

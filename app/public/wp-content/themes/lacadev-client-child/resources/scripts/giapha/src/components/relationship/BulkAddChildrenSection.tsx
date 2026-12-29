@@ -1,5 +1,6 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import BulkAddChildrenForm from '@/components/relationship/BulkAddChildrenForm'
@@ -29,7 +30,7 @@ interface BulkAddChildrenSectionProps {
   spouseOptions: EnrichedRelationship[]
   open: boolean
   onClose: () => void
-  onSaved: () => void
+  onSaved: (warning?: string) => void
 }
 
 export default function BulkAddChildrenSection({
@@ -118,16 +119,21 @@ export default function BulkAddChildrenSection({
       const otherParentObj = resolvedOtherId
         ? personsMap.get(resolvedOtherId)
         : undefined
-      const { created, failures, createdPersons, createdRelationships } =
-        await bulkCreateChildren({
-          children: validChildren,
-          parentId: personId,
-          otherParentId: resolvedOtherId,
-          otherParentUnknown: childPayload.other_parent_unknown,
-          childKind: childPayload.child_kind,
-          parentGeneration: person.generation,
-          parents: otherParentObj ? [person, otherParentObj] : [person]
-        })
+      const {
+        created,
+        failures,
+        createdPersons,
+        createdRelationships,
+        coParentSkipped
+      } = await bulkCreateChildren({
+        children: validChildren,
+        parentId: personId,
+        otherParentId: resolvedOtherId,
+        otherParentUnknown: childPayload.other_parent_unknown,
+        childKind: childPayload.child_kind,
+        parentGeneration: person.generation,
+        parents: otherParentObj ? [person, otherParentObj] : [person]
+      })
 
       if (createdPersons && createdPersons.length > 0) {
         await syncGenerations(
@@ -138,7 +144,11 @@ export default function BulkAddChildrenSection({
 
       if (failures.length === 0) {
         onClose()
-        onSaved()
+        onSaved(
+          coParentSkipped
+            ? __('Chưa nối mẹ vì ngoài chi bạn quản lý.', 'laca')
+            : undefined
+        )
         return
       }
 

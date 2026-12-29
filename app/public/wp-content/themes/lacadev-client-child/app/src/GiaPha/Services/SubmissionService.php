@@ -619,11 +619,95 @@ final class SubmissionService
                 return $relations;
             }
 
+            // S2: Giải quyết sẵn mọi quan hệ (kể cả tự nối cha/mẹ còn lại) và kiểm quyền chi TRƯỚC khi mở transaction
+            $hasGlobalEdit = ($reviewerId <= 0)
+                || Capabilities::can(Capabilities::CAP_EDIT, $reviewerId)
+                || Capabilities::can(Capabilities::CAP_MANAGE, $reviewerId);
+            $resolvedRels = [];
+            foreach ($relations as $rel) {
+                $relatedId = (string) $rel['related_person_id'];
+                $kind      = (string) $rel['relation'];
+                $subType   = (string) ($rel['subtype'] ?? 'biological_child');
+                $childKind = isset($rel['child_kind']) && is_string($rel['child_kind']) ? $rel['child_kind'] : null;
+                $otherPid  = isset($rel['other_parent_id']) && is_string($rel['other_parent_id']) && $rel['other_parent_id'] !== ''
+                    ? $rel['other_parent_id']
+                    : null;
+                $otherUnk  = !empty($rel['other_parent_unknown']);
+                $relNote   = null;
+
+                if ($kind === 'spouse') {
+                    $rType = 'marriage';
+                } elseif ($kind === 'parent') {
+                    $rType = $subType;
+                } else {
+                    // Người mới LÀ con của related_person_id — áp luật H3 (đề xuất cũ không có trường mới không bị chặn duyệt)
+                    $effectiveChildKind = $childKind ?? ($subType === 'adopted_child' ? 'nuoi' : 'ruot');
+                    $isLegacySubmission = ($childKind === null && $otherPid === null && !$otherUnk);
+                    $anchorRow          = PersonRepository::findById($relatedId);
+                    if ($anchorRow !== null) {
+                        $coCheck = MemberService::resolveChildCoParent(
+                            $anchorRow,
+                            $effectiveChildKind,
+                            $otherPid,
+                            $otherUnk || $isLegacySubmission,
+                            'relations.other_parent_id'
+                        );
+                        if ($coCheck instanceof WP_Error) {
+                            return $coCheck;
+                        }
+                        $rType    = $coCheck['rel_type'];
+                        $relNote  = $coCheck['rel_note'];
+                        $otherPid = $coCheck['other_parent_id'];
+                        // Với đề xuất cũ (không có trường mới): nếu neo có đúng 1 vợ/chồng đang chung sống thì vẫn tự nối
+                        if ($isLegacySubmission && $otherPid === null && $effectiveChildKind === 'ruot') {
+                            $spouses = MemberService::getSpousesForCoParentRule($relatedId, $anchorRow);
+                            if (count($spouses) === 1 && $spouses[0]['effective_status'] === 'active') {
+                                $otherPid = $spouses[0]['id'];
+                            }
+                        }
+                    } else {
+                        $rType = $subType;
+                    }
+                }
+
+                if (!$hasGlobalEdit) {
+                    if (!Capabilities::canEditPerson($reviewerId, $relatedId)) {
+                        return new WP_Error(
+                            'giapha_forbidden',
+                            __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'),
+                            ['status' => 403]
+                        );
+                    }
+                    if ($kind === 'parent' && BranchService::isFounder($relatedId)) {
+                        return new WP_Error(
+                            'giapha_forbidden',
+                            __('Không thể gắn cha/mẹ cho người khởi chi vì nằm ngoài phạm vi chi của bạn.', 'laca'),
+                            ['status' => 403]
+                        );
+                    }
+                    if ($kind === 'child' && $otherPid !== null && !Capabilities::canEditPerson($reviewerId, $otherPid)) {
+                        return new WP_Error(
+                            'giapha_forbidden',
+                            __('Cha/mẹ còn lại nằm ngoài chi bạn quản lý.', 'laca'),
+                            ['status' => 403]
+                        );
+                    }
+                }
+
+                $resolvedRels[] = [
+                    'kind'       => $kind,
+                    'related_id' => $relatedId,
+                    'type'       => $rType,
+                    'note'       => $relNote,
+                    'other_pid'  => $otherPid,
+                ];
+            }
+
             $pendingAvatar = isset($payload['avatar_path']) && is_string($payload['avatar_path']) ? $payload['avatar_path'] : null;
             $pendingThumb  = isset($payload['avatar_thumb_path']) && is_string($payload['avatar_thumb_path']) ? $payload['avatar_thumb_path'] : null;
 
             // R17: Chỉ tạo bản ghi trong transaction trước; sau khi commit thành công mới di chuyển ảnh từ pending/ sang avatars/
-            $result = Transaction::run(static function () use ($id, $validated, $relations, $reviewerId, $now, $cleanNote) {
+            $result = Transaction::run(static function () use ($id, $validated, $resolvedRels, $reviewerId, $now, $cleanNote) {
                 $personData = $validated['person'];
 
                 $created = PersonRepository::insert($personData);
@@ -633,55 +717,20 @@ final class SubmissionService
                 $newId = (string) $created['id'];
 
                 $createdRels = [];
-                foreach ($relations as $rel) {
-                    $relatedId = (string) $rel['related_person_id'];
-                    $kind      = (string) $rel['relation'];
-                    $subType   = (string) ($rel['subtype'] ?? 'biological_child');
-                    $childKind = isset($rel['child_kind']) && is_string($rel['child_kind']) ? $rel['child_kind'] : null;
-                    $otherPid  = isset($rel['other_parent_id']) && is_string($rel['other_parent_id']) && $rel['other_parent_id'] !== ''
-                        ? $rel['other_parent_id']
-                        : null;
-                    $otherUnk  = !empty($rel['other_parent_unknown']);
-                    $relNote   = null;
+                foreach ($resolvedRels as $rel) {
+                    $relatedId = $rel['related_id'];
+                    $kind      = $rel['kind'];
+                    $rType     = $rel['type'];
+                    $relNote   = $rel['note'];
+                    $otherPid  = $rel['other_pid'];
 
                     if ($kind === 'spouse') {
-                        $rType   = 'marriage';
                         $personA = $relatedId;
                         $personB = $newId;
                     } elseif ($kind === 'parent') {
-                        // Người mới LÀ cha/mẹ của related_person_id
-                        $rType   = $subType;
                         $personA = $newId;
                         $personB = $relatedId;
                     } else {
-                        // Người mới LÀ con của related_person_id — áp luật H3 (đề xuất cũ không có trường mới không bị chặn duyệt)
-                        $effectiveChildKind = $childKind ?? ($subType === 'adopted_child' ? 'nuoi' : 'ruot');
-                        $isLegacySubmission = ($childKind === null && $otherPid === null && !$otherUnk);
-                        $anchorRow          = PersonRepository::findById($relatedId);
-                        if ($anchorRow !== null) {
-                            $coCheck = MemberService::resolveChildCoParent(
-                                $anchorRow,
-                                $effectiveChildKind,
-                                $otherPid,
-                                $otherUnk || $isLegacySubmission,
-                                'relations.other_parent_id'
-                            );
-                            if ($coCheck instanceof WP_Error) {
-                                return $coCheck;
-                            }
-                            $rType    = $coCheck['rel_type'];
-                            $relNote  = $coCheck['rel_note'];
-                            $otherPid = $coCheck['other_parent_id'];
-                            // Với đề xuất cũ (không có trường mới): nếu neo có đúng 1 vợ/chồng đang chung sống thì vẫn tự nối
-                            if ($isLegacySubmission && $otherPid === null && $effectiveChildKind === 'ruot') {
-                                $spouses = MemberService::getSpousesForCoParentRule($relatedId, $anchorRow);
-                                if (count($spouses) === 1 && $spouses[0]['effective_status'] === 'active') {
-                                    $otherPid = $spouses[0]['id'];
-                                }
-                            }
-                        } else {
-                            $rType = $subType;
-                        }
                         $personA = $relatedId;
                         $personB = $newId;
                     }
@@ -810,6 +859,19 @@ final class SubmissionService
             $proposedParentId = isset($payload['proposed_parent_id']) && is_string($payload['proposed_parent_id'])
                 ? trim($payload['proposed_parent_id'])
                 : '';
+
+            $hasGlobalEdit = ($reviewerId <= 0)
+                || Capabilities::can(Capabilities::CAP_EDIT, $reviewerId)
+                || Capabilities::can(Capabilities::CAP_MANAGE, $reviewerId);
+            if (!$hasGlobalEdit && $proposedParentId !== '') {
+                if (!Capabilities::canEditPerson($reviewerId, $proposedParentId) || BranchService::isFounder($targetId)) {
+                    return new WP_Error(
+                        'giapha_forbidden',
+                        __('Cha/mẹ đề xuất nằm ngoài chi bạn quản lý.', 'laca'),
+                        ['status' => 403]
+                    );
+                }
+            }
 
             $validated = $patch !== []
                 ? Validator::validatePersonPayload($patch, true, false)

@@ -333,18 +333,10 @@ final class BranchService
             return false;
         }
         $data = self::getComputed();
-        // Kiểm tra theo chi gần nhất trước (O(1))
+        // Thành viên thuộc chi gần nhất (editableBranchIds đã bao gồm cả chi con lồng bên trong).
+        // Không cho phép trưởng chi A sửa thành viên thuộc chi độc lập B dù kết hôn với người chi A.
         $nearest = $data['person_to_branch'][$personId] ?? null;
-        if ($nearest !== null && in_array($nearest, $editableBranches, true)) {
-            return true;
-        }
-        // Fallback: người có thể nằm trong branch_to_members của 1 chi cha được gán
-        foreach ($editableBranches as $bid) {
-            if (in_array($personId, $data['branch_to_members'][$bid] ?? [], true)) {
-                return true;
-            }
-        }
-        return false;
+        return $nearest !== null && in_array($nearest, $editableBranches, true);
     }
 
     /**

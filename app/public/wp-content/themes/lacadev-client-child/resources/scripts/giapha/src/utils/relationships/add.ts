@@ -90,9 +90,7 @@ export async function addRelationshipWithTargetSync(
     if (otherParentUnknown) apiPayload.other_parent_unknown = true
   }
 
-  const createdRaw = (await createRelationship(apiPayload)) as Relationship & {
-    created_relationships?: Relationship[]
-  }
+  const createdRaw = await createRelationship(apiPayload)
   const createdRelationships = Array.isArray(createdRaw.created_relationships)
     ? createdRaw.created_relationships
     : [createdRaw]
@@ -108,6 +106,7 @@ export async function addRelationshipWithTargetSync(
   return {
     createdRelationship: createdRaw,
     createdRelationships,
+    coParentSkipped: Boolean(createdRaw.co_parent_skipped),
     targetUpdateError
   }
 }

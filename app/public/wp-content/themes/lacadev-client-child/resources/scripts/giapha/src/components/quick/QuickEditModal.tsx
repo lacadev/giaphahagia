@@ -841,9 +841,7 @@ export default function QuickEditModal({
         }
       }
 
-      const created = (await createRelationship(payload)) as Relationship & {
-        created_relationships?: Relationship[]
-      }
+      const created = await createRelationship(payload)
       const extraRelIds = Array.isArray(created.created_relationships)
         ? created.created_relationships
             .map((r) => r.id)
@@ -860,11 +858,19 @@ export default function QuickEditModal({
       setAddOtherParentId('')
       setShowAddCoParentError(false)
       notifyHighlight(person.id)
-      notifyUndo(__('Đã nối quan hệ mới.', 'laca'), {
-        type: 'delete_created_relationship',
-        relId: created.id,
-        ...(extraRelIds.length > 0 ? { extraRelIds } : {})
-      })
+      notifyUndo(
+        created.co_parent_skipped
+          ? `${__('Đã nối quan hệ mới.', 'laca')} ${__(
+              'Chưa nối mẹ vì ngoài chi bạn quản lý.',
+              'laca'
+            )}`
+          : __('Đã nối quan hệ mới.', 'laca'),
+        {
+          type: 'delete_created_relationship',
+          relId: created.id,
+          ...(extraRelIds.length > 0 ? { extraRelIds } : {})
+        }
+      )
     } catch (err) {
       setRelError(
         err instanceof Error

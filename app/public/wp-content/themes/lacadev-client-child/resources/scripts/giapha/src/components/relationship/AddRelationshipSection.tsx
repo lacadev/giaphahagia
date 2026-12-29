@@ -1,5 +1,6 @@
 'use client'
 
+import { __ } from '@wordpress/i18n'
 import { useMemo, useRef, useState } from 'react'
 
 import AddRelationshipForm, {
@@ -278,24 +279,28 @@ export default function AddRelationshipSection({
           ? Number(marriageEndedYear.trim())
           : null
 
-      const { createdRelationship, createdRelationships, targetUpdateError } =
-        await addRelationshipWithTargetSync(persons, relationships, {
-          personId,
-          selectedTargetId,
-          direction: newRelDirection,
-          relType: childPayload ? childPayload.type : newRelType,
-          note: childPayload?.note ?? newRelNote,
-          status: newRelDirection === 'spouse' ? marriageStatus : undefined,
-          endedYear:
-            parsedEndedYear && Number.isInteger(parsedEndedYear)
-              ? parsedEndedYear
-              : null,
-          childKind: childPayload?.child_kind,
-          otherParentId: childPayload?.other_parent_id ?? null,
-          otherParentUnknown: childPayload?.other_parent_unknown ?? false,
-          person,
-          acceptWarnings
-        })
+      const {
+        createdRelationship,
+        createdRelationships,
+        coParentSkipped,
+        targetUpdateError
+      } = await addRelationshipWithTargetSync(persons, relationships, {
+        personId,
+        selectedTargetId,
+        direction: newRelDirection,
+        relType: childPayload ? childPayload.type : newRelType,
+        note: childPayload?.note ?? newRelNote,
+        status: newRelDirection === 'spouse' ? marriageStatus : undefined,
+        endedYear:
+          parsedEndedYear && Number.isInteger(parsedEndedYear)
+            ? parsedEndedYear
+            : null,
+        childKind: childPayload?.child_kind,
+        otherParentId: childPayload?.other_parent_id ?? null,
+        otherParentUnknown: childPayload?.other_parent_unknown ?? false,
+        person,
+        acceptWarnings
+      })
 
       const addedRels =
         createdRelationships && createdRelationships.length > 0
@@ -308,6 +313,9 @@ export default function AddRelationshipSection({
       const syncRes = await syncGenerations(persons, nextRels)
 
       const warnings: string[] = []
+      if (coParentSkipped) {
+        warnings.push(__('Chưa nối mẹ vì ngoài chi bạn quản lý.', 'laca'))
+      }
       if (targetUpdateError) {
         warnings.push(
           t('relationshipSavedTargetNotUpdated', {

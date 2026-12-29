@@ -188,7 +188,7 @@ export default function ModerationPage() {
       }
       await postApproveSubmission(item.id, {
         force_overwrite: forceOverwrite,
-        ...(overridePayload ? { override_payload: overridePayload } : {})
+        ...(overridePayload ? { override: overridePayload } : {})
       })
       setNotice(__('Đã duyệt và cập nhật vào gia phả.', 'laca'))
       await Promise.all([loadData(), refreshSnapshot(), refreshUser()])

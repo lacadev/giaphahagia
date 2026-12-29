@@ -31,6 +31,7 @@ export interface NewRelationshipInput {
 export interface AddRelationshipResult {
   createdRelationship?: Relationship
   createdRelationships?: Relationship[]
+  coParentSkipped?: boolean
   // Set when the relationship was saved but filling in the target's
   // in-law flag failed; the caller shows it as a warning.
   // A PersonNotUpdatedError means no row changed (the person is gone or the

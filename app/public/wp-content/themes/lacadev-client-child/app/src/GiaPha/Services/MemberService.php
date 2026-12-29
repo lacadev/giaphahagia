@@ -799,9 +799,10 @@ final class MemberService
             );
         }
 
-        $childRelType   = 'biological_child';
-        $childRelNote   = null;
-        $resolvedOther  = $otherParentId;
+        $childRelType    = 'biological_child';
+        $childRelNote    = null;
+        $resolvedOther   = $otherParentId;
+        $coParentSkipped = false;
         if ($kind === 'child') {
             $coParentCheck = self::resolveChildCoParent(
                 $anchor,
@@ -816,6 +817,15 @@ final class MemberService
             $childRelType  = $coParentCheck['rel_type'];
             $childRelNote  = $coParentCheck['rel_note'];
             $resolvedOther = $coParentCheck['other_parent_id'];
+
+            // S1: Nếu cha/mẹ còn lại được server TỰ NỐI (không do client gửi explicit), kiểm tra quyền chi
+            if ($resolvedOther !== null && $otherParentId === null) {
+                $uid = get_current_user_id();
+                if ($uid > 0 && !Capabilities::can(Capabilities::CAP_EDIT, $uid) && !Capabilities::canEditPerson($uid, $resolvedOther)) {
+                    $resolvedOther   = null;
+                    $coParentSkipped = true;
+                }
+            }
         }
 
         $txResult = Transaction::run(static function () use (
@@ -931,11 +941,15 @@ final class MemberService
         $freshRow  = PersonRepository::findById($txResult['person_id']);
         $formatted = PersonRepository::formatForApi($freshRow ?? [], $txResult['private'], null, null);
 
-        return [
+        $response = [
             'person'           => PrivacyFilter::maskPerson($formatted),
             'relationships'    => $txResult['relationships'],
             'relationship_ids' => $txResult['relationship_ids'],
         ];
+        if ($coParentSkipped) {
+            $response['co_parent_skipped'] = true;
+        }
+        return $response;
     }
 
     /**
@@ -1150,13 +1164,25 @@ final class MemberService
         }
 
         $isChildRel = ($validated['type'] === 'biological_child' || $validated['type'] === 'adopted_child');
+        if (
+            !$isChildRel &&
+            isset($input['child_kind']) &&
+            is_string($input['child_kind']) &&
+            trim($input['child_kind']) !== ''
+        ) {
+            return Validator::unprocessable(
+                'child_kind',
+                __('Loại con chỉ được dùng cho quan hệ cha mẹ – con.', 'laca')
+            );
+        }
         if ($isChildRel && self::wouldCreateAncestorCycle($validated['person_a'], $validated['person_b'])) {
             return new WP_Error('giapha_cycle', __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
         }
 
         $skipCoParentRule = !$enforceCoParentRule || Validator::validateBool($input['skip_co_parent_rule'] ?? false);
 
-        $extraRelSpec = null;
+        $extraRelSpec    = null;
+        $coParentSkipped = false;
         if ($isChildRel && !$skipCoParentRule) {
             // Đếm cha/mẹ hiện có của người con (ngoài person_a)
             $childRels       = RelationshipRepository::findByPersonId($validated['person_b']);
@@ -1199,23 +1225,33 @@ final class MemberService
                         $validated['note'] = $coCheck['rel_note'];
                     }
                     if ($coCheck['other_parent_id'] !== null && $coCheck['other_parent_id'] !== $validated['person_b']) {
-                        if (self::wouldCreateAncestorCycle($coCheck['other_parent_id'], $validated['person_b'])) {
-                            return new WP_Error('giapha_cycle', __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
-                        }
-                        if (!RelationshipRepository::existsDuplicate($validated['type'], $coCheck['other_parent_id'], $validated['person_b'])) {
-                            $extraRelSpec = [
-                                'type'     => $validated['type'],
-                                'person_a' => $coCheck['other_parent_id'],
-                                'person_b' => $validated['person_b'],
-                                'note'     => $validated['note'],
-                            ];
+                        $uid = get_current_user_id();
+                        if (
+                            !$hasExplicitOther &&
+                            $uid > 0 &&
+                            !Capabilities::can(Capabilities::CAP_EDIT, $uid) &&
+                            !Capabilities::canEditPerson($uid, $coCheck['other_parent_id'])
+                        ) {
+                            $coParentSkipped = true;
+                        } else {
+                            if (self::wouldCreateAncestorCycle($coCheck['other_parent_id'], $validated['person_b'])) {
+                                return new WP_Error('giapha_cycle', __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'), ['status' => 409]);
+                            }
+                            if (!RelationshipRepository::existsDuplicate($validated['type'], $coCheck['other_parent_id'], $validated['person_b'])) {
+                                $extraRelSpec = [
+                                    'type'     => $validated['type'],
+                                    'person_a' => $coCheck['other_parent_id'],
+                                    'person_b' => $validated['person_b'],
+                                    'note'     => $validated['note'],
+                                ];
+                            }
                         }
                     }
                 }
             }
         }
 
-        $res = Transaction::run(static function () use ($validated, $extraRelSpec) {
+        $res = Transaction::run(static function () use ($validated, $extraRelSpec, $coParentSkipped) {
             $row = RelationshipRepository::insert($validated);
             if ($row instanceof WP_Error) {
                 return $row;
@@ -1237,6 +1273,9 @@ final class MemberService
             $primary = $created[0];
             if (count($created) > 1) {
                 $primary['created_relationships'] = $created;
+            }
+            if ($coParentSkipped) {
+                $primary['co_parent_skipped'] = true;
             }
             return $primary;
         });
@@ -1360,6 +1399,12 @@ final class MemberService
 
             $childKind = null;
             if (isset($relItem['child_kind']) && is_string($relItem['child_kind']) && trim($relItem['child_kind']) !== '') {
+                if ($type !== 'biological_child' && $type !== 'adopted_child') {
+                    return Validator::unprocessable(
+                        "relationships.{$idx}.child_kind",
+                        __('Loại con chỉ được dùng cho quan hệ cha mẹ – con.', 'laca')
+                    );
+                }
                 $vCk = Validator::validateEnum(trim($relItem['child_kind']), Validator::CHILD_KINDS, "relationships.{$idx}.child_kind");
                 if ($vCk instanceof WP_Error) {
                     return $vCk;
@@ -1397,6 +1442,23 @@ final class MemberService
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên liên quan.', 'laca'), ['status' => 404]);
         }
 
+        // S1: Kiểm tra vòng lặp tổ tiên cho quan hệ con giữa 2 thành viên đã tồn tại trong batch
+        foreach ($preparedRels as $rel) {
+            if (
+                ($rel['type'] === 'biological_child' || $rel['type'] === 'adopted_child') &&
+                !isset($tempIds[$rel['person_a']]) &&
+                !isset($tempIds[$rel['person_b']])
+            ) {
+                if (self::wouldCreateAncestorCycle($rel['person_a'], $rel['person_b'])) {
+                    return new WP_Error(
+                        'giapha_cycle',
+                        __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'),
+                        ['status' => 409]
+                    );
+                }
+            }
+        }
+
         // Áp luật H3 cho các quan hệ con mới trong batch (person_a là người đã tồn tại)
         $childRelsByChild = [];
         foreach ($preparedRels as $idx => $rel) {
@@ -1404,7 +1466,10 @@ final class MemberService
                 $childRelsByChild[$rel['person_b']][] = $idx;
             }
         }
-        $extraBatchRels = [];
+        $extraBatchRels  = [];
+        $coParentSkipped = false;
+        $currentUid      = get_current_user_id();
+        $hasGlobalEdit   = ($currentUid <= 0) || Capabilities::can(Capabilities::CAP_EDIT, $currentUid);
         foreach ($childRelsByChild as $childKey => $relIndices) {
             $existingChildParents = [];
             if (!isset($tempIds[$childKey])) {
@@ -1457,6 +1522,17 @@ final class MemberService
                     return $coCheck;
                 }
                 if ($coCheck['other_parent_id'] !== null) {
+                    if (!$hasGlobalEdit && !Capabilities::canEditPerson($currentUid, $coCheck['other_parent_id'])) {
+                        $coParentSkipped = true;
+                        continue;
+                    }
+                    if (!isset($tempIds[$r0['person_b']]) && self::wouldCreateAncestorCycle($coCheck['other_parent_id'], $r0['person_b'])) {
+                        return new WP_Error(
+                            'giapha_cycle',
+                            __('Không thể tạo mối quan hệ vì sẽ gây vòng lặp tổ tiên.', 'laca'),
+                            ['status' => 409]
+                        );
+                    }
                     $extraBatchRels[] = [
                         'type'       => $coCheck['rel_type'],
                         'person_a'   => $coCheck['other_parent_id'],
@@ -1472,7 +1548,7 @@ final class MemberService
             $preparedRels[] = $extra;
         }
 
-        return Transaction::run(static function () use ($validatedPersons, $preparedRels, $canManagePrivate) {
+        return Transaction::run(static function () use ($validatedPersons, $preparedRels, $canManagePrivate, $coParentSkipped) {
             $tempToReal     = [];
             $createdPersons = [];
 
@@ -1528,10 +1604,14 @@ final class MemberService
 
             DataVersion::bump();
 
-            return [
+            $result = [
                 'persons'       => $createdPersons,
                 'relationships' => $createdRels,
             ];
+            if ($coParentSkipped) {
+                $result['co_parent_skipped'] = true;
+            }
+            return $result;
         });
     }
 

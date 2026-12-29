@@ -142,6 +142,7 @@ export interface QuickAddResponse {
   person: Person
   relationships: Relationship[]
   relationship_ids: string[]
+  co_parent_skipped?: boolean
 }
 
 export function quickAddPerson(
@@ -272,10 +273,18 @@ export function bulkLinkParent(
   })
 }
 
-export function createRelationship(
-  payload: Record<string, unknown>
-): Promise<Relationship> {
-  return apiFetch<Relationship>('relationships', {
+export function createRelationship(payload: Record<string, unknown>): Promise<
+  Relationship & {
+    created_relationships?: Relationship[]
+    co_parent_skipped?: boolean
+  }
+> {
+  return apiFetch<
+    Relationship & {
+      created_relationships?: Relationship[]
+      co_parent_skipped?: boolean
+    }
+  >('relationships', {
     method: 'POST',
     body: JSON.stringify(payload)
   })
@@ -284,14 +293,19 @@ export function createRelationship(
 export function createBatch(payload: {
   persons?: Array<Record<string, unknown>>
   relationships?: Array<Record<string, unknown>>
-}): Promise<{ persons: Person[]; relationships: Relationship[] }> {
-  return apiFetch<{ persons: Person[]; relationships: Relationship[] }>(
-    'relationships/batch',
-    {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    }
-  )
+}): Promise<{
+  persons: Person[]
+  relationships: Relationship[]
+  co_parent_skipped?: boolean
+}> {
+  return apiFetch<{
+    persons: Person[]
+    relationships: Relationship[]
+    co_parent_skipped?: boolean
+  }>('relationships/batch', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
 }
 
 export function updateRelationship(

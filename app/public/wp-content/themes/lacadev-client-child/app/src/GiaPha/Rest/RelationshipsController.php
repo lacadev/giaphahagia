@@ -75,6 +75,24 @@ final class RelationshipsController extends BaseController
     }
 
     /**
+     * Tính loại quan hệ thực tế (kết hợp `type` và `child_kind`) TRƯỚC khi kiểm quyền chi / người khởi tổ.
+     *
+     * @param array<string, mixed> $item
+     */
+    private static function effectiveRelType(array $item): string
+    {
+        $type = isset($item['type']) && is_string($item['type']) ? trim($item['type']) : '';
+        $ck   = isset($item['child_kind']) && is_string($item['child_kind']) ? trim($item['child_kind']) : '';
+        if ($ck === 'nuoi') {
+            return 'adopted_child';
+        }
+        if ($ck === 'roi' || $ck === 'ruot') {
+            return 'biological_child';
+        }
+        return $type;
+    }
+
+    /**
      * @return WP_REST_Response|WP_Error
      */
     public static function create(WP_REST_Request $request)
@@ -86,9 +104,9 @@ final class RelationshipsController extends BaseController
 
         $uid = get_current_user_id();
         if (!Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
-            $a    = isset($body['person_a']) && is_string($body['person_a']) ? trim($body['person_a']) : '';
-            $b    = isset($body['person_b']) && is_string($body['person_b']) ? trim($body['person_b']) : '';
-            $type = isset($body['type']) && is_string($body['type']) ? trim($body['type']) : '';
+            $a     = isset($body['person_a']) && is_string($body['person_a']) ? trim($body['person_a']) : '';
+            $b     = isset($body['person_b']) && is_string($body['person_b']) ? trim($body['person_b']) : '';
+            $type  = self::effectiveRelType($body);
             $other = isset($body['other_parent_id']) && is_string($body['other_parent_id']) ? trim($body['other_parent_id']) : '';
             if (
                 $a === '' ||
@@ -129,8 +147,14 @@ final class RelationshipsController extends BaseController
         if (!Capabilities::can(Capabilities::CAP_EDIT, $uid)) {
             $newPersonIds = [];
             foreach ((array) ($body['persons'] ?? []) as $p) {
-                if (is_array($p) && !empty($p['id']) && is_string($p['id'])) {
-                    $newPersonIds[$p['id']] = true;
+                if (!is_array($p)) {
+                    continue;
+                }
+                if (!empty($p['temp_id']) && is_string($p['temp_id'])) {
+                    $newPersonIds[trim($p['temp_id'])] = true;
+                }
+                if (!empty($p['id']) && is_string($p['id'])) {
+                    $newPersonIds[trim($p['id'])] = true;
                 }
             }
             $rels = (array) ($body['relationships'] ?? []);
@@ -145,15 +169,19 @@ final class RelationshipsController extends BaseController
                 if (!is_array($rel)) {
                     continue;
                 }
-                $a    = isset($rel['person_a']) && is_string($rel['person_a']) ? trim($rel['person_a']) : '';
-                $b    = isset($rel['person_b']) && is_string($rel['person_b']) ? trim($rel['person_b']) : '';
-                $type = isset($rel['type']) && is_string($rel['type']) ? trim($rel['type']) : '';
-                $aNew = isset($newPersonIds[$a]);
-                $bNew = isset($newPersonIds[$b]);
+                $a     = isset($rel['person_a']) && is_string($rel['person_a']) ? trim($rel['person_a']) : '';
+                $b     = isset($rel['person_b']) && is_string($rel['person_b']) ? trim($rel['person_b']) : '';
+                $other = isset($rel['other_parent_id']) && is_string($rel['other_parent_id']) ? trim($rel['other_parent_id']) : '';
+                $type  = self::effectiveRelType($rel);
+                $aNew  = isset($newPersonIds[$a]);
+                $bNew  = isset($newPersonIds[$b]);
                 if (!$aNew && !Capabilities::canEditPerson($uid, $a)) {
                     return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
                 }
                 if (!$bNew && !Capabilities::canEditPerson($uid, $b)) {
+                    return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
+                }
+                if ($other !== '' && !isset($newPersonIds[$other]) && !Capabilities::canEditPerson($uid, $other)) {
                     return new WP_Error('giapha_forbidden', __('Thành viên liên kết nằm ngoài chi bạn quản lý.', 'laca'), ['status' => 403]);
                 }
                 if (($type === 'biological_child' || $type === 'adopted_child') && !$bNew && BranchService::isFounder($b)) {

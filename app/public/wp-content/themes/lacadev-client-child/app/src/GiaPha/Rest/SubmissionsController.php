@@ -179,6 +179,12 @@ final class SubmissionsController extends BaseController
         if ($body instanceof WP_Error) {
             $body = [];
         }
+        if (array_key_exists('override_payload', $body)) {
+            return Validator::unprocessable(
+                'override_payload',
+                __('Trường override_payload không hợp lệ, vui lòng gửi qua khoá override.', 'laca')
+            );
+        }
         $override       = is_array($body['override'] ?? null) ? $body['override'] : null;
         $forceOverwrite = !empty($body['force_overwrite']);
         $reviewNote     = isset($body['review_note']) && is_string($body['review_note']) ? $body['review_note'] : '';

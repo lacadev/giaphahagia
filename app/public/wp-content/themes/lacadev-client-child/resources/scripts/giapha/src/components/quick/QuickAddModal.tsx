@@ -246,12 +246,18 @@ export default function QuickAddModal({ adj }: QuickAddModalProps) {
 
       const createdPerson = created.person
       focusPersonOnCanvas(createdPerson.id)
+      const baseToast = sprintf(
+        /* translators: %s: họ tên thành viên mới thêm */
+        __('Đã thêm "%s" vào gia phả.', 'laca'),
+        createdPerson.full_name
+      )
       showUndoToast(
-        sprintf(
-          /* translators: %s: họ tên thành viên mới thêm */
-          __('Đã thêm "%s" vào gia phả.', 'laca'),
-          createdPerson.full_name
-        ),
+        created.co_parent_skipped
+          ? `${baseToast} ${__(
+              'Chưa nối mẹ vì ngoài chi bạn quản lý.',
+              'laca'
+            )}`
+          : baseToast,
         {
           type: 'delete_created',
           personId: createdPerson.id,

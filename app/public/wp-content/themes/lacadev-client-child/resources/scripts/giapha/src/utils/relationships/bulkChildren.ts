@@ -70,6 +70,7 @@ export interface BulkCreateResult {
   failures: BulkChildFailure[]
   createdPersons?: Person[]
   createdRelationships?: Relationship[]
+  coParentSkipped?: boolean
 }
 
 export async function bulkCreateChildren(input: {
@@ -162,7 +163,8 @@ export async function bulkCreateChildren(input: {
       created: res.persons.length,
       failures: [],
       createdPersons: res.persons,
-      createdRelationships: res.relationships
+      createdRelationships: res.relationships,
+      coParentSkipped: Boolean(res.co_parent_skipped)
     }
   } catch (err) {
     return {

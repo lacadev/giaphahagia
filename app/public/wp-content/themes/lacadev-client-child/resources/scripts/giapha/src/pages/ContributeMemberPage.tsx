@@ -1,13 +1,16 @@
 import { __, sprintf } from '@wordpress/i18n'
-import { CheckCircle2, Plus, Trash2, UserPlus } from 'lucide-react'
+import { CheckCircle2, Crop, Plus, Trash2, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
+import AvatarCropDialog from '@/components/media/AvatarCropDialog'
 import ChildCoParentFields from '@/components/relationship/ChildCoParentFields'
 import { fetchGuestToken, postGuestSubmission } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
 import { useSearchParams } from '@/shims/next/navigation'
 import type { ChildKind, Gender, Person } from '@/types'
+import { readBlobAsDataUrl } from '@/utils/avatarCrop'
+import { IMAGE_ACCEPT, readImageType } from '@/utils/imageUpload'
 import { formatBirthOrderHint } from '@/utils/kinship/householdRank'
 import {
   buildChildRelationPayload,
@@ -85,6 +88,59 @@ export default function ContributeMemberPage() {
   })
   const [siblingPrefilled, setSiblingPrefilled] = useState(false)
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null)
+  const [cropSource, setCropSource] = useState<{
+    src: string
+    fileName: string
+  } | null>(null)
+
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreviewUrl(null)
+      return
+    }
+    let cancelled = false
+    readBlobAsDataUrl(avatarFile)
+      .then((url) => {
+        if (!cancelled) setAvatarPreviewUrl(url)
+      })
+      .catch(() => {
+        if (!cancelled) setAvatarPreviewUrl(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [avatarFile])
+
+  const closeAvatarCrop = () => {
+    setCropSource(null)
+  }
+
+  const handleGuestAvatarPick = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 20 * 1024 * 1024) {
+      setError(__('Ảnh vượt quá kích thước cho phép (tối đa 20 MB).', 'laca'))
+      return
+    }
+    if (!(await readImageType(file))) {
+      setError(__('Tệp tải lên phải là ảnh hợp lệ (JPG, PNG, WebP).', 'laca'))
+      return
+    }
+    setError(null)
+    try {
+      const dataUrl = await readBlobAsDataUrl(file)
+      setCropSource({
+        src: dataUrl,
+        fileName: file.name || 'avatar'
+      })
+    } catch {
+      setError(__('Tệp tải lên phải là ảnh hợp lệ (JPG, PNG, WebP).', 'laca'))
+    }
+  }
   const [submitterName, setSubmitterName] = useState('')
   const [submitterContact, setSubmitterContact] = useState('')
   const [sourceNote, setSourceNote] = useState('')
@@ -755,11 +811,60 @@ export default function ContributeMemberPage() {
               <label className='mb-1 block text-sm font-medium text-ink'>
                 {__('Ảnh chân dung (tuỳ chọn)', 'laca')}
               </label>
-              <input
-                type='file'
-                accept='image/jpeg,image/png,image/webp'
-                onChange={(e) => setAvatarFile(e.target.files?.[0] || null)}
-              />
+              <div className='flex flex-wrap items-center gap-3'>
+                {avatarPreviewUrl && (
+                  <div className='size-14 shrink-0 overflow-hidden rounded-full border-2 border-line bg-fill'>
+                    <img
+                      src={avatarPreviewUrl}
+                      alt={__('Ảnh chân dung xem trước', 'laca')}
+                      className='gp-av-img h-full w-full object-cover'
+                    />
+                  </div>
+                )}
+                <input
+                  type='file'
+                  accept={IMAGE_ACCEPT}
+                  onChange={(e) => void handleGuestAvatarPick(e)}
+                />
+                {avatarPreviewUrl && (
+                  <>
+                    <button
+                      type='button'
+                      className='vui-btn'
+                      data-variant='secondary'
+                      data-size='sm'
+                      onClick={() =>
+                        setCropSource({
+                          src: avatarPreviewUrl,
+                          fileName: avatarFile?.name || 'avatar'
+                        })
+                      }>
+                      <Crop className='size-4' aria-hidden='true' />
+                      {__('Cắt lại', 'laca')}
+                    </button>
+                    <button
+                      type='button'
+                      className='vui-btn'
+                      data-variant='ghost'
+                      data-size='sm'
+                      onClick={() => setAvatarFile(null)}>
+                      <Trash2 className='size-4' aria-hidden='true' />
+                      {__('Xoá ảnh', 'laca')}
+                    </button>
+                  </>
+                )}
+              </div>
+              {cropSource && (
+                <AvatarCropDialog
+                  imageSrc={cropSource.src}
+                  fileName={cropSource.fileName}
+                  onConfirm={(cropped) => {
+                    closeAvatarCrop()
+                    setAvatarFile(cropped)
+                  }}
+                  onCancel={closeAvatarCrop}
+                />
+              )}
             </div>
           )}
         </div>

@@ -48,7 +48,7 @@ export function PersonAvatarBadge({
             alt=''
             width={32}
             height={32}
-            className='h-full w-full object-cover'
+            className='gp-av-img h-full w-full object-cover'
           />
         ) : person ? (
           fallback

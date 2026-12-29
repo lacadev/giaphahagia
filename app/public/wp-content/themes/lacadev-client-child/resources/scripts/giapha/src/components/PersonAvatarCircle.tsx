@@ -54,21 +54,23 @@ export default function PersonAvatarCircle({
       className={`gp-av ${genderClass} ${dead ? 'gp-av--dead' : ''} ${
         spec.box
       } ${className}`}>
-      {resolvedUrl ? (
-        <Image
-          unoptimized
-          src={resolvedUrl}
-          alt=''
-          aria-hidden='true'
-          width={spec.imgPx}
-          height={spec.imgPx}
-          className='size-full rounded-full object-cover'
-        />
-      ) : (
-        <span className='gp-av-face select-none' aria-hidden='true'>
-          {getPersonInitial(person.full_name)}
-        </span>
-      )}
+      <span className='gp-av-clip'>
+        {resolvedUrl ? (
+          <Image
+            unoptimized
+            src={resolvedUrl}
+            alt=''
+            aria-hidden='true'
+            width={spec.imgPx}
+            height={spec.imgPx}
+            className='gp-av-img size-full rounded-full object-cover'
+          />
+        ) : (
+          <span className='gp-av-face select-none' aria-hidden='true'>
+            {getPersonInitial(person.full_name)}
+          </span>
+        )}
+      </span>
       {showLotus && dead && (
         <span
           className='gp-av-lotus'

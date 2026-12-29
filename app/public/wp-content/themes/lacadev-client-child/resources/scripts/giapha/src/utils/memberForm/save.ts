@@ -5,7 +5,8 @@ import {
   deletePersonGravePhoto,
   updatePerson,
   uploadPersonAvatar,
-  uploadPersonGravePhoto
+  uploadPersonGravePhoto,
+  uploadPersonGravePhotos
 } from '@/lib/api/endpoints'
 import type { Person, Relationship } from '@/types'
 import { readImageType } from '@/utils/imageUpload'
@@ -45,6 +46,7 @@ export async function saveMember(
     avatarFile,
     removeExistingAvatar,
     gravePhotoFile = null,
+    gravePhotoFiles = [],
     removeGravePhoto = false,
     isAdmin,
     privateLoaded = true,
@@ -159,8 +161,26 @@ export async function saveMember(
     }
   }
 
-  // 2b. Upload or remove grave photo
-  if (gravePhotoFile && currentPersonId && fields.isDeceased) {
+  // 2b. Upload or remove grave photo(s)
+  if (gravePhotoFiles.length > 0 && currentPersonId && fields.isDeceased) {
+    try {
+      const res = await uploadPersonGravePhotos(
+        currentPersonId,
+        gravePhotoFiles
+      )
+      savedUpdatedAt = res.updated_at ?? savedUpdatedAt
+      if (createdPerson) {
+        createdPerson = {
+          ...createdPerson,
+          grave_photo_url: res.grave_photo_url,
+          grave_photo_count: res.grave_photo_count,
+          updated_at: savedUpdatedAt ?? createdPerson.updated_at
+        }
+      }
+    } catch (err) {
+      fail(err)
+    }
+  } else if (gravePhotoFile && currentPersonId && fields.isDeceased) {
     try {
       const withGrave = await uploadPersonGravePhoto(
         currentPersonId,

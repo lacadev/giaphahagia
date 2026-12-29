@@ -82,7 +82,7 @@ export default function PersonAvatar({
             alt=''
             width={size.px}
             height={size.px}
-            className='h-full w-full object-cover'
+            className='gp-av-img h-full w-full object-cover'
           />
         ) : person ? (
           <DefaultAvatar gender={person.gender} size={size.px} />

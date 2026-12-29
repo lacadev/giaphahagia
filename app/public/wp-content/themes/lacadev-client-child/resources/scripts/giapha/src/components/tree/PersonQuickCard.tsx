@@ -430,7 +430,7 @@ export default function PersonQuickCard({
                 alt=''
                 width={44}
                 height={44}
-                className='h-full w-full object-cover'
+                className='gp-av-img h-full w-full object-cover'
               />
             ) : (
               <DefaultAvatar gender={person.gender} size={44} />

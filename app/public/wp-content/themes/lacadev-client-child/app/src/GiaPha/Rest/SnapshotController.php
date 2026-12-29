@@ -11,6 +11,7 @@ namespace App\GiaPha\Rest;
 
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Models\GalleryAlbumRepository;
+use App\GiaPha\Models\GravePhotoRepository;
 use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\PersonSourceRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
@@ -78,7 +79,8 @@ final class SnapshotController extends BaseController
         $rawRelationships = is_array($cached['relationships'] ?? null) ? $cached['relationships'] : [];
         $privateMap       = $canManage && is_array($cached['private_map'] ?? null) ? $cached['private_map'] : null;
 
-        $persons = [];
+        $graveCountMap = GravePhotoRepository::countMapAll();
+        $persons       = [];
         foreach ($rawPersons as $row) {
             $pid     = (string) $row['id'];
             $private = null;
@@ -89,12 +91,13 @@ final class SnapshotController extends BaseController
                     'current_residence' => null,
                 ];
             }
-            $avatarPath    = isset($row['avatar_path']) && is_string($row['avatar_path']) ? $row['avatar_path'] : null;
-            $avatarUrl     = MediaStorage::signUrl($avatarPath, $userId);
-            $gravePath     = isset($row['grave_photo_path']) && is_string($row['grave_photo_path']) ? $row['grave_photo_path'] : null;
-            $gravePhotoUrl = MediaStorage::signUrl($gravePath, $userId);
-            $formatted     = PersonRepository::formatForApi($row, $private, $avatarUrl, $gravePhotoUrl);
-            $persons[]     = $maskLiving ? \App\GiaPha\Services\PrivacyFilter::maskPerson($formatted) : $formatted;
+            $avatarPath      = isset($row['avatar_path']) && is_string($row['avatar_path']) ? $row['avatar_path'] : null;
+            $avatarUrl       = MediaStorage::signUrl($avatarPath, $userId);
+            $gravePath       = isset($row['grave_photo_path']) && is_string($row['grave_photo_path']) ? $row['grave_photo_path'] : null;
+            $gravePhotoUrl   = MediaStorage::signUrl($gravePath, $userId);
+            $gravePhotoCount = $graveCountMap[$pid] ?? ($gravePath !== null && $gravePath !== '' ? 1 : 0);
+            $formatted       = PersonRepository::formatForApi($row, $private, $avatarUrl, $gravePhotoUrl, $gravePhotoCount);
+            $persons[]       = $maskLiving ? \App\GiaPha\Services\PrivacyFilter::maskPerson($formatted) : $formatted;
         }
 
         $relationships = [];

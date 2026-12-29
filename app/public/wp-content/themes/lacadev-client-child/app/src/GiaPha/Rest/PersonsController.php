@@ -97,6 +97,46 @@ final class PersonsController extends BaseController
             ],
         ]);
 
+        register_rest_route(self::REST_NAMESPACE, '/persons/(?P<id>' . self::UUID_PATTERN . ')/grave-photos', [
+            [
+                'methods'             => WP_REST_Server::READABLE,
+                'callback'            => [self::class, 'listGravePhotos'],
+                'permission_callback' => [self::class, 'requireView'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+            [
+                'methods'             => WP_REST_Server::CREATABLE,
+                'callback'            => [self::class, 'uploadGravePhotos'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/persons/(?P<id>' . self::UUID_PATTERN . ')/grave-photos/order', [
+            [
+                'methods'             => 'PATCH',
+                'callback'            => [self::class, 'reorderGravePhotos'],
+                'permission_callback' => [self::class, 'requireEditOrBranch'],
+                'args'                => ['id' => self::uuidArg()],
+            ],
+        ]);
+
+        register_rest_route(
+            self::REST_NAMESPACE,
+            '/persons/(?P<id>' . self::UUID_PATTERN . ')/grave-photos/(?P<photo_id>' . self::UUID_PATTERN . ')',
+            [
+                [
+                    'methods'             => WP_REST_Server::DELETABLE,
+                    'callback'            => [self::class, 'deleteGravePhotoItem'],
+                    'permission_callback' => [self::class, 'requireEditOrBranch'],
+                    'args'                => [
+                        'id'       => self::uuidArg(),
+                        'photo_id' => self::uuidArg(),
+                    ],
+                ],
+            ]
+        );
+
         register_rest_route(self::REST_NAMESPACE, '/persons/(?P<id>' . self::UUID_PATTERN . ')', [
             [
                 'methods'             => WP_REST_Server::READABLE,
@@ -441,6 +481,130 @@ final class PersonsController extends BaseController
         }
         $includePrivate = Capabilities::can(Capabilities::CAP_MANAGE);
         return self::respond(MemberService::deleteGravePhoto($id, $includePrivate), 200);
+    }
+
+    /**
+     * GET /persons/{id}/grave-photos (GP-17 K3).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function listGravePhotos(WP_REST_Request $request)
+    {
+        $id            = (string) $request->get_param('id');
+        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW) ? get_current_user_id() : 0;
+        $res           = self::respond(MemberService::listGravePhotos($id, $signingUserId), 200);
+        if ($res instanceof WP_REST_Response) {
+            return self::maybeMarkOfflineCacheable($res);
+        }
+        return $res;
+    }
+
+    /**
+     * POST /persons/{id}/grave-photos — multipart nhiều `files[]` (hoặc `file`) (GP-17 K3).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function uploadGravePhotos(WP_REST_Request $request)
+    {
+        $id  = (string) $request->get_param('id');
+        $uid = get_current_user_id();
+        if (!Capabilities::canEditPerson($uid, $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền cập nhật ảnh mộ phần của thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
+        $fileParams = $request->get_file_params();
+        $normalized = self::normalizeUploadedFiles($fileParams);
+        if ($normalized === []) {
+            return Validator::invalid('files', __('Vui lòng chọn ít nhất một tệp ảnh mộ phần.', 'laca'));
+        }
+
+        return self::respond(MemberService::addGravePhotos($id, $normalized, $uid), 201);
+    }
+
+    /**
+     * DELETE /persons/{id}/grave-photos/{photo_id} (GP-17 K3).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function deleteGravePhotoItem(WP_REST_Request $request)
+    {
+        $id      = (string) $request->get_param('id');
+        $photoId = (string) $request->get_param('photo_id');
+        $uid     = get_current_user_id();
+        if (!Capabilities::canEditPerson($uid, $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền xoá ảnh mộ phần của thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
+        return self::respond(MemberService::deleteGravePhotoItem($id, $photoId, $uid), 200);
+    }
+
+    /**
+     * PATCH /persons/{id}/grave-photos/order — body `{ids: [...]}` (GP-17 K3).
+     *
+     * @return WP_REST_Response|WP_Error
+     */
+    public static function reorderGravePhotos(WP_REST_Request $request)
+    {
+        $id  = (string) $request->get_param('id');
+        $uid = get_current_user_id();
+        if (!Capabilities::canEditPerson($uid, $id)) {
+            return new WP_Error(
+                'giapha_forbidden',
+                __('Bạn chỉ có quyền sắp xếp ảnh mộ phần của thành viên thuộc chi mình quản lý.', 'laca'),
+                ['status' => 403]
+            );
+        }
+
+        $body = self::getJsonBody($request);
+        if ($body instanceof WP_Error) {
+            return $body;
+        }
+        $ids = isset($body['ids']) && is_array($body['ids']) ? $body['ids'] : null;
+        if ($ids === null) {
+            return Validator::unprocessable('ids', __('Danh sách thứ tự ảnh mộ phần không hợp lệ.', 'laca'));
+        }
+
+        return self::respond(MemberService::reorderGravePhotos($id, $ids, $uid), 200);
+    }
+
+    /**
+     * Chuẩn hoá mảng tệp từ multipart `files[]` / `files` / `file` / `photo`.
+     *
+     * @param array<string, mixed> $fileParams
+     * @return array<int, array<string, mixed>>
+     */
+    private static function normalizeUploadedFiles(array $fileParams): array
+    {
+        $raw = $fileParams['files'] ?? $fileParams['file'] ?? $fileParams['photo'] ?? null;
+        if (!is_array($raw)) {
+            return [];
+        }
+        if (isset($raw['name']) && is_array($raw['name'])) {
+            $list  = [];
+            $count = count($raw['name']);
+            for ($i = 0; $i < $count; $i++) {
+                $list[] = [
+                    'name'     => (string) ($raw['name'][$i] ?? ''),
+                    'type'     => (string) ($raw['type'][$i] ?? ''),
+                    'tmp_name' => (string) ($raw['tmp_name'][$i] ?? ''),
+                    'error'    => (int) ($raw['error'][$i] ?? UPLOAD_ERR_NO_FILE),
+                    'size'     => (int) ($raw['size'][$i] ?? 0),
+                ];
+            }
+            return $list;
+        }
+        if (isset($raw['tmp_name']) && is_string($raw['tmp_name'])) {
+            return [$raw];
+        }
+        return [];
     }
 
     /**

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-29T03:14:49+0000\n"
+"POT-Creation-Date: 2026-12-29T06:41:46+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -5163,6 +5163,111 @@ msgstr ""
 msgid "Năm %s"
 msgstr ""
 
+msgid "Không thể cắt ảnh này do hạn chế bảo mật trình duyệt. Vui lòng chọn lại tệp ảnh từ máy."
+msgstr ""
+
+msgid "Không thể xử lý ảnh đã cắt. Vui lòng thử lại."
+msgstr ""
+
+msgid "Cắt ảnh đại diện"
+msgstr ""
+
+msgid "Kéo ảnh để căn giữa khuôn mặt, cuộn hoặc kéo thanh để phóng to."
+msgstr ""
+
+msgid "Phóng to ảnh"
+msgstr ""
+
+msgid "Xoay 90°"
+msgstr ""
+
+msgid "Dùng ảnh này"
+msgstr ""
+
+msgid "Ảnh phần mộ %1$s (%2$d)"
+msgstr ""
+
+msgid "Ảnh phần mộ %s"
+msgstr ""
+
+msgid "%s — Mộ phần"
+msgstr ""
+
+msgid "Xem phóng to ảnh mộ phần của %s"
+msgstr ""
+
+msgid "Xem ảnh mộ phần thứ %d"
+msgstr ""
+
+msgid "Ảnh phần mộ (%d)"
+msgstr ""
+
+msgid "Mỗi người tối đa %1$d ảnh mộ phần (hiện chỉ có thể thêm tối đa %2$d ảnh nữa)."
+msgstr ""
+
+msgid "Có ảnh vượt quá dung lượng cho phép (tối đa 20 MB)."
+msgstr ""
+
+msgid "Chỉ chấp nhận tệp ảnh hợp lệ (JPG, PNG, WebP, GIF)."
+msgstr ""
+
+msgid "Đang nén ảnh %1$d/%2$d…"
+msgstr ""
+
+msgid "Đang nén và tải ảnh %1$d/%2$d…"
+msgstr ""
+
+msgid "Tải ảnh mộ phần thất bại. Vui lòng thử lại."
+msgstr ""
+
+msgid "Bạn có chắc muốn xoá ảnh mộ phần này?"
+msgstr ""
+
+msgid "Không thể xoá ảnh mộ phần."
+msgstr ""
+
+msgid "Không thể đổi thứ tự ảnh mộ phần."
+msgstr ""
+
+msgid "Ảnh mộ phần"
+msgstr ""
+
+msgid "Ảnh phần mộ (tùy chọn)"
+msgstr ""
+
+msgid "%1$d/%2$d"
+msgstr ""
+
+msgid "Thêm ảnh mộ"
+msgstr ""
+
+msgid "Đang tải danh sách ảnh mộ…"
+msgstr ""
+
+msgid "Ảnh phần mộ %d"
+msgstr ""
+
+msgid "Ảnh chính"
+msgstr ""
+
+msgid "Đưa ảnh lên trước"
+msgstr ""
+
+msgid "Đưa lên trước"
+msgstr ""
+
+msgid "Đưa ảnh xuống sau"
+msgstr ""
+
+msgid "Đưa xuống sau"
+msgstr ""
+
+msgid "Xoá ảnh mộ phần"
+msgstr ""
+
+msgid "Tối đa %d ảnh. Ảnh đầu tiên làm ảnh đại diện mộ phần."
+msgstr ""
+
 msgid "Gõ tìm (có dấu hoặc không dấu)…"
 msgstr ""
 
@@ -5244,6 +5349,12 @@ msgstr ""
 msgid "Địa chỉ hiển thị khi lưu:"
 msgstr ""
 
+msgid "Không thể mở lại ảnh hiện tại để cắt. Vui lòng chọn lại tệp ảnh từ máy."
+msgstr ""
+
+msgid "Cắt lại"
+msgstr ""
+
 msgid "Giờ mất (tùy chọn)"
 msgstr ""
 
@@ -5284,15 +5395,6 @@ msgid "Kinh độ"
 msgstr ""
 
 msgid "Kinh độ (VD: 105.845200)"
-msgstr ""
-
-msgid "Ảnh phần mộ (tùy chọn)"
-msgstr ""
-
-msgid "Ảnh phần mộ xem trước"
-msgstr ""
-
-msgid "Gỡ ảnh mộ"
 msgstr ""
 
 msgid "Nhập 1, 2, 3… (gọi theo miền Trung: 1 → Hai, 2 → Ba, 3 → Bốn). Để trống nếu chưa rõ."
@@ -5838,6 +5940,9 @@ msgstr ""
 msgid "Gia phả dòng họ Hà"
 msgstr ""
 
+msgid "Xem ảnh lớn của %s"
+msgstr ""
+
 msgid "Đã sao chép liên kết"
 msgstr ""
 
@@ -5860,9 +5965,6 @@ msgid "Hàng mộ"
 msgstr ""
 
 msgid "Tọa độ"
-msgstr ""
-
-msgid "Ảnh phần mộ"
 msgstr ""
 
 msgid "Album liên quan"
@@ -6225,6 +6327,12 @@ msgstr ""
 msgid "Xác nhận chuyển"
 msgstr ""
 
+msgid "Ảnh vượt quá kích thước cho phép (tối đa 20 MB)."
+msgstr ""
+
+msgid "Tệp tải lên phải là ảnh hợp lệ (JPG, PNG, WebP)."
+msgstr ""
+
 msgid "Gửi đóng góp thất bại. Vui lòng thử lại."
 msgstr ""
 
@@ -6289,6 +6397,12 @@ msgid "Ghi chú / tiểu sử ngắn"
 msgstr ""
 
 msgid "Ảnh chân dung (tuỳ chọn)"
+msgstr ""
+
+msgid "Ảnh chân dung xem trước"
+msgstr ""
+
+msgid "Xoá ảnh"
 msgstr ""
 
 msgid "2. Quan hệ với người trong gia phả"
@@ -6652,6 +6766,9 @@ msgid "Tất cả khu"
 msgstr ""
 
 msgid "Chưa có thông tin mộ phần phù hợp bộ lọc."
+msgstr ""
+
+msgid "+%d ảnh"
 msgstr ""
 
 msgid "Nghĩa trang:"

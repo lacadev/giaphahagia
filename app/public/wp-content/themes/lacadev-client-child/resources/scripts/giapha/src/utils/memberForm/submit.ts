@@ -257,6 +257,7 @@ export async function submitMemberForm(ctx: MemberFormSubmitContext) {
       avatarFile: ctx.avatarFile,
       removeExistingAvatar: ctx.removeExistingAvatar,
       gravePhotoFile: ctx.gravePhotoFile,
+      gravePhotoFiles: ctx.gravePhotoFiles,
       removeGravePhoto: ctx.removeGravePhoto,
       isAdmin: ctx.isAdmin,
       privateLoaded: ctx.privateLoaded,

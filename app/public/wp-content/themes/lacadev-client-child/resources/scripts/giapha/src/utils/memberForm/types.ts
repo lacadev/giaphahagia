@@ -26,6 +26,7 @@ export interface SaveMemberOptions {
   avatarFile: File | null
   removeExistingAvatar: boolean
   gravePhotoFile?: File | null
+  gravePhotoFiles?: File[]
   removeGravePhoto?: boolean
   isAdmin: boolean
   privateLoaded?: boolean
@@ -82,6 +83,7 @@ export interface MemberFormSubmitContext {
   avatarFile: File | null
   removeExistingAvatar: boolean
   gravePhotoFile?: File | null
+  gravePhotoFiles?: File[]
   removeGravePhoto?: boolean
   isAdmin: boolean
   privateLoaded?: boolean

@@ -397,8 +397,12 @@ final class PersonRepository
         array $row,
         ?array $private = null,
         ?string $avatarUrl = null,
-        ?string $gravePhotoUrl = null
+        ?string $gravePhotoUrl = null,
+        ?int $gravePhotoCount = null
     ): array {
+        $resolvedGraveCount = $gravePhotoCount !== null
+            ? max(0, $gravePhotoCount)
+            : ($gravePhotoUrl !== null ? 1 : 0);
         $person = [
             'id'                => (string) $row['id'],
             'full_name'         => (string) $row['full_name'],
@@ -429,6 +433,7 @@ final class PersonRepository
             'grave_lat'         => self::toNullableFloat($row['grave_lat'] ?? null),
             'grave_lng'         => self::toNullableFloat($row['grave_lng'] ?? null),
             'grave_photo_url'   => $gravePhotoUrl,
+            'grave_photo_count' => $resolvedGraveCount,
             'created_at'        => Validator::formatUtcIso(isset($row['created_at']) ? (string) $row['created_at'] : null),
             'updated_at'        => Validator::formatUtcIso(isset($row['updated_at']) ? (string) $row['updated_at'] : null),
         ];

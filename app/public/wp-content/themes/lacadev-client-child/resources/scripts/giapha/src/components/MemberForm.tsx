@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import DiscardChangesDialog from '@/components/member/DiscardChangesDialog'
+import type { QueuedGravePhoto } from '@/components/media/GravePhotoManager'
 import MemberAvatarField from '@/components/member/MemberAvatarField'
 import MemberDeathFields from '@/components/member/MemberDeathFields'
 import MemberFormFooter from '@/components/member/MemberFormFooter'
@@ -58,7 +59,7 @@ export default function MemberForm({
   onCancel
 }: MemberFormProps) {
   const router = useRouter()
-  const { persons, relationships } = useSnapshot()
+  const { persons, relationships, refresh } = useSnapshot()
   const { t } = useI18n()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -102,11 +103,9 @@ export default function MemberForm({
   const [graveNumber, setGraveNumber] = useState(init.graveNumber)
   const [graveLat, setGraveLat] = useState(init.graveLat)
   const [graveLng, setGraveLng] = useState(init.graveLng)
-  const [gravePhotoFile, setGravePhotoFile] = useState<File | null>(null)
-  const [removeGravePhoto, setRemoveGravePhoto] = useState(false)
-  const [gravePhotoPreview, setGravePhotoPreview] = useState<string | null>(
-    initialDataProp?.grave_photo_url ?? null
-  )
+  const [queuedGravePhotos, setQueuedGravePhotos] = useState<
+    QueuedGravePhoto[]
+  >([])
   const [isInLaw, setIsInLaw] = useState<boolean>(init.isInLaw)
   const userTouchedInLawRef = useRef(false)
 
@@ -218,8 +217,7 @@ export default function MemberForm({
     },
     avatarFile !== null ||
       removeExistingAvatar ||
-      gravePhotoFile !== null ||
-      removeGravePhoto ||
+      queuedGravePhotos.length > 0 ||
       resolvedDraftRelationships.length > 0
   )
   const [saved, setSaved] = useState(false)
@@ -306,8 +304,7 @@ export default function MemberForm({
       avatarUrl: avatarUrlRef.current,
       avatarFile,
       removeExistingAvatar,
-      gravePhotoFile,
-      removeGravePhoto,
+      gravePhotoFiles: queuedGravePhotos.map((q) => q.file),
       isAdmin,
       privateLoaded,
       privateFields: {
@@ -421,16 +418,13 @@ export default function MemberForm({
             onGraveLatChange={setGraveLat}
             graveLng={graveLng}
             onGraveLngChange={setGraveLng}
-            gravePhotoPreview={gravePhotoPreview}
-            onGravePhotoSelected={(f) => {
-              setGravePhotoFile(f)
-              setRemoveGravePhoto(false)
-              setGravePhotoPreview(URL.createObjectURL(f))
-            }}
-            onGravePhotoRemove={() => {
-              setGravePhotoFile(null)
-              setRemoveGravePhoto(true)
-              setGravePhotoPreview(null)
+            personId={isEditing ? initialDataProp?.id : undefined}
+            personName={fullName}
+            queuedGravePhotos={queuedGravePhotos}
+            onQueuedGravePhotosChange={setQueuedGravePhotos}
+            onGravePhotosChanged={(updatedAt) => {
+              if (updatedAt) setSavedUpdatedAt(updatedAt)
+              void refresh()
             }}
           />
         </div>

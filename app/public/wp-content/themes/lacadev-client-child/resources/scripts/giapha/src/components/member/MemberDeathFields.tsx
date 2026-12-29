@@ -2,8 +2,11 @@
 
 import { __ } from '@wordpress/i18n'
 import { AnimatePresence, m } from 'framer-motion'
-import { LocateFixed, Trash2 } from 'lucide-react'
+import { LocateFixed } from 'lucide-react'
 
+import GravePhotoManager, {
+  type QueuedGravePhoto
+} from '@/components/media/GravePhotoManager'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import { MAX_NOTE } from '@/utils/limits'
@@ -36,9 +39,12 @@ interface MemberDeathFieldsProps {
   onGraveLatChange?: (value: string) => void
   graveLng?: string
   onGraveLngChange?: (value: string) => void
-  gravePhotoPreview?: string | null
-  onGravePhotoSelected?: (file: File) => void
-  onGravePhotoRemove?: () => void
+  personId?: string
+  personName?: string
+  queuedGravePhotos?: QueuedGravePhoto[]
+  onQueuedGravePhotosChange?: (next: QueuedGravePhoto[]) => void
+  onGravePhotosChanged?: (updatedAt?: string | null) => void
+  canManageGravePhotos?: boolean
 }
 
 export default function MemberDeathFields({
@@ -68,9 +74,12 @@ export default function MemberDeathFields({
   onGraveLatChange,
   graveLng = '',
   onGraveLngChange,
-  gravePhotoPreview = null,
-  onGravePhotoSelected,
-  onGravePhotoRemove
+  personId,
+  personName = '',
+  queuedGravePhotos = [],
+  onQueuedGravePhotosChange,
+  onGravePhotosChanged,
+  canManageGravePhotos = true
 }: MemberDeathFieldsProps) {
   const { t } = useI18n()
   const deathCanChi = formatTimeWithCanChi(deathTime)
@@ -357,43 +366,16 @@ export default function MemberDeathFields({
                 </div>
               )}
 
-              {onGravePhotoSelected && (
-                <div className='vui-field'>
-                  <label htmlFor='member-grave-photo' className='vui-label'>
-                    {__('Ảnh phần mộ (tùy chọn)', 'laca')}
-                  </label>
-                  <input
-                    id='member-grave-photo'
-                    type='file'
-                    accept='image/jpeg,image/png,image/webp'
-                    onChange={(e) => {
-                      const f = e.target.files?.[0]
-                      if (f) onGravePhotoSelected(f)
-                    }}
-                    className='vui-input w-full py-2 text-sm'
+              {canManageGravePhotos &&
+                (personId || onQueuedGravePhotosChange) && (
+                  <GravePhotoManager
+                    personId={personId}
+                    personName={personName}
+                    queuedPhotos={queuedGravePhotos}
+                    onQueuedPhotosChange={onQueuedGravePhotosChange}
+                    onChanged={onGravePhotosChanged}
                   />
-                  {gravePhotoPreview && (
-                    <div className='mt-2 flex items-center gap-3'>
-                      <img
-                        src={gravePhotoPreview}
-                        alt={__('Ảnh phần mộ xem trước', 'laca')}
-                        className='h-20 w-28 rounded-lg border border-line object-cover'
-                      />
-                      {onGravePhotoRemove && (
-                        <button
-                          type='button'
-                          onClick={onGravePhotoRemove}
-                          className='vui-btn'
-                          data-variant='quiet'
-                          data-size='sm'>
-                          <Trash2 className='size-4' aria-hidden='true' />
-                          {__('Gỡ ảnh mộ', 'laca')}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+                )}
             </div>
           </m.div>
         )}

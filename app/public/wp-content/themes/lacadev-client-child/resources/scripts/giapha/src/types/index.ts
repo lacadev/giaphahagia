@@ -73,6 +73,7 @@ export interface Person {
   grave_lat?: number | null
   grave_lng?: number | null
   grave_photo_url?: string | null
+  grave_photo_count?: number
 }
 
 export interface Relationship {

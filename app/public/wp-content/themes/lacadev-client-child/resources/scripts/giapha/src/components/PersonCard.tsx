@@ -40,7 +40,7 @@ function PersonAvatar({ person }: { person: Person }) {
             alt=''
             width={32}
             height={32}
-            className='h-full w-full object-cover'
+            className='gp-av-img h-full w-full object-cover'
           />
         ) : (
           <DefaultAvatar gender={person.gender} size={32} />

@@ -16,6 +16,7 @@ use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Database\Transaction;
 use App\GiaPha\Frontend\PublicShortcodes;
 use App\GiaPha\Models\GalleryAlbumRepository;
+use App\GiaPha\Models\GravePhotoRepository;
 use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\PersonSourceRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
@@ -51,11 +52,15 @@ final class MemberService
             isset($row['avatar_path']) && is_string($row['avatar_path']) ? $row['avatar_path'] : null,
             $signingUserId
         );
-        $gravePhotoUrl = MediaStorage::signUrl(
+        $gravePhotoUrl   = MediaStorage::signUrl(
             isset($row['grave_photo_path']) && is_string($row['grave_photo_path']) ? $row['grave_photo_path'] : null,
             $signingUserId
         );
-        $formatted = PersonRepository::formatForApi($row, $private, $avatarUrl, $gravePhotoUrl);
+        $gravePhotoCount = GravePhotoRepository::countByPersonId($id);
+        if ($gravePhotoCount === 0 && $gravePhotoUrl !== null) {
+            $gravePhotoCount = 1;
+        }
+        $formatted = PersonRepository::formatForApi($row, $private, $avatarUrl, $gravePhotoUrl, $gravePhotoCount);
         return PrivacyFilter::maskPerson($formatted);
     }
 
@@ -192,8 +197,18 @@ final class MemberService
         $oldGravePhotoPath = isset($existing['grave_photo_path']) && is_string($existing['grave_photo_path']) && $existing['grave_photo_path'] !== ''
             ? $existing['grave_photo_path']
             : null;
+        $existingGravePhotos = GravePhotoRepository::findByPersonId($id);
+        $allGravePaths       = [];
+        if ($oldGravePhotoPath !== null) {
+            $allGravePaths[] = $oldGravePhotoPath;
+        }
+        foreach ($existingGravePhotos as $gp) {
+            if (isset($gp['path']) && is_string($gp['path']) && $gp['path'] !== '') {
+                $allGravePaths[] = $gp['path'];
+            }
+        }
 
-        $result = Transaction::run(static function () use ($id, $existing, $requireUnlinked, $includePrivate) {
+        $result = Transaction::run(static function () use ($id, $existing, $requireUnlinked, $includePrivate, $existingGravePhotos) {
             $existingRels = RelationshipRepository::findByPersonId($id);
             if ($requireUnlinked && count($existingRels) > 0) {
                 return new WP_Error(
@@ -213,6 +228,7 @@ final class MemberService
             PersonRepository::deleteGalleryTagsByPersonId($id);
             GalleryAlbumRepository::deleteAlbumPersonsByPersonId($id);
             PersonSourceRepository::deleteByPersonId($id);
+            GravePhotoRepository::deleteByPersonId($id);
 
             $deleted = PersonRepository::delete($id);
             if (!$deleted) {
@@ -230,6 +246,7 @@ final class MemberService
                 'person_sources'   => $existingSources,
                 'album_ids'        => $existingAlbumIds,
                 'gallery_item_ids' => $existingGalleryItemIds,
+                'grave_photos'     => $existingGravePhotos,
             ];
             if ($includePrivate) {
                 $restoreBundle['private'] = $existingPrivate;
@@ -243,7 +260,7 @@ final class MemberService
         });
 
         if (!($result instanceof WP_Error)) {
-            $mediaToDefer = array_values(array_filter([$oldAvatarPath, $oldGravePhotoPath]));
+            $mediaToDefer = array_values(array_unique(array_filter(array_merge([$oldAvatarPath], $allGravePaths))));
             if ($mediaToDefer !== []) {
                 CronScheduler::scheduleDeferredMediaDelete($id, $mediaToDefer);
             }
@@ -352,6 +369,7 @@ final class MemberService
         $sourcesRaw        = isset($bundle['person_sources']) && is_array($bundle['person_sources']) ? $bundle['person_sources'] : [];
         $albumIdsRaw       = isset($bundle['album_ids']) && is_array($bundle['album_ids']) ? $bundle['album_ids'] : [];
         $galleryItemIdsRaw = isset($bundle['gallery_item_ids']) && is_array($bundle['gallery_item_ids']) ? $bundle['gallery_item_ids'] : [];
+        $gravePhotosRaw    = isset($bundle['grave_photos']) && is_array($bundle['grave_photos']) ? $bundle['grave_photos'] : [];
 
         $txResult = Transaction::run(static function () use (
             $id,
@@ -360,7 +378,8 @@ final class MemberService
             $preparedRels,
             $sourcesRaw,
             $albumIdsRaw,
-            $galleryItemIdsRaw
+            $galleryItemIdsRaw,
+            $gravePhotosRaw
         ) {
             if (PersonRepository::exists($id)) {
                 return new WP_Error(
@@ -403,6 +422,39 @@ final class MemberService
             PersonSourceRepository::restoreRawRows($id, $sourcesRaw);
             GalleryAlbumRepository::restoreAlbumPersons($id, $albumIdsRaw);
             PersonRepository::restoreGalleryItemIds($id, $galleryItemIdsRaw);
+
+            if ($gravePhotosRaw !== []) {
+                foreach ($gravePhotosRaw as $idx => $gp) {
+                    if (!is_array($gp) || empty($gp['path']) || !is_string($gp['path'])) {
+                        continue;
+                    }
+                    $gpPath = trim($gp['path']);
+                    if (
+                        $gpPath === '' ||
+                        strpos($gpPath, '..') !== false ||
+                        preg_match('#^graves/[a-zA-Z0-9._/-]+$#', $gpPath) !== 1
+                    ) {
+                        continue;
+                    }
+                    GravePhotoRepository::insert(
+                        $id,
+                        $gpPath,
+                        isset($gp['sort_order']) ? (int) $gp['sort_order'] : (int) $idx,
+                        isset($gp['created_by']) && $gp['created_by'] !== null ? (int) $gp['created_by'] : null,
+                        isset($gp['id']) && is_string($gp['id']) ? $gp['id'] : null,
+                        isset($gp['created_at']) && is_string($gp['created_at']) ? $gp['created_at'] : null
+                    );
+                }
+                GravePhotoRepository::syncPersonCoverPath($id);
+            } elseif (
+                isset($personData['grave_photo_path']) &&
+                is_string($personData['grave_photo_path']) &&
+                $personData['grave_photo_path'] !== ''
+            ) {
+                // F3: Gói khôi phục cũ (trước GP-17) chỉ có grave_photo_path, chưa có grave_photos → đưa vào bảng mới.
+                GravePhotoRepository::insert($id, $personData['grave_photo_path'], 0, null);
+                GravePhotoRepository::syncPersonCoverPath($id);
+            }
 
             $auditAfter                  = $inserted;
             $auditAfter['relationships'] = $restoredRels;
@@ -1165,61 +1217,330 @@ final class MemberService
     }
 
     /**
-     * Tải lên & nén ảnh mộ phần cho thành viên đã mất (GP-08 P9).
+     * Lấy danh sách ảnh mộ phần đã ký URL cho 1 thành viên (GP-17 K3).
+     *
+     * @return array{photos: array<int, array<string, mixed>>, max: int}|WP_Error
+     */
+    public static function listGravePhotos(string $personId, int $signingUserId)
+    {
+        if (!Validator::isUuid($personId)) {
+            return Validator::invalid('id', __('Mã thành viên không hợp lệ.', 'laca'));
+        }
+        $existing = PersonRepository::findById($personId);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
+        }
+
+        $rows = GravePhotoRepository::findByPersonId($personId);
+        if ($rows === [] && !empty($existing['grave_photo_path']) && is_string($existing['grave_photo_path'])) {
+            $rows = [[
+                'id'         => $personId,
+                'person_id'  => $personId,
+                'path'       => $existing['grave_photo_path'],
+                'sort_order' => 0,
+                'created_at' => $existing['created_at'] ?? null,
+            ]];
+        }
+
+        $photos = array_map(
+            static fn(array $r): array => GravePhotoRepository::formatForApi($r, $signingUserId),
+            $rows
+        );
+
+        return [
+            'photos' => $photos,
+            'max'    => GravePhotoRepository::MAX_PHOTOS_PER_PERSON,
+        ];
+    }
+
+    /**
+     * Thêm một hoặc nhiều ảnh mộ phần (tối đa 10 ảnh/người) (GP-17 K3).
+     *
+     * @param array<int, array<string, mixed>> $files
+     * @return array{photos: array<int, array<string, mixed>>, grave_photo_url: ?string, grave_photo_count: int}|WP_Error
+     */
+    public static function addGravePhotos(string $personId, array $files, int $userId)
+    {
+        if (!Validator::isUuid($personId)) {
+            return Validator::invalid('id', __('Mã thành viên không hợp lệ.', 'laca'));
+        }
+        $existing = PersonRepository::findById($personId);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
+        }
+        if ($files === []) {
+            return Validator::invalid('files', __('Vui lòng chọn ít nhất một tệp ảnh mộ phần.', 'laca'));
+        }
+
+        $currentCount = GravePhotoRepository::countByPersonId($personId);
+        if ($currentCount + count($files) > GravePhotoRepository::MAX_PHOTOS_PER_PERSON) {
+            return Validator::unprocessable(
+                'files',
+                __('Mỗi người tối đa 10 ảnh mộ phần.', 'laca')
+            );
+        }
+
+        $uploadedPaths = [];
+        foreach ($files as $file) {
+            $opt = MediaStorage::uploadOptimized($file, 'graves', [
+                'max_edge'   => 1400,
+                'thumb_edge' => 240,
+                'make_thumb' => false,
+            ]);
+            if ($opt instanceof WP_Error) {
+                foreach ($uploadedPaths as $p) {
+                    MediaStorage::deleteFile($p);
+                }
+                return $opt;
+            }
+            $uploadedPaths[] = (string) $opt['path'];
+        }
+
+        $txResult = Transaction::run(static function () use ($personId, $existing, $uploadedPaths, $userId) {
+            $current = GravePhotoRepository::findByPersonId($personId);
+            if (count($current) + count($uploadedPaths) > GravePhotoRepository::MAX_PHOTOS_PER_PERSON) {
+                return Validator::unprocessable(
+                    'files',
+                    __('Mỗi người tối đa 10 ảnh mộ phần.', 'laca')
+                );
+            }
+
+            $nextOrder = 0;
+            foreach ($current as $c) {
+                $nextOrder = max($nextOrder, ((int) ($c['sort_order'] ?? 0)) + 1);
+            }
+
+            foreach ($uploadedPaths as $path) {
+                $ins = GravePhotoRepository::insert(
+                    $personId,
+                    $path,
+                    $nextOrder++,
+                    $userId > 0 ? $userId : null
+                );
+                if ($ins instanceof WP_Error) {
+                    return $ins;
+                }
+            }
+
+            $coverPath = GravePhotoRepository::syncPersonCoverPath($personId);
+            $freshRows = GravePhotoRepository::findByPersonId($personId);
+            AuditLog::record(
+                'person',
+                $personId,
+                'update',
+                ['grave_photo_path' => $existing['grave_photo_path'] ?? null, 'grave_photo_count' => count($current)],
+                ['grave_photo_path' => $coverPath, 'grave_photo_count' => count($freshRows)],
+                'app'
+            );
+            DataVersion::bump();
+
+            return [
+                'rows'       => $freshRows,
+                'cover_path' => $coverPath,
+            ];
+        });
+
+        if ($txResult instanceof WP_Error) {
+            foreach ($uploadedPaths as $p) {
+                MediaStorage::deleteFile($p);
+            }
+            return $txResult;
+        }
+
+        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW, $userId) ? $userId : 0;
+        $photos        = array_map(
+            static fn(array $r): array => GravePhotoRepository::formatForApi($r, $signingUserId),
+            $txResult['rows']
+        );
+
+        $freshPerson = PersonRepository::findById($personId);
+        return [
+            'photos'            => $photos,
+            'grave_photo_url'   => MediaStorage::signUrl($txResult['cover_path'], $signingUserId),
+            'grave_photo_count' => count($photos),
+            'updated_at'        => $freshPerson !== null ? Validator::formatUtcIso((string) ($freshPerson['updated_at'] ?? '')) : null,
+        ];
+    }
+
+    /**
+     * Xoá 1 ảnh mộ phần theo photoId, đồng bộ lại grave_photo_path về ảnh đầu tiên còn lại (GP-17 K3).
+     *
+     * @return array{deleted: bool, photos: array<int, array<string, mixed>>, grave_photo_url: ?string, grave_photo_count: int}|WP_Error
+     */
+    public static function deleteGravePhotoItem(string $personId, string $photoId, int $userId)
+    {
+        if (!Validator::isUuid($personId) || !Validator::isUuid($photoId)) {
+            return Validator::invalid('id', __('Mã không hợp lệ.', 'laca'));
+        }
+        $existing = PersonRepository::findById($personId);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
+        }
+
+        $photo = GravePhotoRepository::findById($photoId);
+        if ($photo === null || (string) $photo['person_id'] !== $personId) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy ảnh mộ phần.', 'laca'), ['status' => 404]);
+        }
+        $pathToDelete = isset($photo['path']) && is_string($photo['path']) ? $photo['path'] : null;
+
+        $txResult = Transaction::run(static function () use ($personId, $photoId, $existing) {
+            $beforeCount = GravePhotoRepository::countByPersonId($personId);
+            GravePhotoRepository::delete($photoId);
+            $remaining = GravePhotoRepository::findByPersonId($personId);
+            if ($remaining !== []) {
+                GravePhotoRepository::updateSortOrders(
+                    $personId,
+                    array_map(static fn(array $r): string => (string) $r['id'], $remaining)
+                );
+            }
+            $coverPath = GravePhotoRepository::syncPersonCoverPath($personId);
+            $freshRows = GravePhotoRepository::findByPersonId($personId);
+            AuditLog::record(
+                'person',
+                $personId,
+                'update',
+                ['grave_photo_path' => $existing['grave_photo_path'] ?? null, 'grave_photo_count' => $beforeCount],
+                ['grave_photo_path' => $coverPath, 'grave_photo_count' => count($freshRows)],
+                'app'
+            );
+            DataVersion::bump();
+
+            return [
+                'rows'       => $freshRows,
+                'cover_path' => $coverPath,
+            ];
+        });
+
+        if ($txResult instanceof WP_Error) {
+            return $txResult;
+        }
+        if ($pathToDelete !== null && $pathToDelete !== '') {
+            MediaStorage::deleteFile($pathToDelete);
+        }
+
+        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW, $userId) ? $userId : 0;
+        $photos        = array_map(
+            static fn(array $r): array => GravePhotoRepository::formatForApi($r, $signingUserId),
+            $txResult['rows']
+        );
+
+        $freshPerson = PersonRepository::findById($personId);
+        return [
+            'deleted'           => true,
+            'photos'            => $photos,
+            'grave_photo_url'   => MediaStorage::signUrl($txResult['cover_path'], $signingUserId),
+            'grave_photo_count' => count($photos),
+            'updated_at'        => $freshPerson !== null ? Validator::formatUtcIso((string) ($freshPerson['updated_at'] ?? '')) : null,
+        ];
+    }
+
+    /**
+     * Đổi thứ tự bộ ảnh mộ phần (body `{ids: [...]}` phải khớp đúng tập ảnh của thành viên) (GP-17 K3).
+     *
+     * @param array<int, mixed> $orderedIdsRaw
+     * @return array{photos: array<int, array<string, mixed>>, grave_photo_url: ?string, grave_photo_count: int}|WP_Error
+     */
+    public static function reorderGravePhotos(string $personId, array $orderedIdsRaw, int $userId)
+    {
+        if (!Validator::isUuid($personId)) {
+            return Validator::invalid('id', __('Mã thành viên không hợp lệ.', 'laca'));
+        }
+        $existing = PersonRepository::findById($personId);
+        if ($existing === null) {
+            return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
+        }
+
+        $orderedIds = [];
+        foreach ($orderedIdsRaw as $rawId) {
+            if (!is_string($rawId) || !Validator::isUuid(trim($rawId))) {
+                return Validator::unprocessable('ids', __('Danh sách thứ tự ảnh mộ phần không hợp lệ.', 'laca'));
+            }
+            $orderedIds[] = trim($rawId);
+        }
+
+        $currentRows = GravePhotoRepository::findByPersonId($personId);
+        $currentIds  = array_map(static fn(array $r): string => (string) $r['id'], $currentRows);
+        $sortedCur   = $currentIds;
+        $sortedNew   = array_values(array_unique($orderedIds));
+        sort($sortedCur);
+        sort($sortedNew);
+
+        if (count($orderedIds) !== count($currentIds) || $sortedNew !== $sortedCur) {
+            return Validator::unprocessable(
+                'ids',
+                __('Danh sách thứ tự ảnh mộ phần không khớp với ảnh hiện có.', 'laca')
+            );
+        }
+
+        $txResult = Transaction::run(static function () use ($personId, $orderedIds, $existing) {
+            GravePhotoRepository::updateSortOrders($personId, $orderedIds);
+            $coverPath = GravePhotoRepository::syncPersonCoverPath($personId);
+            $freshRows = GravePhotoRepository::findByPersonId($personId);
+            AuditLog::record(
+                'person',
+                $personId,
+                'update',
+                ['grave_photo_path' => $existing['grave_photo_path'] ?? null],
+                ['grave_photo_path' => $coverPath, 'grave_photo_order' => $orderedIds],
+                'app'
+            );
+            DataVersion::bump();
+
+            return [
+                'rows'       => $freshRows,
+                'cover_path' => $coverPath,
+            ];
+        });
+
+        if ($txResult instanceof WP_Error) {
+            return $txResult;
+        }
+
+        $signingUserId = Capabilities::can(Capabilities::CAP_VIEW, $userId) ? $userId : 0;
+        $photos        = array_map(
+            static fn(array $r): array => GravePhotoRepository::formatForApi($r, $signingUserId),
+            $txResult['rows']
+        );
+
+        $freshPerson = PersonRepository::findById($personId);
+        return [
+            'photos'            => $photos,
+            'grave_photo_url'   => MediaStorage::signUrl($txResult['cover_path'], $signingUserId),
+            'grave_photo_count' => count($photos),
+            'updated_at'        => $freshPerson !== null ? Validator::formatUtcIso((string) ($freshPerson['updated_at'] ?? '')) : null,
+        ];
+    }
+
+    /**
+     * Endpoint cũ POST /persons/{id}/grave-photo: thêm 1 ảnh vào cuối danh sách ảnh mộ phần (tương thích ngược GP-17 K3).
      *
      * @param array<string, mixed> $file
      * @return array<string, mixed>|WP_Error
      */
     public static function uploadGravePhoto(string $id, array $file, bool $includePrivate)
     {
-        if (!Validator::isUuid($id)) {
-            return Validator::invalid('id', __('Mã thành viên không hợp lệ.', 'laca'));
+        $uid   = get_current_user_id();
+        $added = self::addGravePhotos($id, [$file], $uid);
+        if ($added instanceof WP_Error) {
+            return $added;
         }
-        $existing = PersonRepository::findById($id);
-        if ($existing === null) {
+        $row = PersonRepository::findById($id);
+        if ($row === null) {
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
         }
-
-        $opt = MediaStorage::uploadOptimized($file, 'graves', [
-            'max_edge'   => 1024,
-            'thumb_edge' => 240,
-            'make_thumb' => false,
-        ]);
-        if ($opt instanceof WP_Error) {
-            return $opt;
-        }
-        $newRelPath = $opt['path'];
-        $oldPath    = isset($existing['grave_photo_path']) && is_string($existing['grave_photo_path'])
-            ? $existing['grave_photo_path']
-            : null;
-
-        $row = Transaction::run(static function () use ($id, $existing, $newRelPath) {
-            $updated = PersonRepository::update($id, ['grave_photo_path' => $newRelPath]);
-            if ($updated instanceof WP_Error) {
-                return $updated;
-            }
-            AuditLog::record('person', $id, 'update', $existing, $updated, 'app');
-            DataVersion::bump();
-            return $updated;
-        });
-
-        if ($row instanceof WP_Error) {
-            MediaStorage::deleteFile($newRelPath);
-            return $row;
-        }
-        if ($oldPath !== null && $oldPath !== $newRelPath) {
-            MediaStorage::deleteFile($oldPath);
-        }
-
-        $uid           = get_current_user_id();
-        $private       = $includePrivate ? PrivateDetailsRepository::findByPersonId($id) : null;
-        $avatarUrl     = MediaStorage::signUrl(isset($row['avatar_path']) ? (string) $row['avatar_path'] : null, $uid);
-        $gravePhotoUrl = MediaStorage::signUrl($newRelPath, $uid);
-        return PersonRepository::formatForApi($row, $private, $avatarUrl, $gravePhotoUrl);
+        $private   = $includePrivate ? PrivateDetailsRepository::findByPersonId($id) : null;
+        $avatarUrl = MediaStorage::signUrl(isset($row['avatar_path']) ? (string) $row['avatar_path'] : null, $uid);
+        return PersonRepository::formatForApi(
+            $row,
+            $private,
+            $avatarUrl,
+            $added['grave_photo_url'],
+            $added['grave_photo_count']
+        );
     }
 
     /**
-     * Xoá ảnh mộ phần của thành viên.
+     * Endpoint cũ DELETE /persons/{id}/grave-photo: xoá ảnh đầu tiên trong danh sách ảnh mộ (tương thích ngược GP-17 K3).
      *
      * @return array<string, mixed>|WP_Error
      */
@@ -1231,6 +1552,25 @@ final class MemberService
         $existing = PersonRepository::findById($id);
         if ($existing === null) {
             return new WP_Error('giapha_not_found', __('Không tìm thấy thành viên.', 'laca'), ['status' => 404]);
+        }
+
+        $uid    = get_current_user_id();
+        $photos = GravePhotoRepository::findByPersonId($id);
+        if ($photos !== []) {
+            $del = self::deleteGravePhotoItem($id, (string) $photos[0]['id'], $uid);
+            if ($del instanceof WP_Error) {
+                return $del;
+            }
+            $row       = PersonRepository::findById($id) ?? $existing;
+            $private   = $includePrivate ? PrivateDetailsRepository::findByPersonId($id) : null;
+            $avatarUrl = MediaStorage::signUrl(isset($row['avatar_path']) ? (string) $row['avatar_path'] : null, $uid);
+            return PersonRepository::formatForApi(
+                $row,
+                $private,
+                $avatarUrl,
+                $del['grave_photo_url'],
+                $del['grave_photo_count']
+            );
         }
 
         $oldPath = isset($existing['grave_photo_path']) && is_string($existing['grave_photo_path'])
@@ -1254,10 +1594,9 @@ final class MemberService
             MediaStorage::deleteFile($oldPath);
         }
 
-        $uid       = get_current_user_id();
         $private   = $includePrivate ? PrivateDetailsRepository::findByPersonId($id) : null;
         $avatarUrl = MediaStorage::signUrl(isset($row['avatar_path']) ? (string) $row['avatar_path'] : null, $uid);
-        return PersonRepository::formatForApi($row, $private, $avatarUrl, null);
+        return PersonRepository::formatForApi($row, $private, $avatarUrl, null, 0);
     }
 
     /**

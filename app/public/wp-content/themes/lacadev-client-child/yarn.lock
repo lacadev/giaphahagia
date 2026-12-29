@@ -13026,6 +13026,13 @@ react-easy-crop@^5.0.6:
     normalize-wheel "^1.0.1"
     tslib "^2.0.1"
 
+react-easy-crop@^6.3.0:
+  version "6.3.0"
+  resolved "https://registry.yarnpkg.com/react-easy-crop/-/react-easy-crop-6.3.0.tgz#6ad57c36b79425da586baad95165fee0bdc03262"
+  integrity sha512-zMee+x6JaRPNY0c/5B1yURq9Blt9dyyfHpl3EHR8IB3BT6EcU0xCgqUYDIiGrmZrAaSpxDwrJBe9lVdcJ3XWkA==
+  dependencies:
+    normalize-wheel "^1.0.1"
+
 react-is@^16.13.1, react-is@^16.7.0:
   version "16.13.1"
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-16.13.1.tgz#789729a4dc36de2999dc156dd6c1d9c18cea56a4"

@@ -1,6 +1,6 @@
 'use client'
 
-import { __ } from '@wordpress/i18n'
+import { __, sprintf } from '@wordpress/i18n'
 import { m } from 'framer-motion'
 import {
   Calendar,
@@ -21,9 +21,18 @@ import {
   X
 } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 
 import GalleryAlbumGridAndViewer from '@/components/GalleryAlbumGridAndViewer'
+import GravePhotoGallery from '@/components/media/GravePhotoGallery'
+import PhotoLightbox from '@/components/media/PhotoLightbox'
 import DrumMotif from '@/components/motifs/DrumMotif'
 import LotusMark from '@/components/motifs/LotusMark'
 import PersonAvatarCircle from '@/components/PersonAvatarCircle'
@@ -32,6 +41,7 @@ import QuickEditModal from '@/components/quick/QuickEditModal'
 import RelationshipManager from '@/components/RelationshipManager'
 import { useUser } from '@/components/UserProvider'
 import ViewOnTreeLink from '@/components/ViewOnTreeLink'
+import { useAvatarUrl } from '@/context/AvatarUrlContext'
 import {
   containerVariants,
   itemVariants,
@@ -184,6 +194,10 @@ export default function MemberDetailContent({
 }: MemberDetailContentProps) {
   const { t } = useI18n()
   const { isGuest } = useUser()
+  const avatarUrl = useAvatarUrl()
+  const resolvedAvatarUrl = avatarUrl(person.avatar_url)
+  const avatarBtnRef = useRef<HTMLButtonElement | null>(null)
+  const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false)
   const listCtx = useContext(MemberListContext)
   const inModal = listCtx !== undefined
   const { persons, relationships, refresh } = useSnapshot()
@@ -231,6 +245,7 @@ export default function MemberDetailContent({
   }
 
   useEffect(() => {
+    setAvatarLightboxOpen(false)
     let cancelled = false
     fetchGallery({ member: person.id, perPage: 12 })
       .then((res) => {
@@ -447,6 +462,7 @@ export default function MemberDetailContent({
         person.grave_row ||
         person.grave_number ||
         person.grave_photo_url ||
+        (person.grave_photo_count ?? 0) > 0 ||
         hasGraveCoords
     )
   const visibleChildren = showAllChildren
@@ -532,7 +548,23 @@ export default function MemberDetailContent({
                 strokeDasharray='1.2 3'
               />
             </svg>
-            <PersonAvatarCircle person={person} size='lg' />
+            {resolvedAvatarUrl ? (
+              <button
+                ref={avatarBtnRef}
+                type='button'
+                onClick={() => setAvatarLightboxOpen(true)}
+                data-testid='member-avatar-zoom-btn'
+                aria-label={sprintf(
+                  /* translators: %s: họ tên thành viên */
+                  __('Xem ảnh lớn của %s', 'laca'),
+                  fullPerson.full_name
+                )}
+                className='gp-focus inline-flex cursor-zoom-in rounded-full border-0 bg-transparent p-0'>
+                <PersonAvatarCircle person={person} size='lg' />
+              </button>
+            ) : (
+              <PersonAvatarCircle person={person} size='lg' />
+            )}
           </div>
 
           <div className='min-w-0 flex-1'>
@@ -1031,15 +1063,14 @@ export default function MemberDetailContent({
                   </>
                 )}
               </dl>
-              {person.grave_photo_url && (
-                <div className='mt-3 overflow-hidden rounded-lg border border-line'>
-                  <img
-                    src={person.grave_photo_url}
-                    alt={`${__('Ảnh phần mộ', 'laca')} ${person.full_name}`}
-                    className='max-h-56 w-full object-cover'
-                    loading='lazy'
-                  />
-                </div>
+              {(person.grave_photo_url ||
+                (person.grave_photo_count ?? 0) > 0) && (
+                <GravePhotoGallery
+                  personId={person.id}
+                  personName={person.full_name}
+                  coverUrl={person.grave_photo_url}
+                  photoCount={person.grave_photo_count}
+                />
               )}
             </m.section>
           )}
@@ -1154,6 +1185,22 @@ export default function MemberDetailContent({
             <X className='size-4' aria-hidden='true' />
           </button>
         </div>
+      )}
+      {avatarLightboxOpen && resolvedAvatarUrl && (
+        <PhotoLightbox
+          photos={[
+            {
+              id: person.id,
+              url: resolvedAvatarUrl,
+              alt: fullPerson.full_name
+            }
+          ]}
+          title={fullPerson.full_name}
+          onClose={() => {
+            setAvatarLightboxOpen(false)
+            requestAnimationFrame(() => avatarBtnRef.current?.focus())
+          }}
+        />
       )}
     </m.div>
   )

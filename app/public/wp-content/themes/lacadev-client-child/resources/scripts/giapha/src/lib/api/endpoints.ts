@@ -759,6 +759,72 @@ export function deletePersonGravePhoto(id: string): Promise<Person> {
   })
 }
 
+export interface GravePhotoApiItem {
+  id: string
+  url: string | null
+  sort_order: number
+  created_at?: string | null
+}
+
+export interface GravePhotoMutationResponse {
+  photos: GravePhotoApiItem[]
+  grave_photo_url: string | null
+  grave_photo_count: number
+  updated_at?: string | null
+  deleted?: boolean
+}
+
+export function fetchPersonGravePhotos(
+  id: string
+): Promise<{ photos: GravePhotoApiItem[]; max: number }> {
+  return apiFetch<{ photos: GravePhotoApiItem[]; max: number }>(
+    `persons/${encodeURIComponent(id)}/grave-photos`,
+    { method: 'GET' }
+  )
+}
+
+export function uploadPersonGravePhotos(
+  id: string,
+  files: File[]
+): Promise<GravePhotoMutationResponse> {
+  const fd = new FormData()
+  for (const file of files) {
+    fd.append('files[]', file)
+  }
+  return apiFetch<GravePhotoMutationResponse>(
+    `persons/${encodeURIComponent(id)}/grave-photos`,
+    {
+      method: 'POST',
+      body: fd
+    }
+  )
+}
+
+export function deletePersonGravePhotoItem(
+  personId: string,
+  photoId: string
+): Promise<GravePhotoMutationResponse> {
+  return apiFetch<GravePhotoMutationResponse>(
+    `persons/${encodeURIComponent(personId)}/grave-photos/${encodeURIComponent(
+      photoId
+    )}`,
+    { method: 'DELETE' }
+  )
+}
+
+export function reorderPersonGravePhotos(
+  personId: string,
+  ids: string[]
+): Promise<GravePhotoMutationResponse> {
+  return apiFetch<GravePhotoMutationResponse>(
+    `persons/${encodeURIComponent(personId)}/grave-photos/order`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ ids })
+    }
+  )
+}
+
 export function fetchAuditLogs(params?: {
   entity_type?: string
   entity_id?: string

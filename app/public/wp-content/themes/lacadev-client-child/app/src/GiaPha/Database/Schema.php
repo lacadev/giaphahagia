@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 final class Schema
 {
-    public const DB_VERSION = '1.4.0';
+    public const DB_VERSION = '1.5.0';
     public const OPTION_KEY = 'giapha_db_version';
 
     public static function personsTable(): string
@@ -118,6 +118,12 @@ final class Schema
         return $wpdb->prefix . 'gp_branch_managers';
     }
 
+    public static function gravePhotosTable(): string
+    {
+        global $wpdb;
+        return $wpdb->prefix . 'gp_grave_photos';
+    }
+
     public static function maybeUpgrade(): void
     {
         if (get_option(self::OPTION_KEY) === self::DB_VERSION) {
@@ -150,6 +156,7 @@ final class Schema
         $personSources  = self::personSourcesTable();
         $branches       = self::branchesTable();
         $branchManagers = self::branchManagersTable();
+        $gravePhotos    = self::gravePhotosTable();
 
         $sql = [];
 
@@ -430,6 +437,17 @@ final class Schema
             KEY user_id (user_id)
         ) ENGINE=InnoDB {$charsetCollate};";
 
+        $sql[] = "CREATE TABLE {$gravePhotos} (
+            id CHAR(36) NOT NULL,
+            person_id CHAR(36) NOT NULL,
+            path VARCHAR(255) NOT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_by BIGINT UNSIGNED NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY person_order (person_id, sort_order)
+        ) ENGINE=InnoDB {$charsetCollate};";
+
         foreach ($sql as $statement) {
             dbDelta($statement);
         }
@@ -442,6 +460,9 @@ final class Schema
 
         // GP-11 (DB 1.3.0): Khởi tạo chi thật đầu tiên "Chi ông Hà Văn Hanh" (chạy 1 lần, idempotent)
         self::seedInitialBranchIfNeeded();
+
+        // GP-17 (DB 1.5.0): Di chuyển grave_photo_path sang bảng wp_gp_grave_photos (idempotent)
+        self::migrateLegacyGravePhotos();
 
         update_option(self::OPTION_KEY, self::DB_VERSION, true);
     }
@@ -551,6 +572,62 @@ final class Schema
                     ['%s', '%d'],
                     ['%s']
                 );
+                $migrated++;
+            }
+        }
+
+        return $migrated;
+    }
+
+    /**
+     * Chuyển ảnh mộ đơn lẻ (`wp_gp_persons.grave_photo_path`) sang bảng `wp_gp_grave_photos` (sort_order=0).
+     * Idempotent: không chèn trùng nếu đã tồn tại dòng cùng `person_id` và `path`.
+     */
+    public static function migrateLegacyGravePhotos(): int
+    {
+        global $wpdb;
+        $personsTable = self::personsTable();
+        $photosTable  = self::gravePhotosTable();
+
+        $rows = $wpdb->get_results(
+            "SELECT id, grave_photo_path, created_at FROM {$personsTable} WHERE grave_photo_path IS NOT NULL AND grave_photo_path <> ''",
+            ARRAY_A
+        );
+        if (!is_array($rows) || $rows === []) {
+            return 0;
+        }
+
+        $migrated = 0;
+        foreach ($rows as $row) {
+            $pid  = (string) ($row['id'] ?? '');
+            $path = trim((string) ($row['grave_photo_path'] ?? ''));
+            if ($pid === '' || $path === '') {
+                continue;
+            }
+            $exists = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$photosTable} WHERE person_id = %s AND path = %s",
+                    $pid,
+                    $path
+                )
+            );
+            if ($exists > 0) {
+                continue;
+            }
+            $createdAt = !empty($row['created_at']) ? (string) $row['created_at'] : current_time('mysql', true);
+            $ok = $wpdb->insert(
+                $photosTable,
+                [
+                    'id'         => wp_generate_uuid4(),
+                    'person_id'  => $pid,
+                    'path'       => $path,
+                    'sort_order' => 0,
+                    'created_by' => null,
+                    'created_at' => $createdAt,
+                ],
+                ['%s', '%s', '%s', '%d', '%s', '%s']
+            );
+            if ($ok !== false) {
                 $migrated++;
             }
         }

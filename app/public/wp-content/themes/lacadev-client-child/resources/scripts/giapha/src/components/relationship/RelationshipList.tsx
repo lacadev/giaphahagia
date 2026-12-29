@@ -124,7 +124,7 @@ export default function RelationshipList({
                               unoptimized
                               src={avatarUrl(rel.targetPerson.avatar_url)!}
                               alt=''
-                              className='h-full w-full object-cover'
+                              className='gp-av-img h-full w-full object-cover'
                               width={32}
                               height={32}
                             />

@@ -21,6 +21,7 @@ use App\GiaPha\Database\Transaction;
 use App\GiaPha\Models\EventRepository;
 use App\GiaPha\Models\GalleryAlbumRepository;
 use App\GiaPha\Models\GalleryRepository;
+use App\GiaPha\Models\GravePhotoRepository;
 use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\PrivateDetailsRepository;
 use App\GiaPha\Models\RelationshipRepository;
@@ -488,9 +489,10 @@ final class DataTransferService
             return Validator::invalid('drop_id', __('Không thể gộp cùng một thành viên.', 'laca'));
         }
 
-        $avatarToDeleteAfterCommit = null;
+        $avatarToDeleteAfterCommit      = null;
+        $gravePhotosToDeleteAfterCommit = [];
 
-        $summary = Transaction::run(static function () use ($keepId, $dropId, &$avatarToDeleteAfterCommit) {
+        $summary = Transaction::run(static function () use ($keepId, $dropId, &$avatarToDeleteAfterCommit, &$gravePhotosToDeleteAfterCommit) {
             global $wpdb;
 
             $personsTable = Schema::personsTable();
@@ -713,6 +715,42 @@ final class DataTransferService
             }
             $wpdb->delete($tagsTable, ['person_id' => $dropId], ['%s']);
 
+            // 5b. GP-17 K3: Chuyển ảnh mộ phần từ $drop sang $keep (tối đa 10 ảnh, bỏ dư và xoá file sau commit).
+            $keepGravePhotos = GravePhotoRepository::findByPersonId($keepId);
+            $dropGravePhotos = GravePhotoRepository::findByPersonId($dropId);
+            if ($dropGravePhotos !== []) {
+                $seenGravePaths = [];
+                $nextGraveOrder = 0;
+                foreach ($keepGravePhotos as $kgp) {
+                    $seenGravePaths[(string) ($kgp['path'] ?? '')] = true;
+                    $nextGraveOrder = max($nextGraveOrder, ((int) ($kgp['sort_order'] ?? 0)) + 1);
+                }
+                $keptCount = count($keepGravePhotos);
+                $gpTable   = Schema::gravePhotosTable();
+                foreach ($dropGravePhotos as $dgp) {
+                    $dPath = (string) ($dgp['path'] ?? '');
+                    if ($dPath === '' || isset($seenGravePaths[$dPath])) {
+                        $wpdb->delete($gpTable, ['id' => (string) $dgp['id']], ['%s']);
+                        continue;
+                    }
+                    if ($keptCount < GravePhotoRepository::MAX_PHOTOS_PER_PERSON) {
+                        $wpdb->update(
+                            $gpTable,
+                            ['person_id' => $keepId, 'sort_order' => $nextGraveOrder++],
+                            ['id' => (string) $dgp['id']],
+                            ['%s', '%d'],
+                            ['%s']
+                        );
+                        $seenGravePaths[$dPath] = true;
+                        $keptCount++;
+                    } else {
+                        $wpdb->delete($gpTable, ['id' => (string) $dgp['id']], ['%s']);
+                        $gravePhotosToDeleteAfterCommit[] = $dPath;
+                    }
+                }
+                GravePhotoRepository::syncPersonCoverPath($keepId);
+            }
+
             // 6. Xoá $drop.
             $wpdb->delete($personsTable, ['id' => $dropId], ['%s']);
 
@@ -741,6 +779,9 @@ final class DataTransferService
 
         if ($avatarToDeleteAfterCommit !== null) {
             MediaStorage::deleteFile($avatarToDeleteAfterCommit);
+        }
+        foreach (array_unique($gravePhotosToDeleteAfterCommit) as $excessGravePath) {
+            MediaStorage::deleteFile($excessGravePath);
         }
 
         return $summary;

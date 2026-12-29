@@ -1,14 +1,66 @@
-import { __ } from '@wordpress/i18n'
-import { MapPin, Navigation } from 'lucide-react'
+import { __, sprintf } from '@wordpress/i18n'
+import { Images, MapPin, Navigation } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
+import PhotoLightbox, {
+  type LightboxPhoto
+} from '@/components/media/PhotoLightbox'
+import { fetchPersonGravePhotos } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import type { Person } from '@/types'
 
 export default function GravesPage() {
   const { persons } = useSnapshot()
   const [placeFilter, setPlaceFilter] = useState('')
   const [areaFilter, setAreaFilter] = useState('')
+  const [lightboxState, setLightboxState] = useState<{
+    title: string
+    photos: LightboxPhoto[]
+  } | null>(null)
+
+  const handleOpenGraveLightbox = async (person: Person) => {
+    if (!person.grave_photo_url && (person.grave_photo_count ?? 0) === 0) return
+    const title = sprintf(
+      /* translators: %s: họ tên thành viên */
+      __('%s — Mộ phần', 'laca'),
+      person.full_name
+    )
+    if (person.grave_photo_url) {
+      setLightboxState({
+        title,
+        photos: [
+          {
+            id: `${person.id}-cover`,
+            url: person.grave_photo_url,
+            alt: title
+          }
+        ]
+      })
+    }
+    try {
+      const res = await fetchPersonGravePhotos(person.id)
+      const list = (res.photos || [])
+        .filter((item): item is typeof item & { url: string } =>
+          Boolean(item.url)
+        )
+        .map((item, idx) => ({
+          id: item.id,
+          url: item.url,
+          alt: sprintf(
+            /* translators: 1: họ tên thành viên, 2: số thứ tự ảnh mộ */
+            __('Ảnh phần mộ %1$s (%2$d)', 'laca'),
+            person.full_name,
+            idx + 1
+          )
+        }))
+      if (list.length > 0) {
+        setLightboxState((prev) => (prev ? { ...prev, photos: list } : null))
+      }
+    } catch {
+      // Giữ ảnh bìa đã mở nếu lỗi mạng
+    }
+  }
 
   const gravePersons = useMemo(
     () =>
@@ -19,6 +71,8 @@ export default function GravesPage() {
             p.grave_area ||
             p.grave_row ||
             p.grave_number ||
+            p.grave_photo_url ||
+            (p.grave_photo_count ?? 0) > 0 ||
             (p.grave_lat !== null && p.grave_lat !== undefined))
       ),
     [persons]
@@ -138,12 +192,34 @@ export default function GravesPage() {
             return (
               <article key={p.id} className='vui-card flex flex-col gap-3 p-4'>
                 {p.grave_photo_url && (
-                  <img
-                    src={p.grave_photo_url}
-                    alt={p.full_name}
-                    loading='lazy'
-                    className='aspect-[16/10] w-full rounded-lg object-cover'
-                  />
+                  <button
+                    type='button'
+                    onClick={() => void handleOpenGraveLightbox(p)}
+                    aria-label={sprintf(
+                      /* translators: %s: họ tên thành viên */
+                      __('Xem phóng to ảnh mộ phần của %s', 'laca'),
+                      p.full_name
+                    )}
+                    className='group relative block w-full overflow-hidden rounded-lg bg-fill text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'>
+                    <img
+                      src={p.grave_photo_url}
+                      alt={p.full_name}
+                      loading='lazy'
+                      className='aspect-[16/10] w-full rounded-lg object-cover transition-transform duration-200 group-hover:scale-[1.02]'
+                    />
+                    {(p.grave_photo_count ?? 0) > 1 && (
+                      <span
+                        data-testid='grave-card-extra-badge'
+                        className='absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-scrim/75 px-2 py-0.5 text-xs font-semibold text-snow'>
+                        <Images className='size-3.5' aria-hidden='true' />
+                        {sprintf(
+                          /* translators: %d: số ảnh mộ phần bổ sung */
+                          __('+%d ảnh', 'laca'),
+                          (p.grave_photo_count ?? 1) - 1
+                        )}
+                      </span>
+                    )}
+                  </button>
                 )}
                 <div>
                   <Link
@@ -194,6 +270,14 @@ export default function GravesPage() {
             )
           })}
         </div>
+      )}
+
+      {lightboxState && (
+        <PhotoLightbox
+          photos={lightboxState.photos}
+          title={lightboxState.title}
+          onClose={() => setLightboxState(null)}
+        />
       )}
     </main>
   )

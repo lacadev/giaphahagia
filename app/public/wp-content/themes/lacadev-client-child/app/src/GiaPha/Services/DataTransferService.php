@@ -351,7 +351,9 @@ final class DataTransferService
         }
 
         foreach ($orphanAvatars as $orphanPath) {
-            MediaStorage::deleteFile($orphanPath);
+            if (!MediaStorage::isPathReferenced($orphanPath)) {
+                MediaStorage::deleteFile($orphanPath);
+            }
         }
 
         return $counts;
@@ -777,11 +779,13 @@ final class DataTransferService
             return $summary;
         }
 
-        if ($avatarToDeleteAfterCommit !== null) {
+        if ($avatarToDeleteAfterCommit !== null && !MediaStorage::isPathReferenced($avatarToDeleteAfterCommit)) {
             MediaStorage::deleteFile($avatarToDeleteAfterCommit);
         }
         foreach (array_unique($gravePhotosToDeleteAfterCommit) as $excessGravePath) {
-            MediaStorage::deleteFile($excessGravePath);
+            if (!MediaStorage::isPathReferenced($excessGravePath)) {
+                MediaStorage::deleteFile($excessGravePath);
+            }
         }
 
         return $summary;

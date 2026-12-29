@@ -18,6 +18,7 @@ namespace App\GiaPha\Services;
 
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Auth\PublicAccess;
+use App\GiaPha\Database\Schema;
 use WP_Error;
 
 if (!defined('ABSPATH')) {
@@ -440,6 +441,65 @@ final class MediaStorage
             'path' => $realFile,
             'mime' => $mime,
         ];
+    }
+
+    /**
+     * Kiểm tra đường dẫn media tương đối có còn được tham chiếu bởi bất kỳ thành viên hoặc ảnh mộ nào không (GP-17c).
+     * Cho phép loại trừ dòng đang chuẩn bị xoá qua `$exceptPersonId` hoặc `$exceptPhotoId`.
+     */
+    public static function isPathReferenced(
+        string $relPath,
+        ?string $exceptPersonId = null,
+        ?string $exceptPhotoId = null
+    ): bool {
+        $clean = ltrim(str_replace('\\', '/', trim($relPath)), '/');
+        if ($clean === '') {
+            return false;
+        }
+
+        global $wpdb;
+        $personsTable = Schema::personsTable();
+        if ($exceptPersonId !== null && $exceptPersonId !== '') {
+            $personCount = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$personsTable} WHERE (avatar_path = %s OR grave_photo_path = %s) AND id <> %s",
+                    $clean,
+                    $clean,
+                    $exceptPersonId
+                )
+            );
+        } else {
+            $personCount = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$personsTable} WHERE avatar_path = %s OR grave_photo_path = %s",
+                    $clean,
+                    $clean
+                )
+            );
+        }
+        if ($personCount > 0) {
+            return true;
+        }
+
+        $gravePhotosTable = Schema::gravePhotosTable();
+        if ($exceptPhotoId !== null && $exceptPhotoId !== '') {
+            $graveCount = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$gravePhotosTable} WHERE path = %s AND id <> %s",
+                    $clean,
+                    $exceptPhotoId
+                )
+            );
+        } else {
+            $graveCount = (int) $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$gravePhotosTable} WHERE path = %s",
+                    $clean
+                )
+            );
+        }
+
+        return $graveCount > 0;
     }
 
     /**

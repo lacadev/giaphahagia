@@ -153,6 +153,26 @@ final class CronScheduler
     }
 
     /**
+     * Lấy danh sách đường dẫn media đang chờ xoá của thành viên vừa bị xoá (GP-17c).
+     *
+     * @return string[]
+     */
+    public static function getDeferredMediaPaths(string $personId): array
+    {
+        if ($personId === '') {
+            return [];
+        }
+        $paths = get_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
+        if (!is_array($paths)) {
+            return [];
+        }
+        return array_values(array_unique(array_filter(
+            $paths,
+            static fn($p): bool => is_string($p) && trim($p) !== ''
+        )));
+    }
+
+    /**
      * Huỷ hẹn xoá ảnh khi thành viên được khôi phục trong thời hạn Hoàn tác.
      */
     public static function cancelDeferredMediaDelete(string $personId): bool
@@ -173,12 +193,10 @@ final class CronScheduler
             delete_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
             return;
         }
-        $paths = get_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);
-        if (is_array($paths)) {
-            foreach ($paths as $relPath) {
-                if (is_string($relPath) && $relPath !== '') {
-                    MediaStorage::deleteFile($relPath);
-                }
+        $paths = self::getDeferredMediaPaths($personId);
+        foreach ($paths as $relPath) {
+            if (!MediaStorage::isPathReferenced($relPath)) {
+                MediaStorage::deleteFile($relPath);
             }
         }
         delete_transient(self::DEFERRED_MEDIA_TRANSIENT_PREFIX . $personId);

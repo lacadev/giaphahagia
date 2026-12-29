@@ -298,20 +298,24 @@ final class MemberService
             );
         }
 
+        // GP-17c: Chỉ cho phép khôi phục các đường dẫn ảnh thật sự thuộc thành viên này (lưu trong transient khi xoá).
+        $allowedPaths = CronScheduler::getDeferredMediaPaths($id);
+
         $validated = Validator::validatePersonPayload($personRaw, false, false);
         if ($validated instanceof WP_Error) {
             return $validated;
         }
         $personData = $validated['person'];
 
-        // Giữ lại đường dẫn ảnh an toàn (không chứa ..) để ảnh đại diện/ảnh mộ phục hồi nguyên vẹn.
+        // Giữ lại đường dẫn ảnh an toàn (không chứa ..) VÀ nằm trong danh sách cho phép phía server.
         foreach (['avatar_path' => 'avatars', 'grave_photo_path' => 'graves'] as $col => $bucket) {
             if (isset($personRaw[$col]) && is_string($personRaw[$col])) {
                 $relPath = trim($personRaw[$col]);
                 if (
                     $relPath !== '' &&
                     strpos($relPath, '..') === false &&
-                    preg_match('#^' . $bucket . '/[a-zA-Z0-9._/-]+$#', $relPath) === 1
+                    preg_match('#^' . $bucket . '/[a-zA-Z0-9._/-]+$#', $relPath) === 1 &&
+                    in_array($relPath, $allowedPaths, true)
                 ) {
                     $personData[$col] = $relPath;
                 }
@@ -379,7 +383,8 @@ final class MemberService
             $sourcesRaw,
             $albumIdsRaw,
             $galleryItemIdsRaw,
-            $gravePhotosRaw
+            $gravePhotosRaw,
+            $allowedPaths
         ) {
             if (PersonRepository::exists($id)) {
                 return new WP_Error(
@@ -423,36 +428,62 @@ final class MemberService
             GalleryAlbumRepository::restoreAlbumPersons($id, $albumIdsRaw);
             PersonRepository::restoreGalleryItemIds($id, $galleryItemIdsRaw);
 
+            $insertedGraveCount = 0;
+            $seenGravePaths     = [];
             if ($gravePhotosRaw !== []) {
-                foreach ($gravePhotosRaw as $idx => $gp) {
+                foreach ($gravePhotosRaw as $gp) {
+                    if ($insertedGraveCount >= GravePhotoRepository::MAX_PHOTOS_PER_PERSON) {
+                        break;
+                    }
                     if (!is_array($gp) || empty($gp['path']) || !is_string($gp['path'])) {
                         continue;
                     }
                     $gpPath = trim($gp['path']);
                     if (
                         $gpPath === '' ||
+                        isset($seenGravePaths[$gpPath]) ||
                         strpos($gpPath, '..') !== false ||
-                        preg_match('#^graves/[a-zA-Z0-9._/-]+$#', $gpPath) !== 1
+                        preg_match('#^graves/[a-zA-Z0-9._/-]+$#', $gpPath) !== 1 ||
+                        !in_array($gpPath, $allowedPaths, true)
                     ) {
                         continue;
                     }
+                    $seenGravePaths[$gpPath] = true;
+
+                    $candidateId = (isset($gp['id']) && is_string($gp['id'])) ? trim($gp['id']) : '';
+                    $photoId     = ($candidateId !== '' && Validator::isUuid($candidateId) && GravePhotoRepository::findById($candidateId) === null)
+                        ? $candidateId
+                        : null;
+                    $sortOrder   = (isset($gp['sort_order']) && is_numeric($gp['sort_order']))
+                        ? max(0, (int) $gp['sort_order'])
+                        : $insertedGraveCount;
+
+                    // GP-17c: Bỏ qua created_by và created_at từ client.
                     GravePhotoRepository::insert(
                         $id,
                         $gpPath,
-                        isset($gp['sort_order']) ? (int) $gp['sort_order'] : (int) $idx,
-                        isset($gp['created_by']) && $gp['created_by'] !== null ? (int) $gp['created_by'] : null,
-                        isset($gp['id']) && is_string($gp['id']) ? $gp['id'] : null,
-                        isset($gp['created_at']) && is_string($gp['created_at']) ? $gp['created_at'] : null
+                        $sortOrder,
+                        null,
+                        $photoId,
+                        null
                     );
+                    $insertedGraveCount++;
                 }
-                GravePhotoRepository::syncPersonCoverPath($id);
-            } elseif (
+            }
+
+            if (
+                $insertedGraveCount === 0 &&
                 isset($personData['grave_photo_path']) &&
                 is_string($personData['grave_photo_path']) &&
-                $personData['grave_photo_path'] !== ''
+                $personData['grave_photo_path'] !== '' &&
+                in_array($personData['grave_photo_path'], $allowedPaths, true)
             ) {
-                // F3: Gói khôi phục cũ (trước GP-17) chỉ có grave_photo_path, chưa có grave_photos → đưa vào bảng mới.
+                // F3 + GP-17c: Gói khôi phục cũ chỉ có grave_photo_path (đã kiểm allowlist) → đưa vào bảng mới.
                 GravePhotoRepository::insert($id, $personData['grave_photo_path'], 0, null);
+                $insertedGraveCount++;
+            }
+
+            if ($insertedGraveCount > 0 || $gravePhotosRaw !== []) {
                 GravePhotoRepository::syncPersonCoverPath($id);
             }
 
@@ -1166,7 +1197,7 @@ final class MemberService
             return $row;
         }
 
-        if ($oldPath !== null && $oldPath !== $newRelPath) {
+        if ($oldPath !== null && $oldPath !== $newRelPath && !MediaStorage::isPathReferenced($oldPath)) {
             MediaStorage::deleteFile($oldPath);
         }
 
@@ -1208,7 +1239,7 @@ final class MemberService
             return $row;
         }
 
-        if ($oldPath !== null) {
+        if ($oldPath !== null && !MediaStorage::isPathReferenced($oldPath)) {
             MediaStorage::deleteFile($oldPath);
         }
 
@@ -1414,7 +1445,7 @@ final class MemberService
         if ($txResult instanceof WP_Error) {
             return $txResult;
         }
-        if ($pathToDelete !== null && $pathToDelete !== '') {
+        if ($pathToDelete !== null && $pathToDelete !== '' && !MediaStorage::isPathReferenced($pathToDelete)) {
             MediaStorage::deleteFile($pathToDelete);
         }
 
@@ -1590,7 +1621,7 @@ final class MemberService
         if ($row instanceof WP_Error) {
             return $row;
         }
-        if ($oldPath !== null) {
+        if ($oldPath !== null && !MediaStorage::isPathReferenced($oldPath)) {
             MediaStorage::deleteFile($oldPath);
         }
 

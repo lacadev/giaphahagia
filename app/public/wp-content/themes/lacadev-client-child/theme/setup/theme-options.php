@@ -79,6 +79,26 @@ Container::make('theme_options', __('Laca Theme', 'laca'))
 		Field::make('text', 'address', __('Địa chỉ nhà thờ họ', 'laca'))
 			->set_width(50)
 			->set_attribute('placeholder', __('Nhập địa chỉ nhà thờ họ', 'laca')),
+		Field::make('text', 'ancestral_hall_location', __('Vị trí nhà thờ họ trên bản đồ', 'laca'))
+			->set_width(50)
+			->set_attribute('placeholder', __('VD: 16.0544, 108.2022', 'laca'))
+			->set_help_text(__('Dán toạ độ (VD 16.0544, 108.2022) hoặc link Google Maps dạng dài. Để trống thì không hiện nhà thờ họ trên bản đồ.', 'laca')),
+		Field::make('select', 'map_provider', __('Nhà cung cấp bản đồ', 'laca'))
+			->set_width(50)
+			->set_options([
+				'osm'    => __('OpenStreetMap (miễn phí, mặc định)', 'laca'),
+				'google' => __('Google Maps (cần API key)', 'laca'),
+			])
+			->set_default_value('osm'),
+		Field::make('text', 'google_maps_api_key', __('Google Maps API Key', 'laca'))
+			->set_width(50)
+			->set_conditional_logic([
+				[
+					'field' => 'map_provider',
+					'value' => 'google',
+				],
+			])
+			->set_help_text(__('Giới hạn key theo HTTP referrer giaphahagia.io.vn/* trong Google Cloud và bật Maps JavaScript API.', 'laca')),
 		Field::make('text', 'hour_working', __('Giờ tiếp khách / mở cửa nhà thờ', 'laca'))
 			->set_width(50)
 			->set_attribute('placeholder', __('VD: Chủ nhật, 8:00–11:00', 'laca')),

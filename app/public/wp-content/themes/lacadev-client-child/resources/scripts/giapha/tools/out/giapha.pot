@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-29T16:55:48+0000\n"
+"POT-Creation-Date: 2026-12-30T03:49:24+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -5193,6 +5193,69 @@ msgstr ""
 msgid "Năm %s"
 msgstr ""
 
+msgid "Đời thứ %d"
+msgstr ""
+
+msgid "Ngày giỗ:"
+msgstr ""
+
+msgid "Xem ảnh mộ phần của %s"
+msgstr ""
+
+msgid "Chỉ đường"
+msgstr ""
+
+msgid "Xem chi tiết"
+msgstr ""
+
+msgid "Xem ảnh mộ"
+msgstr ""
+
+msgid "Nhà thờ họ"
+msgstr ""
+
+msgid "Định vị GPS chỉ hoạt động trên trang bảo mật HTTPS (hoặc localhost)."
+msgstr ""
+
+msgid "Trình duyệt không hỗ trợ định vị GPS."
+msgstr ""
+
+msgid "Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt."
+msgstr ""
+
+msgid "Không lấy được vị trí hiện tại. Vui lòng thử lại."
+msgstr ""
+
+msgid "Không tải được Google Maps, đang dùng OpenStreetMap. Kiểm tra API key trong Cài đặt giao diện."
+msgstr ""
+
+msgid "Vị trí của tôi"
+msgstr ""
+
+msgid "Xem tất cả"
+msgstr ""
+
+msgid "Chọn vị trí mộ trên bản đồ"
+msgstr ""
+
+msgid "Bấm vào bản đồ để đặt ghim vị trí mộ, sau đó có thể kéo ghim để chỉnh chính xác."
+msgstr ""
+
+msgid "Toạ độ đã chọn: %1$s, %2$s"
+msgstr ""
+
+msgid "Chưa chọn điểm nào trên bản đồ."
+msgstr ""
+
+msgid "Dùng vị trí này"
+msgstr ""
+
+msgid "%s — mộ phần"
+msgstr ""
+
+msgid "Cụm %d mộ phần"
+msgstr ""
+
 msgid "Không thể cắt ảnh này do hạn chế bảo mật trình duyệt. Vui lòng chọn lại tệp ảnh từ máy."
 msgstr ""
 
@@ -5385,6 +5448,18 @@ msgstr ""
 msgid "Cắt lại"
 msgstr ""
 
+msgid "Sai số khoảng %d m. Nên ra đứng sát mộ rồi lấy lại."
+msgstr ""
+
+msgid "Sai số khoảng %d m"
+msgstr ""
+
+msgid "Không lấy được vị trí hiện tại. Vui lòng thử lại hoặc dán link Google Maps."
+msgstr ""
+
+msgid "Không đọc được toạ độ. Trên Google Maps: giữ tay vào vị trí mộ → chạm vào dòng số toạ độ để sao chép rồi dán vào đây."
+msgstr ""
+
 msgid "Giờ mất (tùy chọn)"
 msgstr ""
 
@@ -5412,7 +5487,22 @@ msgstr ""
 msgid "Tọa độ GPS mộ phần (tùy chọn)"
 msgstr ""
 
+msgid "Đang lấy vị trí…"
+msgstr ""
+
 msgid "Lấy vị trí hiện tại"
+msgstr ""
+
+msgid "Chọn trên bản đồ"
+msgstr ""
+
+msgid "Dán link Google Maps hoặc toạ độ"
+msgstr ""
+
+msgid "VD: 16.0544, 108.2022 hoặc link Google Maps dạng dài"
+msgstr ""
+
+msgid "Đã điền toạ độ từ dữ liệu dán."
 msgstr ""
 
 msgid "Vĩ độ"
@@ -5985,7 +6075,7 @@ msgstr ""
 msgid "Thêm người thân"
 msgstr ""
 
-msgid "Chỉ đường"
+msgid "Xem trên bản đồ dòng họ"
 msgstr ""
 
 msgid "Nghĩa trang"
@@ -6786,16 +6876,55 @@ msgstr ""
 msgid "Tạo & mở tải trang"
 msgstr ""
 
-msgid "Danh sách mộ phần dòng họ"
+msgid "Mộ phần dòng họ"
 msgstr ""
 
-msgid "Tra cứu khu, hàng, số mộ và mở chỉ đường khi đi tảo mộ trên điện thoại."
+msgid "Tra cứu vị trí phần mộ trên bản đồ và mở chỉ đường khi đi tảo mộ."
+msgstr ""
+
+msgid "Kiểu hiển thị mộ phần"
+msgstr ""
+
+msgid "Bản đồ"
+msgstr ""
+
+msgid "Đã có vị trí:"
+msgstr ""
+
+msgid "%1$d/%2$d mộ"
+msgstr ""
+
+msgid "Xem các mộ chưa có vị trí"
+msgstr ""
+
+msgid "Lọc theo nghĩa trang"
 msgstr ""
 
 msgid "Tất cả nghĩa trang"
 msgstr ""
 
+msgid "Lọc theo khu mộ"
+msgstr ""
+
 msgid "Tất cả khu"
+msgstr ""
+
+msgid "Lọc theo trạng thái toạ độ"
+msgstr ""
+
+msgid "Mọi trạng thái vị trí"
+msgstr ""
+
+msgid "Đã có vị trí"
+msgstr ""
+
+msgid "Chưa có vị trí"
+msgstr ""
+
+msgid "Chưa có mộ nào được đánh dấu vị trí"
+msgstr ""
+
+msgid "Mở trang thành viên đã mất → Sửa → Mộ phần → Lấy vị trí hiện tại khi đứng tại mộ, hoặc dán link Google Maps."
 msgstr ""
 
 msgid "Chưa có thông tin mộ phần phù hợp bộ lọc."
@@ -6804,13 +6933,16 @@ msgstr ""
 msgid "+%d ảnh"
 msgstr ""
 
+msgid " · Mất năm %d"
+msgstr ""
+
 msgid "Nghĩa trang:"
 msgstr ""
 
 msgid "Vị trí:"
 msgstr ""
 
-msgid "Chỉ đường (Google Maps)"
+msgid "Trên bản đồ"
 msgstr ""
 
 msgid "Phạm vi in sách gia phả"

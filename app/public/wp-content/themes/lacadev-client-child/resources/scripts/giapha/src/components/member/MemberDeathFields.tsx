@@ -1,9 +1,11 @@
 'use client'
 
-import { __ } from '@wordpress/i18n'
+import { __, sprintf } from '@wordpress/i18n'
 import { AnimatePresence, m } from 'framer-motion'
-import { LocateFixed } from 'lucide-react'
+import { LocateFixed, MapPin } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 
+import { parseCoordinateInput } from '@/components/map/geo'
 import GravePhotoManager, {
   type QueuedGravePhoto
 } from '@/components/media/GravePhotoManager'
@@ -11,6 +13,8 @@ import { useI18n } from '@/lib/i18n/useI18n'
 import { formatTimeWithCanChi } from '@/utils/canChiHour'
 import { MAX_NOTE } from '@/utils/limits'
 import { hasLeapMonth } from '@/utils/memberFormHelpers'
+
+const MapPickerModal = lazy(() => import('@/components/map/MapPickerModal'))
 
 interface MemberDeathFieldsProps {
   isDeceased: boolean
@@ -84,19 +88,118 @@ export default function MemberDeathFields({
   const { t } = useI18n()
   const deathCanChi = formatTimeWithCanChi(deathTime)
 
+  const [locating, setLocating] = useState(false)
+  const [geoStatus, setGeoStatus] = useState<{
+    kind: 'info' | 'warning' | 'error'
+    text: string
+  } | null>(null)
+  const [pasteInput, setPasteInput] = useState('')
+  const [pasteError, setPasteError] = useState<string | null>(null)
+  const [pasteSuccess, setPasteSuccess] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+
   const handleUseCurrentLocation = () => {
-    if (!navigator.geolocation) return
+    setGeoStatus(null)
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setGeoStatus({
+        kind: 'error',
+        text: __(
+          'Định vị GPS chỉ hoạt động trên trang bảo mật HTTPS (hoặc localhost).',
+          'laca'
+        )
+      })
+      return
+    }
+    if (!navigator.geolocation) {
+      setGeoStatus({
+        kind: 'error',
+        text: __('Trình duyệt không hỗ trợ định vị GPS.', 'laca')
+      })
+      return
+    }
+    setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        setLocating(false)
         onGraveLatChange?.(pos.coords.latitude.toFixed(6))
         onGraveLngChange?.(pos.coords.longitude.toFixed(6))
+        const acc = Math.round(pos.coords.accuracy)
+        if (acc > 50) {
+          setGeoStatus({
+            kind: 'warning',
+            text: sprintf(
+              /* translators: %d: sai số định vị GPS tính bằng mét */
+              __('Sai số khoảng %d m. Nên ra đứng sát mộ rồi lấy lại.', 'laca'),
+              acc
+            )
+          })
+        } else {
+          setGeoStatus({
+            kind: 'info',
+            text: sprintf(
+              /* translators: %d: sai số định vị GPS tính bằng mét */
+              __('Sai số khoảng %d m', 'laca'),
+              acc
+            )
+          })
+        }
       },
-      () => {
-        // Không thể lấy vị trí (người dùng từ chối hoặc trình duyệt không cấp quyền).
+      (err) => {
+        setLocating(false)
+        if (err.code === err.PERMISSION_DENIED) {
+          setGeoStatus({
+            kind: 'error',
+            text: __(
+              'Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt.',
+              'laca'
+            )
+          })
+        } else {
+          setGeoStatus({
+            kind: 'error',
+            text: __(
+              'Không lấy được vị trí hiện tại. Vui lòng thử lại hoặc dán link Google Maps.',
+              'laca'
+            )
+          })
+        }
       },
       { enableHighAccuracy: true, timeout: 10000 }
     )
   }
+
+  const applyPastedCoordinate = (rawValue: string) => {
+    const trimmed = rawValue.trim()
+    if (!trimmed) {
+      setPasteError(null)
+      setPasteSuccess(false)
+      return
+    }
+    const parsed = parseCoordinateInput(trimmed)
+    if (!parsed) {
+      setPasteSuccess(false)
+      setPasteError(
+        __(
+          'Không đọc được toạ độ. Trên Google Maps: giữ tay vào vị trí mộ → chạm vào dòng số toạ độ để sao chép rồi dán vào đây.',
+          'laca'
+        )
+      )
+      return
+    }
+    onGraveLatChange?.(String(parsed.lat))
+    onGraveLngChange?.(String(parsed.lng))
+    setPasteError(null)
+    setPasteSuccess(true)
+  }
+
+  const parsedCurrentLat =
+    graveLat.trim() !== '' && Number.isFinite(Number(graveLat))
+      ? Number(graveLat)
+      : null
+  const parsedCurrentLng =
+    graveLng.trim() !== '' && Number.isFinite(Number(graveLng))
+      ? Number(graveLng)
+      : null
   return (
     <div className='rounded-lg border border-line bg-fill p-5 md:col-span-2'>
       <div className='flex flex-col gap-4'>
@@ -328,25 +431,110 @@ export default function MemberDeathFields({
               )}
 
               {onGraveLatChange && onGraveLngChange && (
-                <div className='space-y-2'>
+                <div className='space-y-2.5'>
                   <div className='flex flex-wrap items-center justify-between gap-2'>
                     <span className='vui-label'>
                       {__('Tọa độ GPS mộ phần (tùy chọn)', 'laca')}
                     </span>
-                    <button
-                      type='button'
-                      onClick={handleUseCurrentLocation}
-                      className='vui-btn'
-                      data-variant='secondary'
-                      data-size='sm'>
-                      <LocateFixed className='size-4' aria-hidden='true' />
-                      {__('Lấy vị trí hiện tại', 'laca')}
-                    </button>
+                    <div className='flex flex-wrap items-center gap-2'>
+                      <button
+                        type='button'
+                        disabled={locating}
+                        onClick={handleUseCurrentLocation}
+                        className='vui-btn'
+                        data-variant='secondary'
+                        data-size='sm'>
+                        <LocateFixed className='size-4' aria-hidden='true' />
+                        {locating
+                          ? __('Đang lấy vị trí…', 'laca')
+                          : __('Lấy vị trí hiện tại', 'laca')}
+                      </button>
+                      <button
+                        type='button'
+                        data-testid='gp-open-map-picker'
+                        onClick={() => setPickerOpen(true)}
+                        className='vui-btn'
+                        data-variant='outline'
+                        data-size='sm'>
+                        <MapPin className='size-4' aria-hidden='true' />
+                        {__('Chọn trên bản đồ', 'laca')}
+                      </button>
+                    </div>
                   </div>
+
+                  {geoStatus && (
+                    <p
+                      role='status'
+                      className={`m-0 text-xs ${
+                        geoStatus.kind === 'error'
+                          ? 'text-danger'
+                          : geoStatus.kind === 'warning'
+                          ? 'text-amber-700'
+                          : 'text-ink-muted'
+                      }`}>
+                      {geoStatus.text}
+                    </p>
+                  )}
+
+                  <div className='vui-field'>
+                    <label
+                      htmlFor='member-grave-paste-coords'
+                      className='vui-label text-xs'>
+                      {__('Dán link Google Maps hoặc toạ độ', 'laca')}
+                    </label>
+                    <input
+                      id='member-grave-paste-coords'
+                      data-testid='gp-paste-coords-input'
+                      type='text'
+                      value={pasteInput}
+                      placeholder={__(
+                        'VD: 16.0544, 108.2022 hoặc link Google Maps dạng dài',
+                        'laca'
+                      )}
+                      onChange={(e) => {
+                        setPasteInput(e.target.value)
+                        if (pasteError) setPasteError(null)
+                        if (pasteSuccess) setPasteSuccess(false)
+                      }}
+                      onPaste={(e) => {
+                        const text = e.clipboardData?.getData('text') || ''
+                        if (text) {
+                          window.setTimeout(() => {
+                            applyPastedCoordinate(text)
+                          }, 0)
+                        }
+                      }}
+                      onBlur={(e) => applyPastedCoordinate(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          applyPastedCoordinate(pasteInput)
+                        }
+                      }}
+                      className='vui-input w-full'
+                    />
+                    {pasteError && (
+                      <p
+                        role='alert'
+                        data-testid='gp-paste-coords-error'
+                        className='m-0 mt-1 text-xs text-danger'>
+                        {pasteError}
+                      </p>
+                    )}
+                    {pasteSuccess && !pasteError && (
+                      <p
+                        role='status'
+                        className='m-0 mt-1 text-xs text-emerald-700'>
+                        {__('Đã điền toạ độ từ dữ liệu dán.', 'laca')}
+                      </p>
+                    )}
+                  </div>
+
                   <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                     <input
                       type='text'
                       inputMode='decimal'
+                      data-testid='gp-grave-lat-input'
                       aria-label={__('Vĩ độ', 'laca')}
                       placeholder={__('Vĩ độ (VD: 20.992100)', 'laca')}
                       value={graveLat}
@@ -356,6 +544,7 @@ export default function MemberDeathFields({
                     <input
                       type='text'
                       inputMode='decimal'
+                      data-testid='gp-grave-lng-input'
                       aria-label={__('Kinh độ', 'laca')}
                       placeholder={__('Kinh độ (VD: 105.845200)', 'laca')}
                       value={graveLng}
@@ -363,6 +552,22 @@ export default function MemberDeathFields({
                       className='vui-input w-full'
                     />
                   </div>
+
+                  {pickerOpen && (
+                    <Suspense fallback={null}>
+                      <MapPickerModal
+                        initialLat={parsedCurrentLat}
+                        initialLng={parsedCurrentLng}
+                        onConfirm={(lat, lng) => {
+                          onGraveLatChange(lat.toFixed(6))
+                          onGraveLngChange(lng.toFixed(6))
+                          setPasteError(null)
+                          setPickerOpen(false)
+                        }}
+                        onClose={() => setPickerOpen(false)}
+                      />
+                    </Suspense>
+                  )}
                 </div>
               )}
 

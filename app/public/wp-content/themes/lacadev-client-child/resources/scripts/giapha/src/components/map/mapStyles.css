@@ -1,0 +1,115 @@
+/* Scope toàn bộ tuỳ biến bản đồ trong .gp-map-host để không đè style .vui-* */
+
+.gp-map-host {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--vui-color-line, #e4d7c5);
+  background: var(--vui-color-bg-fill, #f5ede0);
+}
+
+.gp-map-host:fullscreen {
+  border-radius: 0;
+  border: 0;
+  height: 100vh !important;
+  min-height: 100vh !important;
+}
+
+.gp-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.gp-map-pin-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.gp-map-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 9999px;
+  outline: none;
+  transition: transform 0.14s ease;
+}
+
+.gp-map-pin-btn:hover,
+.gp-map-pin-btn:focus-visible {
+  transform: scale(1.1);
+}
+
+.gp-map-pin-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(138, 28, 28, 0.35);
+}
+
+.gp-map-cluster-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.gp-map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--vui-color-primary, #8a1c1c);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 3px 10px rgba(42, 26, 16, 0.32);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leaflet popup reset cục bộ */
+.gp-map-host .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 12px;
+  background: var(--vui-color-bg-raised, #fffdf8);
+  color: var(--vui-color-ink, #2a211b);
+  box-shadow: 0 10px 28px rgba(32, 20, 12, 0.22);
+  border: 1px solid var(--vui-color-line, #e4d7c5);
+}
+
+.gp-map-host .leaflet-popup-content {
+  margin: 0;
+}
+
+/* Ghi đè .leaflet-popup-content p { margin: 1.3em 0 } của leaflet.css */
+.gp-map-host .leaflet-popup-content p {
+  margin: 0;
+}
+
+/* F1: Khi đang mở thẻ trên khung bản đồ hẹp (< 640px), ẩn nút zoom & toolbar để không đè lên thẻ */
+.gp-map-host.is-card-open.is-narrow .leaflet-control-zoom,
+.gp-map-host.is-card-open.is-narrow .gp-map-toolbar {
+  display: none;
+}
+
+.gp-map-host .leaflet-popup-tip {
+  background: var(--vui-color-bg-raised, #fffdf8);
+}
+
+.gp-map-host .leaflet-popup-close-button {
+  display: none;
+}
+
+/* Chống .leaflet-container a { color: #0078A8 } đè chữ nút trong thẻ thông tin */
+.gp-map-host .leaflet-container a.vui-btn[data-variant='primary'] {
+  color: var(--vui-color-snow, #ffffff);
+}
+
+.gp-map-host .leaflet-container a.vui-btn[data-variant='secondary'],
+.gp-map-host .leaflet-container a.vui-btn[data-variant='outline'] {
+  color: var(--vui-color-ink, #2a211b);
+}
+
+.gp-map-host .leaflet-control-attribution {
+  font-size: 11px;
+  background: rgba(255, 253, 248, 0.85);
+}

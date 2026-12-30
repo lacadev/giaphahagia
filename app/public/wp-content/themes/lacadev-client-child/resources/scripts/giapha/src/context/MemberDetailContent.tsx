@@ -6,11 +6,12 @@ import {
   Calendar,
   Check,
   ChevronRight,
-  ExternalLink,
   Images,
   Link2,
+  Map as MapIcon,
   MapPin,
   MessageSquare,
+  Navigation,
   Network,
   Pencil,
   RotateCcw,
@@ -31,6 +32,7 @@ import {
 } from 'react'
 
 import GalleryAlbumGridAndViewer from '@/components/GalleryAlbumGridAndViewer'
+import { directionsUrl } from '@/components/map/geo'
 import GravePhotoGallery from '@/components/media/GravePhotoGallery'
 import PhotoLightbox from '@/components/media/PhotoLightbox'
 import DrumMotif from '@/components/motifs/DrumMotif'
@@ -1009,16 +1011,31 @@ export default function MemberDetailContent({
                   {__('Mộ phần', 'laca')}
                 </h2>
                 {hasGraveCoords && (
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${person.grave_lat},${person.grave_lng}`}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='vui-btn'
-                    data-variant='secondary'
-                    data-size='sm'>
-                    <ExternalLink className='size-4' aria-hidden='true' />
-                    {__('Chỉ đường', 'laca')}
-                  </a>
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <a
+                      href={directionsUrl(
+                        person.grave_lat as number,
+                        person.grave_lng as number
+                      )}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='vui-btn'
+                      data-variant='primary'
+                      data-size='sm'>
+                      <Navigation className='size-4' aria-hidden='true' />
+                      {__('Chỉ đường', 'laca')}
+                    </a>
+                    <Link
+                      href={`/dashboard/mo-phan?mo=${encodeURIComponent(
+                        person.id
+                      )}`}
+                      className='vui-btn'
+                      data-variant='secondary'
+                      data-size='sm'>
+                      <MapIcon className='size-4' aria-hidden='true' />
+                      {__('Xem trên bản đồ dòng họ', 'laca')}
+                    </Link>
+                  </div>
                 )}
               </div>
               <dl className='grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[110px_minmax(0,1fr)]'>

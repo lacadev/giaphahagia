@@ -6853,3 +6853,168 @@ msgstr "Most viewed members"
 
 msgid "Đã xem hết album"
 msgstr "You've seen all albums"
+
+msgid "Vị trí nhà thờ họ trên bản đồ"
+msgstr "Ancestral hall map location"
+
+msgid "VD: 16.0544, 108.2022"
+msgstr "e.g. 16.0544, 108.2022"
+
+msgid "Dán toạ độ (VD 16.0544, 108.2022) hoặc link Google Maps dạng dài. Để trống thì không hiện nhà thờ họ trên bản đồ."
+msgstr "Paste coordinates (e.g. 16.0544, 108.2022) or a full Google Maps URL. Leave empty to hide the ancestral hall on the map."
+
+msgid "Nhà cung cấp bản đồ"
+msgstr "Map provider"
+
+msgid "OpenStreetMap (miễn phí, mặc định)"
+msgstr "OpenStreetMap (free, default)"
+
+msgid "Google Maps (cần API key)"
+msgstr "Google Maps (requires API key)"
+
+msgid "Google Maps API Key"
+msgstr "Google Maps API Key"
+
+msgid "Giới hạn key theo HTTP referrer giaphahagia.io.vn/* trong Google Cloud và bật Maps JavaScript API."
+msgstr "Restrict the key to HTTP referrer giaphahagia.io.vn/* in Google Cloud and enable Maps JavaScript API."
+
+msgid "Đời thứ %d"
+msgstr "Generation %d"
+
+msgid "Ngày giỗ:"
+msgstr "Death anniversary:"
+
+msgid "Xem ảnh mộ phần của %s"
+msgstr "View grave photos of %s"
+
+msgid "Chỉ đường"
+msgstr "Directions"
+
+msgid "Xem chi tiết"
+msgstr "View details"
+
+msgid "Xem ảnh mộ"
+msgstr "View grave photos"
+
+msgid "Định vị GPS chỉ hoạt động trên trang bảo mật HTTPS (hoặc localhost)."
+msgstr "GPS location only works over HTTPS (or localhost)."
+
+msgid "Trình duyệt không hỗ trợ định vị GPS."
+msgstr "Your browser does not support GPS geolocation."
+
+msgid "Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt."
+msgstr "Location permission was denied. Please enable it in your browser settings."
+
+msgid "Không lấy được vị trí hiện tại. Vui lòng thử lại."
+msgstr "Could not get your current location. Please try again."
+
+msgid "Không tải được Google Maps, đang dùng OpenStreetMap. Kiểm tra API key trong Cài đặt giao diện."
+msgstr "Could not load Google Maps, falling back to OpenStreetMap. Check your API key in Theme Options."
+
+msgid "Vị trí của tôi"
+msgstr "My location"
+
+msgid "Xem tất cả"
+msgstr "Show all"
+
+msgid "Chọn vị trí mộ trên bản đồ"
+msgstr "Pick grave location on map"
+
+msgid "Bấm vào bản đồ để đặt ghim vị trí mộ, sau đó có thể kéo ghim để chỉnh chính xác."
+msgstr "Click on the map to place the grave pin, then drag the pin to adjust accurately."
+
+msgid "Toạ độ đã chọn: %1$s, %2$s"
+msgstr "Selected coordinates: %1$s, %2$s"
+
+msgid "Chưa chọn điểm nào trên bản đồ."
+msgstr "No point selected on the map yet."
+
+msgid "Dùng vị trí này"
+msgstr "Use this location"
+
+msgid "%s — mộ phần"
+msgstr "%s — grave"
+
+msgid "Cụm %d mộ phần"
+msgstr "Cluster of %d graves"
+
+msgid "Sai số khoảng %d m. Nên ra đứng sát mộ rồi lấy lại."
+msgstr "Accuracy about %d m. Stand closer to the grave and try again."
+
+msgid "Sai số khoảng %d m"
+msgstr "Accuracy about %d m"
+
+msgid "Không lấy được vị trí hiện tại. Vui lòng thử lại hoặc dán link Google Maps."
+msgstr "Could not get your current location. Please try again or paste a Google Maps link."
+
+msgid "Không đọc được toạ độ. Trên Google Maps: giữ tay vào vị trí mộ → chạm vào dòng số toạ độ để sao chép rồi dán vào đây."
+msgstr "Could not read coordinates. On Google Maps: press and hold the grave location → tap the coordinates to copy and paste them here."
+
+msgid "Đang lấy vị trí…"
+msgstr "Getting location…"
+
+msgid "Chọn trên bản đồ"
+msgstr "Pick on map"
+
+msgid "Dán link Google Maps hoặc toạ độ"
+msgstr "Paste Google Maps link or coordinates"
+
+msgid "VD: 16.0544, 108.2022 hoặc link Google Maps dạng dài"
+msgstr "e.g. 16.0544, 108.2022 or a full Google Maps URL"
+
+msgid "Đã điền toạ độ từ dữ liệu dán."
+msgstr "Coordinates filled from pasted input."
+
+msgid "Xem trên bản đồ dòng họ"
+msgstr "View on family map"
+
+msgid "Mộ phần dòng họ"
+msgstr "Family graves"
+
+msgid "Tra cứu vị trí phần mộ trên bản đồ và mở chỉ đường khi đi tảo mộ."
+msgstr "Locate family graves on the map and open directions for grave visits."
+
+msgid "Kiểu hiển thị mộ phần"
+msgstr "Grave view mode"
+
+msgid "Bản đồ"
+msgstr "Map"
+
+msgid "Đã có vị trí:"
+msgstr "Located:"
+
+msgid "%1$d/%2$d mộ"
+msgstr "%1$d/%2$d graves"
+
+msgid "Xem các mộ chưa có vị trí"
+msgstr "View unlocated graves"
+
+msgid "Lọc theo nghĩa trang"
+msgstr "Filter by cemetery"
+
+msgid "Lọc theo khu mộ"
+msgstr "Filter by section"
+
+msgid "Lọc theo trạng thái toạ độ"
+msgstr "Filter by location status"
+
+msgid "Mọi trạng thái vị trí"
+msgstr "All location statuses"
+
+msgid "Đã có vị trí"
+msgstr "Has location"
+
+msgid "Chưa có vị trí"
+msgstr "Missing location"
+
+msgid "Chưa có mộ nào được đánh dấu vị trí"
+msgstr "No graves have been marked on the map yet"
+
+msgid "Mở trang thành viên đã mất → Sửa → Mộ phần → Lấy vị trí hiện tại khi đứng tại mộ, hoặc dán link Google Maps."
+msgstr "Open a deceased member → Edit → Grave details → Get current location while standing at the grave, or paste a Google Maps link."
+
+msgid " · Mất năm %d"
+msgstr " · Died %d"
+
+msgid "Trên bản đồ"
+msgstr "On map"

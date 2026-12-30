@@ -1,3 +1,20 @@
+export type MapProvider = 'osm' | 'google'
+
+export interface HallMapConfig {
+  name: string
+  address: string
+  hours: string
+  phone: string
+  lat: number
+  lng: number
+}
+
+export interface MapBootConfig {
+  provider: MapProvider
+  googleKey: string
+  hall: HallMapConfig | null
+}
+
 export interface AppConfig {
   restUrl: string
   nonce: string
@@ -15,6 +32,7 @@ export interface AppConfig {
   publicView: boolean
   locale: string
   version: string
+  map: MapBootConfig
 }
 
 const DEFAULT_CONFIG: AppConfig = {
@@ -33,7 +51,12 @@ const DEFAULT_CONFIG: AppConfig = {
   isLoggedIn: false,
   publicView: true,
   locale: 'vi',
-  version: '0'
+  version: '0',
+  map: {
+    provider: 'osm',
+    googleKey: '',
+    hall: null
+  }
 }
 
 let cachedConfig: AppConfig | null = null

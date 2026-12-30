@@ -23,6 +23,7 @@ use App\GiaPha\Rest\BackupController;
 use App\GiaPha\Rest\MediaController;
 use App\GiaPha\Rest\RemindersController;
 use App\GiaPha\Rest\RestRoutes;
+use App\GiaPha\Security\MapHeaders;
 use App\GiaPha\Services\ApprovalService;
 use App\GiaPha\Services\CronScheduler;
 
@@ -45,6 +46,7 @@ final class Bootstrap
         add_action('init', [Capabilities::class, 'maybeInstall']);
         add_action('init', [AppRoute::class, 'registerRewrite']);
         add_action('init', [PublicShortcodes::class, 'register']);
+        MapHeaders::register();
         CronScheduler::register();
         add_action('wp_loaded', [AppRoute::class, 'maybeFlush']);
 

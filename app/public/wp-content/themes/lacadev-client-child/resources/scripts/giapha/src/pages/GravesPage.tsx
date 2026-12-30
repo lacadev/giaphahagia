@@ -1,81 +1,124 @@
 import { __, sprintf } from '@wordpress/i18n'
-import { Images, MapPin, Navigation } from 'lucide-react'
+import { Images, List, Map as MapIcon, MapPin, Navigation } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
 
-import PhotoLightbox, {
-  type LightboxPhoto
-} from '@/components/media/PhotoLightbox'
-import { fetchPersonGravePhotos } from '@/lib/api/endpoints'
+import { directionsUrl, hasCoords } from '@/components/map/geo'
+import GraveMap from '@/components/map/GraveMap'
+import { getMapConfig, type GraveMarker } from '@/components/map/mapConfig'
+import PhotoLightbox from '@/components/media/PhotoLightbox'
+import { useUser } from '@/components/UserProvider'
+import { useGraveLightbox } from '@/hooks/useGraveLightbox'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
-import type { Person } from '@/types'
+
+const VIEW_STORAGE_KEY = 'gp_graves_view'
+type GravesViewMode = 'map' | 'list'
+type CoordFilterMode = 'all' | 'with_coords' | 'missing_coords'
+
+function readStoredView(): GravesViewMode | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const val = window.localStorage.getItem(VIEW_STORAGE_KEY)
+    if (val === 'map' || val === 'list') return val
+  } catch {
+    // ignore storage errors
+  }
+  return null
+}
+
+function writeStoredView(mode: GravesViewMode) {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, mode)
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export default function GravesPage() {
   const { persons } = useSnapshot()
+  const { isAdmin, isEditor, isBranchManager } = useUser()
+  const canEdit = isAdmin || isEditor || isBranchManager
+
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const focusParam = searchParams.get('mo') || ''
+
+  const { lightboxState, openGraveLightbox, closeGraveLightbox } =
+    useGraveLightbox()
+
+  const mapCfg = getMapConfig()
+
+  const deceasedPersons = useMemo(
+    () => persons.filter((p) => p.is_deceased),
+    [persons]
+  )
+
+  const coordsCount = useMemo(
+    () => deceasedPersons.filter((p) => hasCoords(p)).length,
+    [deceasedPersons]
+  )
+
+  const [viewMode, setViewMode] = useState<GravesViewMode>(() => {
+    if (focusParam) return 'map'
+    const stored = readStoredView()
+    if (stored) return stored
+    return coordsCount > 0 ? 'map' : 'list'
+  })
+
+  // Nếu snapshot tải xong mà chưa có lựa chọn người dùng và không có focusParam, đồng bộ mặc định
+  const [userPickedView, setUserPickedView] = useState(
+    () => Boolean(focusParam) || readStoredView() !== null
+  )
+
+  useEffect(() => {
+    if (focusParam) {
+      setViewMode('map')
+      return
+    }
+    if (!userPickedView) {
+      setViewMode(coordsCount > 0 ? 'map' : 'list')
+    }
+  }, [focusParam, coordsCount, userPickedView])
+
   const [placeFilter, setPlaceFilter] = useState('')
   const [areaFilter, setAreaFilter] = useState('')
-  const [lightboxState, setLightboxState] = useState<{
-    title: string
-    photos: LightboxPhoto[]
-  } | null>(null)
+  const [coordFilter, setCoordFilter] = useState<CoordFilterMode>('all')
 
-  const handleOpenGraveLightbox = async (person: Person) => {
-    if (!person.grave_photo_url && (person.grave_photo_count ?? 0) === 0) return
-    const title = sprintf(
-      /* translators: %s: họ tên thành viên */
-      __('%s — Mộ phần', 'laca'),
-      person.full_name
-    )
-    if (person.grave_photo_url) {
-      setLightboxState({
-        title,
-        photos: [
-          {
-            id: `${person.id}-cover`,
-            url: person.grave_photo_url,
-            alt: title
-          }
-        ]
-      })
-    }
-    try {
-      const res = await fetchPersonGravePhotos(person.id)
-      const list = (res.photos || [])
-        .filter((item): item is typeof item & { url: string } =>
-          Boolean(item.url)
-        )
-        .map((item, idx) => ({
-          id: item.id,
-          url: item.url,
-          alt: sprintf(
-            /* translators: 1: họ tên thành viên, 2: số thứ tự ảnh mộ */
-            __('Ảnh phần mộ %1$s (%2$d)', 'laca'),
-            person.full_name,
-            idx + 1
-          )
-        }))
-      if (list.length > 0) {
-        setLightboxState((prev) => (prev ? { ...prev, photos: list } : null))
-      }
-    } catch {
-      // Giữ ảnh bìa đã mở nếu lỗi mạng
-    }
+  const handleSelectView = (next: GravesViewMode) => {
+    setUserPickedView(true)
+    setViewMode(next)
+    writeStoredView(next)
+  }
+
+  const handleShowMissingCoords = () => {
+    setCoordFilter('missing_coords')
+    setPlaceFilter('')
+    setAreaFilter('')
+    handleSelectView('list')
+  }
+
+  const handleFocusOnMap = (personId: string) => {
+    setUserPickedView(true)
+    setViewMode('map')
+    writeStoredView('map')
+    router.push(`/dashboard/mo-phan?mo=${encodeURIComponent(personId)}`)
   }
 
   const gravePersons = useMemo(
     () =>
-      persons.filter(
+      deceasedPersons.filter(
         (p) =>
-          p.is_deceased &&
-          (p.burial_place ||
-            p.grave_area ||
-            p.grave_row ||
-            p.grave_number ||
-            p.grave_photo_url ||
-            (p.grave_photo_count ?? 0) > 0 ||
-            (p.grave_lat !== null && p.grave_lat !== undefined))
+          p.burial_place ||
+          p.grave_area ||
+          p.grave_row ||
+          p.grave_number ||
+          p.grave_photo_url ||
+          (p.grave_photo_count ?? 0) > 0 ||
+          hasCoords(p)
       ),
-    [persons]
+    [deceasedPersons]
   )
 
   const places = useMemo(
@@ -104,9 +147,13 @@ export default function GravesPage() {
     [gravePersons, placeFilter]
   )
 
-  const filtered = useMemo(() => {
-    return gravePersons
+  const filteredList = useMemo(() => {
+    const base =
+      coordFilter === 'missing_coords' ? deceasedPersons : gravePersons
+    return base
       .filter((p) => {
+        if (coordFilter === 'with_coords' && !hasCoords(p)) return false
+        if (coordFilter === 'missing_coords' && hasCoords(p)) return false
         if (placeFilter && (p.burial_place || '').trim() !== placeFilter)
           return false
         if (areaFilter && (p.grave_area || '').trim() !== areaFilter)
@@ -131,26 +178,109 @@ export default function GravesPage() {
           { numeric: true }
         )
       })
-  }, [gravePersons, placeFilter, areaFilter])
+  }, [deceasedPersons, gravePersons, placeFilter, areaFilter, coordFilter])
+
+  const mapMarkers = useMemo<GraveMarker[]>(
+    () =>
+      gravePersons
+        .filter((p) => {
+          if (!hasCoords(p)) return false
+          if (placeFilter && (p.burial_place || '').trim() !== placeFilter)
+            return false
+          if (areaFilter && (p.grave_area || '').trim() !== areaFilter)
+            return false
+          return true
+        })
+        .map((p) => ({
+          person: p,
+          lat: p.grave_lat as number,
+          lng: p.grave_lng as number
+        })),
+    [gravePersons, placeFilter, areaFilter]
+  )
+
+  const hasAnyMapPoint = mapMarkers.length > 0 || Boolean(mapCfg.hall)
 
   return (
     <main className='mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8'>
-      <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
+      <div className='mb-4 flex flex-wrap items-start justify-between gap-3'>
         <div>
           <h1 className='flex items-center gap-2 font-display text-2xl font-bold text-ink'>
             <MapPin className='size-6 text-primary' aria-hidden='true' />
-            <span>{__('Danh sách mộ phần dòng họ', 'laca')}</span>
+            <span>{__('Mộ phần dòng họ', 'laca')}</span>
           </h1>
           <p className='mt-1 text-sm text-ink-muted'>
             {__(
-              'Tra cứu khu, hàng, số mộ và mở chỉ đường khi đi tảo mộ trên điện thoại.',
+              'Tra cứu vị trí phần mộ trên bản đồ và mở chỉ đường khi đi tảo mộ.',
               'laca'
             )}
           </p>
         </div>
-        <div className='flex flex-wrap gap-2'>
+
+        {/* Chuyển đổi Bản đồ | Danh sách */}
+        <div
+          role='group'
+          aria-label={__('Kiểu hiển thị mộ phần', 'laca')}
+          data-testid='gp-graves-view-toggle'
+          className='inline-flex rounded-lg border border-line bg-fill p-1'>
+          <button
+            type='button'
+            aria-pressed={viewMode === 'map'}
+            data-testid='gp-view-btn-map'
+            onClick={() => handleSelectView('map')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold transition-colors ${
+              viewMode === 'map'
+                ? 'bg-primary text-snow shadow-xs'
+                : 'text-ink hover:bg-raised'
+            }`}>
+            <MapIcon className='size-4' aria-hidden='true' />
+            <span>{__('Bản đồ', 'laca')}</span>
+          </button>
+          <button
+            type='button'
+            aria-pressed={viewMode === 'list'}
+            data-testid='gp-view-btn-list'
+            onClick={() => handleSelectView('list')}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold transition-colors ${
+              viewMode === 'list'
+                ? 'bg-primary text-snow shadow-xs'
+                : 'text-ink hover:bg-raised'
+            }`}>
+            <List className='size-4' aria-hidden='true' />
+            <span>{__('Danh sách', 'laca')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Thanh đếm + bộ lọc (mobile cuộn ngang 1 hàng) */}
+      <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted'>
+          <span data-testid='gp-graves-coord-count'>
+            {__('Đã có vị trí:', 'laca')}{' '}
+            <strong className='font-semibold text-ink'>
+              {sprintf(
+                /* translators: 1: số mộ đã có toạ độ, 2: tổng số người đã mất */
+                __('%1$d/%2$d mộ', 'laca'),
+                coordsCount,
+                deceasedPersons.length
+              )}
+            </strong>
+          </span>
+          {canEdit && deceasedPersons.length > coordsCount && (
+            <button
+              type='button'
+              onClick={handleShowMissingCoords}
+              className='text-sm font-medium text-primary underline-offset-2 hover:underline'>
+              {__('Xem các mộ chưa có vị trí', 'laca')}
+            </button>
+          )}
+        </div>
+
+        <div className='flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0'>
           <select
-            className='vui-input'
+            aria-label={__('Lọc theo nghĩa trang', 'laca')}
+            data-testid='gp-graves-filter-place'
+            className='vui-input shrink-0'
             value={placeFilter}
             onChange={(e) => {
               setPlaceFilter(e.target.value)
@@ -164,7 +294,9 @@ export default function GravesPage() {
             ))}
           </select>
           <select
-            className='vui-input'
+            aria-label={__('Lọc theo khu mộ', 'laca')}
+            data-testid='gp-graves-filter-area'
+            className='vui-input shrink-0'
             value={areaFilter}
             onChange={(e) => setAreaFilter(e.target.value)}>
             <option value=''>{__('Tất cả khu', 'laca')}</option>
@@ -174,27 +306,78 @@ export default function GravesPage() {
               </option>
             ))}
           </select>
+          {viewMode === 'list' && (
+            <select
+              aria-label={__('Lọc theo trạng thái toạ độ', 'laca')}
+              data-testid='gp-graves-filter-coords'
+              className='vui-input shrink-0'
+              value={coordFilter}
+              onChange={(e) =>
+                setCoordFilter(e.target.value as CoordFilterMode)
+              }>
+              <option value='all'>{__('Mọi trạng thái vị trí', 'laca')}</option>
+              <option value='with_coords'>{__('Đã có vị trí', 'laca')}</option>
+              <option value='missing_coords'>
+                {__('Chưa có vị trí', 'laca')}
+              </option>
+            </select>
+          )}
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {viewMode === 'map' ? (
+        hasAnyMapPoint ? (
+          <GraveMap
+            markers={mapMarkers}
+            hall={mapCfg.hall}
+            focusId={focusParam || undefined}
+            onOpenGravePhotos={(p) => void openGraveLightbox(p)}
+            height='calc(100dvh - 230px)'
+            className='min-h-[60dvh] md:min-h-[420px]'
+          />
+        ) : (
+          <div
+            data-testid='gp-graves-map-empty'
+            className='vui-card flex flex-col items-center gap-3 p-8 text-center'>
+            <MapPin className='size-10 text-primary/70' aria-hidden='true' />
+            <h2 className='m-0 font-display text-lg font-bold text-ink'>
+              {__('Chưa có mộ nào được đánh dấu vị trí', 'laca')}
+            </h2>
+            <p className='m-0 max-w-xl text-sm text-ink-muted'>
+              {__(
+                'Mở trang thành viên đã mất → Sửa → Mộ phần → Lấy vị trí hiện tại khi đứng tại mộ, hoặc dán link Google Maps.',
+                'laca'
+              )}
+            </p>
+            {canEdit && deceasedPersons.length > 0 && (
+              <button
+                type='button'
+                onClick={handleShowMissingCoords}
+                className='vui-btn mt-1'
+                data-variant='primary'
+                data-size='sm'>
+                {__('Xem các mộ chưa có vị trí', 'laca')}
+              </button>
+            )}
+          </div>
+        )
+      ) : filteredList.length === 0 ? (
         <div className='vui-card p-8 text-center text-sm text-ink-muted'>
           {__('Chưa có thông tin mộ phần phù hợp bộ lọc.', 'laca')}
         </div>
       ) : (
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-          {filtered.map((p) => {
-            const hasCoords =
-              typeof p.grave_lat === 'number' && typeof p.grave_lng === 'number'
-            const mapsUrl = hasCoords
-              ? `https://www.google.com/maps/dir/?api=1&destination=${p.grave_lat},${p.grave_lng}`
+          {filteredList.map((p) => {
+            const personHasCoords = hasCoords(p)
+            const mapsUrl = personHasCoords
+              ? directionsUrl(p.grave_lat, p.grave_lng)
               : null
             return (
               <article key={p.id} className='vui-card flex flex-col gap-3 p-4'>
                 {p.grave_photo_url && (
                   <button
                     type='button'
-                    onClick={() => void handleOpenGraveLightbox(p)}
+                    onClick={() => void openGraveLightbox(p)}
                     aria-label={sprintf(
                       /* translators: %s: họ tên thành viên */
                       __('Xem phóng to ảnh mộ phần của %s', 'laca'),
@@ -228,8 +411,20 @@ export default function GravesPage() {
                     {p.full_name}
                   </Link>
                   <p className='text-xs text-ink-muted'>
-                    {p.generation ? `Đời ${p.generation}` : ''}
-                    {p.death_year ? ` · Mất năm ${p.death_year}` : ''}
+                    {p.generation
+                      ? sprintf(
+                          /* translators: %d: số đời */
+                          __('Đời %d', 'laca'),
+                          p.generation
+                        )
+                      : ''}
+                    {p.death_year
+                      ? sprintf(
+                          /* translators: %d: năm mất */
+                          __(' · Mất năm %d', 'laca'),
+                          p.death_year
+                        )
+                      : ''}
                   </p>
                 </div>
                 <dl className='space-y-1 text-sm'>
@@ -255,16 +450,27 @@ export default function GravesPage() {
                   )}
                 </dl>
                 {mapsUrl && (
-                  <a
-                    href={mapsUrl}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='vui-btn mt-auto'
-                    data-variant='outline'
-                    data-size='sm'>
-                    <Navigation className='size-4' aria-hidden='true' />
-                    <span>{__('Chỉ đường (Google Maps)', 'laca')}</span>
-                  </a>
+                  <div className='mt-auto flex flex-wrap gap-2'>
+                    <a
+                      href={mapsUrl}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='vui-btn flex-1 justify-center'
+                      data-variant='primary'
+                      data-size='sm'>
+                      <Navigation className='size-4' aria-hidden='true' />
+                      <span>{__('Chỉ đường', 'laca')}</span>
+                    </a>
+                    <button
+                      type='button'
+                      onClick={() => handleFocusOnMap(p.id)}
+                      className='vui-btn'
+                      data-variant='outline'
+                      data-size='sm'>
+                      <MapIcon className='size-4' aria-hidden='true' />
+                      <span>{__('Trên bản đồ', 'laca')}</span>
+                    </button>
+                  </div>
                 )}
               </article>
             )
@@ -276,7 +482,7 @@ export default function GravesPage() {
         <PhotoLightbox
           photos={lightboxState.photos}
           title={lightboxState.title}
-          onClose={() => setLightboxState(null)}
+          onClose={closeGraveLightbox}
         />
       )}
     </main>

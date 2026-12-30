@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T16:55:49+00:00\n"
+"POT-Creation-Date: 2026-12-30T03:49:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: laca\n"
@@ -42,6 +42,7 @@ msgid "Thông tin ban liên lạc"
 msgstr ""
 
 #: app/helpers/gp-blocks.php:123
+#: app/src/GiaPha/Frontend/AppAssets.php:142
 #: app/src/GiaPha/Models/SettingsRepository.php:33
 msgid "Nhà thờ họ"
 msgstr ""
@@ -3385,136 +3386,168 @@ msgid "Nhập địa chỉ nhà thờ họ"
 msgstr ""
 
 #: theme/setup/theme-options.php:82
-msgid "Giờ tiếp khách / mở cửa nhà thờ"
+msgid "Vị trí nhà thờ họ trên bản đồ"
 msgstr ""
 
 #: theme/setup/theme-options.php:84
-msgid "VD: Chủ nhật, 8:00–11:00"
+msgid "VD: 16.0544, 108.2022"
+msgstr ""
+
+#: theme/setup/theme-options.php:85
+msgid "Dán toạ độ (VD 16.0544, 108.2022) hoặc link Google Maps dạng dài. Để trống thì không hiện nhà thờ họ trên bản đồ."
 msgstr ""
 
 #: theme/setup/theme-options.php:86
-msgid "Số điện thoại chính"
-msgstr ""
-
-#: theme/setup/theme-options.php:88
-msgid "VD: 0900 000 000"
+msgid "Nhà cung cấp bản đồ"
 msgstr ""
 
 #: theme/setup/theme-options.php:89
-msgid "Địa chỉ email liên hệ"
+msgid "OpenStreetMap (miễn phí, mặc định)"
 msgstr ""
 
-#: theme/setup/theme-options.php:91
-msgid "VD: lienhe@example.test"
+#: theme/setup/theme-options.php:90
+msgid "Google Maps (cần API key)"
 msgstr ""
 
 #: theme/setup/theme-options.php:93
-msgid "Danh sách số điện thoại ban liên lạc"
-msgstr ""
-
-#: theme/setup/theme-options.php:96
-msgid "Tên liên hệ / chức vụ"
-msgstr ""
-
-#: theme/setup/theme-options.php:97
-msgid "Số điện thoại"
+msgid "Google Maps API Key"
 msgstr ""
 
 #: theme/setup/theme-options.php:101
-msgid "Mã nhúng bản đồ Google Maps (iframe)"
+msgid "Giới hạn key theo HTTP referrer giaphahagia.io.vn/* trong Google Cloud và bật Maps JavaScript API."
 msgstr ""
 
-#: theme/setup/theme-options.php:103
-msgid "Dán thẻ iframe từ Google Maps → Chia sẻ → Nhúng bản đồ (tuỳ chọn)."
+#: theme/setup/theme-options.php:102
+msgid "Giờ tiếp khách / mở cửa nhà thờ"
 msgstr ""
 
-#: theme/setup/theme-options.php:105
-msgid "Mạng xã hội & kênh kết nối"
+#: theme/setup/theme-options.php:104
+msgid "VD: Chủ nhật, 8:00–11:00"
 msgstr ""
 
 #: theme/setup/theme-options.php:106
-msgid "Liên kết Facebook"
+msgid "Số điện thoại chính"
+msgstr ""
+
+#: theme/setup/theme-options.php:108
+msgid "VD: 0900 000 000"
 msgstr ""
 
 #: theme/setup/theme-options.php:109
-msgid "Liên kết YouTube"
+msgid "Địa chỉ email liên hệ"
 msgstr ""
 
-#: theme/setup/theme-options.php:112
-msgid "Liên kết TikTok"
+#: theme/setup/theme-options.php:111
+msgid "VD: lienhe@example.test"
 msgstr ""
 
-#: theme/setup/theme-options.php:115
-msgid "Liên kết Zalo"
+#: theme/setup/theme-options.php:113
+msgid "Danh sách số điện thoại ban liên lạc"
 msgstr ""
 
-#: theme/setup/theme-options.php:120
-msgid "Chân trang"
+#: theme/setup/theme-options.php:116
+msgid "Tên liên hệ / chức vụ"
+msgstr ""
+
+#: theme/setup/theme-options.php:117
+msgid "Số điện thoại"
 msgstr ""
 
 #: theme/setup/theme-options.php:121
-msgid "Giới thiệu mục Chân trang"
+msgid "Mã nhúng bản đồ Google Maps (iframe)"
 msgstr ""
 
-#: theme/setup/theme-options.php:122
-msgid "Liên kết nhanh ở chân trang"
+#: theme/setup/theme-options.php:123
+msgid "Dán thẻ iframe từ Google Maps → Chia sẻ → Nhúng bản đồ (tuỳ chọn)."
 msgstr ""
 
-#: theme/setup/theme-options.php:122
-msgid "Các cột liên kết bổ sung bên cạnh menu chân trang (Giao diện → Menu → Footer Menu). Tên dòng họ, địa chỉ, điện thoại, email được tự động lấy từ tab Dòng họ và Liên hệ."
+#: theme/setup/theme-options.php:125
+msgid "Mạng xã hội & kênh kết nối"
 msgstr ""
 
-#: theme/setup/theme-options.php:124
-msgid "Cột liên kết 1"
-msgstr ""
-
-#: theme/setup/theme-options.php:128
-#: theme/setup/theme-options.php:139
-msgid "Tên hiển thị"
+#: theme/setup/theme-options.php:126
+msgid "Liên kết Facebook"
 msgstr ""
 
 #: theme/setup/theme-options.php:129
-#: theme/setup/theme-options.php:140
-msgid "Đường dẫn"
+msgid "Liên kết YouTube"
+msgstr ""
+
+#: theme/setup/theme-options.php:132
+msgid "Liên kết TikTok"
 msgstr ""
 
 #: theme/setup/theme-options.php:135
-msgid "Cột liên kết 2"
+msgid "Liên kết Zalo"
 msgstr ""
 
-#: theme/setup/theme-options.php:147
-msgid "Block Marketplace"
+#: theme/setup/theme-options.php:140
+msgid "Chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:141
+msgid "Giới thiệu mục Chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:142
+msgid "Liên kết nhanh ở chân trang"
+msgstr ""
+
+#: theme/setup/theme-options.php:142
+msgid "Các cột liên kết bổ sung bên cạnh menu chân trang (Giao diện → Menu → Footer Menu). Tên dòng họ, địa chỉ, điện thoại, email được tự động lấy từ tab Dòng họ và Liên hệ."
+msgstr ""
+
+#: theme/setup/theme-options.php:144
+msgid "Cột liên kết 1"
 msgstr ""
 
 #: theme/setup/theme-options.php:148
+#: theme/setup/theme-options.php:159
+msgid "Tên hiển thị"
+msgstr ""
+
+#: theme/setup/theme-options.php:149
+#: theme/setup/theme-options.php:160
+msgid "Đường dẫn"
+msgstr ""
+
+#: theme/setup/theme-options.php:155
+msgid "Cột liên kết 2"
+msgstr ""
+
+#: theme/setup/theme-options.php:167
+msgid "Block Marketplace"
+msgstr ""
+
+#: theme/setup/theme-options.php:168
 msgid "Kho Block Gutenberg"
 msgstr ""
 
-#: theme/setup/theme-options.php:152
+#: theme/setup/theme-options.php:172
 msgid "Không tìm thấy class BlockMarketplace."
 msgstr ""
 
-#: theme/setup/theme-options.php:156
+#: theme/setup/theme-options.php:176
 msgid "Scripts"
 msgstr ""
 
-#: theme/setup/theme-options.php:157
+#: theme/setup/theme-options.php:177
 msgid "Giới thiệu mục Scripts"
 msgstr ""
 
-#: theme/setup/theme-options.php:158
+#: theme/setup/theme-options.php:178
 msgid "Mã nhúng Header / Footer"
 msgstr ""
 
-#: theme/setup/theme-options.php:158
+#: theme/setup/theme-options.php:178
 msgid "Chèn mã theo dõi vào phần đầu hoặc cuối trang công khai (ví dụ Google Analytics). Chỉ dán mã từ nguồn tin cậy."
 msgstr ""
 
-#: theme/setup/theme-options.php:160
+#: theme/setup/theme-options.php:180
 msgid "Mã chèn vào Header"
 msgstr ""
 
-#: theme/setup/theme-options.php:161
+#: theme/setup/theme-options.php:181
 msgid "Mã chèn vào Footer"
 msgstr ""
 

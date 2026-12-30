@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\GiaPha\Frontend;
 
 use App\GiaPha\Auth\PublicAccess;
+use App\GiaPha\Services\GeoParse;
 use ReflectionFunction;
 use Throwable;
 
@@ -132,6 +133,23 @@ final class AppAssets
             ? esc_url_raw(wp_registration_url())
             : '';
 
+        $rawMapProvider = sanitize_text_field($getOpt('map_provider'));
+        $googleMapsKey  = sanitize_text_field($getOpt('google_maps_api_key'));
+        $mapProvider    = ($rawMapProvider === 'google' && $googleMapsKey !== '') ? 'google' : 'osm';
+        $hallCoords     = GeoParse::parse($getOpt('ancestral_hall_location'));
+        $hallName       = sanitize_text_field($getOpt('ancestral_hall_name'));
+        if ($hallName === '') {
+            $hallName = __('Nhà thờ họ', 'laca');
+        }
+        $hallConfig = $hallCoords !== null ? [
+            'name'    => $hallName,
+            'address' => sanitize_text_field($getOpt('address')),
+            'hours'   => sanitize_text_field($getOpt('hour_working')),
+            'phone'   => sanitize_text_field($contactPhone),
+            'lat'     => $hallCoords['lat'],
+            'lng'     => $hallCoords['lng'],
+        ] : null;
+
         return [
             'restUrl'      => esc_url_raw(rest_url('giapha/v1/')),
             'nonce'        => wp_create_nonce('wp_rest'),
@@ -149,6 +167,11 @@ final class AppAssets
             'publicView'   => PublicAccess::isEnabled(),
             'locale'       => 'vi',
             'version'      => $version,
+            'map'          => [
+                'provider'  => $mapProvider,
+                'googleKey' => $mapProvider === 'google' ? $googleMapsKey : '',
+                'hall'      => $hallConfig,
+            ],
         ];
     }
 

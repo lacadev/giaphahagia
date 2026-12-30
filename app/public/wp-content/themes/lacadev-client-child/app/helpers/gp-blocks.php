@@ -275,3 +275,118 @@ if (!function_exists('laca_gp_child_block_style_ver')) {
 
     add_filter('style_loader_src', 'laca_gp_child_block_style_ver', 10, 2);
 }
+
+if (!function_exists('laca_gp_render_album_card')) {
+    /**
+     * Render thẻ album thống nhất `.gp-album-tile` dùng chung cho trang chủ và thư viện ảnh (GP-20).
+     *
+     * @param array<string, mixed> $album Dữ liệu album từ GalleryAlbumRepository::formatAlbumForApi().
+     * @param array<string, mixed> $opts  'href' => ?string, 'showMeta' => bool, 'extraClass' => string.
+     */
+    function laca_gp_render_album_card(array $album, array $opts = []): string
+    {
+        $href       = isset($opts['href']) && is_string($opts['href']) && $opts['href'] !== '' ? $opts['href'] : null;
+        $showMeta   = !array_key_exists('showMeta', $opts) || (bool) $opts['showMeta'];
+        $extraClass = isset($opts['extraClass']) && is_string($opts['extraClass']) ? trim($opts['extraClass']) : '';
+
+        $albumId    = (string) ($album['id'] ?? '');
+        $albumTitle = (string) ($album['title'] ?? '');
+        $imgs       = is_array($album['images'] ?? null) ? $album['images'] : [];
+        $imgCount   = (int) ($album['image_count'] ?? count($imgs));
+        $viewCount  = max(0, (int) ($album['view_count'] ?? 0));
+        $cover      = $imgs[0] ?? null;
+        $coverUrl   = is_array($cover) ? (string) (($cover['thumb_url'] ?? '') ?: ($cover['image_url'] ?? '')) : '';
+        $coverAlt   = is_array($cover) ? (string) (($cover['title'] ?? '') ?: $albumTitle) : $albumTitle;
+        $restCnt    = max(0, $imgCount - 1);
+
+        $metaParts = array_filter([
+            !empty($album['category']) ? (string) $album['category'] : '',
+            !empty($album['event_date']) ? (string) $album['event_date'] : '',
+            sprintf(
+                /* translators: %d: số lượng ảnh trong album */
+                __('%d ảnh', 'laca'),
+                $imgCount
+            ),
+        ]);
+
+        $tileClasses = 'gp-album-tile' . ($extraClass !== '' ? ' ' . $extraClass : '');
+        $viewsFmt    = number_format_i18n($viewCount);
+        $viewsSr     = sprintf(
+            /* translators: %s: số lượt xem đã định dạng */
+            _n('%s lượt xem', '%s lượt xem', $viewCount, 'laca'),
+            $viewsFmt
+        );
+
+        ob_start();
+        if ($href !== null) :
+            ?>
+            <a class="<?php echo esc_attr($tileClasses); ?>" href="<?php echo esc_url($href); ?>" data-gp-album-id="<?php echo esc_attr($albumId); ?>">
+        <?php else : ?>
+            <button
+                type="button"
+                class="<?php echo esc_attr($tileClasses); ?>"
+                data-gp-album-id="<?php echo esc_attr($albumId); ?>"
+                data-gp-open-album="<?php echo esc_attr($albumId); ?>"
+                data-gp-open-mode="grid"
+            >
+        <?php endif; ?>
+            <span class="gp-album-tile__media<?php echo ($cover === null || $coverUrl === '') ? ' gp-album-tile__media--empty' : ''; ?>">
+                <?php if ($cover !== null && $coverUrl !== '') : ?>
+                    <img
+                        src="<?php echo esc_url($coverUrl); ?>"
+                        alt="<?php echo esc_attr($coverAlt); ?>"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                <?php else : ?>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                        <circle cx="8.5" cy="10" r="1.5"></circle>
+                        <path d="M21 15l-5-5L5 19"></path>
+                    </svg>
+                    <span><?php esc_html_e('Chưa có ảnh', 'laca'); ?></span>
+                <?php endif; ?>
+                <span class="gp-album-tile__views" data-gp-tile-views>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <span aria-hidden="true" data-gp-tile-views-num><?php echo esc_html($viewsFmt); ?></span>
+                    <span class="screen-reader-text" data-gp-tile-views-sr><?php echo esc_html($viewsSr); ?></span>
+                </span>
+                <?php if ($cover !== null && $coverUrl !== '' && $restCnt > 0) : ?>
+                    <span class="gp-album-tile__count">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="7" width="14" height="13" rx="2"></rect>
+                            <path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path>
+                        </svg>
+                        <span aria-hidden="true">+<?php echo esc_html((string) $restCnt); ?></span>
+                        <span class="screen-reader-text">
+                            <?php
+                            echo esc_html(
+                                sprintf(
+                                    /* translators: %d: số ảnh còn lại trong album */
+                                    _n('Còn %d ảnh nữa', 'Còn %d ảnh nữa', $restCnt, 'laca'),
+                                    $restCnt
+                                )
+                            );
+                            ?>
+                        </span>
+                    </span>
+                <?php endif; ?>
+            </span>
+            <span class="gp-album-tile__body">
+                <span class="gp-album-tile__title"><?php echo esc_html($albumTitle); ?></span>
+                <?php if ($showMeta && $metaParts !== []) : ?>
+                    <span class="gp-album-tile__meta"><?php echo esc_html(implode(' · ', $metaParts)); ?></span>
+                <?php endif; ?>
+            </span>
+        <?php if ($href !== null) : ?>
+            </a>
+        <?php else : ?>
+            </button>
+        <?php endif; ?>
+        <?php
+        return (string) ob_get_clean();
+    }
+}

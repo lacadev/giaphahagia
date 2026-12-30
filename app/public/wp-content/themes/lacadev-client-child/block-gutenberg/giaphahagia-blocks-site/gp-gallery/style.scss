@@ -102,91 +102,17 @@
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: rem(20);
 
-    @include maxWidth($lg) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    @include maxWidth($md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: rem(16);
     }
 
     @include maxWidth($sm) {
-      grid-template-columns: 1fr;
-      gap: rem(14);
-    }
-  }
-
-  &__card {
-    margin: 0;
-    background: $surfaceBg;
-    border: 1px solid $borderColor;
-    border-radius: $radiusCard;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__caption {
-    padding: rem(12) rem(14);
-    display: flex;
-    flex-direction: column;
-    gap: rem(6);
-  }
-
-  &__card-title-btn {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    text-align: left;
-    cursor: pointer;
-
-    &:hover .gp-gallery__card-title {
-      color: $primaryColor;
-    }
-  }
-
-  &__card-title {
-    font-family: $subFont;
-    font-size: rem(16);
-    font-weight: $bold;
-    color: $darkColor;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transition: color 0.15s ease;
-  }
-
-  &__card-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: rem(8);
-  }
-
-  &__card-meta {
-    font-size: rem(13);
-    color: $mutedColor;
-  }
-
-  &__grid-btn {
-    appearance: none;
-    border: 1px solid $borderColor;
-    background: $pageBg;
-    color: $darkColor;
-    border-radius: $radiusPill;
-    padding: rem(3) rem(10);
-    font-family: $mainFont;
-    font-size: rem(12.5);
-    font-weight: $semiBold;
-    cursor: pointer;
-    flex-shrink: 0;
-
-    &:hover {
-      border-color: $primaryColor;
-      color: $primaryColor;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: rem(12);
     }
   }
 
@@ -214,81 +140,25 @@
     }
   }
 
-  &__pager {
-    margin-top: rem(24);
-    text-align: center;
-  }
-}
-
-/* Lưới ghép album 1 / 2 / 3 / 2x2 + lớp "+N" (R21) */
-.gp-album-collage {
-  display: grid;
-  gap: 2px;
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  background: $borderColor;
-
-  &--1 {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-  }
-
-  &--2 {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: 1fr;
-  }
-
-  &--3 {
-    grid-template-columns: 1.35fr 1fr;
-    grid-template-rows: repeat(2, 1fr);
-
-    .gp-album-collage__tile:first-child {
-      grid-row: 1 / span 2;
-    }
-  }
-
-  &--4 {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-  }
-
-  &__tile {
-    position: relative;
-    appearance: none;
-    border: 0;
-    padding: 0;
-    margin: 0;
-    background: $bgDeep;
-    overflow: hidden;
-    cursor: pointer;
+  &__sentinel {
     width: 100%;
-    height: 100%;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-
-    &:hover img {
-      transform: scale(1.04);
-    }
+    height: 1px;
   }
 
-  &__more {
-    position: absolute;
-    inset: 0;
+  &__loadstate {
+    margin-top: rem(20);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    background: rgba(15, 11, 8, 0.72);
-    color: #fff;
-    font-family: $subFont;
-    font-size: rem(30);
-    font-weight: $bold;
-    letter-spacing: 0.02em;
+    gap: rem(10);
+    text-align: center;
+    font-size: rem(13.5);
+    color: $mutedColor;
+
+    &:empty {
+      display: none;
+    }
   }
 }
 

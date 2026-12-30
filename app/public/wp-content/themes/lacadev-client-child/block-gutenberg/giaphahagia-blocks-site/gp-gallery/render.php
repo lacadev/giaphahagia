@@ -96,15 +96,22 @@ $config = [
 		'otherTime'      => __('Chưa rõ thời gian', 'laca'),
 		'photosUnit'     => __('ảnh', 'laca'),
 		/* translators: %s: số lượt xem đã định dạng */
-		'viewsSingular'  => _n('%s lượt xem', '%s lượt xem', 1, 'laca'),
+		'viewsSingular'      => _n('%s lượt xem', '%s lượt xem', 1, 'laca'),
 		/* translators: %s: số lượt xem đã định dạng */
-		'viewsPlural'    => _n('%s lượt xem', '%s lượt xem', 2, 'laca'),
-		'viewGrid'       => __('Lưới', 'laca'),
-		'viewSlide'      => __('Trình chiếu', 'laca'),
-		'openGridLabel'  => __('Xem tất cả ảnh dạng lưới', 'laca'),
-		'openPhotoLabel' => __('Mở ảnh', 'laca'),
-		'loadMore'       => __('Xem thêm album', 'laca'),
-		'loading'        => __('Đang tải…', 'laca'),
+		'viewsPlural'        => _n('%s lượt xem', '%s lượt xem', 2, 'laca'),
+		/* translators: %d: số ảnh còn lại trong album */
+		'morePhotosSingular' => _n('Còn %d ảnh nữa', 'Còn %d ảnh nữa', 1, 'laca'),
+		/* translators: %d: số ảnh còn lại trong album */
+		'morePhotosPlural'   => _n('Còn %d ảnh nữa', 'Còn %d ảnh nữa', 2, 'laca'),
+		'noPhoto'            => __('Chưa có ảnh', 'laca'),
+		'viewGrid'           => __('Lưới', 'laca'),
+		'viewSlide'          => __('Trình chiếu', 'laca'),
+		'openGridLabel'      => __('Xem tất cả ảnh dạng lưới', 'laca'),
+		'openPhotoLabel'     => __('Mở ảnh', 'laca'),
+		'loadMore'           => __('Xem thêm album', 'laca'),
+		'loading'            => __('Đang tải…', 'laca'),
+		'retry'              => __('Thử lại', 'laca'),
+		'endOfAlbums'        => __('Đã xem hết album', 'laca'),
 		'empty'          => __('Chưa có album ảnh nào phù hợp bộ lọc hiện tại.', 'laca'),
 		'loadError'      => __('Không thể tải danh sách ảnh. Vui lòng thử lại.', 'laca'),
 		'prev'           => __('Ảnh trước', 'laca'),
@@ -240,87 +247,22 @@ $config = [
 					<div class="gp-gallery__grid">
 						<?php foreach ($initialData['items'] as $album) : ?>
 							<?php
-							$imgs      = is_array($album['images'] ?? null) ? $album['images'] : [];
-							$count     = (int) ($album['image_count'] ?? count($imgs));
-							$viewCount = (int) ($album['view_count'] ?? 0);
-							$shown     = array_slice($imgs, 0, 4);
-							$shownCnt  = count($shown);
-							$extraCnt  = max(0, $count - 4);
-							$layoutCls = 'gp-album-collage--' . min(4, max(1, $shownCnt));
-							$metaParts = array_filter([
-								!empty($album['category']) ? (string) $album['category'] : '',
-								!empty($album['event_date']) ? (string) $album['event_date'] : '',
-								sprintf(
-									/* translators: %d: số lượng ảnh trong album */
-									__('%d ảnh', 'laca'),
-									$count
-								),
-								sprintf(
-									/* translators: %s: số lượt xem đã định dạng */
-									_n('%s lượt xem', '%s lượt xem', $viewCount, 'laca'),
-									number_format_i18n($viewCount)
-								),
-							]);
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- đã escape đầy đủ trong laca_gp_render_album_card()
+							echo laca_gp_render_album_card(
+								$album,
+								[
+									'href'     => null,
+									'showMeta' => true,
+								]
+							);
 							?>
-							<article class="gp-gallery__card gp-album-card" data-gp-album-id="<?php echo esc_attr((string) $album['id']); ?>">
-								<div class="gp-album-collage <?php echo esc_attr($layoutCls); ?>">
-									<?php foreach ($shown as $tIdx => $img) : ?>
-										<?php
-										$thumb = (string) ($img['thumb_url'] ?: $img['image_url']);
-										$isMoreTile = ($tIdx === 3 && $extraCnt > 0);
-										?>
-										<button
-											type="button"
-											class="gp-album-collage__tile"
-											data-gp-open-album="<?php echo esc_attr((string) $album['id']); ?>"
-											data-gp-open-mode="slide"
-											data-gp-open-index="<?php echo esc_attr((string) $tIdx); ?>"
-											aria-label="<?php echo esc_attr(sprintf(/* translators: 1: tiêu đề album, 2: thứ tự ảnh */ __('%1$s — ảnh %2$d', 'laca'), (string) $album['title'], $tIdx + 1)); ?>"
-										>
-											<img
-												src="<?php echo esc_url($thumb); ?>"
-												alt="<?php echo esc_attr((string) ($img['title'] ?: $album['title'])); ?>"
-												loading="lazy"
-												decoding="async"
-											>
-											<?php if ($isMoreTile) : ?>
-												<span class="gp-album-collage__more" aria-hidden="true">+<?php echo esc_html((string) $extraCnt); ?></span>
-											<?php endif; ?>
-										</button>
-									<?php endforeach; ?>
-								</div>
-								<div class="gp-gallery__caption">
-									<button
-										type="button"
-										class="gp-gallery__card-title-btn"
-										data-gp-open-album="<?php echo esc_attr((string) $album['id']); ?>"
-										data-gp-open-mode="grid"
-									>
-										<span class="gp-gallery__card-title"><?php echo esc_html((string) $album['title']); ?></span>
-									</button>
-									<div class="gp-gallery__card-foot">
-										<span class="gp-gallery__card-meta"><?php echo esc_html(implode(' · ', $metaParts)); ?></span>
-										<button
-											type="button"
-											class="gp-gallery__grid-btn"
-											data-gp-open-album="<?php echo esc_attr((string) $album['id']); ?>"
-											data-gp-open-mode="grid"
-										>
-											<?php esc_html_e('Lưới', 'laca'); ?>
-										</button>
-									</div>
-								</div>
-							</article>
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
 			</div>
 
-			<div class="gp-gallery__pager" data-gp-gallery-pager <?php echo ($initialData['page'] >= $initialData['pageCount']) ? 'hidden' : ''; ?>>
-				<button type="button" class="btn-pill btn-pill--outline" data-gp-gallery-more>
-					<?php esc_html_e('Xem thêm album', 'laca'); ?>
-				</button>
-			</div>
+			<div class="gp-gallery__sentinel" data-gp-gallery-sentinel aria-hidden="true"></div>
+			<div class="gp-gallery__loadstate" data-gp-gallery-loadstate role="status" aria-live="polite"></div>
 
 			<!-- Trình xem album toàn màn hình (Lưới & Trình chiếu) -->
 			<div class="gp-album-viewer" data-gp-album-viewer hidden role="dialog" aria-modal="true" aria-labelledby="gp-av-title">

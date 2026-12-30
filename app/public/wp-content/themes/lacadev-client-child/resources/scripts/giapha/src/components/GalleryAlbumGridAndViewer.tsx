@@ -321,6 +321,10 @@ export default function GalleryAlbumGridAndViewer({
               ? 'grid-cols-[1.35fr_1fr] grid-rows-2'
               : 'grid-cols-2 grid-rows-2'
 
+          const viewCount = Math.max(
+            0,
+            Math.floor(Number(album.view_count ?? 0))
+          )
           const meta = [
             album.category || '',
             album.event_date || '',
@@ -328,8 +332,7 @@ export default function GalleryAlbumGridAndViewer({
               /* translators: %d: số lượng ảnh */
               __('%d ảnh', 'laca'),
               count
-            ),
-            formatViewCount(album.view_count ?? 0)
+            )
           ]
             .filter(Boolean)
             .join(' · ')
@@ -339,7 +342,20 @@ export default function GalleryAlbumGridAndViewer({
               key={album.id}
               className='vui-card flex flex-col overflow-hidden'>
               <div
-                className={`grid aspect-square w-full gap-0.5 bg-line ${collageClass}`}>
+                className={`relative grid aspect-square w-full gap-0.5 bg-line ${collageClass}`}>
+                {shown.length > 0 && (
+                  <span
+                    data-testid='spa-album-card-views'
+                    className='pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/72 px-2 py-0.5 text-xs font-semibold tabular-nums text-white backdrop-blur-[4px]'>
+                    <Eye className='size-3.5 shrink-0' aria-hidden='true' />
+                    <span aria-hidden='true'>
+                      {viewCount.toLocaleString('vi-VN')}
+                    </span>
+                    <span className='sr-only'>
+                      {formatViewCount(viewCount)}
+                    </span>
+                  </span>
+                )}
                 {shown.map((img, tIdx) => {
                   const isMore = tIdx === 3 && extra > 0
                   const spanLeft = shown.length === 3 && tIdx === 0
@@ -480,7 +496,15 @@ export default function GalleryAlbumGridAndViewer({
                   data-testid='spa-album-viewer-views'
                   className='inline-flex items-center gap-1 tabular-nums'>
                   <Eye className='size-3.5 shrink-0' aria-hidden='true' />
-                  <span>{formatViewCount(activeAlbum.view_count ?? 0)}</span>
+                  <span aria-hidden='true'>
+                    {Math.max(
+                      0,
+                      Math.floor(Number(activeAlbum.view_count ?? 0))
+                    ).toLocaleString('vi-VN')}
+                  </span>
+                  <span className='sr-only'>
+                    {formatViewCount(activeAlbum.view_count ?? 0)}
+                  </span>
                 </span>
               </p>
               {activeAlbum.persons && activeAlbum.persons.length > 0 && (

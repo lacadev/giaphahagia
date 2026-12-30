@@ -6850,3 +6850,6 @@ msgstr "Most viewed albums"
 
 msgid "Thành viên được xem nhiều"
 msgstr "Most viewed members"
+
+msgid "Đã xem hết album"
+msgstr "You've seen all albums"

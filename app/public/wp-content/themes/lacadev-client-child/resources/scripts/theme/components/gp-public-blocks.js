@@ -71,8 +71,8 @@ export function initPublicGalleryBlocks() {
 		const i18n = cfg.i18n || {};
 		const listEl = root.querySelector( '[data-gp-gallery-list]' );
 		const statusEl = root.querySelector( '[data-gp-gallery-status]' );
-		const pagerEl = root.querySelector( '[data-gp-gallery-pager]' );
-		const moreBtn = root.querySelector( '[data-gp-gallery-more]' );
+		const sentinelEl = root.querySelector( '[data-gp-gallery-sentinel]' );
+		const loadStateEl = root.querySelector( '[data-gp-gallery-loadstate]' );
 		const catsWrap = root.querySelector( '[data-gp-gallery-cats]' );
 		const memberSel = root.querySelector( '[data-gp-gallery-member]' );
 		const yearSel = root.querySelector( '[data-gp-gallery-year]' );
@@ -91,6 +91,10 @@ export function initPublicGalleryBlocks() {
 			year: 0,
 			month: 0,
 			loading: false,
+			loadFailed: false,
+			failedNextPage: 1,
+			failedAppend: false,
+			requestSeq: 0,
 			formToken: '',
 			uploadPersonIds: [],
 			activeAlbum: null,
@@ -101,7 +105,13 @@ export function initPublicGalleryBlocks() {
 		};
 
 		const EYE_ICON_SVG =
-			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:3px;"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+
+		const STACK_ICON_SVG =
+			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"></rect><path d="M7 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path></svg>';
+
+		const EMPTY_IMG_SVG =
+			'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.5"></circle><path d="M21 15l-5-5L5 19"></path></svg>';
 
 		function formatViewsLabel( count ) {
 			const n = Math.max( 0, Math.floor( Number( count ) || 0 ) );
@@ -110,6 +120,15 @@ export function initPublicGalleryBlocks() {
 					? i18n.viewsSingular || '%s'
 					: i18n.viewsPlural || i18n.viewsSingular || '%s';
 			return String( tpl ).replace( '%s', n.toLocaleString( 'vi-VN' ) );
+		}
+
+		function formatMorePhotosLabel( restCnt ) {
+			const n = Math.max( 0, Math.floor( Number( restCnt ) || 0 ) );
+			const tpl =
+				n === 1
+					? i18n.morePhotosSingular || '+%d'
+					: i18n.morePhotosPlural || i18n.morePhotosSingular || '+%d';
+			return String( tpl ).replace( '%d', String( n ) );
 		}
 
 		function cleanupOldPublicViewKeys() {
@@ -223,62 +242,74 @@ export function initPublicGalleryBlocks() {
 		function buildAlbumCardHtml( album ) {
 			const imgs = Array.isArray( album.images ) ? album.images : [];
 			const count = Number( album.image_count ?? imgs.length );
-			const viewCount = Number( album.view_count ?? 0 );
-			const shown = imgs.slice( 0, 4 );
-			const extra = Math.max( 0, count - 4 );
-			const layoutCls = `gp-album-collage--${ Math.min(
-				4,
-				Math.max( 1, shown.length )
-			) }`;
+			const viewCount = Math.max(
+				0,
+				Math.floor( Number( album.view_count ) || 0 )
+			);
+			const cover = imgs[ 0 ] || null;
+			const coverUrl = cover
+				? cover.thumb_url || cover.image_url || ''
+				: '';
+			const coverAlt = cover
+				? cover.title || album.title || ''
+				: album.title || '';
+			const restCnt = Math.max( 0, count - 1 );
 			const metaParts = [
 				album.category || '',
 				album.event_date || '',
 				`${ count } ${ i18n.photosUnit || '' }`.trim(),
-				formatViewsLabel( viewCount ),
 			].filter( Boolean );
 
-			const tilesHtml = shown
-				.map( ( img, tIdx ) => {
-					const thumb = img.thumb_url || img.image_url || '';
-					const moreOverlay =
-						tIdx === 3 && extra > 0
-							? `<span class="gp-album-collage__more" aria-hidden="true">+${ extra }</span>`
-							: '';
-					return `<button type="button" class="gp-album-collage__tile"
-						data-gp-open-album="${ escapeHtml( album.id ) }"
-						data-gp-open-mode="slide"
-						data-gp-open-index="${ tIdx }"
-						aria-label="${ escapeHtml( `${ album.title } — ${ tIdx + 1 }` ) }">
-						<img src="${ escapeHtml( thumb ) }" alt="${ escapeHtml(
-							img.title || album.title
-						) }" loading="lazy" decoding="async">
-						${ moreOverlay }
-					</button>`;
-				} )
-				.join( '' );
+			const viewsNum = viewCount.toLocaleString( 'vi-VN' );
+			const viewsSr = formatViewsLabel( viewCount );
 
-			return `<article class="gp-gallery__card gp-album-card" data-gp-album-id="${ escapeHtml(
+			const mediaInner =
+				cover && coverUrl
+					? `<img src="${ escapeHtml(
+							coverUrl
+					  ) }" alt="${ escapeHtml(
+							coverAlt
+					  ) }" loading="lazy" decoding="async">`
+					: `${ EMPTY_IMG_SVG }<span>${ escapeHtml(
+							i18n.noPhoto || ''
+					  ) }</span>`;
+
+			const countBadge =
+				cover && coverUrl && restCnt > 0
+					? `<span class="gp-album-tile__count">${ STACK_ICON_SVG }<span aria-hidden="true">+${ escapeHtml(
+							String( restCnt )
+					  ) }</span><span class="screen-reader-text">${ escapeHtml(
+							formatMorePhotosLabel( restCnt )
+					  ) }</span></span>`
+					: '';
+
+			return `<button type="button" class="gp-album-tile" data-gp-album-id="${ escapeHtml(
 				album.id
-			) }">
-				<div class="gp-album-collage ${ layoutCls }">${ tilesHtml }</div>
-				<div class="gp-gallery__caption">
-					<button type="button" class="gp-gallery__card-title-btn"
-						data-gp-open-album="${ escapeHtml( album.id ) }"
-						data-gp-open-mode="grid">
-						<span class="gp-gallery__card-title">${ escapeHtml( album.title ) }</span>
-					</button>
-					<div class="gp-gallery__card-foot">
-						<span class="gp-gallery__card-meta">${ escapeHtml(
-							metaParts.join( ' · ' )
-						) }</span>
-						<button type="button" class="gp-gallery__grid-btn"
-							data-gp-open-album="${ escapeHtml( album.id ) }"
-							data-gp-open-mode="grid">
-							${ escapeHtml( i18n.viewGrid || '' ) }
-						</button>
-					</div>
-				</div>
-			</article>`;
+			) }" data-gp-open-album="${ escapeHtml(
+				album.id
+			) }" data-gp-open-mode="grid">
+				<span class="gp-album-tile__media${
+					! cover || ! coverUrl ? ' gp-album-tile__media--empty' : ''
+				}">
+					${ mediaInner }
+					<span class="gp-album-tile__views" data-gp-tile-views>${ EYE_ICON_SVG }<span aria-hidden="true" data-gp-tile-views-num>${ escapeHtml(
+						viewsNum
+					) }</span><span class="screen-reader-text" data-gp-tile-views-sr>${ escapeHtml(
+						viewsSr
+					) }</span></span>
+					${ countBadge }
+				</span>
+				<span class="gp-album-tile__body">
+					<span class="gp-album-tile__title">${ escapeHtml( album.title || '' ) }</span>
+					${
+						metaParts.length > 0
+							? `<span class="gp-album-tile__meta">${ escapeHtml(
+									metaParts.join( ' · ' )
+							  ) }</span>`
+							: ''
+					}
+				</span>
+			</button>`;
 		}
 
 		function renderTimeline() {
@@ -322,21 +353,76 @@ export function initPublicGalleryBlocks() {
 			listEl.innerHTML = html;
 		}
 
-		function updatePager() {
-			if ( ! pagerEl ) {
+		const supportsIO = typeof window.IntersectionObserver === 'function';
+		let sentinelObserver = null;
+		let activeAbortController = null;
+
+		function syncObserver() {
+			if ( ! sentinelObserver || ! sentinelEl ) {
 				return;
 			}
-			pagerEl.hidden = state.page >= state.pageCount;
+			sentinelObserver.unobserve( sentinelEl );
+			if ( ! state.loadFailed && state.page < state.pageCount ) {
+				sentinelObserver.observe( sentinelEl );
+			}
+		}
+
+		function renderLoadState() {
+			if ( ! loadStateEl ) {
+				return;
+			}
+			if ( state.loading ) {
+				loadStateEl.textContent = i18n.loading || '';
+				return;
+			}
+			if ( state.loadFailed ) {
+				loadStateEl.innerHTML = `<span>${ escapeHtml(
+					i18n.loadError || ''
+				) }</span><button type="button" class="btn-pill btn-pill--outline btn-pill--sm" data-gp-gallery-retry>${ escapeHtml(
+					i18n.retry || ''
+				) }</button>`;
+				return;
+			}
+			if ( state.page < state.pageCount ) {
+				if ( ! supportsIO ) {
+					loadStateEl.innerHTML = `<button type="button" class="btn-pill btn-pill--outline" data-gp-gallery-more>${ escapeHtml(
+						i18n.loadMore || ''
+					) }</button>`;
+				} else {
+					loadStateEl.textContent = '';
+				}
+				return;
+			}
+			if ( state.pageCount > 1 && state.albums.length > 0 ) {
+				loadStateEl.textContent = i18n.endOfAlbums || '';
+			} else {
+				loadStateEl.textContent = '';
+			}
 		}
 
 		async function loadPage( nextPage, append ) {
-			if ( state.loading ) {
+			if ( append && state.loading ) {
 				return;
 			}
-			state.loading = true;
-			if ( statusEl ) {
-				statusEl.textContent = i18n.loading || '';
+			if ( ! append && activeAbortController ) {
+				activeAbortController.abort();
+				activeAbortController = null;
 			}
+			const seq = ++state.requestSeq;
+			const controller =
+				typeof window.AbortController === 'function'
+					? new window.AbortController()
+					: null;
+			activeAbortController = controller;
+			state.loading = true;
+			state.loadFailed = false;
+			if ( statusEl ) {
+				statusEl.textContent = '';
+			}
+			if ( ! append && sentinelObserver && sentinelEl ) {
+				sentinelObserver.unobserve( sentinelEl );
+			}
+			renderLoadState();
 			try {
 				const params = new URLSearchParams( {
 					page: String( nextPage ),
@@ -358,14 +444,24 @@ export function initPublicGalleryBlocks() {
 				if ( cfg.nonce ) {
 					headers[ 'X-WP-Nonce' ] = cfg.nonce;
 				}
+				const fetchOpts = { credentials: 'same-origin', headers };
+				if ( controller ) {
+					fetchOpts.signal = controller.signal;
+				}
 				const res = await fetch(
 					`${ cfg.apiGallery }?${ params.toString() }`,
-					{ credentials: 'same-origin', headers }
+					fetchOpts
 				);
+				if ( seq !== state.requestSeq ) {
+					return;
+				}
 				if ( ! res.ok ) {
 					throw new Error( 'HTTP ' + res.status );
 				}
 				const data = await res.json();
+				if ( seq !== state.requestSeq ) {
+					return;
+				}
 				const newAlbums = Array.isArray( data.items ) ? data.items : [];
 				state.albums = append
 					? [ ...state.albums, ...newAlbums ]
@@ -373,21 +469,64 @@ export function initPublicGalleryBlocks() {
 				state.page = data.page || nextPage;
 				state.pageCount = data.pageCount || 1;
 				renderTimeline();
-				updatePager();
-				if ( statusEl ) {
-					statusEl.textContent = '';
-				}
 			} catch ( err ) {
-				if ( statusEl ) {
-					statusEl.textContent = i18n.loadError || '';
+				if (
+					( err && err.name === 'AbortError' ) ||
+					seq !== state.requestSeq
+				) {
+					return;
 				}
+				state.loadFailed = true;
+				state.failedNextPage = nextPage;
+				state.failedAppend = append;
 			} finally {
-				state.loading = false;
+				if ( seq === state.requestSeq ) {
+					if ( activeAbortController === controller ) {
+						activeAbortController = null;
+					}
+					state.loading = false;
+					renderLoadState();
+					syncObserver();
+				}
 			}
 		}
 
 		if ( state.albums.length > 0 ) {
 			renderTimeline();
+		}
+
+		if ( supportsIO && sentinelEl ) {
+			sentinelObserver = new window.IntersectionObserver(
+				( entries ) => {
+					const hit = entries.some( ( e ) => e.isIntersecting );
+					if (
+						hit &&
+						! state.loading &&
+						! state.loadFailed &&
+						state.page < state.pageCount
+					) {
+						loadPage( state.page + 1, true );
+					}
+				},
+				{ rootMargin: '600px 0px' }
+			);
+		}
+		renderLoadState();
+		syncObserver();
+
+		if ( loadStateEl ) {
+			loadStateEl.addEventListener( 'click', ( ev ) => {
+				if ( ev.target.closest( '[data-gp-gallery-retry]' ) ) {
+					loadPage( state.failedNextPage, state.failedAppend );
+					return;
+				}
+				if (
+					ev.target.closest( '[data-gp-gallery-more]' ) &&
+					state.page < state.pageCount
+				) {
+					loadPage( state.page + 1, true );
+				}
+			} );
 		}
 
 		if ( catsWrap ) {
@@ -445,14 +584,6 @@ export function initPublicGalleryBlocks() {
 			monthSel.addEventListener( 'change', () => {
 				state.month = parseInt( monthSel.value, 10 ) || 0;
 				loadPage( 1, false );
-			} );
-		}
-
-		if ( moreBtn ) {
-			moreBtn.addEventListener( 'click', () => {
-				if ( state.page < state.pageCount ) {
-					loadPage( state.page + 1, true );
-				}
 			} );
 		}
 
@@ -533,9 +664,15 @@ export function initPublicGalleryBlocks() {
 					album.event_date || '',
 					`${ imgs.length } ${ i18n.photosUnit || '' }`.trim(),
 				].filter( Boolean );
-				const viewsHtml = `<span data-gp-av-views>${ EYE_ICON_SVG }${ escapeHtml(
-					formatViewsLabel( album.view_count ?? 0 )
-				) }</span>`;
+				const vNum = Math.max(
+					0,
+					Math.floor( Number( album.view_count ) || 0 )
+				);
+				const viewsHtml = `<span data-gp-av-views style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${ EYE_ICON_SVG }<span aria-hidden="true">${ escapeHtml(
+					vNum.toLocaleString( 'vi-VN' )
+				) }</span><span class="screen-reader-text">${ escapeHtml(
+					formatViewsLabel( vNum )
+				) }</span></span>`;
 				avMeta.innerHTML =
 					parts.length > 0
 						? `${ escapeHtml(
@@ -721,21 +858,22 @@ export function initPublicGalleryBlocks() {
 					return;
 				}
 				album.view_count = res.total;
-				const cardEl = listEl?.querySelector(
-					`[data-gp-album-id="${ openedId }"] .gp-gallery__card-meta`
+				const tileEl = listEl?.querySelector(
+					`[data-gp-album-id="${ openedId }"]`
 				);
-				if ( cardEl ) {
-					const imgs = Array.isArray( album.images )
-						? album.images
-						: [];
-					const cnt = Number( album.image_count ?? imgs.length );
-					const parts = [
-						album.category || '',
-						album.event_date || '',
-						`${ cnt } ${ i18n.photosUnit || '' }`.trim(),
-						formatViewsLabel( res.total ),
-					].filter( Boolean );
-					cardEl.textContent = parts.join( ' · ' );
+				if ( tileEl ) {
+					const numEl = tileEl.querySelector(
+						'[data-gp-tile-views-num]'
+					);
+					const srEl = tileEl.querySelector(
+						'[data-gp-tile-views-sr]'
+					);
+					if ( numEl ) {
+						numEl.textContent = res.total.toLocaleString( 'vi-VN' );
+					}
+					if ( srEl ) {
+						srEl.textContent = formatViewsLabel( res.total );
+					}
 				}
 				if ( state.activeAlbum?.id === openedId ) {
 					renderViewer();

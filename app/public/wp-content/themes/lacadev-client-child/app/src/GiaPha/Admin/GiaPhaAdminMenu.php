@@ -39,7 +39,7 @@ final class GiaPhaAdminMenu
 
     public static function addMenus(): void
     {
-        $pendingCount = GalleryAlbumRepository::countPendingAlbums();
+        $pendingCount = GalleryAlbumRepository::countAllPendingGroups();
         $badgeHtml    = $pendingCount > 0
             ? sprintf(
                 ' <span class="awaiting-mod count-%1$d"><span class="pending-count" aria-hidden="true">%1$d</span><span class="screen-reader-text">%2$s</span></span>',
@@ -155,7 +155,7 @@ final class GiaPhaAdminMenu
             'publicGalleryUrl' => $publicGalleryUrl,
             'categories'       => $settings['gallery_categories'],
             'ttlDays'          => (int) ($settings['gallery_pending_ttl_days'] ?? 14),
-            'pendingCount'     => GalleryAlbumRepository::countPendingAlbums(),
+            'pendingCount'     => GalleryAlbumRepository::countAllPendingGroups(),
         ]);
     }
 

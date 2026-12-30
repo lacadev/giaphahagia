@@ -232,3 +232,44 @@
     }
   }
 }
+
+/* SweetAlert2: nổi trên trình xem album (9990) & modal tải ảnh (10000), kế thừa font site (GP-22) */
+.swal2-container {
+  z-index: 10050;
+}
+
+.gp-swal-popup {
+  font-family: $mainFont;
+  max-width: min(rem(440), calc(100vw - rem(24)));
+  box-sizing: border-box;
+}
+
+.gp-swal-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(10);
+  margin-top: rem(4);
+
+  &__status {
+    margin: 0;
+    font-size: rem(15);
+    font-weight: $semiBold;
+    color: $darkColor;
+  }
+
+  &__bar {
+    width: 100%;
+    max-width: rem(320);
+    height: rem(10);
+    border-radius: $radiusPill;
+    overflow: hidden;
+    accent-color: $primaryColor;
+  }
+
+  &__sub {
+    margin: 0;
+    font-size: rem(13);
+    color: $mutedColor;
+  }
+}

@@ -510,6 +510,20 @@ final class GalleryModerationService
         $galTable = Schema::galleryTable();
 
         foreach ($albumIds as $aid) {
+            $album = GalleryAlbumRepository::findById($aid);
+            if ($album !== null && (string) ($album['status'] ?? '') === GalleryAlbumRepository::STATUS_APPROVED) {
+                // GP-22: Album đã duyệt sẵn (ảnh bổ sung) → không đổi cover_id / event_date / reviewed_* của album.
+                if (empty($album['cover_id'])) {
+                    $approvedFirst = $wpdb->get_var(
+                        $wpdb->prepare("SELECT id FROM {$galTable} WHERE album_id = %s AND status = %s ORDER BY sort_order ASC, created_at ASC LIMIT 1", $aid, GalleryRepository::STATUS_APPROVED)
+                    );
+                    if (is_string($approvedFirst) && $approvedFirst !== '') {
+                        GalleryAlbumRepository::update($aid, ['cover_id' => $approvedFirst]);
+                    }
+                }
+                continue;
+            }
+
             $pendingCnt = (int) $wpdb->get_var(
                 $wpdb->prepare("SELECT COUNT(*) FROM {$galTable} WHERE album_id = %s AND status = %s", $aid, GalleryRepository::STATUS_PENDING)
             );

@@ -7,6 +7,8 @@
  * - Nút "Aa" cỡ chữ (100% / 115% / 130%) & tương phản cao (P11).
  */
 
+import { getThemePrimaryColor, loadSwal } from './gp-swal';
+
 async function fetchGuestToken( apiUrl, action ) {
 	const res = await fetch(
 		`${ apiUrl }?action=${ encodeURIComponent( action ) }`,
@@ -1008,7 +1010,11 @@ export function initPublicGalleryBlocks() {
 			);
 
 			document.addEventListener( 'keydown', ( ev ) => {
-				if ( viewer.hidden ) {
+				if (
+					viewer.hidden ||
+					( uploadModal && ! uploadModal.hidden ) ||
+					document.body.classList.contains( 'swal2-shown' )
+				) {
 					return;
 				}
 				if ( ev.key === 'Escape' ) {
@@ -1080,10 +1086,26 @@ export function initPublicGalleryBlocks() {
 		const openUploadBtn = root.querySelector(
 			'[data-gp-gallery-open-upload]'
 		);
+		const addPhotosViewerBtn = root.querySelector(
+			'[data-gp-av-add-photos]'
+		);
 		const uploadModal = root.querySelector( '[data-gp-upload-modal]' );
 		const uploadForm = root.querySelector( '[data-gp-upload-form]' );
 		const uploadMsg = root.querySelector( '[data-gp-upload-msg]' );
 		const uploadSubmit = root.querySelector( '[data-gp-upload-submit]' );
+		const uploadTitleEl = root.querySelector( '[data-gp-upload-title]' );
+		const uploadAlbumNameEl = root.querySelector(
+			'[data-gp-upload-album-name]'
+		);
+		const uploadAlbumIdInput = root.querySelector(
+			'[data-gp-upload-album-id]'
+		);
+		const uploadCatDateGrid = root.querySelector(
+			'[data-gp-upload-catdate-grid]'
+		);
+		const uploadAlbumOnlyFields = root.querySelectorAll(
+			'[data-gp-upload-album-only]'
+		);
 		const upPersonsChips = root.querySelector(
 			'[data-gp-upload-persons-chips]'
 		);
@@ -1210,10 +1232,102 @@ export function initPublicGalleryBlocks() {
 			upPersonsList.hidden = true;
 		} );
 
-		async function openUploadModal() {
+		function applyUploadModalMode( targetAlbum ) {
+			const isAddMode = Boolean( targetAlbum && targetAlbum.id );
+			if ( uploadAlbumIdInput ) {
+				uploadAlbumIdInput.value = isAddMode ? targetAlbum.id : '';
+			}
+			if ( uploadTitleEl ) {
+				uploadTitleEl.textContent = isAddMode
+					? i18n.uploadModalAddTitle || ''
+					: i18n.uploadModalCreateTitle || '';
+			}
+			if ( uploadAlbumNameEl ) {
+				uploadAlbumNameEl.textContent = isAddMode
+					? targetAlbum.title || ''
+					: '';
+				uploadAlbumNameEl.hidden = ! isAddMode;
+			}
+			uploadAlbumOnlyFields.forEach( ( el ) => {
+				el.hidden = isAddMode;
+			} );
+			if ( uploadCatDateGrid ) {
+				uploadCatDateGrid.classList.toggle(
+					'is-single-col',
+					isAddMode
+				);
+			}
+		}
+
+		function formatSwalProgress( pct, count ) {
+			const tpl = i18n.swalUploadProgress || '%1$d%% · %2$d';
+			return tpl
+				.replace( '%1$d', String( pct ) )
+				.replace( '%%', '%' )
+				.replace( '%2$d', String( count ) );
+		}
+
+		function sendUploadXhr( url, fd, headers, onProgress, onUploadDone ) {
+			return new Promise( ( resolve, reject ) => {
+				const xhr = new window.XMLHttpRequest();
+				xhr.open( 'POST', url, true );
+				xhr.withCredentials = true;
+				xhr.timeout = 180000;
+				Object.entries( headers ).forEach( ( [ k, v ] ) => {
+					if ( v ) {
+						xhr.setRequestHeader( k, v );
+					}
+				} );
+				xhr.upload.addEventListener( 'progress', ( ev ) => {
+					if ( ev.lengthComputable && ev.total > 0 ) {
+						const pct = Math.min(
+							100,
+							Math.round( ( ev.loaded / ev.total ) * 100 )
+						);
+						onProgress( pct );
+					}
+				} );
+				xhr.upload.addEventListener( 'load', () => {
+					onUploadDone();
+				} );
+				xhr.addEventListener( 'load', () => {
+					let json = {};
+					try {
+						json = JSON.parse( xhr.responseText || '{}' );
+					} catch ( e ) {
+						json = {};
+					}
+					resolve( {
+						ok: xhr.status >= 200 && xhr.status < 300,
+						status: xhr.status,
+						json,
+					} );
+				} );
+				xhr.addEventListener( 'error', () => {
+					reject(
+						new Error(
+							i18n.swalNetworkError || i18n.uploadError || ''
+						)
+					);
+				} );
+				xhr.addEventListener( 'timeout', () => {
+					reject(
+						new Error(
+							i18n.swalNetworkError || i18n.uploadError || ''
+						)
+					);
+				} );
+				xhr.send( fd );
+			} );
+		}
+
+		async function openUploadModal( targetAlbum = null ) {
 			if ( ! uploadModal ) {
 				return;
 			}
+			// Tải sớm SweetAlert2 để lúc bấm Gửi thường đã sẵn sàng (GP-22)
+			loadSwal().catch( () => {} );
+			applyUploadModalMode( targetAlbum );
 			uploadModal.hidden = false;
 			if ( uploadMsg ) {
 				uploadMsg.textContent = '';
@@ -1232,9 +1346,17 @@ export function initPublicGalleryBlocks() {
 			if ( uploadModal ) {
 				uploadModal.hidden = true;
 			}
+			applyUploadModalMode( null );
 		}
 
-		openUploadBtn?.addEventListener( 'click', openUploadModal );
+		openUploadBtn?.addEventListener( 'click', () =>
+			openUploadModal( null )
+		);
+		addPhotosViewerBtn?.addEventListener( 'click', () => {
+			if ( state.activeAlbum ) {
+				openUploadModal( state.activeAlbum );
+			}
+		} );
 		uploadModal
 			?.querySelectorAll( '[data-gp-upload-close]' )
 			.forEach( ( b ) =>
@@ -1281,28 +1403,102 @@ export function initPublicGalleryBlocks() {
 				uploadSubmit.disabled = true;
 			}
 			if ( uploadMsg ) {
-				uploadMsg.textContent = i18n.uploading || '';
+				uploadMsg.textContent = '';
 				uploadMsg.className = 'gp-gallery-upload-form__msg';
 			}
 
+			const targetAlbumId = ( uploadAlbumIdInput?.value || '' ).trim();
+			const isAddition = targetAlbumId !== '';
+			const confirmButtonColor = getThemePrimaryColor();
+
+			let Swal = null;
 			try {
+				Swal = await loadSwal();
+			} catch ( e ) {
+				Swal = null;
+			}
+
+			try {
+				if ( Swal ) {
+					Swal.fire( {
+						title: i18n.swalUploadingTitle || '',
+						html: `<div class="gp-swal-progress"><p class="gp-swal-progress__status" data-gp-swal-status>${ escapeHtml(
+							formatSwalProgress( 0, files.length )
+						) }</p><progress class="gp-swal-progress__bar" data-gp-swal-bar max="100" value="0"></progress><p class="gp-swal-progress__sub">${ escapeHtml(
+							i18n.swalDoNotClose || ''
+						) }</p></div>`,
+						allowOutsideClick: false,
+						allowEscapeKey: false,
+						showConfirmButton: false,
+						customClass: { popup: 'gp-swal-popup' },
+						didOpen: () => {
+							Swal.showLoading();
+						},
+					} );
+				} else if ( uploadMsg ) {
+					uploadMsg.textContent = formatSwalProgress(
+						0,
+						files.length
+					);
+					uploadMsg.className = 'gp-gallery-upload-form__msg';
+				}
+
+				const updateProgressUi = ( pct, processing ) => {
+					const statusText =
+						processing || pct >= 100
+							? i18n.swalProcessing || ''
+							: formatSwalProgress( pct, files.length );
+					if ( Swal ) {
+						const container = Swal?.getHtmlContainer?.();
+						if ( ! container ) {
+							return;
+						}
+						const statusNode = container.querySelector(
+							'[data-gp-swal-status]'
+						);
+						const barNode =
+							container.querySelector( '[data-gp-swal-bar]' );
+						if ( barNode ) {
+							barNode.value = processing ? 100 : pct;
+						}
+						if ( statusNode ) {
+							statusNode.textContent = statusText;
+						}
+					} else if ( uploadMsg ) {
+						uploadMsg.textContent = statusText;
+						uploadMsg.className = 'gp-gallery-upload-form__msg';
+					}
+				};
+
 				const fd = new FormData();
 				files.forEach( ( f ) => fd.append( 'files[]', f ) );
-				[
-					'title',
-					'description',
-					'category',
-					'taken_at',
-					'submitter_name',
-					'submitter_contact',
-					'hp_website',
-				].forEach( ( name ) => {
+				if ( isAddition ) {
+					fd.append( 'album_id', targetAlbumId );
+				}
+				const fieldNames = isAddition
+					? [
+							'description',
+							'taken_at',
+							'submitter_name',
+							'submitter_contact',
+							'hp_website',
+					  ]
+					: [
+							'title',
+							'description',
+							'category',
+							'taken_at',
+							'submitter_name',
+							'submitter_contact',
+							'hp_website',
+					  ];
+				fieldNames.forEach( ( name ) => {
 					const el = uploadForm.elements.namedItem( name );
 					if ( el && 'value' in el && el.value !== '' ) {
 						fd.append( name, el.value );
 					}
 				} );
-				if ( state.uploadPersonIds.length > 0 ) {
+				if ( ! isAddition && state.uploadPersonIds.length > 0 ) {
 					fd.append(
 						'person_ids',
 						JSON.stringify( state.uploadPersonIds )
@@ -1328,31 +1524,91 @@ export function initPublicGalleryBlocks() {
 				if ( cfg.nonce ) {
 					headers[ 'X-WP-Nonce' ] = cfg.nonce;
 				}
-				const res = await fetch( cfg.apiSubmit, {
-					method: 'POST',
-					credentials: 'same-origin',
+
+				const res = await sendUploadXhr(
+					cfg.apiSubmit,
+					fd,
 					headers,
-					body: fd,
-				} );
-				const json = await res.json().catch( () => ( {} ) );
+					( pct ) => updateProgressUi( pct, false ),
+					() => updateProgressUi( 100, true )
+				);
+
 				if ( ! res.ok ) {
-					throw new Error( json.message || i18n.uploadError || '' );
+					throw new Error(
+						res.json?.message || i18n.uploadError || ''
+					);
 				}
 
-				if ( uploadMsg ) {
-					uploadMsg.textContent = i18n.uploadSuccess || '';
-					uploadMsg.className = 'gp-gallery-upload-form__msg is-ok';
+				const successText = isAddition
+					? i18n.swalSuccessAddText || ''
+					: i18n.swalSuccessCreateText || '';
+
+				if ( Swal ) {
+					closeUploadModal();
 				}
 				uploadForm.reset();
+				if ( ! Swal && isAddition && uploadAlbumIdInput ) {
+					uploadAlbumIdInput.value = targetAlbumId;
+				}
 				state.uploadPersonIds = [];
 				renderUploadPersonChips();
+				if ( uploadMsg ) {
+					if ( Swal ) {
+						uploadMsg.textContent = '';
+						uploadMsg.className = 'gp-gallery-upload-form__msg';
+					} else {
+						uploadMsg.textContent = successText;
+						uploadMsg.className =
+							'gp-gallery-upload-form__msg is-ok';
+					}
+				}
+				state.formToken = '';
+
 				if ( cfg.isEditor ) {
-					loadPage( 1, false );
+					if ( isAddition && res.json?.album ) {
+						const updatedAlb = res.json.album;
+						const idx = state.albums.findIndex(
+							( a ) => a.id === updatedAlb.id
+						);
+						if ( idx >= 0 ) {
+							state.albums[ idx ] = updatedAlb;
+						}
+						renderTimeline();
+						if ( state.activeAlbum?.id === updatedAlb.id ) {
+							state.activeAlbum = updatedAlb;
+							renderViewer();
+						}
+					} else {
+						loadPage( 1, false );
+					}
+				}
+
+				if ( Swal ) {
+					Swal.fire( {
+						icon: 'success',
+						title: i18n.swalSuccessTitle || '',
+						text: successText,
+						timer: 3000,
+						timerProgressBar: true,
+						showConfirmButton: true,
+						confirmButtonText: i18n.swalConfirmClose || '',
+						confirmButtonColor,
+						customClass: { popup: 'gp-swal-popup' },
+					} );
 				}
 			} catch ( err ) {
-				if ( uploadMsg ) {
-					uploadMsg.textContent =
-						err?.message || i18n.uploadError || '';
+				const errText = err?.message || i18n.uploadError || '';
+				if ( Swal ) {
+					Swal.fire( {
+						icon: 'error',
+						title: i18n.swalErrorTitle || '',
+						text: errText,
+						confirmButtonText: i18n.swalConfirmClose || '',
+						confirmButtonColor,
+						customClass: { popup: 'gp-swal-popup' },
+					} );
+				} else if ( uploadMsg ) {
+					uploadMsg.textContent = errText;
 					uploadMsg.className = 'gp-gallery-upload-form__msg is-err';
 				}
 			} finally {

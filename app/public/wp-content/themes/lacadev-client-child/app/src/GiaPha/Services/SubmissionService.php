@@ -548,7 +548,7 @@ final class SubmissionService
         $counts = [
             'new_person'  => 0,
             'edit_person' => 0,
-            'photos'      => GalleryAlbumRepository::countPendingAlbums(),
+            'photos'      => GalleryAlbumRepository::countAllPendingGroups(),
             'total'       => 0,
         ];
 

@@ -166,7 +166,7 @@
 .gp-album-viewer {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 9990;
   background: rgba(18, 13, 10, 0.96);
   color: #f6efe4;
   display: flex;
@@ -209,8 +209,38 @@
 
   &__controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: rem(10);
+  }
+
+  &__add-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(6);
+    padding: rem(7) rem(14);
+    border-radius: $radiusPill;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fffaf0;
+    font-family: $mainFont;
+    font-size: rem(13.5);
+    font-weight: $semiBold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #d9b26a;
+    }
+
+    @include maxWidth($sm) {
+      padding: rem(6) rem(12);
+      font-size: rem(12.5);
+    }
   }
 
   &__modes {
@@ -440,7 +470,7 @@
 .gp-gallery-modal {
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 10000;
   background: rgba(20, 15, 10, 0.65);
   display: flex;
   align-items: center;
@@ -464,7 +494,7 @@
 
   &__head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: rem(12);
     margin-bottom: rem(8);
@@ -474,6 +504,23 @@
       font-family: $subFont;
       font-size: rem(20);
       color: $primaryColor;
+    }
+  }
+
+  &__title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__album-name {
+    margin: rem(4) 0 0;
+    font-size: rem(14.5);
+    font-weight: $bold;
+    color: $darkColor;
+    word-break: break-word;
+
+    &[hidden] {
+      display: none;
     }
   }
 
@@ -513,9 +560,17 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: rem(12);
 
+    &.is-single-col {
+      grid-template-columns: 1fr;
+    }
+
     @include maxWidth($sm) {
       grid-template-columns: 1fr;
     }
+  }
+
+  .gp-form-row[hidden] {
+    display: none;
   }
 
   .gp-form-row {

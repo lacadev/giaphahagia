@@ -52,7 +52,7 @@ const plugins = [
     // Note: jQuery is provided by WordPress as external, don't use ProvidePlugin
     miniCss,
     browsersync,
-    new ManifestPlugin(),
+    new ManifestPlugin({ publicPath: '' }),
     new CopyWebpackPlugin({
         patterns: [
             {
@@ -89,6 +89,7 @@ module.exports = {
      */
     output: {
         ...require('./webpack/output'),
+        publicPath: 'auto',
         // Giữ critical*.css: critical.js chạy SAU webpack và có thể bỏ qua trang
         // đang "Coming soon" — xoá sạch thì mất luôn bản đã sinh trước đó.
         clean: { keep: /styles[\\/]critical[^/\\]*\.css$/ },

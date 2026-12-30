@@ -922,8 +922,27 @@ export function postRejectSubmission(
   })
 }
 
+export interface PendingAlbumAdditionGroup {
+  album: {
+    id: string
+    title: string
+    category: string | null
+    event_date: string | null
+    cover_url: string
+    approved_count: number
+  }
+  images: Array<
+    GalleryApiItem & {
+      days_left?: number
+      submitter_name?: string | null
+      submitter_contact?: string | null
+    }
+  >
+}
+
 export function fetchPendingGallery(page = 1): Promise<{
   items: GalleryAlbumApiItem[]
+  additions?: PendingAlbumAdditionGroup[]
   page: number
   pageCount: number
   total: number

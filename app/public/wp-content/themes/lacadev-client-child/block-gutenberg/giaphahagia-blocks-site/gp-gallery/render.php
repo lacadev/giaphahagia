@@ -114,17 +114,31 @@ $config = [
 		'endOfAlbums'        => __('Đã xem hết album', 'laca'),
 		'empty'          => __('Chưa có album ảnh nào phù hợp bộ lọc hiện tại.', 'laca'),
 		'loadError'      => __('Không thể tải danh sách ảnh. Vui lòng thử lại.', 'laca'),
-		'prev'           => __('Ảnh trước', 'laca'),
-		'next'           => __('Ảnh tiếp theo', 'laca'),
-		'close'          => __('Đóng', 'laca'),
-		'uploading'      => __('Đang nén và tải ảnh lên…', 'laca'),
-		'uploadSuccess'  => $isEditor
-			? __('Đã đăng album ảnh lên thư viện thành công.', 'laca')
-			: __('Đã tiếp nhận album ảnh! Ảnh sẽ hiển thị sau khi Ban quản trị duyệt (ảnh không duyệt sẽ tự xoá sau 14 ngày).', 'laca'),
-		'uploadError'    => __('Tải ảnh lên thất bại. Vui lòng kiểm tra định dạng (JPEG/PNG/WebP, ≤ 15 MB) và thử lại.', 'laca'),
-		'maxFilesError'  => __('Vui lòng chọn tối đa 10 ảnh mỗi lượt.', 'laca'),
-		'needFilesError' => __('Vui lòng chọn ít nhất 1 tệp ảnh.', 'laca'),
-		'needNameError'  => __('Vui lòng nhập họ tên người gửi.', 'laca'),
+		'prev'                   => __('Ảnh trước', 'laca'),
+		'next'                   => __('Ảnh tiếp theo', 'laca'),
+		'close'                  => __('Đóng', 'laca'),
+		'uploading'              => __('Đang nén và tải ảnh lên…', 'laca'),
+		'uploadModalCreateTitle' => __('Tải album ảnh lên thư viện dòng họ', 'laca'),
+		'uploadModalAddTitle'    => __('Thêm ảnh vào album', 'laca'),
+		'swalUploadingTitle'     => __('Đang tải ảnh lên…', 'laca'),
+		/* translators: 1: phần trăm tải lên, 2: số lượng ảnh */
+		'swalUploadProgress'     => __('Đã tải %1$d%% · %2$d ảnh', 'laca'),
+		'swalProcessing'         => __('Đang nén và xử lý ảnh…', 'laca'),
+		'swalDoNotClose'         => __('Vui lòng không đóng trang.', 'laca'),
+		'swalSuccessTitle'       => __('Đã gửi ảnh', 'laca'),
+		'swalSuccessCreateText'  => $isEditor
+			? __('Ảnh đã hiển thị trên thư viện.', 'laca')
+			: __('Ảnh sẽ hiển thị sau khi Ban quản trị duyệt (không duyệt sẽ tự xoá sau 14 ngày).', 'laca'),
+		'swalSuccessAddText'     => $isEditor
+			? __('Ảnh đã hiển thị trên thư viện.', 'laca')
+			: __('Ảnh sẽ được thêm vào album sau khi Ban quản trị duyệt.', 'laca'),
+		'swalErrorTitle'         => __('Chưa gửi được ảnh', 'laca'),
+		'swalConfirmClose'       => __('Đóng', 'laca'),
+		'swalNetworkError'       => __('Không kết nối được tới máy chủ. Vui lòng kiểm tra mạng và thử lại.', 'laca'),
+		'uploadError'            => __('Tải ảnh lên thất bại. Vui lòng kiểm tra định dạng (JPEG/PNG/WebP, ≤ 15 MB) và thử lại.', 'laca'),
+		'maxFilesError'          => __('Vui lòng chọn tối đa 10 ảnh mỗi lượt.', 'laca'),
+		'needFilesError'         => __('Vui lòng chọn ít nhất 1 tệp ảnh.', 'laca'),
+		'needNameError'          => __('Vui lòng nhập họ tên người gửi.', 'laca'),
 	],
 ];
 ?>
@@ -273,6 +287,15 @@ $config = [
 						<div class="gp-album-viewer__persons" data-gp-av-persons hidden></div>
 					</div>
 					<div class="gp-album-viewer__controls">
+						<?php if ($showUpload && $canView) : ?>
+							<button type="button" class="gp-album-viewer__add-btn" data-gp-av-add-photos>
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<line x1="12" y1="5" x2="12" y2="19"></line>
+									<line x1="5" y1="12" x2="19" y2="12"></line>
+								</svg>
+								<span><?php esc_html_e('Thêm ảnh vào album', 'laca'); ?></span>
+							</button>
+						<?php endif; ?>
 						<div class="gp-album-viewer__modes" role="group" aria-label="<?php esc_attr_e('Chế độ xem album', 'laca'); ?>">
 							<button type="button" class="gp-album-viewer__mode-btn" data-gp-av-mode="grid"><?php esc_html_e('Lưới', 'laca'); ?></button>
 							<button type="button" class="gp-album-viewer__mode-btn" data-gp-av-mode="slide"><?php esc_html_e('Trình chiếu', 'laca'); ?></button>
@@ -309,7 +332,10 @@ $config = [
 				<div class="gp-gallery-modal" data-gp-upload-modal hidden role="dialog" aria-modal="true" aria-labelledby="gp-upload-title">
 					<div class="gp-gallery-modal__card">
 						<div class="gp-gallery-modal__head">
-							<h3 id="gp-upload-title"><?php esc_html_e('Tải album ảnh lên thư viện dòng họ', 'laca'); ?></h3>
+							<div class="gp-gallery-modal__title-wrap">
+								<h3 id="gp-upload-title" data-gp-upload-title><?php esc_html_e('Tải album ảnh lên thư viện dòng họ', 'laca'); ?></h3>
+								<p class="gp-gallery-modal__album-name" data-gp-upload-album-name hidden></p>
+							</div>
 							<button type="button" class="gp-gallery-modal__close" data-gp-upload-close aria-label="<?php esc_attr_e('Đóng', 'laca'); ?>">&times;</button>
 						</div>
 						<p class="gp-gallery-modal__hint">
@@ -322,13 +348,14 @@ $config = [
 							?>
 						</p>
 						<form class="gp-gallery-upload-form" data-gp-upload-form novalidate>
+							<input type="hidden" name="album_id" value="" data-gp-upload-album-id>
 							<input type="text" name="hp_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" class="gp-hp-field">
 							<div class="gp-form-row">
 								<label for="gp-up-files"><?php esc_html_e('Chọn ảnh (JPEG, PNG, WebP)', 'laca'); ?> *</label>
 								<input id="gp-up-files" type="file" name="files" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
 							</div>
-							<div class="gp-form-grid">
-								<div class="gp-form-row">
+							<div class="gp-form-grid" data-gp-upload-catdate-grid>
+								<div class="gp-form-row" data-gp-upload-album-only>
 									<label for="gp-up-cat"><?php esc_html_e('Phân loại', 'laca'); ?></label>
 									<select id="gp-up-cat" name="category">
 										<?php foreach ($categories as $cat) : ?>
@@ -338,10 +365,11 @@ $config = [
 								</div>
 								<div class="gp-form-row">
 									<label for="gp-up-date"><?php esc_html_e('Ngày chụp (tuỳ chọn)', 'laca'); ?></label>
-									<input id="gp-up-date" type="date" name="taken_at">
+									<input id="gp-up-date" type="date" name="taken_at" aria-describedby="gp-up-date-help">
+									<small id="gp-up-date-help" class="gp-form-help"><?php esc_html_e('Để trống thì lấy ngày chụp ghi trong ảnh; ảnh không có ngày thì lấy ngày tải lên.', 'laca'); ?></small>
 								</div>
 							</div>
-							<div class="gp-form-row">
+							<div class="gp-form-row" data-gp-upload-album-only>
 								<label for="gp-up-title"><?php esc_html_e('Tiêu đề album (tuỳ chọn)', 'laca'); ?></label>
 								<input id="gp-up-title" type="text" name="title" maxlength="200" placeholder="<?php esc_attr_e('Ví dụ: Lễ giỗ tổ năm Bính Ngọ', 'laca'); ?>">
 							</div>
@@ -350,7 +378,7 @@ $config = [
 								<textarea id="gp-up-desc" name="description" rows="2" maxlength="1000"></textarea>
 							</div>
 							<?php if (!empty($pickerPersons)) : ?>
-								<div class="gp-form-row gp-up-persons" data-gp-upload-persons-wrap>
+								<div class="gp-form-row gp-up-persons" data-gp-upload-persons-wrap data-gp-upload-album-only>
 									<label for="gp-up-persons-search"><?php esc_html_e('Album này liên quan đến ai? (tuỳ chọn)', 'laca'); ?></label>
 									<div class="gp-up-persons__chips" data-gp-upload-persons-chips></div>
 									<div class="gp-up-persons__input-wrap">

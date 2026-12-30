@@ -199,7 +199,7 @@ final class GalleryController extends BaseController
         $result               = GalleryAlbumRepository::paginateAlbums($page, $perPage, $memberId, $signingUserId, $filters, $includeAdmin);
         $result['categories'] = SettingsRepository::get()['gallery_categories'];
         if ($includeAdmin) {
-            $result['pending_count'] = GalleryAlbumRepository::countPendingAlbums();
+            $result['pending_count'] = GalleryAlbumRepository::countAllPendingGroups();
         }
 
         $res = new WP_REST_Response($result, 200);
@@ -598,6 +598,7 @@ final class GalleryController extends BaseController
         }
         unset($album);
 
+        $result['additions']           = GalleryAlbumRepository::findPendingAdditions($uid, $ttlDays);
         $result['ttl_days']            = $ttlDays;
         $result['categories']          = SettingsRepository::get()['gallery_categories'];
         $result['private_dir_exposed'] = AutoBackupService::checkPrivateDirExposed();
@@ -657,25 +658,46 @@ final class GalleryController extends BaseController
             $submitterNote    = $subCheck['submitter_note'];
         }
 
-        $baseTitle = Validator::sanitizeSingleLine($request->get_param('title'), 'title', Validator::MAX_NAME, false);
-        if ($baseTitle instanceof WP_Error) {
-            return $baseTitle;
+        $targetAlbumId = trim((string) ($request->get_param('album_id') ?? ''));
+        $targetAlbum   = null;
+        if ($targetAlbumId !== '') {
+            if (!Validator::isUuid($targetAlbumId)) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy album ảnh.', 'laca'), ['status' => 404]);
+            }
+            $targetAlbum = GalleryAlbumRepository::findById($targetAlbumId);
+            if ($targetAlbum === null || (string) ($targetAlbum['status'] ?? '') !== GalleryAlbumRepository::STATUS_APPROVED) {
+                return new WP_Error('giapha_not_found', __('Không tìm thấy album ảnh.', 'laca'), ['status' => 404]);
+            }
         }
+        $isAddition = $targetAlbum !== null;
+
+        $baseTitle = null;
+        $category  = null;
+        $personIds = [];
+        if (!$isAddition) {
+            $baseTitle = Validator::sanitizeSingleLine($request->get_param('title'), 'title', Validator::MAX_NAME, false);
+            if ($baseTitle instanceof WP_Error) {
+                return $baseTitle;
+            }
+            $category = Validator::sanitizeSingleLine($request->get_param('category'), 'category', 50, false);
+            if ($category instanceof WP_Error) {
+                return $category;
+            }
+            $personIds = self::parsePersonIds($request->get_param('person_ids'), GalleryAlbumRepository::MAX_ALBUM_PERSONS);
+            if ($personIds instanceof WP_Error) {
+                return $personIds;
+            }
+        } else {
+            $category = isset($targetAlbum['category']) && is_string($targetAlbum['category']) ? $targetAlbum['category'] : null;
+        }
+
         $description = Validator::sanitizeMultiLine($request->get_param('description'), 'description', Validator::MAX_NOTE, false);
         if ($description instanceof WP_Error) {
             return $description;
         }
-        $category = Validator::sanitizeSingleLine($request->get_param('category'), 'category', 50, false);
-        if ($category instanceof WP_Error) {
-            return $category;
-        }
         $manualDate = self::validateOptionalDate($request->get_param('taken_at') ?: $request->get_param('event_date'));
         if ($manualDate instanceof WP_Error) {
             return $manualDate;
-        }
-        $personIds = self::parsePersonIds($request->get_param('person_ids'), GalleryAlbumRepository::MAX_ALBUM_PERSONS);
-        if ($personIds instanceof WP_Error) {
-            return $personIds;
         }
 
         $bucket     = $isEditor ? 'gallery' : 'pending';
@@ -721,9 +743,12 @@ final class GalleryController extends BaseController
         $createdItems = [];
         $submissionId = null;
 
-        // R17: Đưa tạo album + ảnh + submission (kèm gallery_ids thật) vào cùng 1 Transaction
+        // R17 + GP-22: Đưa tạo album (hoặc bổ sung vào album đã duyệt) + ảnh + submission vào cùng 1 Transaction
         $tx = Transaction::run(static function () use (
             $isEditor,
+            $isAddition,
+            $targetAlbum,
+            $targetAlbumId,
             $uploaded,
             $albumTitle,
             $albumDate,
@@ -741,8 +766,9 @@ final class GalleryController extends BaseController
             &$createdItems,
             &$submissionId
         ) {
-            $albumId = wp_generate_uuid4();
-            $preIds  = array_map(static fn(): string => wp_generate_uuid4(), $uploaded);
+            $albumId  = $isAddition ? $targetAlbumId : wp_generate_uuid4();
+            $preIds   = array_map(static fn(): string => wp_generate_uuid4(), $uploaded);
+            $sortBase = 0;
 
             if (!$isEditor) {
                 $subRow = SubmissionService::createPhotoSubmission($preIds, [
@@ -757,29 +783,36 @@ final class GalleryController extends BaseController
                 $submissionId = (string) ($subRow['id'] ?? '');
             }
 
-            $albumRow = GalleryAlbumRepository::insert([
-                'id'                => $albumId,
-                'title'             => $albumTitle,
-                'description'       => $description,
-                'category'          => $category,
-                'event_date'        => $albumDate,
-                'status'            => $status,
-                'cover_id'          => $preIds[0] ?? null,
-                'submitter_name'    => $submitterName,
-                'submitter_contact' => $submitterContact,
-                'submitter_ip_hash' => !$isEditor ? ($guardMeta['ip_hash'] ?? null) : null,
-                'submission_id'     => $submissionId,
-            ], $uid);
-            if ($albumRow instanceof WP_Error) {
-                return $albumRow;
-            }
-            if ($personIds !== []) {
-                $linked = GalleryAlbumRepository::replaceAlbumPersons($albumId, $personIds);
-                if ($linked instanceof WP_Error) {
-                    return $linked;
+            if ($isAddition) {
+                global $wpdb;
+                $galTable     = Schema::galleryTable();
+                $sortBase     = ((int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(MAX(sort_order), -1) FROM {$galTable} WHERE album_id = %s", $albumId))) + 1;
+                $createdAlbum = $targetAlbum;
+            } else {
+                $albumRow = GalleryAlbumRepository::insert([
+                    'id'                => $albumId,
+                    'title'             => $albumTitle,
+                    'description'       => $description,
+                    'category'          => $category,
+                    'event_date'        => $albumDate,
+                    'status'            => $status,
+                    'cover_id'          => $preIds[0] ?? null,
+                    'submitter_name'    => $submitterName,
+                    'submitter_contact' => $submitterContact,
+                    'submitter_ip_hash' => !$isEditor ? ($guardMeta['ip_hash'] ?? null) : null,
+                    'submission_id'     => $submissionId,
+                ], $uid);
+                if ($albumRow instanceof WP_Error) {
+                    return $albumRow;
                 }
+                if ($personIds !== []) {
+                    $linked = GalleryAlbumRepository::replaceAlbumPersons($albumId, $personIds);
+                    if ($linked instanceof WP_Error) {
+                        return $linked;
+                    }
+                }
+                $createdAlbum = $albumRow;
             }
-            $createdAlbum = $albumRow;
 
             foreach ($uploaded as $idx => $entry) {
                 $opt     = $entry['opt'];
@@ -787,7 +820,7 @@ final class GalleryController extends BaseController
                 $row     = GalleryRepository::insert([
                     'id'                => $preIds[$idx],
                     'album_id'          => $albumId,
-                    'sort_order'        => $idx,
+                    'sort_order'        => $sortBase + $idx,
                     'title'             => $entry['title'],
                     'description'       => $description,
                     'storage_path'      => $opt['path'],
@@ -807,7 +840,7 @@ final class GalleryController extends BaseController
                 if ($row instanceof WP_Error) {
                     return $row;
                 }
-                if ($personIds !== []) {
+                if (!$isAddition && $personIds !== []) {
                     $tags = GalleryRepository::replaceTags((string) $row['id'], $personIds);
                     if ($tags instanceof WP_Error) {
                         return $tags;
@@ -831,26 +864,31 @@ final class GalleryController extends BaseController
 
         self::invalidateGalleryCaches();
 
-        $signingUid   = $isEditor ? $uid : 0;
-        $isAdmin      = Capabilities::can(Capabilities::CAP_MANAGE);
-        $albumPersons = is_array($createdAlbum)
-            ? GalleryAlbumRepository::findPersonsSummaryByAlbumIds([(string) $createdAlbum['id']])[(string) $createdAlbum['id']] ?? []
-            : [];
-        $albumOut     = is_array($createdAlbum)
-            ? GalleryAlbumRepository::formatAlbumForApi(
-                $createdAlbum,
-                array_map(static fn(array $c): array => $c['row'], $createdItems),
-                [],
-                $signingUid,
-                $isAdmin,
-                $albumPersons
-            )
-            : null;
+        $signingUid = $isEditor ? $uid : 0;
+        $isAdmin    = Capabilities::can(Capabilities::CAP_MANAGE);
+        if ($isAddition) {
+            $albumOut = GalleryAlbumRepository::findAlbumForApi($targetAlbumId, $signingUid, true, $isAdmin);
+        } else {
+            $albumPersons = is_array($createdAlbum)
+                ? GalleryAlbumRepository::findPersonsSummaryByAlbumIds([(string) $createdAlbum['id']])[(string) $createdAlbum['id']] ?? []
+                : [];
+            $albumOut = is_array($createdAlbum)
+                ? GalleryAlbumRepository::formatAlbumForApi(
+                    $createdAlbum,
+                    array_map(static fn(array $c): array => $c['row'], $createdItems),
+                    [],
+                    $signingUid,
+                    $isAdmin,
+                    $albumPersons
+                )
+                : null;
+        }
 
         return new WP_REST_Response([
             'status'        => $status,
             'count'         => count($createdItems),
             'album_id'      => is_array($createdAlbum) ? (string) $createdAlbum['id'] : null,
+            'is_addition'   => $isAddition,
             'album'         => $albumOut,
             'submission_id' => $submissionId,
             'items'         => array_map(

@@ -59,7 +59,7 @@ const plugins = [
         // jQuery: 'jquery'
     }),
     miniCss,
-    new WebpackManifestPlugin(),
+    new WebpackManifestPlugin({ publicPath: '' }),
 ];
 
 if (!isParentBuild) {
@@ -179,6 +179,7 @@ module.exports = {
         }
         : {
             ...require('./webpack/output'),
+            publicPath: 'auto',
             // Giữ critical*.css: critical.js chạy SAU webpack và có thể bỏ qua trang
             // đang "Coming soon" — xoá sạch thì mất luôn bản đã sinh trước đó.
             clean: { keep: /styles[\\/]critical[^/\\]*\.css$/ },

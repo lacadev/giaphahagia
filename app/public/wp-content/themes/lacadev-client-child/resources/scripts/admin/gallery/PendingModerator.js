@@ -21,6 +21,7 @@ import PersonMultiPicker from './PersonMultiPicker';
 export default function PendingModerator() {
 	const cfg = getAdminConfig();
 	const [ items, setItems ] = useState( [] );
+	const [ additions, setAdditions ] = useState( [] );
 	const [ categories, setCategories ] = useState( cfg.categories || [] );
 	const [ allPersons, setAllPersons ] = useState( [] );
 	const [ allRelationships, setAllRelationships ] = useState( [] );
@@ -33,6 +34,7 @@ export default function PendingModerator() {
 	const [ keptMap, setKeptMap ] = useState( {} );
 	const [ editsMap, setEditsMap ] = useState( {} );
 	const [ rejectTarget, setRejectTarget ] = useState( null );
+	const [ rejectAdditionTarget, setRejectAdditionTarget ] = useState( null );
 
 	const load = useCallback( async () => {
 		setLoading( true );
@@ -40,7 +42,9 @@ export default function PendingModerator() {
 		try {
 			const res = await listPendingAlbums( 1 );
 			const list = Array.isArray( res.items ) ? res.items : [];
+			const addList = Array.isArray( res.additions ) ? res.additions : [];
 			setItems( list );
+			setAdditions( addList );
 			if ( Array.isArray( res.categories ) ) {
 				setCategories( res.categories );
 			}
@@ -48,7 +52,9 @@ export default function PendingModerator() {
 				setTtlDays( res.ttl_days );
 			}
 			setPrivateExposed( Boolean( res.private_dir_exposed ) );
-			updateSidebarPendingBadge( res.total ?? list.length );
+			updateSidebarPendingBadge(
+				( res.total ?? list.length ) + addList.length
+			);
 
 			const nextKept = {};
 			const nextEdits = {};
@@ -66,6 +72,17 @@ export default function PendingModerator() {
 						? alb.person_ids
 						: [],
 				};
+			} );
+			addList.forEach( ( group ) => {
+				const albumId = group?.album?.id;
+				if ( ! albumId ) {
+					return;
+				}
+				const imgs = Array.isArray( group.images ) ? group.images : [];
+				nextKept[ `add:${ albumId }` ] = imgs.reduce( ( acc, im ) => {
+					acc[ im.id ] = true;
+					return acc;
+				}, {} );
 			} );
 			setKeptMap( nextKept );
 			setEditsMap( nextEdits );
@@ -195,6 +212,115 @@ export default function PendingModerator() {
 		}
 	};
 
+	const handleApproveAddition = async ( group ) => {
+		const albumId = group?.album?.id;
+		const imgs = Array.isArray( group?.images ) ? group.images : [];
+		if ( ! albumId || imgs.length === 0 ) {
+			return;
+		}
+		const keepState = keptMap[ `add:${ albumId }` ] || {};
+		const keepIds = imgs
+			.filter( ( im ) => keepState[ im.id ] !== false )
+			.map( ( im ) => im.id );
+		const dropIds = imgs
+			.filter( ( im ) => keepState[ im.id ] === false )
+			.map( ( im ) => im.id );
+
+		setBusyId( `add:${ albumId }` );
+		setNotice( null );
+		try {
+			if ( dropIds.length > 0 ) {
+				await moderateAlbum( {
+					action: 'reject',
+					ids: dropIds,
+				} );
+			}
+			if ( keepIds.length > 0 ) {
+				await moderateAlbum( {
+					action: 'approve',
+					ids: keepIds,
+				} );
+			}
+			setNotice( {
+				status: 'success',
+				text:
+					keepIds.length > 0
+						? sprintf(
+								/* translators: 1: số ảnh đã duyệt, 2: số ảnh đã bỏ */
+								__(
+									'Đã duyệt %1$d ảnh công khai (bỏ %2$d ảnh).',
+									'laca'
+								),
+								keepIds.length,
+								dropIds.length
+						  )
+						: sprintf(
+								/* translators: %d: số ảnh đã xoá */
+								__(
+									'Đã từ chối và xoá ngay %d ảnh chờ duyệt.',
+									'laca'
+								),
+								dropIds.length
+						  ),
+			} );
+			await load();
+		} catch ( err ) {
+			setNotice( {
+				status: 'error',
+				text:
+					err?.message ||
+					__(
+						'Không thể duyệt ảnh bổ sung. Vui lòng thử lại.',
+						'laca'
+					),
+			} );
+		} finally {
+			setBusyId( '' );
+		}
+	};
+
+	const handleRejectAdditionConfirm = async () => {
+		if ( ! rejectAdditionTarget ) {
+			return;
+		}
+		const group = rejectAdditionTarget;
+		const albumId = group?.album?.id || '';
+		const ids = ( group?.images || [] ).map( ( im ) => im.id );
+		setRejectAdditionTarget( null );
+		if ( ids.length === 0 ) {
+			return;
+		}
+		setBusyId( `add:${ albumId }` );
+		setNotice( null );
+		try {
+			const res = await moderateAlbum( {
+				action: 'reject',
+				ids,
+			} );
+			setNotice( {
+				status: 'success',
+				text: sprintf(
+					/* translators: %d: số ảnh đã xoá */
+					__( 'Đã từ chối và xoá ngay %d ảnh chờ duyệt.', 'laca' ),
+					Number( res?.rejected || ids.length )
+				),
+			} );
+			await load();
+		} catch ( err ) {
+			setNotice( {
+				status: 'error',
+				text:
+					err?.message ||
+					__(
+						'Không thể từ chối ảnh bổ sung. Vui lòng thử lại.',
+						'laca'
+					),
+			} );
+		} finally {
+			setBusyId( '' );
+		}
+	};
+
 	const categoryOptions = [
 		{ label: __( '— Chọn phân loại —', 'laca' ), value: '' },
 		...categories.map( ( c ) => ( { label: c, value: c } ) ),
@@ -261,7 +387,7 @@ export default function PendingModerator() {
 					</span>
 				</div>
 			) }
-			{ ! loading && items.length === 0 && (
+			{ ! loading && items.length === 0 && additions.length === 0 && (
 				<div className="gp-admin-gallery__empty">
 					<p>
 						{ __(
@@ -272,6 +398,125 @@ export default function PendingModerator() {
 					<Button variant="secondary" href={ cfg.albumsUrl }>
 						{ __( 'Về danh sách Thư viện ảnh', 'laca' ) }
 					</Button>
+				</div>
+			) }
+			{ ! loading && additions.length > 0 && (
+				<div className="gp-admin-pending-list">
+					<h2>{ __( 'Ảnh bổ sung vào album đã có', 'laca' ) }</h2>
+					{ additions.map( ( group ) => {
+						const alb = group.album || {};
+						const imgs = Array.isArray( group.images )
+							? group.images
+							: [];
+						const key = `add:${ alb.id }`;
+						const keepState = keptMap[ key ] || {};
+						const keptCount = imgs.filter(
+							( im ) => keepState[ im.id ] !== false
+						).length;
+						const isBusy = busyId === key;
+
+						return (
+							<div key={ key } className="gp-admin-pending-card">
+								<div className="gp-admin-pending-card__top">
+									<div>
+										<strong>{ alb.title || '' }</strong>
+										{ alb.category && (
+											<span className="gp-admin-pending-card__meta">
+												{ ' · ' }
+												{ alb.category }
+											</span>
+										) }
+										<span className="gp-admin-pending-card__meta">
+											{ ' · ' }
+											{ sprintf(
+												/* translators: %d: số ảnh chờ duyệt */
+												__(
+													'%d ảnh bổ sung chờ duyệt',
+													'laca'
+												),
+												imgs.length
+											) }
+										</span>
+									</div>
+								</div>
+
+								<div className="gp-admin-pending-card__photos">
+									{ imgs.map( ( img ) => {
+										const checked =
+											keepState[ img.id ] !== false;
+										return (
+											<div
+												key={ img.id }
+												className={ `gp-admin-pending-photo ${
+													checked ? '' : 'is-dropped'
+												}` }
+											>
+												<img
+													src={
+														img.thumb_url ||
+														img.image_url
+													}
+													alt={ img.title || '' }
+												/>
+												<CheckboxControl
+													label={
+														checked
+															? __(
+																	'Giữ ảnh này',
+																	'laca'
+															  )
+															: __(
+																	'Sẽ bỏ ảnh',
+																	'laca'
+															  )
+													}
+													checked={ checked }
+													onChange={ ( val ) =>
+														toggleKeep(
+															key,
+															img.id,
+															val
+														)
+													}
+												/>
+											</div>
+										);
+									} ) }
+								</div>
+
+								<div className="gp-admin-pending-card__actions">
+									<Button
+										variant="primary"
+										disabled={ isBusy }
+										isBusy={ isBusy }
+										onClick={ () =>
+											handleApproveAddition( group )
+										}
+									>
+										{ sprintf(
+											/* translators: 1: số ảnh giữ, 2: tổng ảnh */
+											__(
+												'Duyệt ảnh đã chọn (%1$d/%2$d)',
+												'laca'
+											),
+											keptCount,
+											imgs.length
+										) }
+									</Button>
+									<Button
+										variant="secondary"
+										isDestructive
+										disabled={ isBusy }
+										onClick={ () =>
+											setRejectAdditionTarget( group )
+										}
+									>
+										{ __( 'Từ chối tất cả', 'laca' ) }
+									</Button>
+								</div>
+							</div>
+						);
+					} ) }
 				</div>
 			) }
 			{ ! loading && items.length > 0 && (
@@ -496,6 +741,39 @@ export default function PendingModerator() {
 							onClick={ handleRejectConfirm }
 						>
 							{ __( 'Từ chối & xoá ngay', 'laca' ) }
+						</Button>
+					</div>
+				</Modal>
+			) }
+			{ rejectAdditionTarget && (
+				<Modal
+					title={ __( 'Xác nhận từ chối ảnh bổ sung', 'laca' ) }
+					onRequestClose={ () => setRejectAdditionTarget( null ) }
+				>
+					<p>
+						{ sprintf(
+							/* translators: 1: số ảnh sẽ xoá, 2: tên album */
+							__(
+								'Từ chối và xoá ngay %1$d ảnh bổ sung cho album "%2$s"?',
+								'laca'
+							),
+							( rejectAdditionTarget.images || [] ).length,
+							rejectAdditionTarget.album?.title || ''
+						) }
+					</p>
+					<div className="gp-admin-modal-actions">
+						<Button
+							variant="secondary"
+							onClick={ () => setRejectAdditionTarget( null ) }
+						>
+							{ __( 'Huỷ', 'laca' ) }
+						</Button>
+						<Button
+							variant="primary"
+							isDestructive
+							onClick={ handleRejectAdditionConfirm }
+						>
+							{ __( 'Từ chối tất cả', 'laca' ) }
 						</Button>
 					</div>
 				</Modal>

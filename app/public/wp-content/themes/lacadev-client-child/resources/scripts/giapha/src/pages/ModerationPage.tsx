@@ -17,6 +17,7 @@ import AlbumPersonsPicker from '@/components/AlbumPersonsPicker'
 import { useUser } from '@/components/UserProvider'
 import {
   type GalleryAlbumApiItem,
+  type PendingAlbumAdditionGroup,
   fetchPendingGallery,
   fetchSubmissions,
   postApproveSubmission,
@@ -69,6 +70,9 @@ export default function ModerationPage() {
     total: 0
   })
   const [pendingAlbums, setPendingAlbums] = useState<GalleryAlbumApiItem[]>([])
+  const [pendingAdditions, setPendingAdditions] = useState<
+    PendingAlbumAdditionGroup[]
+  >([])
   const [categories, setCategories] = useState<string[]>([])
   const [albumEdits, setAlbumEdits] = useState<
     Record<
@@ -82,6 +86,9 @@ export default function ModerationPage() {
     >
   >({})
   const [droppedByAlbum, setDroppedByAlbum] = useState<
+    Record<string, string[]>
+  >({})
+  const [droppedByAddition, setDroppedByAddition] = useState<
     Record<string, string[]>
   >({})
   const [relCoParentOverrides, setRelCoParentOverrides] = useState<
@@ -109,6 +116,9 @@ export default function ModerationPage() {
       setCounts(subRes.counts)
       if (galRes) {
         setPendingAlbums(galRes.items)
+        setPendingAdditions(
+          Array.isArray(galRes.additions) ? galRes.additions : []
+        )
         setCategories(galRes.categories || [])
         setPrivateDirExposed(
           Boolean(subRes.private_dir_exposed || galRes.private_dir_exposed)
@@ -132,8 +142,10 @@ export default function ModerationPage() {
         })
         setAlbumEdits(nextEdits)
         setDroppedByAlbum({})
+        setDroppedByAddition({})
       } else {
         setPendingAlbums([])
+        setPendingAdditions([])
         setPrivateDirExposed(Boolean(subRes.private_dir_exposed))
       }
     } catch (err) {
@@ -243,6 +255,123 @@ export default function ModerationPage() {
         : [...list, imageId]
       return { ...prev, [albumId]: next }
     })
+  }
+
+  const toggleDropAdditionImage = (albumId: string, imageId: string) => {
+    setDroppedByAddition((prev) => {
+      const list = prev[albumId] || []
+      const next = list.includes(imageId)
+        ? list.filter((id) => id !== imageId)
+        : [...list, imageId]
+      return { ...prev, [albumId]: next }
+    })
+  }
+
+  const handleApproveAdditionGroup = async (
+    group: PendingAlbumAdditionGroup
+  ) => {
+    const dropIds = droppedByAddition[group.album.id] || []
+    const keepIds = group.images
+      .map((img) => img.id)
+      .filter((id) => !dropIds.includes(id))
+
+    if (keepIds.length === 0) {
+      await handleRejectAdditionGroup(group)
+      return
+    }
+    if (
+      dropIds.length > 0 &&
+      !window.confirm(
+        sprintf(
+          /* translators: 1: số ảnh bị bỏ sẽ xoá ngay, 2: số ảnh sẽ được duyệt thêm vào album */
+          __(
+            'Sẽ XOÁ NGAY %1$d ảnh đã đánh dấu bỏ và duyệt %2$d ảnh còn lại vào album. Tiếp tục?',
+            'laca'
+          ),
+          dropIds.length,
+          keepIds.length
+        )
+      )
+    ) {
+      return
+    }
+
+    setBusyId(`add:${group.album.id}`)
+    setNotice(null)
+    setError(null)
+    try {
+      let rejectedCount = 0
+      if (dropIds.length > 0) {
+        const rejRes = await postModerateGallery({
+          action: 'reject',
+          ids: dropIds
+        })
+        rejectedCount = rejRes.rejected ?? dropIds.length
+      }
+      const appRes = await postModerateGallery({
+        action: 'approve',
+        ids: keepIds
+      })
+      const approvedCount = appRes.approved ?? keepIds.length
+      setNotice(
+        rejectedCount > 0
+          ? sprintf(
+              /* translators: 1: số ảnh đã duyệt thêm vào album, 2: số ảnh bị bỏ đã xoá */
+              __('Đã duyệt %1$d ảnh vào album và xoá %2$d ảnh bị bỏ.', 'laca'),
+              approvedCount,
+              rejectedCount
+            )
+          : sprintf(
+              /* translators: %d: số ảnh đã duyệt thêm vào album */
+              __('Đã duyệt %d ảnh bổ sung vào album công khai.', 'laca'),
+              approvedCount
+            )
+      )
+      await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể duyệt ảnh bổ sung.', 'laca')
+      )
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const handleRejectAdditionGroup = async (
+    group: PendingAlbumAdditionGroup
+  ) => {
+    if (
+      !window.confirm(
+        __(
+          'Từ chối sẽ XOÁ VĨNH VIỄN toàn bộ ảnh bổ sung chờ duyệt của album này khỏi máy chủ. Tiếp tục?',
+          'laca'
+        )
+      )
+    ) {
+      return
+    }
+    setBusyId(`add:${group.album.id}`)
+    setNotice(null)
+    setError(null)
+    try {
+      const allIds = group.images.map((img) => img.id)
+      await postModerateGallery({
+        action: 'reject',
+        ids: allIds
+      })
+      setNotice(__('Đã từ chối và xoá toàn bộ ảnh bổ sung chờ duyệt.', 'laca'))
+      await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : __('Không thể từ chối ảnh bổ sung.', 'laca')
+      )
+    } finally {
+      setBusyId(null)
+    }
   }
 
   const handleApproveAlbum = async (album: GalleryAlbumApiItem) => {
@@ -462,215 +591,395 @@ export default function ModerationPage() {
           {__('Đang tải danh sách chờ duyệt…', 'laca')}
         </div>
       ) : tab === 'photos' ? (
-        pendingAlbums.length === 0 ? (
+        pendingAlbums.length === 0 && pendingAdditions.length === 0 ? (
           <div className='vui-card p-8 text-center text-sm text-ink-muted'>
             {__('Không có album ảnh nào đang chờ duyệt.', 'laca')}
           </div>
         ) : (
-          <div className='space-y-6'>
-            {pendingAlbums.map((album) => {
-              const edit = albumEdits[album.id] || {
-                title: album.title,
-                category: album.category || '',
-                event_date: album.event_date || '',
-                person_ids: Array.isArray(album.person_ids)
-                  ? album.person_ids
-                  : []
-              }
-              const droppedIds = droppedByAlbum[album.id] || []
-              const remaining = Math.max(
-                0,
-                album.images.length - droppedIds.length
-              )
-              const contactLabel =
-                album.submitter_contact && album.submitter_contact.trim()
-                  ? album.submitter_contact
-                  : __('Không để lại liên hệ', 'laca')
+          <div className='space-y-8'>
+            {pendingAlbums.length > 0 && (
+              <div className='space-y-6'>
+                {pendingAlbums.map((album) => {
+                  const edit = albumEdits[album.id] || {
+                    title: album.title,
+                    category: album.category || '',
+                    event_date: album.event_date || '',
+                    person_ids: Array.isArray(album.person_ids)
+                      ? album.person_ids
+                      : []
+                  }
+                  const droppedIds = droppedByAlbum[album.id] || []
+                  const remaining = Math.max(
+                    0,
+                    album.images.length - droppedIds.length
+                  )
+                  const contactLabel =
+                    album.submitter_contact && album.submitter_contact.trim()
+                      ? album.submitter_contact
+                      : __('Không để lại liên hệ', 'laca')
 
-              return (
-                <article key={album.id} className='vui-card p-5'>
-                  <div className='flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4'>
-                    <div className='min-w-0 flex-1 space-y-2'>
-                      <div className='flex flex-wrap items-center gap-2'>
-                        <span className='rounded-full bg-amber-900/90 px-2.5 py-0.5 text-xs font-semibold text-white'>
-                          {sprintf(
-                            /* translators: %d: số ngày còn lại trước khi tự xoá */
-                            __('Tự xoá sau %d ngày nếu không duyệt', 'laca'),
-                            album.days_left ?? 14
-                          )}
-                        </span>
-                        <span className='text-xs text-ink-muted'>
-                          {sprintf(
-                            /* translators: %d: tổng số ảnh trong album */
-                            __('%d ảnh', 'laca'),
-                            album.images.length
-                          )}
-                        </span>
-                      </div>
+                  return (
+                    <article key={album.id} className='vui-card p-5'>
+                      <div className='flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4'>
+                        <div className='min-w-0 flex-1 space-y-2'>
+                          <div className='flex flex-wrap items-center gap-2'>
+                            <span className='rounded-full bg-amber-900/90 px-2.5 py-0.5 text-xs font-semibold text-white'>
+                              {sprintf(
+                                /* translators: %d: số ngày còn lại trước khi tự xoá */
+                                __(
+                                  'Tự xoá sau %d ngày nếu không duyệt',
+                                  'laca'
+                                ),
+                                album.days_left ?? 14
+                              )}
+                            </span>
+                            <span className='text-xs text-ink-muted'>
+                              {sprintf(
+                                /* translators: %d: tổng số ảnh trong album */
+                                __('%d ảnh', 'laca'),
+                                album.images.length
+                              )}
+                            </span>
+                          </div>
 
-                      <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
-                        <input
-                          type='text'
-                          className='vui-input w-full sm:col-span-1'
-                          value={edit.title}
-                          onChange={(e) =>
-                            setAlbumEdits((prev) => ({
-                              ...prev,
-                              [album.id]: { ...edit, title: e.target.value }
-                            }))
-                          }
-                          placeholder={__('Tiêu đề album', 'laca')}
-                        />
-                        <select
-                          className='vui-input'
-                          value={edit.category}
-                          onChange={(e) =>
-                            setAlbumEdits((prev) => ({
-                              ...prev,
-                              [album.id]: { ...edit, category: e.target.value }
-                            }))
-                          }>
-                          <option value=''>{__('Phân loại…', 'laca')}</option>
-                          {categories.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type='date'
-                          className='vui-input'
-                          value={edit.event_date}
-                          onChange={(e) =>
-                            setAlbumEdits((prev) => ({
-                              ...prev,
-                              [album.id]: {
-                                ...edit,
-                                event_date: e.target.value
+                          <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
+                            <input
+                              type='text'
+                              className='vui-input w-full sm:col-span-1'
+                              value={edit.title}
+                              onChange={(e) =>
+                                setAlbumEdits((prev) => ({
+                                  ...prev,
+                                  [album.id]: { ...edit, title: e.target.value }
+                                }))
                               }
-                            }))
-                          }
-                        />
-                      </div>
-
-                      <AlbumPersonsPicker
-                        persons={persons}
-                        relationships={relationships}
-                        selectedIds={edit.person_ids}
-                        onChange={(nextIds) =>
-                          setAlbumEdits((prev) => ({
-                            ...prev,
-                            [album.id]: { ...edit, person_ids: nextIds }
-                          }))
-                        }
-                        label={__('Người liên quan', 'laca')}
-                      />
-
-                      <p className='text-xs text-ink-muted'>
-                        {__('Người gửi:', 'laca')}{' '}
-                        <strong>{album.submitter_name || '—'}</strong> ·{' '}
-                        <span>{contactLabel}</span>
-                      </p>
-                    </div>
-
-                    <div className='flex flex-wrap gap-2'>
-                      <button
-                        type='button'
-                        className='vui-btn'
-                        data-variant='primary'
-                        data-size='sm'
-                        disabled={busyId !== null}
-                        onClick={() => void handleApproveAlbum(album)}>
-                        <Check className='size-4' aria-hidden='true' />
-                        <span>
-                          {droppedIds.length > 0
-                            ? sprintf(
-                                /* translators: %d: số ảnh còn lại sẽ được duyệt */
-                                __('Duyệt album (%d ảnh)', 'laca'),
-                                remaining
-                              )
-                            : __('Duyệt cả album', 'laca')}
-                        </span>
-                      </button>
-                      <button
-                        type='button'
-                        className='vui-btn'
-                        data-variant='outline'
-                        data-size='sm'
-                        disabled={busyId !== null}
-                        onClick={() => void handleRejectAlbum(album)}>
-                        <Trash2 className='size-4' aria-hidden='true' />
-                        <span>{__('Từ chối & xoá cả album', 'laca')}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {album.description && (
-                    <p className='mt-3 text-sm text-ink-muted'>
-                      {album.description}
-                    </p>
-                  )}
-
-                  <div className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
-                    {album.images.map((photo, idx) => {
-                      const isDropped = droppedIds.includes(photo.id)
-                      return (
-                        <div
-                          key={photo.id}
-                          className={`relative overflow-hidden rounded-xl border ${
-                            isDropped
-                              ? 'border-red-300 bg-red-50/40 opacity-55'
-                              : 'border-line bg-fill'
-                          }`}>
-                          <div className='aspect-square bg-fill'>
-                            <img
-                              src={photo.thumb_url || photo.image_url}
-                              alt={photo.title || album.title}
-                              className={`h-full w-full object-cover ${
-                                isDropped ? 'grayscale' : ''
-                              }`}
+                              placeholder={__('Tiêu đề album', 'laca')}
+                            />
+                            <select
+                              className='vui-input'
+                              value={edit.category}
+                              onChange={(e) =>
+                                setAlbumEdits((prev) => ({
+                                  ...prev,
+                                  [album.id]: {
+                                    ...edit,
+                                    category: e.target.value
+                                  }
+                                }))
+                              }>
+                              <option value=''>
+                                {__('Phân loại…', 'laca')}
+                              </option>
+                              {categories.map((c) => (
+                                <option key={c} value={c}>
+                                  {c}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type='date'
+                              className='vui-input'
+                              value={edit.event_date}
+                              onChange={(e) =>
+                                setAlbumEdits((prev) => ({
+                                  ...prev,
+                                  [album.id]: {
+                                    ...edit,
+                                    event_date: e.target.value
+                                  }
+                                }))
+                              }
                             />
                           </div>
-                          <div className='flex items-center justify-between gap-2 p-2 text-xs'>
-                            <span className='truncate text-ink-muted'>
-                              #{idx + 1}
-                              {photo.width && photo.height
-                                ? ` · ${photo.width}×${photo.height}`
-                                : ''}
+
+                          <AlbumPersonsPicker
+                            persons={persons}
+                            relationships={relationships}
+                            selectedIds={edit.person_ids}
+                            onChange={(nextIds) =>
+                              setAlbumEdits((prev) => ({
+                                ...prev,
+                                [album.id]: { ...edit, person_ids: nextIds }
+                              }))
+                            }
+                            label={__('Người liên quan', 'laca')}
+                          />
+
+                          <p className='text-xs text-ink-muted'>
+                            {__('Người gửi:', 'laca')}{' '}
+                            <strong>{album.submitter_name || '—'}</strong> ·{' '}
+                            <span>{contactLabel}</span>
+                          </p>
+                        </div>
+
+                        <div className='flex flex-wrap gap-2'>
+                          <button
+                            type='button'
+                            className='vui-btn'
+                            data-variant='primary'
+                            data-size='sm'
+                            disabled={busyId !== null}
+                            onClick={() => void handleApproveAlbum(album)}>
+                            <Check className='size-4' aria-hidden='true' />
+                            <span>
+                              {droppedIds.length > 0
+                                ? sprintf(
+                                    /* translators: %d: số ảnh còn lại sẽ được duyệt */
+                                    __('Duyệt album (%d ảnh)', 'laca'),
+                                    remaining
+                                  )
+                                : __('Duyệt cả album', 'laca')}
                             </span>
-                            <button
-                              type='button'
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          </button>
+                          <button
+                            type='button'
+                            className='vui-btn'
+                            data-variant='outline'
+                            data-size='sm'
+                            disabled={busyId !== null}
+                            onClick={() => void handleRejectAlbum(album)}>
+                            <Trash2 className='size-4' aria-hidden='true' />
+                            <span>{__('Từ chối & xoá cả album', 'laca')}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {album.description && (
+                        <p className='mt-3 text-sm text-ink-muted'>
+                          {album.description}
+                        </p>
+                      )}
+
+                      <div className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
+                        {album.images.map((photo, idx) => {
+                          const isDropped = droppedIds.includes(photo.id)
+                          return (
+                            <div
+                              key={photo.id}
+                              className={`relative overflow-hidden rounded-xl border ${
                                 isDropped
-                                  ? 'bg-emerald-100 text-emerald-900'
-                                  : 'bg-red-100 text-red-800'
-                              }`}
-                              onClick={() =>
-                                toggleDropImage(album.id, photo.id)
-                              }>
-                              {isDropped ? (
-                                <>
-                                  <RotateCcw
-                                    className='size-3'
-                                    aria-hidden='true'
-                                  />
-                                  <span>{__('Giữ lại', 'laca')}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <X className='size-3' aria-hidden='true' />
-                                  <span>{__('Bỏ ảnh này', 'laca')}</span>
-                                </>
+                                  ? 'border-red-300 bg-red-50/40 opacity-55'
+                                  : 'border-line bg-fill'
+                              }`}>
+                              <div className='aspect-square bg-fill'>
+                                <img
+                                  src={photo.thumb_url || photo.image_url}
+                                  alt={photo.title || album.title}
+                                  className={`h-full w-full object-cover ${
+                                    isDropped ? 'grayscale' : ''
+                                  }`}
+                                />
+                              </div>
+                              <div className='flex items-center justify-between gap-2 p-2 text-xs'>
+                                <span className='truncate text-ink-muted'>
+                                  #{idx + 1}
+                                  {photo.width && photo.height
+                                    ? ` · ${photo.width}×${photo.height}`
+                                    : ''}
+                                </span>
+                                <button
+                                  type='button'
+                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                    isDropped
+                                      ? 'bg-emerald-100 text-emerald-900'
+                                      : 'bg-red-100 text-red-800'
+                                  }`}
+                                  onClick={() =>
+                                    toggleDropImage(album.id, photo.id)
+                                  }>
+                                  {isDropped ? (
+                                    <>
+                                      <RotateCcw
+                                        className='size-3'
+                                        aria-hidden='true'
+                                      />
+                                      <span>{__('Giữ lại', 'laca')}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <X
+                                        className='size-3'
+                                        aria-hidden='true'
+                                      />
+                                      <span>{__('Bỏ ảnh này', 'laca')}</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            )}
+
+            {pendingAdditions.length > 0 && (
+              <section data-testid='gp-pending-additions' className='space-y-4'>
+                <h2 className='font-display text-lg font-bold text-ink'>
+                  {__('Ảnh bổ sung vào album đã có', 'laca')}
+                </h2>
+                {pendingAdditions.map((group) => {
+                  const droppedIds = droppedByAddition[group.album.id] || []
+                  const remaining = Math.max(
+                    0,
+                    group.images.length - droppedIds.length
+                  )
+                  return (
+                    <article
+                      key={group.album.id}
+                      data-testid='gp-pending-addition-card'
+                      className='vui-card p-5'>
+                      <div className='flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4'>
+                        <div className='flex min-w-0 flex-1 items-start gap-3'>
+                          {group.album.cover_url && (
+                            <img
+                              src={group.album.cover_url}
+                              alt={group.album.title}
+                              className='size-14 shrink-0 rounded-lg border border-line object-cover'
+                            />
+                          )}
+                          <div className='min-w-0'>
+                            <h3 className='m-0 font-display text-base font-bold text-ink'>
+                              {group.album.title}
+                            </h3>
+                            <p className='mt-1 text-xs text-ink-muted'>
+                              {sprintf(
+                                /* translators: 1: số ảnh đã duyệt trong album, 2: số ảnh mới chờ duyệt */
+                                __(
+                                  'Đang có %1$d ảnh · +%2$d ảnh bổ sung chờ duyệt',
+                                  'laca'
+                                ),
+                                group.album.approved_count,
+                                group.images.length
                               )}
-                            </button>
+                            </p>
                           </div>
                         </div>
-                      )
-                    })}
-                  </div>
-                </article>
-              )
-            })}
+
+                        <div className='flex flex-wrap gap-2'>
+                          <button
+                            type='button'
+                            data-testid='gp-approve-addition-btn'
+                            className='vui-btn'
+                            data-variant='primary'
+                            data-size='sm'
+                            disabled={busyId !== null}
+                            onClick={() =>
+                              void handleApproveAdditionGroup(group)
+                            }>
+                            <Check className='size-4' aria-hidden='true' />
+                            <span>
+                              {droppedIds.length > 0
+                                ? sprintf(
+                                    /* translators: %d: số ảnh được chọn để duyệt */
+                                    __('Duyệt ảnh đã chọn (%d)', 'laca'),
+                                    remaining
+                                  )
+                                : __('Duyệt ảnh đã chọn', 'laca')}
+                            </span>
+                          </button>
+                          <button
+                            type='button'
+                            data-testid='gp-reject-addition-btn'
+                            className='vui-btn'
+                            data-variant='outline'
+                            data-size='sm'
+                            disabled={busyId !== null}
+                            onClick={() =>
+                              void handleRejectAdditionGroup(group)
+                            }>
+                            <Trash2 className='size-4' aria-hidden='true' />
+                            <span>{__('Từ chối tất cả', 'laca')}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
+                        {group.images.map((photo, idx) => {
+                          const isDropped = droppedIds.includes(photo.id)
+                          const sentDate = photo.created_at
+                            ? new Date(photo.created_at).toLocaleDateString(
+                                'vi-VN'
+                              )
+                            : ''
+                          return (
+                            <div
+                              key={photo.id}
+                              data-testid='gp-pending-addition-img'
+                              className={`relative overflow-hidden rounded-xl border ${
+                                isDropped
+                                  ? 'border-red-300 bg-red-50/40 opacity-55'
+                                  : 'border-line bg-fill'
+                              }`}>
+                              <div className='aspect-square bg-fill'>
+                                <img
+                                  src={photo.thumb_url || photo.image_url}
+                                  alt={photo.title || group.album.title}
+                                  className={`h-full w-full object-cover ${
+                                    isDropped ? 'grayscale' : ''
+                                  }`}
+                                />
+                              </div>
+                              <div className='space-y-1 p-2 text-xs'>
+                                <div className='flex items-center justify-between gap-2'>
+                                  <span className='truncate text-ink-muted'>
+                                    #{idx + 1}
+                                    {photo.width && photo.height
+                                      ? ` · ${photo.width}×${photo.height}`
+                                      : ''}
+                                  </span>
+                                  <button
+                                    type='button'
+                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                      isDropped
+                                        ? 'bg-emerald-100 text-emerald-900'
+                                        : 'bg-red-100 text-red-800'
+                                    }`}
+                                    onClick={() =>
+                                      toggleDropAdditionImage(
+                                        group.album.id,
+                                        photo.id
+                                      )
+                                    }>
+                                    {isDropped ? (
+                                      <>
+                                        <RotateCcw
+                                          className='size-3'
+                                          aria-hidden='true'
+                                        />
+                                        <span>{__('Giữ lại', 'laca')}</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <X
+                                          className='size-3'
+                                          aria-hidden='true'
+                                        />
+                                        <span>{__('Bỏ ảnh này', 'laca')}</span>
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                                {(photo.submitter_name || sentDate) && (
+                                  <p className='m-0 truncate text-[11px] text-ink-muted'>
+                                    {[photo.submitter_name, sentDate]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </article>
+                  )
+                })}
+              </section>
+            )}
           </div>
         )
       ) : submissions.length === 0 ? (

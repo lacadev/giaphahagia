@@ -720,6 +720,155 @@ final class GalleryAlbumRepository
     }
 
     /**
+     * Đếm số album đã duyệt nhưng đang có ảnh bổ sung chờ duyệt (GP-22).
+     */
+    public static function countPendingAdditionGroups(): int
+    {
+        global $wpdb;
+        $albums = Schema::galleryAlbumsTable();
+        $gal    = Schema::galleryTable();
+        return (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$albums} a
+                 WHERE a.status = %s
+                   AND EXISTS (SELECT 1 FROM {$gal} g WHERE g.album_id = a.id AND g.status = %s)",
+                self::STATUS_APPROVED,
+                self::STATUS_PENDING
+            )
+        );
+    }
+
+    /**
+     * Tổng số nhóm ảnh cần duyệt (album mới chờ duyệt + album đã duyệt có ảnh bổ sung chờ duyệt).
+     */
+    public static function countAllPendingGroups(): int
+    {
+        return self::countPendingAlbums() + self::countPendingAdditionGroups();
+    }
+
+    /**
+     * Lấy danh sách ảnh bổ sung chờ duyệt gom theo từng album đã duyệt (batch query, 0 N+1 — GP-22).
+     *
+     * @return array<int, array{album: array<string, mixed>, images: array<int, array<string, mixed>>}>
+     */
+    public static function findPendingAdditions(int $signingUserId, int $ttlDays): array
+    {
+        global $wpdb;
+        $albumsTable = Schema::galleryAlbumsTable();
+        $galTable    = Schema::galleryTable();
+
+        $pendingRows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT g.* FROM {$galTable} g
+                 INNER JOIN {$albumsTable} a ON a.id = g.album_id
+                 WHERE a.status = %s AND g.status = %s
+                 ORDER BY g.created_at DESC",
+                self::STATUS_APPROVED,
+                self::STATUS_PENDING
+            ),
+            ARRAY_A
+        );
+
+        if (!is_array($pendingRows) || $pendingRows === []) {
+            return [];
+        }
+
+        $groupedImages = [];
+        $photoIds      = [];
+        foreach ($pendingRows as $row) {
+            $aid = (string) ($row['album_id'] ?? '');
+            if ($aid === '') {
+                continue;
+            }
+            $groupedImages[$aid][] = $row;
+            $photoIds[]            = (string) $row['id'];
+        }
+
+        $albumIds = array_keys($groupedImages);
+        if ($albumIds === []) {
+            return [];
+        }
+
+        $in        = implode(',', array_fill(0, count($albumIds), '%s'));
+        $albumRows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT a.*,
+                        (SELECT COUNT(*) FROM {$galTable} ga WHERE ga.album_id = a.id AND ga.status = %s) AS approved_count
+                 FROM {$albumsTable} a
+                 WHERE a.id IN ({$in})",
+                self::STATUS_APPROVED,
+                ...$albumIds
+            ),
+            ARRAY_A
+        );
+
+        $albumsById = [];
+        if (is_array($albumRows)) {
+            foreach ($albumRows as $aRow) {
+                $albumsById[(string) $aRow['id']] = $aRow;
+            }
+        }
+
+        $approvedImagesMap = self::findImagesByAlbumIds($albumIds, self::STATUS_APPROVED);
+        $tagsMap           = GalleryRepository::findTagsByItemIds($photoIds);
+        $now               = time();
+        $out               = [];
+
+        foreach ($albumIds as $aid) {
+            $albumRow = $albumsById[$aid] ?? null;
+            if ($albumRow === null) {
+                continue;
+            }
+
+            $coverUrl     = '';
+            $approvedImgs = $approvedImagesMap[$aid] ?? [];
+            $coverId      = (string) ($albumRow['cover_id'] ?? '');
+            $coverRow     = null;
+            if ($coverId !== '') {
+                foreach ($approvedImgs as $ai) {
+                    if ((string) $ai['id'] === $coverId) {
+                        $coverRow = $ai;
+                        break;
+                    }
+                }
+            }
+            if ($coverRow === null && $approvedImgs !== []) {
+                $coverRow = $approvedImgs[0];
+            }
+            if ($coverRow !== null) {
+                $cPath = (string) (($coverRow['thumb_path'] ?? '') ?: ($coverRow['storage_path'] ?? ''));
+                if ($cPath !== '') {
+                    $coverUrl = MediaStorage::signUrl($cPath, $signingUserId);
+                }
+            }
+
+            $formattedImgs = [];
+            foreach ($groupedImages[$aid] as $imgRow) {
+                $iid       = (string) $imgRow['id'];
+                $formatted = GalleryRepository::formatForApi($imgRow, $tagsMap[$iid] ?? [], $signingUserId, true);
+                $createdTs = !empty($imgRow['created_at']) ? strtotime((string) $imgRow['created_at']) : $now;
+                $elapsed   = max(0, (int) floor(($now - ($createdTs ?: $now)) / DAY_IN_SECONDS));
+                $formatted['days_left'] = max(0, $ttlDays - $elapsed);
+                $formattedImgs[]        = $formatted;
+            }
+
+            $out[] = [
+                'album'  => [
+                    'id'             => $aid,
+                    'title'          => (string) ($albumRow['title'] ?? ''),
+                    'category'       => $albumRow['category'] !== null ? (string) $albumRow['category'] : null,
+                    'event_date'     => $albumRow['event_date'] !== null ? (string) $albumRow['event_date'] : null,
+                    'cover_url'      => $coverUrl,
+                    'approved_count' => (int) ($albumRow['approved_count'] ?? count($approvedImgs)),
+                ],
+                'images' => $formattedImgs,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     public static function findExpiredPendingAlbums(int $ttlDays, int $limit = 200): array

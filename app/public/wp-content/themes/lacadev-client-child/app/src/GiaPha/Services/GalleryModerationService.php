@@ -494,6 +494,7 @@ final class GalleryModerationService
     {
         DataVersion::bump();
         PublicShortcodes::flushCache();
+        AdminNotificationService::invalidateCache();
     }
 
     /**

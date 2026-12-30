@@ -5,6 +5,7 @@ import { Home, LogIn, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 
 import config from '@/app/config'
+import AdminNotificationBell from '@/components/AdminNotificationBell'
 import { AppA11yControl } from '@/components/AppA11yAndOfflineBar'
 import GlobalMemberSearch from '@/components/GlobalMemberSearch'
 import HeaderMenu from '@/components/HeaderMenu'
@@ -55,6 +56,7 @@ export default function DashboardHeader() {
           </Link>
         </div>
         <div className='flex shrink-0 items-center gap-1.5 sm:gap-2.5'>
+          <AdminNotificationBell />
           <GlobalMemberSearch />
           <AppA11yControl />
           <div className='hidden items-center sm:flex'>

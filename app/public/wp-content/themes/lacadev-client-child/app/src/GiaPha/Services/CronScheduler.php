@@ -28,6 +28,7 @@ final class CronScheduler
     public const HOOK_DVHC_SYNC             = 'giapha_cron_dvhc_sync';
     public const HOOK_PURGE_VIEW_DEDUPE     = 'giapha_cron_purge_view_dedupe';
     public const HOOK_DELETE_MEDIA_DEFERRED = 'giapha_cron_delete_media_deferred';
+    public const HOOK_ADMIN_NOTIFY_DIGEST   = 'gp_admin_notify_digest';
 
     private const DEFERRED_MEDIA_TRANSIENT_PREFIX = 'giapha_deferred_media_';
     public const DEFERRED_MEDIA_DELAY_SECONDS     = 15 * MINUTE_IN_SECONDS;
@@ -45,6 +46,7 @@ final class CronScheduler
         add_action(self::HOOK_DVHC_SYNC, [self::class, 'runDvhcSync']);
         add_action(self::HOOK_PURGE_VIEW_DEDUPE, [self::class, 'runPurgeViewDedupe']);
         add_action(self::HOOK_DELETE_MEDIA_DEFERRED, [self::class, 'runDeferredMediaDelete'], 10, 1);
+        add_action(self::HOOK_ADMIN_NOTIFY_DIGEST, [self::class, 'runAdminNotifyDigest']);
     }
 
     /**
@@ -138,6 +140,13 @@ final class CronScheduler
         $cutoff = wp_date('Y-m-d', strtotime('-2 days'));
         if (is_string($cutoff) && $cutoff !== '') {
             \App\GiaPha\Models\ViewStatsRepository::purgeDedupeBefore($cutoff);
+        }
+    }
+
+    public static function runAdminNotifyDigest(): void
+    {
+        if (class_exists(SubmissionService::class) && method_exists(SubmissionService::class, 'sendAdminDigestEmail')) {
+            SubmissionService::sendAdminDigestEmail();
         }
     }
 

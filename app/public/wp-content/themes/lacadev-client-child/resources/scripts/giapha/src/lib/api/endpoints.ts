@@ -1312,3 +1312,55 @@ export function postDvhcSync(): Promise<{
 }> {
   return apiFetch('dvhc/sync', { method: 'POST' })
 }
+
+// === GP-23: THÔNG BÁO QUẢN TRỊ VIÊN ===
+
+export type AdminNotificationType =
+  | 'new_person'
+  | 'edit_person'
+  | 'photos'
+  | 'accounts'
+  | 'expiring'
+
+export interface AdminNotificationItem {
+  id: string
+  type: AdminNotificationType
+  actor: string
+  action: string
+  created_at: string
+  url: string
+  unread: boolean
+}
+
+export interface AdminNotificationCounts {
+  new_person: number
+  edit_person: number
+  photos: number
+  accounts: number
+  expiring: number
+}
+
+export interface AdminNotificationsResponse {
+  total: number
+  unread: number
+  seen_at: string | null
+  counts: AdminNotificationCounts
+  items: AdminNotificationItem[]
+}
+
+export function getNotifications(
+  limit = 30
+): Promise<AdminNotificationsResponse> {
+  const safeLimit = Math.max(1, Math.min(50, Math.floor(limit || 30)))
+  return apiFetch<AdminNotificationsResponse>(
+    `notifications?limit=${safeLimit}`,
+    { method: 'GET' }
+  )
+}
+
+export function markNotificationsSeen(): Promise<{
+  seen_at: string
+  unread: number
+}> {
+  return apiFetch('notifications/seen', { method: 'POST' })
+}

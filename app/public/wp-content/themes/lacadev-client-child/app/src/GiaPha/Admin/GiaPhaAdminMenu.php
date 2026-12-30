@@ -151,7 +151,7 @@ final class GiaPhaAdminMenu
             'albumsUrl'        => admin_url('admin.php?page=' . self::SLUG_GALLERY),
             'pendingUrl'       => admin_url('admin.php?page=' . self::SLUG_PENDING),
             'spaUrl'           => home_url('/gia-pha/'),
-            'spaPendingUrl'    => home_url('/gia-pha/cho-duyet'),
+            'spaPendingUrl'    => home_url('/gia-pha/dashboard/cho-duyet?tab=photos'),
             'publicGalleryUrl' => $publicGalleryUrl,
             'categories'       => $settings['gallery_categories'],
             'ttlDays'          => (int) ($settings['gallery_pending_ttl_days'] ?? 14),

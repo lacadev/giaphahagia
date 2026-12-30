@@ -301,6 +301,8 @@ final class UsersController extends BaseController
             return new WP_Error('giapha_server', __('Không thể xoá người dùng.', 'laca'), ['status' => 500]);
         }
 
+        \App\GiaPha\Services\AdminNotificationService::invalidateCache();
+
         return new WP_REST_Response(['deleted' => true, 'id' => (string) $targetId], 200);
     }
 

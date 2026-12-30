@@ -273,3 +273,323 @@
     color: $mutedColor;
   }
 }
+
+/* Chuông thông báo cho quản trị viên trên header trang công khai (GP-23) */
+.gp-notif {
+  position: relative;
+
+  &__btn {
+    position: relative;
+  }
+
+  &__badge {
+    position: absolute;
+    top: rem(-3);
+    right: rem(-3);
+    min-width: rem(18);
+    height: rem(18);
+    padding: 0 rem(5);
+    border-radius: $radiusPill;
+    background: $dangerColor;
+    color: $onPrimary;
+    font-family: $mainFont;
+    font-size: rem(11);
+    font-weight: $bold;
+    line-height: rem(18);
+    text-align: center;
+    pointer-events: none;
+
+    &.is-unread {
+      box-shadow: 0 0 0 2px $surfaceBg;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__panel {
+    position: absolute;
+    top: calc(100% + #{rem(8)});
+    right: 0;
+    z-index: 960;
+    width: rem(380);
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    background: $surfaceBg;
+    border: 1px solid $borderStrong;
+    border-radius: $radiusCard;
+    box-shadow: 0 12px 30px rgba(42, 33, 27, 0.14);
+    overflow: hidden;
+    white-space: normal;
+
+    &[hidden] {
+      display: none;
+    }
+
+    @include maxWidth($sm) {
+      position: fixed;
+      top: rem(68);
+      left: rem(8);
+      right: rem(8);
+      width: auto;
+      max-height: calc(100dvh - #{rem(76)});
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(12);
+    padding: rem(14) rem(16) rem(12);
+    border-bottom: 1px solid $borderColor;
+    flex-shrink: 0;
+  }
+
+  &__head-text {
+    display: flex;
+    flex-direction: column;
+    gap: rem(2);
+    min-width: 0;
+  }
+
+  &__title {
+    font-family: $subFont;
+    font-weight: $bold;
+    color: $darkColor;
+    line-height: 1.25;
+
+    @include resFont(rem(15), rem(16));
+  }
+
+  &__sub {
+    font-size: rem(12.5);
+    color: $mutedColor;
+    line-height: 1.3;
+  }
+
+  &__head-link {
+    flex-shrink: 0;
+    font-size: rem(13);
+    font-weight: $semiBold;
+    color: $primaryColor;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  &__body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: rem(12);
+    padding: rem(12) rem(16);
+    text-decoration: none;
+    color: $darkColor;
+    border-bottom: 1px solid $borderColor;
+    transition: background 0.15s ease;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: $bgDeep;
+      outline: none;
+    }
+
+    &.is-unread {
+      background: $primarySoft;
+
+      &:hover,
+      &:focus-visible {
+        background: $bgDeep;
+      }
+    }
+  }
+
+  &__icon {
+    flex: 0 0 rem(36);
+    width: rem(36);
+    height: rem(36);
+    border-radius: $radiusPill;
+    display: inline-grid;
+    place-items: center;
+    background: $bgDeep;
+    color: $darkColor;
+
+    &--new_person {
+      background: $successBg;
+      color: $successColor;
+    }
+
+    &--edit_person {
+      background: $accentSoft;
+      color: $accentText;
+    }
+
+    &--photos {
+      background: $primarySoft;
+      color: $primaryColor;
+    }
+
+    &--accounts {
+      background: $bgDeep;
+      color: $maleColor;
+    }
+
+    &--expiring {
+      background: $warningBg;
+      color: $warningColor;
+    }
+  }
+
+  &__content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: rem(4);
+  }
+
+  &__text {
+    font-size: rem(13.5);
+    line-height: 1.4;
+    color: $darkColor;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    strong {
+      font-weight: $semiBold;
+    }
+  }
+
+  &__time {
+    font-size: rem(12);
+    color: $mutedColor;
+    line-height: 1.25;
+  }
+
+  &__dot {
+    flex: 0 0 rem(8);
+    width: rem(8);
+    height: rem(8);
+    margin-top: rem(6);
+    border-radius: $radiusPill;
+    background: $primaryColor;
+  }
+
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: rem(10);
+    padding: rem(28) rem(20);
+    text-align: center;
+
+    p {
+      margin: 0;
+      font-size: rem(14);
+      color: $mutedColor;
+    }
+  }
+
+  &__empty-icon {
+    width: rem(40);
+    height: rem(40);
+    border-radius: $radiusPill;
+    background: $successBg;
+    color: $successColor;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    padding: rem(8) 0;
+  }
+
+  &__skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: rem(12);
+    padding: rem(10) rem(16);
+  }
+
+  &__skeleton-avatar {
+    flex: 0 0 rem(36);
+    width: rem(36);
+    height: rem(36);
+    border-radius: $radiusPill;
+    background: $bgDeep;
+  }
+
+  &__skeleton-lines {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: rem(6);
+  }
+
+  &__skeleton-line {
+    display: block;
+    height: rem(12);
+    width: 88%;
+    border-radius: rem(6);
+    background: $bgDeep;
+
+    &.is-short {
+      width: 48%;
+      height: rem(10);
+    }
+  }
+
+  &__footer {
+    border-top: 1px solid $borderColor;
+    padding: rem(10) rem(16);
+    text-align: center;
+    flex-shrink: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__more {
+    font-size: rem(13.5);
+    font-weight: $semiBold;
+    color: $primaryColor;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+}
+
+html.gp-high-contrast .gp-notif__panel {
+  background: $surfaceBg;
+  border-color: $darkColor;
+  box-shadow: none;
+}

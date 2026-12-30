@@ -25,7 +25,12 @@ import {
   postRejectSubmission
 } from '@/lib/api/endpoints'
 import { useSnapshot } from '@/lib/store/SnapshotProvider'
+import { useSearchParams } from '@/shims/next/navigation'
 import type { ChildKind, SubmissionItem } from '@/types'
+import {
+  dispatchNotificationsRefresh,
+  parseModerationTabParam
+} from '@/utils/notifications'
 import {
   buildCoParentSpouseInputs,
   CO_PARENT_UNKNOWN,
@@ -57,7 +62,18 @@ const FIELD_LABELS: Record<string, string> = {
 export default function ModerationPage() {
   const { isAdmin, recaptchaConfigured, refresh: refreshUser } = useUser()
   const { persons, relationships, refresh: refreshSnapshot } = useSnapshot()
-  const [tab, setTab] = useState<TabKey>('new_person')
+  const searchParams = useSearchParams()
+  const tabParam = parseModerationTabParam(searchParams.get('tab'))
+  const [tab, setTab] = useState<TabKey>(() => {
+    if (tabParam === 'photos' && !isAdmin) return 'new_person'
+    return tabParam ?? 'new_person'
+  })
+
+  useEffect(() => {
+    if (!tabParam) return
+    if (tabParam === 'photos' && !isAdmin) return
+    setTab(tabParam)
+  }, [tabParam, isAdmin])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -90,6 +106,9 @@ export default function ModerationPage() {
   >({})
   const [droppedByAddition, setDroppedByAddition] = useState<
     Record<string, string[]>
+  >({})
+  const [expandedAdditionDesc, setExpandedAdditionDesc] = useState<
+    Record<string, boolean>
   >({})
   const [relCoParentOverrides, setRelCoParentOverrides] = useState<
     Record<string, Record<number, string>>
@@ -203,6 +222,7 @@ export default function ModerationPage() {
         ...(overridePayload ? { override: overridePayload } : {})
       })
       setNotice(__('Đã duyệt và cập nhật vào gia phả.', 'laca'))
+      dispatchNotificationsRefresh()
       await Promise.all([loadData(), refreshSnapshot(), refreshUser()])
     } catch (err) {
       const msg =
@@ -237,6 +257,7 @@ export default function ModerationPage() {
     try {
       await postRejectSubmission(item.id, reason)
       setNotice(__('Đã từ chối mục đóng góp.', 'laca'))
+      dispatchNotificationsRefresh()
       await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
@@ -327,6 +348,7 @@ export default function ModerationPage() {
               approvedCount
             )
       )
+      dispatchNotificationsRefresh()
       await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
@@ -362,6 +384,7 @@ export default function ModerationPage() {
         ids: allIds
       })
       setNotice(__('Đã từ chối và xoá toàn bộ ảnh bổ sung chờ duyệt.', 'laca'))
+      dispatchNotificationsRefresh()
       await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
@@ -421,6 +444,7 @@ export default function ModerationPage() {
             )
           : __('Đã duyệt album và hiển thị lên thư viện công khai.', 'laca')
       )
+      dispatchNotificationsRefresh()
       await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
@@ -453,6 +477,7 @@ export default function ModerationPage() {
         album_id: album.id
       })
       setNotice(__('Đã từ chối và xoá toàn bộ tệp ảnh của album.', 'laca'))
+      dispatchNotificationsRefresh()
       await Promise.all([loadData(), refreshUser(), refreshSnapshot()])
     } catch (err) {
       setError(
@@ -897,7 +922,7 @@ export default function ModerationPage() {
                         </div>
                       </div>
 
-                      <div className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>
+                      <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
                         {group.images.map((photo, idx) => {
                           const isDropped = droppedIds.includes(photo.id)
                           const sentDate = photo.created_at
@@ -905,6 +930,25 @@ export default function ModerationPage() {
                                 'vi-VN'
                               )
                             : ''
+                          const takenDate = (
+                            photo.taken_at ||
+                            photo.event_date ||
+                            ''
+                          ).trim()
+                          const titleText = (photo.title || '').trim()
+                          const descText = (photo.description || '').trim()
+                          const isDescExpanded = Boolean(
+                            expandedAdditionDesc[photo.id]
+                          )
+                          const hasLongDesc =
+                            descText.length > 100 || descText.includes('\n')
+                          const metaLine = [
+                            photo.submitter_name,
+                            photo.submitter_contact,
+                            sentDate
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')
                           return (
                             <div
                               key={photo.id}
@@ -917,13 +961,13 @@ export default function ModerationPage() {
                               <div className='aspect-square bg-fill'>
                                 <img
                                   src={photo.thumb_url || photo.image_url}
-                                  alt={photo.title || group.album.title}
+                                  alt={titleText || group.album.title}
                                   className={`h-full w-full object-cover ${
                                     isDropped ? 'grayscale' : ''
                                   }`}
                                 />
                               </div>
-                              <div className='space-y-1 p-2 text-xs'>
+                              <div className='space-y-1.5 p-2.5 text-xs'>
                                 <div className='flex items-center justify-between gap-2'>
                                   <span className='truncate text-ink-muted'>
                                     #{idx + 1}
@@ -933,7 +977,7 @@ export default function ModerationPage() {
                                   </span>
                                   <button
                                     type='button'
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                       isDropped
                                         ? 'bg-emerald-100 text-emerald-900'
                                         : 'bg-red-100 text-red-800'
@@ -963,11 +1007,55 @@ export default function ModerationPage() {
                                     )}
                                   </button>
                                 </div>
-                                {(photo.submitter_name || sentDate) && (
+                                {titleText && (
+                                  <p
+                                    className='m-0 truncate text-xs font-semibold text-ink'
+                                    title={titleText}>
+                                    {titleText}
+                                  </p>
+                                )}
+                                {descText && (
+                                  <div className='space-y-0.5'>
+                                    <p
+                                      className={
+                                        isDescExpanded
+                                          ? 'm-0 whitespace-pre-wrap break-words text-[11.5px] leading-snug text-ink'
+                                          : 'm-0 line-clamp-3 break-words text-[11.5px] leading-snug text-ink'
+                                      }
+                                      title={descText}>
+                                      {descText}
+                                    </p>
+                                    {hasLongDesc && (
+                                      <button
+                                        type='button'
+                                        className='cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-primary hover:underline'
+                                        onClick={() =>
+                                          setExpandedAdditionDesc((prev) => ({
+                                            ...prev,
+                                            [photo.id]: !prev[photo.id]
+                                          }))
+                                        }>
+                                        {isDescExpanded
+                                          ? __('Thu gọn', 'laca')
+                                          : __('Xem thêm', 'laca')}
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                                {takenDate && (
                                   <p className='m-0 truncate text-[11px] text-ink-muted'>
-                                    {[photo.submitter_name, sentDate]
-                                      .filter(Boolean)
-                                      .join(' · ')}
+                                    {sprintf(
+                                      /* translators: %s: ngày chụp ảnh */
+                                      __('Ngày chụp: %s', 'laca'),
+                                      takenDate
+                                    )}
+                                  </p>
+                                )}
+                                {metaLine && (
+                                  <p
+                                    className='m-0 truncate text-[11px] text-ink-muted'
+                                    title={metaLine}>
+                                    {metaLine}
                                   </p>
                                 )}
                               </div>

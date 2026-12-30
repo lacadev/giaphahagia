@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Table, TableEmpty } from '@/components/ui/table'
 import { useI18n } from '@/lib/i18n/useI18n'
 import { AdminUserData, UserRole } from '@/types'
+import { dispatchNotificationsRefresh } from '@/utils/notifications'
 
 interface AdminUserListProps {
   initialUsers: AdminUserData[]
@@ -101,6 +102,7 @@ export default function AdminUserList({
       setUsers(
         users.map((u) => (u.id === userId ? { ...u, is_active: newStatus } : u))
       )
+      dispatchNotificationsRefresh()
       showNotification(
         t(newStatus ? 'adminStatusUpdated' : 'adminStatusLocked'),
         'success'
@@ -129,6 +131,7 @@ export default function AdminUserList({
       }
 
       setUsers(users.filter((u) => u.id !== userId))
+      dispatchNotificationsRefresh()
       showNotification(t('adminDeleted'), 'success')
     } catch (error: unknown) {
       console.error(error)

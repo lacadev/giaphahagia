@@ -1268,6 +1268,7 @@ final class GalleryController extends BaseController
     {
         DataVersion::bump();
         PublicShortcodes::flushCache();
+        \App\GiaPha\Services\AdminNotificationService::invalidateCache();
     }
 
     /**

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace App\GiaPha\Services;
 
+use App\GiaPha\Auth\AccountStatus;
 use App\GiaPha\Auth\Capabilities;
 use App\GiaPha\Database\Schema;
 use App\GiaPha\Database\Transaction;
@@ -23,6 +24,7 @@ use App\GiaPha\Models\PersonRepository;
 use App\GiaPha\Models\RelationshipRepository;
 use App\GiaPha\Models\SettingsRepository;
 use WP_Error;
+use WP_User;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -38,7 +40,10 @@ final class SubmissionService
     public const STATUS_APPROVED = 'approved';
     public const STATUS_REJECTED = 'rejected';
 
-    private const ADMIN_EMAIL_THROTTLE_KEY = 'gp_submission_admin_notify_lock';
+    private const ADMIN_EMAIL_THROTTLE_KEY   = 'gp_submission_admin_notify_lock';
+    public const ADMIN_NOTIFY_LAST_SENT_OPT  = 'gp_admin_notify_last_sent';
+    public const ADMIN_NOTIFY_DIGEST_PENDING = 'gp_admin_notify_digest_pending';
+    public const CRON_HOOK_ADMIN_DIGEST      = 'gp_admin_notify_digest';
 
     /** Các trường công khai cho phép đề xuất sửa (cấm tuyệt đối trường riêng tư) */
     private const EDITABLE_PUBLIC_FIELDS = [
@@ -1279,6 +1284,8 @@ final class SubmissionService
             return new WP_Error('giapha_server', __('Không thể lưu đóng góp vào hàng đợi.', 'laca'), ['status' => 500]);
         }
 
+        AdminNotificationService::invalidateCache();
+
         return self::findById($id) ?? ['id' => $id, 'created_at' => $now];
     }
 
@@ -1303,6 +1310,7 @@ final class SubmissionService
 
         $vals[] = $id;
         $wpdb->query($wpdb->prepare("UPDATE {$table} SET " . implode(', ', $sets) . ' WHERE id = %s', ...$vals));
+        AdminNotificationService::invalidateCache();
     }
 
     /**
@@ -1374,55 +1382,239 @@ final class SubmissionService
     }
 
     /**
-     * Gửi email gộp báo quản trị viên khi có đóng góp mới (tối đa 1 email / 15 phút).
+     * Gửi email báo quản trị viên khi có đóng góp mới (tối đa 1 email ngay / 15 phút).
+     * Các mục phát sinh trong khung 15 phút được hẹn 1 lịch digest `gp_admin_notify_digest`
+     * sau khi hết khung khoá 30 giây để gộp gửi đầy đủ, không bỏ sót (GP-23).
      */
     private static function notifyAdminsThrottled(string $type, string $submitterName): void
     {
-        if (get_transient(self::ADMIN_EMAIL_THROTTLE_KEY)) {
+        $lockUntil = get_transient(self::ADMIN_EMAIL_THROTTLE_KEY);
+        if ($lockUntil !== false && $lockUntil !== '') {
+            $expiresAt = is_numeric($lockUntil) ? (int) $lockUntil : (time() + 15 * MINUTE_IN_SECONDS);
+            $runAt     = max(time() + 30, $expiresAt + 30);
+            update_option(self::ADMIN_NOTIFY_DIGEST_PENDING, '1', false);
+            if (!wp_next_scheduled(self::CRON_HOOK_ADMIN_DIGEST)) {
+                wp_schedule_single_event($runAt, self::CRON_HOOK_ADMIN_DIGEST);
+            }
             return;
         }
-        set_transient(self::ADMIN_EMAIL_THROTTLE_KEY, 1, 15 * MINUTE_IN_SECONDS);
 
-        $admins = get_users(['role__in' => ['administrator'], 'fields' => ['user_email']]);
-        $emails = [];
-        foreach ($admins as $u) {
-            if (!empty($u->user_email) && is_email($u->user_email)) {
-                $emails[] = (string) $u->user_email;
+        $expiresAt = time() + 15 * MINUTE_IN_SECONDS;
+        set_transient(self::ADMIN_EMAIL_THROTTLE_KEY, $expiresAt, 15 * MINUTE_IN_SECONDS);
+
+        $sent = self::sendAdminNotificationEmails(false, $type, $submitterName);
+        if ($sent > 0) {
+            update_option(self::ADMIN_NOTIFY_LAST_SENT_OPT, gmdate('Y-m-d\TH:i:s\Z'), false);
+            delete_option(self::ADMIN_NOTIFY_DIGEST_PENDING);
+        }
+    }
+
+    /**
+     * Cron `gp_admin_notify_digest`: gửi 1 email tổng hợp nếu có mục mới kể từ lần gửi trước.
+     */
+    public static function sendAdminDigestEmail(): int
+    {
+        $lastSent      = (string) get_option(self::ADMIN_NOTIFY_LAST_SENT_OPT, '');
+        $digestPending = (string) get_option(self::ADMIN_NOTIFY_DIGEST_PENDING, '') === '1';
+        AdminNotificationService::invalidateCache();
+        $probe = AdminNotificationService::collect(10, 0);
+
+        $hasNew = false;
+        if ($probe['total'] > 0 && $probe['items'] !== []) {
+            if ($lastSent === '' || $digestPending) {
+                $hasNew = true;
+            } else {
+                foreach ($probe['items'] as $item) {
+                    if (strcmp((string) ($item['created_at'] ?? ''), $lastSent) > 0) {
+                        $hasNew = true;
+                        break;
+                    }
+                }
             }
         }
-        $adminEmail = (string) get_option('admin_email');
-        if ($adminEmail !== '' && is_email($adminEmail)) {
-            $emails[] = $adminEmail;
-        }
-        $emails = array_values(array_unique($emails));
-        if ($emails === []) {
-            return;
+
+        delete_option(self::ADMIN_NOTIFY_DIGEST_PENDING);
+        if (!$hasNew) {
+            return 0;
         }
 
-        $typeLabels = [
-            self::TYPE_NEW_PERSON  => __('Đóng góp thành viên mới', 'laca'),
-            self::TYPE_EDIT_PERSON => __('Đề xuất chỉnh sửa thông tin', 'laca'),
-            self::TYPE_PHOTOS      => __('Ảnh tải lên thư viện', 'laca'),
-        ];
-        $label   = $typeLabels[$type] ?? __('Đóng góp mới', 'laca');
-        $site    = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
-        $url     = home_url('/gia-pha/cho-duyet');
-        $counts  = self::pendingCounts();
-        $subject = sprintf(
-            /* translators: 1: tên trang, 2: loại đóng góp */
-            __('[%1$s] Có %2$s chờ duyệt', 'laca'),
-            $site,
-            $label
-        );
-        $body = sprintf(
-            /* translators: 1: loại đóng góp, 2: người gửi, 3: tổng số mục chờ duyệt, 4: liên kết khu duyệt */
-            __("Kính gửi Ban quản trị,\n\nVừa có mục mới: %1\$s (người gửi: %2\$s).\nTổng số mục đang chờ duyệt hiện tại: %3\$d.\n\nXem và duyệt tại: %4\$s\n", 'laca'),
-            $label,
-            $submitterName,
-            $counts['total'],
-            $url
+        $sent = self::sendAdminNotificationEmails(true, null, '');
+        if ($sent > 0) {
+            update_option(self::ADMIN_NOTIFY_LAST_SENT_OPT, gmdate('Y-m-d\TH:i:s\Z'), false);
+        }
+        return $sent;
+    }
+
+    /**
+     * Gửi email từng quản trị viên một với đúng locale cá nhân (switch_to_locale).
+     * Liệt kê tối đa 10 mục mới nhất từ AdminNotificationService và tổng số mục cần xử lý.
+     */
+    private static function sendAdminNotificationEmails(bool $isDigest, ?string $triggerType, string $submitterName): int
+    {
+        $recipients = self::resolveAdminEmailRecipients();
+        if ($recipients === []) {
+            return 0;
+        }
+
+        $site     = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
+        $validTab = in_array($triggerType, [self::TYPE_NEW_PERSON, self::TYPE_EDIT_PERSON, self::TYPE_PHOTOS], true)
+            ? (string) $triggerType
+            : '';
+        $reviewUrl = (!$isDigest && $validTab !== '')
+            ? home_url('/gia-pha/dashboard/cho-duyet?tab=' . $validTab)
+            : home_url('/gia-pha/dashboard/cho-duyet');
+
+        $sentCount = 0;
+        foreach ($recipients as $rcpt) {
+            $locale   = (string) ($rcpt['locale'] ?? '');
+            $switched = false;
+            if ($locale !== '') {
+                $switched = switch_to_locale($locale);
+            }
+
+            $data  = AdminNotificationService::collect(10, 0);
+            $total = (int) $data['total'];
+
+            $typeLabels = [
+                self::TYPE_NEW_PERSON  => __('Đóng góp thành viên mới', 'laca'),
+                self::TYPE_EDIT_PERSON => __('Đề xuất chỉnh sửa thông tin', 'laca'),
+                self::TYPE_PHOTOS      => __('Ảnh tải lên thư viện', 'laca'),
+            ];
+            $label = ($triggerType !== null && isset($typeLabels[$triggerType]))
+                ? $typeLabels[$triggerType]
+                : __('Đóng góp mới', 'laca');
+
+            if ($isDigest) {
+                $subject = sprintf(
+                    /* translators: 1: tên trang, 2: tổng số mục đang chờ duyệt */
+                    __('[%1$s] Tổng hợp %2$d mục chờ duyệt', 'laca'),
+                    $site,
+                    $total
+                );
+                $intro = sprintf(
+                    /* translators: %d: tổng số mục đang chờ xử lý */
+                    __('Kính gửi Ban quản trị, hiện có %d mục đang chờ xử lý trên hệ thống gia phả.', 'laca'),
+                    $total
+                );
+            } else {
+                $subject = sprintf(
+                    /* translators: 1: tên trang, 2: loại đóng góp */
+                    __('[%1$s] Có %2$s chờ duyệt', 'laca'),
+                    $site,
+                    $label
+                );
+                $intro = $submitterName !== ''
+                    ? sprintf(
+                        /* translators: 1: loại đóng góp, 2: tên người gửi, 3: tổng số mục đang chờ duyệt */
+                        __('Kính gửi Ban quản trị, vừa có mục mới: %1$s (người gửi: %2$s). Tổng số mục đang chờ xử lý: %3$d.', 'laca'),
+                        $label,
+                        $submitterName,
+                        $total
+                    )
+                    : sprintf(
+                        /* translators: 1: loại đóng góp, 2: tổng số mục đang chờ duyệt */
+                        __('Kính gửi Ban quản trị, vừa có mục mới: %1$s. Tổng số mục đang chờ xử lý: %2$d.', 'laca'),
+                        $label,
+                        $total
+                    );
+            }
+
+            $lines = [$intro];
+            if (!empty($data['items'])) {
+                $lines[] = __('Danh sách mục mới nhất:', 'laca');
+                $list    = [];
+                foreach ($data['items'] as $item) {
+                    $ts      = strtotime((string) ($item['created_at'] ?? ''));
+                    $timeStr = $ts !== false ? wp_date('H:i d/m/Y', $ts) : '';
+                    $actor   = trim((string) ($item['actor'] ?? ''));
+                    $action  = trim((string) ($item['action'] ?? ''));
+                    $text    = $actor !== '' ? ($actor . ' ' . $action) : $action;
+                    $list[]  = $timeStr !== '' ? sprintf('- %s (%s)', $text, $timeStr) : sprintf('- %s', $text);
+                }
+                $lines[] = implode("\n", $list);
+            }
+
+            $lines[] = sprintf(
+                /* translators: %s: liên kết mở trang chờ duyệt */
+                __('Xem và duyệt tại: %s', 'laca'),
+                $reviewUrl
+            );
+
+            $body = implode("\n\n", $lines) . "\n";
+
+            if (@wp_mail((string) $rcpt['email'], $subject, $body)) {
+                $sentCount++;
+            }
+
+            if ($switched) {
+                restore_previous_locale();
+            }
+        }
+
+        return $sentCount;
+    }
+
+    /**
+     * Lấy danh sách quản trị viên nhận email không trùng lặp (kèm locale cá nhân).
+     *
+     * @return array<int, array{email: string, locale: string}>
+     */
+    private static function resolveAdminEmailRecipients(): array
+    {
+        global $wpdb;
+        $capKey = $wpdb->get_blog_prefix() . 'capabilities';
+        // Query trực tiếp bảng usermeta để không bị SuperUserVisibility (pre_get_users) loại mất admin khi khách gửi hoặc chạy WP-Cron.
+        $adminIds = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT DISTINCT user_id FROM {$wpdb->usermeta}
+                 WHERE meta_key = %s AND (meta_value LIKE %s OR meta_value LIKE %s)",
+                $capKey,
+                '%"administrator"%',
+                '%"' . $wpdb->esc_like(Capabilities::ROLE_ADMIN) . '"%'
+            )
         );
 
-        @wp_mail($emails, $subject, $body);
+        $seen       = [];
+        $recipients = [];
+        if (is_array($adminIds) && $adminIds !== []) {
+            $intIds = array_values(array_unique(array_map('intval', $adminIds)));
+            cache_users($intIds);
+            foreach ($intIds as $uid) {
+                $u = get_userdata($uid);
+                if (!$u instanceof WP_User || !AccountStatus::isActive((int) $u->ID)) {
+                    continue;
+                }
+                if (!user_can($u, 'manage_options') && !in_array(Capabilities::ROLE_ADMIN, (array) $u->roles, true)) {
+                    continue;
+                }
+                $email = trim((string) $u->user_email);
+                if ($email === '' || !is_email($email)) {
+                    continue;
+                }
+                $key = strtolower($email);
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key]   = true;
+                $recipients[] = [
+                    'email'  => $email,
+                    'locale' => (string) get_user_locale($u),
+                ];
+            }
+        }
+
+        $siteAdminEmail = trim((string) get_option('admin_email'));
+        if ($siteAdminEmail !== '' && is_email($siteAdminEmail)) {
+            $key = strtolower($siteAdminEmail);
+            if (!isset($seen[$key])) {
+                $seen[$key]   = true;
+                $recipients[] = [
+                    'email'  => $siteAdminEmail,
+                    'locale' => (string) get_locale(),
+                ];
+            }
+        }
+
+        return $recipients;
     }
 }

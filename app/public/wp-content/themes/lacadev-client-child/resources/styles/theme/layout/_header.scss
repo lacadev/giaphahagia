@@ -24,8 +24,8 @@
     }
 
     @include maxWidth($sm) {
-      padding-right: rem(16) !important;
-      padding-left: rem(16) !important;
+      padding-right: rem(12) !important;
+      padding-left: rem(12) !important;
     }
   }
 
@@ -44,7 +44,7 @@
 
     @include maxWidth($sm) {
       min-height: rem(60);
-      gap: rem(8);
+      gap: rem(6);
     }
   }
 
@@ -70,12 +70,23 @@
     display: inline-flex;
     align-items: center;
     gap: rem(10);
+
+    @include maxWidth($xs) {
+      gap: rem(6);
+    }
   }
 
   &__brand-seal {
     display: inline-flex;
     flex-shrink: 0;
     line-height: 0;
+
+    @include maxWidth($xs) {
+      svg {
+        width: rem(34);
+        height: rem(34);
+      }
+    }
   }
 
   &__brand-text {
@@ -91,7 +102,7 @@
     color: $darkColor;
 
     @include maxWidth($sm) {
-      font-size: rem(19);
+      font-size: rem(17);
     }
   }
 
@@ -104,6 +115,11 @@
     line-height: 1;
     letter-spacing: 0.16em;
     color: $accentText;
+
+    @include maxWidth($xs) {
+      font-size: rem(10);
+      letter-spacing: 0.08em;
+    }
   }
 
   &__nav {
@@ -251,7 +267,11 @@
     }
 
     @include maxWidth($sm) {
-      gap: rem(8);
+      gap: rem(6);
+    }
+
+    @include maxWidth($xs) {
+      gap: rem(5);
     }
   }
 
@@ -271,6 +291,11 @@
     &:hover {
       background: $bgDeep;
     }
+
+    @include maxWidth($xs) {
+      width: rem(36);
+      height: rem(36);
+    }
   }
 
   &__auth {
@@ -286,9 +311,9 @@
 
     @include maxWidth($xs) {
       .header__cta {
-        width: rem(40);
-        height: rem(40);
-        min-height: rem(40);
+        width: rem(36);
+        height: rem(36);
+        min-height: rem(36);
         padding: 0;
       }
 
@@ -356,6 +381,11 @@
     @include maxWidth($lg) {
       display: inline-flex;
       order: -1;
+    }
+
+    @include maxWidth($xs) {
+      width: rem(36);
+      height: rem(36);
     }
   }
 

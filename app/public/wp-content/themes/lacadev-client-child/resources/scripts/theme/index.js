@@ -12,6 +12,7 @@ import {
 	initPublicGalleryBlocks,
 	initReminderSignupBlocks,
 } from './components/gp-public-blocks.js';
+import { initAdminNotifications } from './components/gp-admin-notifications.js';
 
 const initChildUi = () => {
 	initSearchPopup();
@@ -19,6 +20,7 @@ const initChildUi = () => {
 	initPublicGalleryBlocks();
 	initReminderSignupBlocks();
 	initA11yControls();
+	initAdminNotifications();
 };
 
 if ( document.readyState === 'loading' ) {

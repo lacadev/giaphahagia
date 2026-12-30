@@ -35,6 +35,7 @@ export default function PendingModerator() {
 	const [ editsMap, setEditsMap ] = useState( {} );
 	const [ rejectTarget, setRejectTarget ] = useState( null );
 	const [ rejectAdditionTarget, setRejectAdditionTarget ] = useState( null );
+	const [ expandedDescMap, setExpandedDescMap ] = useState( {} );
 
 	const load = useCallback( async () => {
 		setLoading( true );
@@ -440,10 +441,38 @@ export default function PendingModerator() {
 									</div>
 								</div>
 
-								<div className="gp-admin-pending-card__photos">
+								<div className="gp-admin-pending-card__photos gp-admin-pending-card__photos--additions">
 									{ imgs.map( ( img ) => {
 										const checked =
 											keepState[ img.id ] !== false;
+										const titleText = String(
+											img.title || ''
+										).trim();
+										const descText = String(
+											img.description || ''
+										).trim();
+										const takenDate = String(
+											img.taken_at || img.event_date || ''
+										).trim();
+										const sentDate = img.created_at
+											? new Date(
+													img.created_at
+											  ).toLocaleDateString( 'vi-VN' )
+											: '';
+										const metaLine = [
+											img.submitter_name,
+											img.submitter_contact,
+											sentDate,
+										]
+											.filter( Boolean )
+											.join( ' · ' );
+										const isExpanded = Boolean(
+											expandedDescMap[ img.id ]
+										);
+										const hasLongDesc =
+											descText.length > 100 ||
+											descText.includes( '\n' );
+
 										return (
 											<div
 												key={ img.id }
@@ -456,7 +485,7 @@ export default function PendingModerator() {
 														img.thumb_url ||
 														img.image_url
 													}
-													alt={ img.title || '' }
+													alt={ titleText }
 												/>
 												<CheckboxControl
 													label={
@@ -479,6 +508,82 @@ export default function PendingModerator() {
 														)
 													}
 												/>
+												<div className="gp-admin-pending-photo__details">
+													{ titleText && (
+														<p
+															className="gp-admin-pending-photo__title"
+															title={ titleText }
+														>
+															{ titleText }
+														</p>
+													) }
+													{ descText && (
+														<div className="gp-admin-pending-photo__desc-wrap">
+															<p
+																className={ `gp-admin-pending-photo__desc${
+																	isExpanded
+																		? ' is-expanded'
+																		: ''
+																}` }
+																title={
+																	descText
+																}
+															>
+																{ descText }
+															</p>
+															{ hasLongDesc && (
+																<button
+																	type="button"
+																	className="gp-admin-pending-photo__more-btn"
+																	onClick={ () =>
+																		setExpandedDescMap(
+																			(
+																				prev
+																			) => ( {
+																				...prev,
+																				[ img.id ]:
+																					! prev[
+																						img
+																							.id
+																					],
+																			} )
+																		)
+																	}
+																>
+																	{ isExpanded
+																		? __(
+																				'Thu gọn',
+																				'laca'
+																		  )
+																		: __(
+																				'Xem thêm',
+																				'laca'
+																		  ) }
+																</button>
+															) }
+														</div>
+													) }
+													{ takenDate && (
+														<p className="gp-admin-pending-photo__meta">
+															{ sprintf(
+																/* translators: %s: ngày chụp ảnh */
+																__(
+																	'Ngày chụp: %s',
+																	'laca'
+																),
+																takenDate
+															) }
+														</p>
+													) }
+													{ metaLine && (
+														<p
+															className="gp-admin-pending-photo__meta"
+															title={ metaLine }
+														>
+															{ metaLine }
+														</p>
+													) }
+												</div>
 											</div>
 										);
 									} ) }

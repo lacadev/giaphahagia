@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: La Cà Dev - Client Child 1.0.0\n"
-"POT-Creation-Date: 2026-12-30T03:49:24+0000\n"
+"POT-Creation-Date: 2026-12-30T06:56:57+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -4372,6 +4372,31 @@ msgid_plural "{count} năm"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Thông báo, %d mục cần xử lý"
+msgid_plural "Thông báo, %d mục cần xử lý"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d mục cần xử lý"
+msgid_plural "%d mục cần xử lý"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Thông báo"
+msgstr ""
+
+msgid "Mở trang duyệt"
+msgstr ""
+
+msgid "Không tải được thông báo"
+msgstr ""
+
+msgid "Không có mục nào cần xử lý"
+msgstr ""
+
+msgid "Xem tất cả %d mục"
+msgstr ""
+
 msgid "%1$d/%2$d người"
 msgstr ""
 
@@ -7119,6 +7144,27 @@ msgstr ""
 msgid "Từ chối thất bại."
 msgstr ""
 
+msgid "Sẽ XOÁ NGAY %1$d ảnh đã đánh dấu bỏ và duyệt %2$d ảnh còn lại vào album. Tiếp tục?"
+msgstr ""
+
+msgid "Đã duyệt %1$d ảnh vào album và xoá %2$d ảnh bị bỏ."
+msgstr ""
+
+msgid "Đã duyệt %d ảnh bổ sung vào album công khai."
+msgstr ""
+
+msgid "Không thể duyệt ảnh bổ sung."
+msgstr ""
+
+msgid "Từ chối sẽ XOÁ VĨNH VIỄN toàn bộ ảnh bổ sung chờ duyệt của album này khỏi máy chủ. Tiếp tục?"
+msgstr ""
+
+msgid "Đã từ chối và xoá toàn bộ ảnh bổ sung chờ duyệt."
+msgstr ""
+
+msgid "Không thể từ chối ảnh bổ sung."
+msgstr ""
+
 msgid "Sẽ XOÁ NGAY %1$d ảnh đã đánh dấu bỏ và duyệt %2$d ảnh còn lại vào thư viện. Tiếp tục?"
 msgstr ""
 
@@ -7198,6 +7244,27 @@ msgid "Giữ lại"
 msgstr ""
 
 msgid "Bỏ ảnh này"
+msgstr ""
+
+msgid "Ảnh bổ sung vào album đã có"
+msgstr ""
+
+msgid "Đang có %1$d ảnh · +%2$d ảnh bổ sung chờ duyệt"
+msgstr ""
+
+msgid "Duyệt ảnh đã chọn (%d)"
+msgstr ""
+
+msgid "Duyệt ảnh đã chọn"
+msgstr ""
+
+msgid "Từ chối tất cả"
+msgstr ""
+
+msgid "Thu gọn"
+msgstr ""
+
+msgid "Ngày chụp: %s"
 msgstr ""
 
 msgid "Không có mục nào đang chờ duyệt trong tab này."

@@ -68,6 +68,10 @@ final class AccountStatus
             delete_user_meta($userId, self::META_LOCKED_AT);
         }
 
+        if (class_exists(\App\GiaPha\Services\AdminNotificationService::class)) {
+            \App\GiaPha\Services\AdminNotificationService::invalidateCache();
+        }
+
         return true;
     }
 

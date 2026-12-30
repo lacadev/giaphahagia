@@ -7018,3 +7018,183 @@ msgstr " · Died %d"
 
 msgid "Trên bản đồ"
 msgstr "On map"
+
+msgid "Không tìm thấy album ảnh."
+msgstr "Photo album not found."
+
+msgid "Tải album ảnh lên thư viện dòng họ"
+msgstr "Upload photo album to the family gallery"
+
+msgid "Thêm ảnh vào album"
+msgstr "Add photos to album"
+
+msgid "Đang tải ảnh lên…"
+msgstr "Uploading photos…"
+
+msgid "Đã tải %1$d%% · %2$d ảnh"
+msgstr "Uploaded %1$d%% · %2$d photos"
+
+msgid "Đang nén và xử lý ảnh…"
+msgstr "Compressing and processing photos…"
+
+msgid "Vui lòng không đóng trang."
+msgstr "Please do not close this page."
+
+msgid "Đã gửi ảnh"
+msgstr "Photos submitted"
+
+msgid "Ảnh đã hiển thị trên thư viện."
+msgstr "Photos are now live in the gallery."
+
+msgid "Ảnh sẽ hiển thị sau khi Ban quản trị duyệt (không duyệt sẽ tự xoá sau 14 ngày)."
+msgstr "Photos will appear after admin approval (unapproved photos are automatically deleted after 14 days)."
+
+msgid "Ảnh sẽ được thêm vào album sau khi Ban quản trị duyệt."
+msgstr "Photos will be added to the album after admin approval."
+
+msgid "Chưa gửi được ảnh"
+msgstr "Could not submit photos"
+
+msgid "Không kết nối được tới máy chủ. Vui lòng kiểm tra mạng và thử lại."
+msgstr "Could not connect to the server. Please check your connection and try again."
+
+msgid "Để trống thì lấy ngày chụp ghi trong ảnh; ảnh không có ngày thì lấy ngày tải lên."
+msgstr "Leave blank to use the photo's EXIF capture date; if unavailable, the upload date will be used."
+
+msgid "Không thể duyệt ảnh bổ sung. Vui lòng thử lại."
+msgstr "Could not approve added photos. Please try again."
+
+msgid "Không thể từ chối ảnh bổ sung. Vui lòng thử lại."
+msgstr "Could not reject added photos. Please try again."
+
+msgid "Ảnh bổ sung vào album đã có"
+msgstr "Photos added to existing albums"
+
+msgid "%d ảnh bổ sung chờ duyệt"
+msgstr "%d added photos pending review"
+
+msgid "Giữ ảnh này"
+msgstr "Keep this photo"
+
+msgid "Sẽ bỏ ảnh"
+msgstr "Will drop photo"
+
+msgid "Duyệt ảnh đã chọn (%1$d/%2$d)"
+msgstr "Approve selected photos (%1$d/%2$d)"
+
+msgid "Từ chối tất cả"
+msgstr "Reject all"
+
+msgid "Xác nhận từ chối ảnh bổ sung"
+msgstr "Confirm rejecting added photos"
+
+msgid "Từ chối và xoá ngay %1$d ảnh bổ sung cho album \"%2$s\"?"
+msgstr "Reject and immediately delete %1$d added photos for album \"%2$s\"?"
+
+msgid "Sẽ XOÁ NGAY %1$d ảnh đã đánh dấu bỏ và duyệt %2$d ảnh còn lại vào album. Tiếp tục?"
+msgstr "This will IMMEDIATELY DELETE %1$d dropped photos and approve the remaining %2$d photos into the album. Continue?"
+
+msgid "Đã duyệt %1$d ảnh vào album và xoá %2$d ảnh bị bỏ."
+msgstr "Approved %1$d photos into the album and deleted %2$d dropped photos."
+
+msgid "Đã duyệt %d ảnh bổ sung vào album công khai."
+msgstr "Approved %d added photos into the public album."
+
+msgid "Không thể duyệt ảnh bổ sung."
+msgstr "Could not approve added photos."
+
+msgid "Từ chối sẽ XOÁ VĨNH VIỄN toàn bộ ảnh bổ sung chờ duyệt của album này khỏi máy chủ. Tiếp tục?"
+msgstr "Rejecting will PERMANENTLY DELETE all pending added photos for this album from the server. Continue?"
+
+msgid "Đã từ chối và xoá toàn bộ ảnh bổ sung chờ duyệt."
+msgstr "Rejected and deleted all pending added photos."
+
+msgid "Không thể từ chối ảnh bổ sung."
+msgstr "Could not reject added photos."
+
+msgid "Đang có %1$d ảnh · +%2$d ảnh bổ sung chờ duyệt"
+msgstr "%1$d existing photos · +%2$d added photos pending"
+
+msgid "Duyệt ảnh đã chọn (%d)"
+msgstr "Approve selected photos (%d)"
+
+msgid "Duyệt ảnh đã chọn"
+msgstr "Approve selected photos"
+
+msgid "Khách đóng góp"
+msgstr "Guest contributor"
+
+msgid "đề xuất thêm thành viên %s"
+msgstr "suggested adding member %s"
+
+msgid "đề xuất thêm thành viên mới"
+msgstr "suggested adding a new member"
+
+msgid "đề xuất sửa thông tin %s"
+msgstr "suggested editing %s"
+
+msgid "đề xuất sửa thông tin thành viên"
+msgstr "suggested editing a member"
+
+msgid "gửi album ảnh \"%1$s\" (%2$d ảnh)"
+msgstr "submitted photo album \"%1$s\" (%2$d photos)"
+
+msgid "thêm %1$d ảnh vào album \"%2$s\""
+msgstr "added %1$d photos to album \"%2$s\""
+
+msgid "đăng ký tài khoản, chờ duyệt"
+msgstr "registered an account, pending approval"
+
+msgid "%1$d ảnh chờ duyệt sẽ tự xoá trong %2$d ngày"
+msgid_plural "%1$d ảnh chờ duyệt sẽ tự xoá trong %2$d ngày"
+msgstr[0] "%1$d pending photo will be auto-deleted in %2$d day(s)"
+msgstr[1] "%1$d pending photos will be auto-deleted in %2$d day(s)"
+
+msgid "có mục mới chờ duyệt"
+msgstr "submitted a new item pending review"
+
+msgid "[%1$s] Tổng hợp %2$d mục chờ duyệt"
+msgstr "[%1$s] Digest: %2$d items pending review"
+
+msgid "Kính gửi Ban quản trị, hiện có %d mục đang chờ xử lý trên hệ thống gia phả."
+msgstr "Dear Administrators, there are currently %d items pending review in the family tree system."
+
+msgid "Kính gửi Ban quản trị, vừa có mục mới: %1$s (người gửi: %2$s). Tổng số mục đang chờ xử lý: %3$d."
+msgstr "Dear Administrators, a new item has arrived: %1$s (submitted by: %2$s). Total items pending review: %3$d."
+
+msgid "Kính gửi Ban quản trị, vừa có mục mới: %1$s. Tổng số mục đang chờ xử lý: %2$d."
+msgstr "Dear Administrators, a new item has arrived: %1$s. Total items pending review: %2$d."
+
+msgid "Danh sách mục mới nhất:"
+msgstr "Latest pending items:"
+
+msgid "Xem và duyệt tại: %s"
+msgstr "Review and approve at: %s"
+
+msgid "Thông báo, %d mục cần xử lý"
+msgid_plural "Thông báo, %d mục cần xử lý"
+msgstr[0] "Notifications, %d item pending review"
+msgstr[1] "Notifications, %d items pending review"
+
+msgid "%d mục cần xử lý"
+msgid_plural "%d mục cần xử lý"
+msgstr[0] "%d item pending review"
+msgstr[1] "%d items pending review"
+
+msgid "Không có mục nào cần xử lý"
+msgstr "No items pending review"
+
+msgid "Không tải được thông báo"
+msgstr "Could not load notifications"
+
+msgid "Xem tất cả %d mục"
+msgstr "View all %d items"
+
+msgid "Thông báo"
+msgstr "Notifications"
+
+msgid "Mở trang duyệt"
+msgstr "Open review queue"
+
+msgid "Ngày chụp: %s"
+msgstr "Taken: %s"

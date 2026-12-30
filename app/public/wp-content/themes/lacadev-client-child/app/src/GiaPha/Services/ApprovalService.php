@@ -117,7 +117,7 @@ final class ApprovalService
                 sprintf(
                     /* translators: %s: đường dẫn trang quản lý người dùng */
                     __('Hoặc quản lý trực tiếp tại: %s', 'laca'),
-                    home_url('/gia-pha/users')
+                    home_url('/gia-pha/dashboard/users')
                 ),
             ]);
 
@@ -334,29 +334,44 @@ final class ApprovalService
      */
     private static function getActiveAdmins(): array
     {
-        $candidates = get_users([
-            'role__in' => ['administrator', Capabilities::ROLE_ADMIN],
-        ]);
-        if (!is_array($candidates)) {
+        global $wpdb;
+        $capKey   = $wpdb->get_blog_prefix() . 'capabilities';
+        $adminIds = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT DISTINCT user_id FROM {$wpdb->usermeta}
+                 WHERE meta_key = %s AND (meta_value LIKE %s OR meta_value LIKE %s)",
+                $capKey,
+                '%"administrator"%',
+                '%"' . $wpdb->esc_like(Capabilities::ROLE_ADMIN) . '"%'
+            )
+        );
+        if (!is_array($adminIds) || $adminIds === []) {
             return [];
         }
 
-        $ids = array_map(static fn(WP_User $u): int => (int) $u->ID, $candidates);
-        if ($ids !== []) {
-            cache_users($ids);
+        $ids = array_values(array_unique(array_map('intval', $adminIds)));
+        cache_users($ids);
+
+        $out = [];
+        foreach ($ids as $uid) {
+            $u = get_userdata($uid);
+            if (!$u instanceof WP_User || !AccountStatus::isActive((int) $u->ID)) {
+                continue;
+            }
+            if (!user_can($u, 'manage_options') && !in_array(Capabilities::ROLE_ADMIN, (array) $u->roles, true)) {
+                continue;
+            }
+            $out[] = $u;
         }
 
-        return array_values(array_filter(
-            $candidates,
-            static fn(WP_User $u): bool => AccountStatus::isActive((int) $u->ID)
-        ));
+        return $out;
     }
 
     private static function renderHtmlPage(string $title, string $message, int $statusCode, string $extraHtml = ''): void
     {
         status_header($statusCode);
         header('Content-Type: text/html; charset=UTF-8');
-        $usersUrl = home_url('/gia-pha/users');
+        $usersUrl = home_url('/gia-pha/dashboard/users');
 
         echo '<!doctype html><html ' . get_language_attributes() . '><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width,initial-scale=1">'

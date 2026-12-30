@@ -182,6 +182,76 @@ $favicon_dir = CHILD_RESOURCES_DIR . 'images' . DIRECTORY_SEPARATOR . 'favicon' 
 								</svg>
 							</button>
 
+							<?php
+							$gp_can_manage_notifs = class_exists(\App\GiaPha\Auth\Capabilities::class)
+								&& \App\GiaPha\Auth\Capabilities::can(\App\GiaPha\Auth\Capabilities::CAP_MANAGE);
+							if ($gp_can_manage_notifs) :
+								$gp_notif_review_url = home_url('/gia-pha/dashboard/cho-duyet');
+								$gp_notif_i18n       = [
+									/* translators: %d: số mục cần xử lý (số ít) */
+									'bellAriaSingular' => _n('Thông báo, %d mục cần xử lý', 'Thông báo, %d mục cần xử lý', 1, 'laca'),
+									/* translators: %d: số mục cần xử lý (số nhiều) */
+									'bellAriaPlural'   => _n('Thông báo, %d mục cần xử lý', 'Thông báo, %d mục cần xử lý', 2, 'laca'),
+									/* translators: %d: số mục cần xử lý (số ít) */
+									'subSingular'      => _n('%d mục cần xử lý', '%d mục cần xử lý', 1, 'laca'),
+									/* translators: %d: số mục cần xử lý (số nhiều) */
+									'subPlural'        => _n('%d mục cần xử lý', '%d mục cần xử lý', 2, 'laca'),
+									'emptyText'        => __('Không có mục nào cần xử lý', 'laca'),
+									'errorText'        => __('Không tải được thông báo', 'laca'),
+									'retry'            => __('Thử lại', 'laca'),
+									/* translators: %d: tổng số mục đang chờ xử lý */
+									'viewAll'          => __('Xem tất cả %d mục', 'laca'),
+								];
+								?>
+								<div
+									class="gp-notif"
+									data-gp-notif
+									data-api="<?php echo esc_url(rest_url('giapha/v1/notifications')); ?>"
+									data-seen-api="<?php echo esc_url(rest_url('giapha/v1/notifications/seen')); ?>"
+									data-nonce="<?php echo esc_attr(wp_create_nonce('wp_rest')); ?>"
+									data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
+									data-review-url="<?php echo esc_url($gp_notif_review_url); ?>"
+									data-locale="<?php echo esc_attr(determine_locale()); ?>"
+									data-i18n="<?php echo esc_attr((string) wp_json_encode($gp_notif_i18n, JSON_UNESCAPED_UNICODE)); ?>"
+								>
+									<button
+										type="button"
+										class="header__icon-btn gp-notif__btn"
+										data-gp-notif-toggle
+										aria-label="<?php echo esc_attr(sprintf(_n('Thông báo, %d mục cần xử lý', 'Thông báo, %d mục cần xử lý', 0, 'laca'), 0)); ?>"
+										aria-haspopup="dialog"
+										aria-expanded="false"
+										aria-controls="gp-notif-panel"
+									>
+										<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+											<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+										</svg>
+										<span class="gp-notif__badge" data-gp-notif-badge hidden></span>
+									</button>
+									<div
+										class="gp-notif__panel"
+										id="gp-notif-panel"
+										data-gp-notif-panel
+										hidden
+										role="dialog"
+										aria-label="<?php esc_attr_e('Thông báo', 'laca'); ?>"
+									>
+										<div class="gp-notif__head">
+											<div class="gp-notif__head-text">
+												<strong class="gp-notif__title"><?php esc_html_e('Thông báo', 'laca'); ?></strong>
+												<span class="gp-notif__sub" data-gp-notif-sub></span>
+											</div>
+											<a href="<?php echo esc_url($gp_notif_review_url); ?>" class="gp-notif__head-link">
+												<?php esc_html_e('Mở trang duyệt', 'laca'); ?>
+											</a>
+										</div>
+										<div class="gp-notif__body" data-gp-notif-body></div>
+										<div class="gp-notif__footer" data-gp-notif-footer hidden></div>
+									</div>
+								</div>
+							<?php endif; ?>
+
 							<div class="header__auth">
 								<?php if (is_user_logged_in()): ?>
 									<a href="<?php echo esc_url(home_url('/gia-pha/')); ?>" class="btn-pill btn-pill--sm btn-pill--primary header__cta">

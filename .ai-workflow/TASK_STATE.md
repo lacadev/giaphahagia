@@ -1,366 +1,217 @@
 # STATUS: DONE
 
-ITERATION: 2
-TASK: GP-21 — Bản đồ mộ phần & nhà thờ họ (Leaflet/OSM mặc định, tuỳ chọn Google Maps), nút "Chỉ đường", nhập toạ độ dễ hơn
+ITERATION: 1
+
+# GP-23 — Chuông thông báo cho quản trị viên (trang web + app gia phả) và email
 
 ## CURRENT_PLAN
 
-### Yêu cầu người dùng
-- Lưu toạ độ mộ, có nút **"Chỉ đường"** mở Google Maps; lúc tảo mộ con cháu ở xa về không phải hỏi đường.
-- **Trang chung hiện tất cả mộ trên một bản đồ.** Thu nhỏ bản đồ thì các mộ gần nhau gộp lại; **phóng to thì thấy từng icon vị trí mộ**; **rê chuột vào icon thì hiện đầy đủ thông tin**.
-- Có **cả 2 lựa chọn bản đồ**: Leaflet + OpenStreetMap (mặc định, không cần key) và Google Maps (khi quản trị nhập API key). Người dùng đã cho phép cài package (mục 0).
+### Mục tiêu
+Quản trị viên vào trang là thấy ngay có việc cần xử lý: một biểu tượng chuông có số đếm ở header **trang công khai** (`theme/header.php`) và ở header **app gia phả** (`DashboardHeader.tsx`). Bấm chuông mở danh sách thông báo kiểu "Hoạt động" của Facebook. Đồng thời email báo quản trị không bỏ sót mục nào và liên kết trong email mở đúng trang.
 
-### Hiện trạng (Claude đã kiểm, đừng làm lại)
-- DB đã có `gp_persons.grave_lat` / `grave_lng` DECIMAL(10,7). Validator, PersonRepository (`formatForApi`, có ở bản công khai), SubmissionService, AuditLog, DataTransferService, GEDCOM đều đã xử lý → **không đổi schema**.
-- Trang danh sách mộ đã có: `resources/scripts/giapha/src/pages/GravesPage.tsx`, route `/dashboard/mo-phan` (Router.tsx:148), link ở HeaderMenu + DashboardHomePage. Lọc theo nơi an táng / khu, mở lightbox ảnh mộ, link Google Maps.
-- Form đã có 2 ô Vĩ độ/Kinh độ + nút **"Lấy vị trí hiện tại"** (`components/member/MemberDeathFields.tsx` ~dòng 330–365).
-- ⚠️ **Lỗi sẵn có, phải sửa:** parent gửi `Permissions-Policy: geolocation=()` ở frontend (đã xác nhận cả local lẫn production) → nút "Lấy vị trí hiện tại" **không bao giờ chạy được**. Parent có filter `laca_permissions_policy` (`lacadev-client/app/src/Settings/Security/SecurityHeaders.php:152`).
-- CSP frontend của parent (cùng file, `send_headers` priority 10): `img-src https:` → tile OSM OK; `script-src`/`connect-src` **không có** `maps.googleapis.com` và **không có filter** cho 2 directive này.
-- Local: 33 người đã mất, **0 người có toạ độ**, 0 có `burial_place` → test phải dùng dữ liệu tạm (mục 8).
-- Theme options (`theme/setup/theme-options.php`, Carbon Fields) đã có `ancestral_hall_name`, `address` (địa chỉ nhà thờ họ), `hour_working`, `phone_number`. SPA nhận cấu hình qua mảng boot ở `app/src/GiaPha/Frontend/AppAssets.php` ~dòng 136–151.
+**Chỉ quản trị viên** (`Capabilities::CAP_MANAGE`) mới thấy chuông và gọi được API. Khách, thành viên, trưởng chi: không có markup, không có request.
 
-### 0. Package (người dùng đã đồng ý cài)
-Chạy `yarn add leaflet leaflet.markercluster @googlemaps/markerclusterer` và `yarn add -D @types/leaflet @types/leaflet.markercluster`. Giữ thay đổi `package.json` + `yarn.lock` (reviewer commit cùng code). Không cài thêm gì khác (không react-leaflet, không @googlemaps/js-api-loader: tự chèn `<script>`).
-- Leaflet + CSS chỉ import trong module bản đồ, **được lazy-load** (GravesPage đã lazy; ô chọn trên bản đồ ở form cũng phải lazy `import()`), không được làm to bundle chính. CSS Leaflet/markercluster phải scope không đè style app (import CSS gốc của thư viện là được, kiểm tra không phá `.vui-*`).
+### 0. Lỗi có sẵn phải sửa trong đợt này
+- `SubmissionService::notifyAdminsThrottled()` dùng `home_url('/gia-pha/cho-duyet')`, `ApprovalService::notifyAdmins()` dùng `home_url('/gia-pha/users')`. Router SPA chỉ có `/dashboard/cho-duyet` và `/dashboard/users` → hai link trong email đang ra **trang 404**. Sửa thành `/gia-pha/dashboard/cho-duyet?tab=…` và `/gia-pha/dashboard/users`. Tìm hết các `home_url('/gia-pha/...')` khác trong `app/src/GiaPha` và kiểm tra từng cái khớp router (`resources/scripts/giapha/src/router/Router.tsx`).
 
-### 1. Cấu hình (theme options + boot config + header)
-**`theme/setup/theme-options.php`**, mục Liên hệ, ngay sau field `address`:
-- `ancestral_hall_location` (text) — nhãn "Vị trí nhà thờ họ trên bản đồ", help: "Dán toạ độ (VD 16.0544, 108.2022) hoặc link Google Maps dạng dài. Để trống thì không hiện nhà thờ họ trên bản đồ."
-- `map_provider` (select): `osm` = "OpenStreetMap (miễn phí, mặc định)", `google` = "Google Maps (cần API key)". Mặc định `osm`.
-- `google_maps_api_key` (text), conditional hiện khi `map_provider = google`; help nhắc **giới hạn key theo HTTP referrer `giaphahagia.io.vn/*` trong Google Cloud** và bật Maps JavaScript API.
-
-**Parse toạ độ dùng chung (PHP):** `App\GiaPha\Services\GeoParse::parse(string $input): ?array{lat:float,lng:float}` — nhận các dạng: `lat, lng` / `lat lng`; URL có `@lat,lng`, `?q=lat,lng`, `query=lat,lng`, `ll=lat,lng`, `!3dlat!4dlng`, `destination=lat,lng`. Kiểm phạm vi -90..90 / -180..180, làm tròn 7 số. Không gọi mạng. Có test PHP-CLI.
-
-**`AppAssets.php`** thêm vào boot config:
-```php
-'map' => [
-  'provider'  => $provider === 'google' && $key !== '' ? 'google' : 'osm',
-  'googleKey' => $provider === 'google' ? $key : '',   // key Maps JS vốn công khai ở trình duyệt; bảo vệ bằng referrer restriction
-  'hall'      => $hallCoords ? [ 'name' => ancestral_hall_name, 'address' => address, 'hours' => hour_working, 'phone' => phone_number, 'lat' => .., 'lng' => .. ] : null,
-],
+### 1. Nguồn thông báo (chỉ đọc từ bảng đang có — KHÔNG tạo bảng mới)
+Service mới `app/src/GiaPha/Services/AdminNotificationService.php`, một hàm gom `collect(int $limit = 30): array` trả:
 ```
-Lấy option bằng cách giống `gp-blocks.php:82` (`$getOpt`), sanitize như text.
+{ total: int, unread: int, seen_at: string|null,
+  counts: { new_person, edit_person, photos, accounts, expiring },
+  items: [ { id, type, actor, action, created_at (ISO UTC), url, unread: bool } ] }
+```
+| type | Lấy từ | actor / action (qua `__()`, domain `laca`) | url |
+| --- | --- | --- | --- |
+| `new_person` | `gp_submissions` type new_person, pending | tên người gửi / "đề xuất thêm thành viên %s" (tên người được thêm nếu có trong payload) | `/gia-pha/dashboard/cho-duyet?tab=new_person` |
+| `edit_person` | `gp_submissions` type edit_person, pending | tên người gửi / "đề xuất sửa thông tin %s" | `…?tab=edit_person` |
+| `photos` (album mới) | `gp_gallery_albums` status pending | người gửi / "gửi album ảnh "%1$s" (%2$d ảnh)" | `…?tab=photos` |
+| `photos` (ảnh bổ sung) | ảnh pending thuộc album đã duyệt, **gom 1 dòng / album / lượt gửi (submission_id)** | người gửi / "thêm %1$d ảnh vào album "%2$s"" | `…?tab=photos` |
+| `accounts` | user có `AccountStatus` pending | tên hiển thị / "đăng ký tài khoản, chờ duyệt" | `/gia-pha/dashboard/users` |
+| `expiring` | ảnh/album chờ duyệt còn ≤ 2 ngày trước khi tự xoá (theo `gallery_pending_ttl_days`) | — / "%d ảnh chờ duyệt sẽ tự xoá trong %d ngày" (`_n`) | `…?tab=photos` |
+- `total` = số **mục cần xử lý** = `SubmissionService::pendingCounts()['total']` (đã gồm photos theo `countAllPendingGroups`) + số tài khoản chờ duyệt. Dòng `expiring` là cảnh báo, **không cộng** vào `total`.
+- `unread` = số item có `created_at > seen_at`. `seen_at` lưu user meta `gp_notif_seen_at` (UTC) của từng quản trị viên.
+- Mỗi nguồn 1 truy vấn có `LIMIT`, sắp theo thời gian mới nhất; gộp lại, sort, cắt `$limit`. Không N+1 (lấy tên người được đề xuất trong payload đã có, không query thêm từng dòng).
+- Cache nhẹ: `wp_cache` 30 giây theo key chung (không theo user, trừ phần `unread`/`seen_at` tính sau). Xoá cache ở chỗ đã có `invalidateGalleryCaches()` và khi tạo / duyệt / từ chối submission, duyệt / từ chối tài khoản.
 
-**Header (child, file mới `app/src/GiaPha/Security/MapHeaders.php`, đăng ký trong Bootstrap):**
-1. `add_filter('laca_permissions_policy', fn($f) => array_merge($f, ['geolocation' => '(self)']))` — mở geolocation cho chính site (chỉ geolocation; micro/camera giữ nguyên).
-2. Chỉ khi provider thực tế = google: `add_action('send_headers', ..., 20)` — đọc `headers_list()`, tìm dòng `Content-Security-Policy:`, nếu có thì chèn `https://maps.googleapis.com https://maps.gstatic.com` vào `script-src` và `connect-src`, `https://fonts.gstatic.com` đã có ở `font-src`; gửi lại bằng `header('Content-Security-Policy: ...', true)`. Không có CSP header thì không làm gì. Chỉ sửa chuỗi bằng regex theo tên directive, không dựng lại cả policy. Comment nêu lý do (parent không có filter script-src/connect-src) và ghi vào EXECUTION_LOG để Claude báo người dùng thêm filter ở parent sau.
-   Test PHP-CLI: hàm thuần `MapHeaders::augmentCsp(string $csp): string` (đủ directive / thiếu connect-src / đã có host → không lặp).
+### 2. REST (`app/src/GiaPha/Rest/NotificationsController.php`, đăng ký trong `RestRoutes.php`)
+- `GET /giapha/v1/notifications` → `collect()`. `permission_callback`: `Capabilities::can(CAP_MANAGE)`. Header `Cache-Control: private, no-store`.
+- `POST /giapha/v1/notifications/seen` → cập nhật `gp_notif_seen_at` = thời gian hiện tại; trả `{ seen_at, unread: 0 }`. Cùng quyền + nonce REST chuẩn.
+- Không nhận tham số tự do nào ngoài `limit` (absint, 1–50).
 
-### 2. Module bản đồ SPA (mới) — `resources/scripts/giapha/src/components/map/`
-- `mapConfig.ts`: đọc `window` boot config `map` (kiểu vào `types`).
-- `geo.ts` (+ `geo.test.ts`): `parseCoordinateInput(str)` cùng luật với `GeoParse` (TS), `directionsUrl(lat,lng)` = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, `hasCoords(person)`.
-- `GraveMap.tsx` — **một component, hai adapter**: props `{ markers: GraveMarker[], hall?: HallMarker|null, focusId?: string, onMarkerOpen?, height }`. Chọn adapter theo `mapConfig.provider`:
-  - `leafletAdapter.ts`: tile `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`, maxZoom 19, attribution `© OpenStreetMap` (bắt buộc giữ). `L.markerClusterGroup({ showCoverageOnHover:false, spiderfyOnMaxZoom:true, maxClusterRadius:50 })`.
-  - `googleAdapter.ts`: chèn `<script src="https://maps.googleapis.com/maps/api/js?key=…&loading=async&callback=…&libraries=marker">` một lần (promise cache), `MarkerClusterer` từ `@googlemaps/markerclusterer`. **Lỗi tải / sai key / timeout 10 s → tự rơi về Leaflet**, và nếu người xem có quyền quản trị thì hiện banner nhỏ "Không tải được Google Maps, đang dùng OpenStreetMap. Kiểm tra API key trong Cài đặt giao diện." (khách không thấy banner).
-- Mỗi adapter làm cùng hành vi:
-  - **Thu nhỏ:** cụm tròn có số (màu token chính của app, chữ trắng, viền trắng 2px; cỡ theo số lượng 32/40/48 px). Bấm cụm → zoom vào.
-  - **Phóng to:** từng icon mộ = pin SVG (nền màu nâu/đất của theme, icon hoa sen trắng bên trong, 32×40, có bóng nhẹ). Nhà thờ họ = pin **khác màu** (đỏ son / màu nhấn), icon mái đình, to hơn (40×48), **không gộp vào cụm**.
-  - Lúc đầu `fitBounds` tất cả điểm (padding 40); 1 điểm thì zoom 17; 0 điểm → không vẽ bản đồ (xem mục 3 trạng thái rỗng).
-  - **Rê chuột (desktop):** mở thẻ thông tin sau 150 ms; rời icon thì đóng sau 300 ms **trừ khi chuột đi vào thẻ** (để bấm được nút trong thẻ). **Bấm icon** = ghim thẻ mở (đóng bằng × hoặc bấm ra ngoài). **Cảm ứng:** chạm = mở thẻ (không phụ thuộc hover). **Bàn phím:** icon focus được (Tab), Enter/Space mở thẻ, Esc đóng, có `aria-label` = họ tên + "mộ phần".
-- `GraveInfoCard.tsx` — nội dung thẻ (render React vào popup; Leaflet dùng `createRoot` vào div popup, nhớ `unmount` khi đóng; Google dùng `InfoWindow` với cùng div):
-  - Ảnh đại diện tròn 48px (fallback chữ cái như app đang dùng) · **Họ tên đầy đủ** (đậm) · "Đời thứ N" · năm sinh – năm mất (theo cách trang chi tiết đang định dạng, kèm âm lịch nếu có) · **Ngày giỗ âm lịch** · Nơi an táng + "Khu A · Hàng 3 · Mộ số 12" (bỏ phần trống) · ảnh mộ thumbnail 72px nếu có + "N ảnh".
-  - Nút: **"Chỉ đường"** (primary, mở `directionsUrl` tab mới, `rel="noopener"`), "Xem chi tiết" (link `/dashboard/members/{id}`), "Xem ảnh mộ" (khi có ảnh; mở PhotoLightbox giống GravesPage — tái dùng hàm `handleOpenGraveLightbox`, tách ra hook `useGraveLightbox` dùng chung).
-  - Thẻ nhà thờ họ: tên, địa chỉ, giờ mở cửa, số điện thoại (`tel:`), nút "Chỉ đường".
-  - Rộng tối đa 300px, chữ ≥14px, nút cao ≥40px (người lớn tuổi bấm trên điện thoại).
-- Thanh công cụ trên bản đồ (góc phải trên, nút tròn 40px có `aria-label`): **"Vị trí của tôi"** (geolocation → chấm xanh + vòng sai số, không lưu đi đâu; lỗi/từ chối → toast nhẹ), **"Xem tất cả"** (fitBounds lại), **"Toàn màn hình"** (Fullscreen API; không hỗ trợ thì ẩn nút).
+### 3. Giao diện chuông — dùng chung một bố cục cho cả hai nơi
+Việc nhỏ hơn một màn → dựng theo bố cục mặc định dưới đây (không cần wireframe), theo token của site (`_variables.scss` cho trang công khai, token Tailwind/vui hiện có cho SPA).
+- **Nút chuông**: tròn 40px, cùng kiểu với nút `Aa` / tìm kiếm cạnh nó. Icon chuông (lucide `Bell` ở SPA; SVG inline cùng nét ở trang công khai).
+  - Badge đỏ (token màu nguy hiểm/nhấn đang có) ở góc trên phải, hiện `total`; > 99 thì `99+`; `total = 0` thì không badge.
+  - Có `unread > 0` thì badge nổi bật hơn (ví dụ thêm vòng `ring` cùng màu nền header); không có unread thì badge vẫn hiện số nhưng không chấm động. Không animation lắc chuông.
+  - `aria-label` động: "Thông báo, %d mục cần xử lý" (`_n`), `aria-haspopup="dialog"`, `aria-expanded`.
+- **Bảng thả xuống** (desktop): rộng 380px, neo dưới chuông, căn phải, bo + viền như các popup hiện có (ví dụ popup `Aa`), max-height 70vh, cuộn trong.
+  - Đầu bảng: tiêu đề "Thông báo" + dòng phụ "%d mục cần xử lý"; bên phải link "Mở trang duyệt" → `/gia-pha/dashboard/cho-duyet`.
+  - Mỗi dòng (cả dòng là một `<a>`): ô icon tròn 36px theo `type` (người + dấu cộng / bút / ảnh / tài khoản / đồng hồ), màu nền nhạt khác nhau theo type lấy từ token; nội dung `<strong>actor</strong> action` (2 dòng tối đa, cắt `…`); dòng dưới là thời gian tương đối ("5 phút trước", dùng `Intl.RelativeTimeFormat` theo locale trang, không ghi cứng chữ). Dòng chưa đọc: nền tô nhạt + chấm tròn màu nhấn bên phải.
+  - Trạng thái: đang tải (3 dòng khung chờ), rỗng ("Không có mục nào cần xử lý" + icon tick), lỗi ("Không tải được thông báo" + nút "Thử lại").
+  - Cuối bảng nếu `total > items.length`: "Xem tất cả %d mục" → trang duyệt.
+- **Mobile (< `$sm` / `sm`)**: chuông vẫn nằm trên thanh header (không đưa vào menu overlay). Bảng mở thành panel toàn chiều rộng dưới header (left/right 8px), max-height `calc(100dvh - header - 16px)`.
+- **Hành vi**:
+  - Tải số đếm khi trang mở (1 request), khi tab được focus lại (`visibilitychange`), và mỗi 60 giây khi tab đang hiện. Dừng khi tab ẩn.
+  - Mở bảng → tải danh sách (nếu dữ liệu cũ > 30 giây) rồi gọi `POST /seen` một lần; chấm chưa đọc vẫn giữ trên các dòng trong lần mở này, lần mở sau mới bỏ.
+  - Đóng bằng Esc (trả focus về chuông), bấm ngoài, hoặc bấm một dòng. Tab đi qua được các dòng.
+  - Trong SPA: bấm dòng dùng điều hướng nội bộ (`Link`/router), không reload. Sau khi duyệt/từ chối ở `ModerationPage` hoặc duyệt tài khoản ở trang users → phát `window.dispatchEvent(new Event('gp:notifications-refresh'))`; chuông nghe sự kiện này để cập nhật ngay.
+  - `ModerationPage`: đọc `?tab=` (new_person | edit_person | photos) để mở đúng tab khi vào từ chuông/email; tab không hợp lệ → mặc định như cũ.
 
-### 3. Trang Mộ phần `GravesPage.tsx`
-- Đầu trang thêm nút chọn kiểu **"Bản đồ | Danh sách"** (segmented, nhớ lựa chọn trong `localStorage` `gp_graves_view`). **Mặc định Bản đồ** khi có ≥1 mộ có toạ độ, không thì Danh sách.
-- Bộ lọc nơi an táng / khu hiện có áp dụng cho **cả hai** kiểu (bản đồ chỉ vẽ mộ khớp lọc, rồi fitBounds lại).
-- Dòng đếm: "Đã có vị trí: **12/33** mộ". Người có quyền sửa thấy thêm link "Xem các mộ chưa có vị trí" → chuyển sang Danh sách với lọc "chưa có vị trí" (thêm 1 tuỳ chọn lọc này).
-- Bản đồ cao `calc(100dvh - <chiều cao header app>)`, tối thiểu 420px; mobile ≤768px tối thiểu 60dvh, thanh lọc thu gọn thành 1 hàng cuộn ngang.
-- Deep link: `/dashboard/mo-phan?mo={personId}` → mở kiểu Bản đồ, zoom 18 vào mộ đó và mở thẻ.
-- Trạng thái rỗng (0 mộ có toạ độ): thay bản đồ bằng khối "Chưa có mộ nào được đánh dấu vị trí" + hướng dẫn 1 dòng ("Mở trang thành viên đã mất → Sửa → Mộ phần → Lấy vị trí hiện tại khi đứng tại mộ, hoặc dán link Google Maps"); người có quyền sửa có nút tới danh sách mộ chưa có vị trí. Nhà thờ họ có toạ độ thì vẫn vẽ bản đồ với chỉ nhà thờ họ.
-- Trong kiểu Danh sách, nút Google Maps hiện có đổi thành **"Chỉ đường"** dùng `directionsUrl`, thêm nút nhỏ "Trên bản đồ" (deep link).
+### 4. Trang công khai (`theme/header.php` + JS mới)
+- Chỉ in markup khi `current_user_can` tương đương `Capabilities::can(Capabilities::CAP_MANAGE)` — đặt giữa nút tìm kiếm và nút "Vào gia phả" (thanh desktop và thanh mobile, không phải overlay).
+- Markup mang `data-*`: URL API (`rest_url('giapha/v1/notifications')`), nonce `wp_create_nonce('wp_rest')`, URL `admin-ajax.php`, và toàn bộ câu chữ (đi qua `esc_attr__` / `_n` — không chữ trần trong JS).
+- JS mới `resources/scripts/theme/components/gp-admin-notifications.js`, khởi tạo từ entry theme hiện có (chỗ đang init `gp-public-blocks`), chỉ chạy khi có `[data-gp-notif]`.
+  - Trang có thể bị LiteSpeed cache → nonce có thể cũ: nếu API trả 403 `rest_cookie_invalid_nonce` thì lấy nonce mới qua `admin-ajax.php?action=rest-nonce` (có sẵn trong WP core) rồi thử lại **một lần**.
+  - Escape mọi chuỗi từ API khi dựng HTML (dùng `textContent` hoặc hàm escape có sẵn trong `gp-public-blocks.js`).
+- SCSS: thêm vào file component header/`_gp-common.scss` theo token (`rem()`, `resFont`, biến màu), không hardcode hex.
 
-### 4. Trang chi tiết thành viên
-`context/MemberDetailContent.tsx` ~dòng 1013: link hiện tại (`maps/search`) đổi thành nút **"Chỉ đường"** (`directionsUrl`) + link "Xem trên bản đồ dòng họ" → `/dashboard/mo-phan?mo={id}`. Không thêm bản đồ nhỏ vào trang chi tiết.
+### 5. App gia phả (SPA)
+- Component mới `components/AdminNotificationBell.tsx` (+ hook `hooks/useAdminNotifications.ts`), gắn vào `DashboardHeader.tsx` trước `GlobalMemberSearch`, chỉ render khi `isAdmin` (dùng đúng cờ quản trị đang dùng ở `ModerationPage`/`UserProvider`).
+- Endpoint mới trong `lib/api/endpoints.ts` (`getNotifications`, `markNotificationsSeen`) + type.
+- Popover theo đúng component/pattern popup đang có trong app (ví dụ `HeaderMenu`/`AppA11yControl`): portal, focus, Esc.
+- Câu chữ qua `__()`/`_n()`/`sprintf` của `@wordpress/i18n`, domain `laca`.
 
-### 5. Nhập toạ độ dễ hơn — `MemberDeathFields.tsx`
-- Nút "Lấy vị trí hiện tại" chạy được nhờ mục 1. Thêm xử lý lỗi rõ ràng (từ chối quyền / không lấy được / trình duyệt không hỗ trợ / trang không phải HTTPS) bằng chữ dưới nút, và hiện độ chính xác ("Sai số khoảng 8 m"); sai số > 50 m thì nhắc "Nên ra đứng sát mộ rồi lấy lại".
-- Thêm ô **"Dán link Google Maps hoặc toạ độ"**: khi dán/blur → `parseCoordinateInput` → điền 2 ô Vĩ độ/Kinh độ; không nhận ra → báo "Không đọc được toạ độ. Trên Google Maps: giữ tay vào vị trí mộ → chạm vào dòng số toạ độ để sao chép rồi dán vào đây." **Link rút gọn `maps.app.goo.gl` không giải được ở trình duyệt** → báo đúng câu đó (không gọi server, không tự fetch link).
-- Nút **"Chọn trên bản đồ"**: mở khung (modal hiện có của app) chứa `GraveMap` chế độ chọn — bấm vào bản đồ để đặt pin, kéo pin để chỉnh, nút "Dùng vị trí này" / "Huỷ". Mở ở toạ độ đang có, không thì ở nhà thờ họ, không thì fitBounds các mộ khác, không thì Việt Nam (16.0, 107.5, zoom 6). Lazy-load.
-- Áp dụng ở mọi nơi đang dùng `MemberDeathFields` (sửa, thêm mới, trang đề xuất của khách nếu có dùng) — không đổi quyền hay luồng duyệt hiện có.
-
-### 6. Quyền & riêng tư
-- Bản đồ dùng đúng dữ liệu snapshot hiện có → ai xem được trang Mộ phần (theo `PublicAccess`/CAP_VIEW như hiện nay) thì xem được bản đồ. Không thêm endpoint mới.
-- Không gửi dữ liệu người dùng ra ngoài ngoài việc tải tile/script bản đồ. Vị trí "Vị trí của tôi" chỉ dùng tại trình duyệt.
+### 6. Email báo quản trị
+- `notifyAdminsThrottled()` hiện chặn 15 phút và **bỏ hẳn** các mục đến trong lúc bị chặn. Đổi thành gộp:
+  - Mục mới đến khi đang trong khung chặn → `wp_schedule_single_event(lock_expiry + 30s, 'gp_admin_notify_digest')` (chỉ đặt nếu chưa có lịch). Hook này gửi 1 email tổng hợp nếu có mục mới kể từ lần gửi trước (lưu option `gp_admin_notify_last_sent`).
+  - Email (cả email ngay và email gộp) liệt kê tối đa 10 mục mới nhất từ `AdminNotificationService` (mỗi dòng: actor + action + thời gian theo giờ site), tổng số mục cần xử lý, và link `/gia-pha/dashboard/cho-duyet`.
+  - Gửi **từng quản trị viên một**, bọc `switch_to_locale(get_user_locale($admin))` … `restore_previous_locale()` như `ApprovalService` đang làm. Không gửi trùng khi `admin_email` cũng là email của một admin.
+- Email tài khoản mới (`ApprovalService::notifyAdmins`) giữ gửi ngay; chỉ sửa link (mục 0).
+- Đăng ký hook digest trong `CronScheduler::register()` cạnh các hook hiện có.
 
 ### 7. i18n
-Mọi chữ hiển thị qua `__()`/`sprintf` domain `laca` (kể cả aria-label, toast, help text theme options). Chạy `yarn i18n:giapha`, thêm bản dịch en_US vào `theme/languages/en_US.po`, `wp i18n make-mo`. Không ghi cứng chữ trong SVG/HTML popup.
+- Mọi câu mới qua domain `laca`; câu có biến dùng `sprintf` + `/* translators: */`; số nhiều dùng `_n`.
+- `yarn i18n:giapha`, cập nhật `theme/languages/laca.pot`, thêm bản dịch vào `en_US.po`, `wp i18n make-mo`.
 
-### 8. Kiểm tra bắt buộc (ghi kết quả vào EXECUTION_LOG)
-1. `php -l` các file PHP mới/sửa; PHP-CLI test `GeoParse::parse` (≥10 ca: các dạng URL, ngoài phạm vi, rác, short link → null) và `MapHeaders::augmentCsp`.
-2. `yarn typecheck:giapha`, `yarn test:giapha` (thêm `geo.test.ts`), `yarn lint` 0 errors, `yarn build` OK. Ghi kích thước chunk GravesPage trước/sau và xác nhận bundle chính không chứa leaflet.
-3. Header: `curl -sI http://giaphahagia.local/gia-pha/` → `geolocation=(self)`; đặt tạm provider google + key giả → CSP có `maps.googleapis.com` ở script-src và connect-src; trả option về như cũ sau test.
-4. **Dữ liệu tạm:** ghi lại id + giá trị cũ (đều NULL) của 6 người đã mất, đặt toạ độ tạm: 4 mộ trong bán kính 30 m (cùng nghĩa trang), 1 mộ cách 2 km, 1 mộ cách 50 km; đặt `ancestral_hall_location` tạm. **Sau test trả hết về NULL / rỗng** và kiểm lại bằng SQL đếm `grave_lat IS NOT NULL` = 0.
-5. Puppeteer (khách chưa đăng nhập nếu public view bật, và tài khoản quản trị), chụp vào `.ai-workflow/design/gp21/`:
-   - 1440: mặc định Bản đồ, thu nhỏ thấy cụm "4", phóng to thấy 4 pin riêng; hover pin → thẻ đủ thông tin, chuột đi vào thẻ không bị đóng, bấm "Chỉ đường" mở đúng URL `dir/?api=1&destination=`; pin nhà thờ họ khác màu, thẻ nhà thờ.
-   - 390: chạm pin mở thẻ, nút ≥40px, bản đồ không cuộn ngang trang.
-   - Deep link `?mo=` mở đúng thẻ; lọc nơi an táng thu hẹp điểm; chuyển Danh sách/Bản đồ nhớ lựa chọn.
-   - Provider google + key giả → rơi về OSM, quản trị thấy banner, khách không thấy.
-   - Form sửa: dán `https://www.google.com/maps/@16.0544,108.2022,17z` → điền đúng; dán short link → báo đúng câu; "Chọn trên bản đồ" đặt pin → điền ô.
-   - Bàn phím: Tab tới pin, Enter mở thẻ, Esc đóng.
-6. Không còn `console.log`/code debug; không đụng parent theme, plugins, uploads.
+### 8. Kiểm tra bắt buộc
+- `php -l` mọi file PHP sửa/tạo; `yarn typecheck:giapha`, `yarn test:giapha` (thêm test cho hàm thuần nếu có: format `99+`, ghép item), `yarn lint`, `yarn build`.
+- REST: khách → 401/403; thành viên thường → 403; admin → 200 đúng cấu trúc; `POST /seen` rồi `GET` → `unread = 0`; tạo 1 submission mới → `unread = 1`, `total` +1.
+- Đếm khớp: `total` bằng tổng ở `ModerationPage` + tài khoản chờ duyệt.
+- Email: dùng filter `pre_wp_mail` (hoặc bắt `wp_mail` trong script test) để ghi lại thư thay vì gửi thật; kiểm: gửi 2 submission trong 15 phút → 1 email ngay + 1 lịch digest; chạy hook digest → email gộp liệt kê cả 2; link trong email mở được (HTTP 200, không phải trang 404 của SPA).
+- Puppeteer, lưu `.ai-workflow/design/gp23/`:
+  - Trang chủ khi là admin: chuông có badge (1366 và 390); mở bảng (có dòng chưa đọc, có đủ ≥ 3 loại); trạng thái rỗng; trạng thái lỗi (chặn API).
+  - Trang chủ khi là khách và khi là thành viên thường: không có chuông, không có request `notifications`.
+  - SPA `/gia-pha/dashboard`: chuông, mở bảng, bấm một dòng → vào đúng tab của trang duyệt; duyệt 1 mục → badge giảm ngay không cần reload.
+  - Không tràn ngang ở 390px.
+- Dữ liệu test (submission, album, ảnh, user test, audit log, option/user meta, lịch cron) ghi lại theo id và xoá đúng theo id; xoá lịch `gp_admin_notify_digest` nếu còn; xác nhận bằng SQL so với số đếm trước test.
+  - **Không đụng** album `cc50bc8a-277b-4ba7-847f-c74c23d9cfcf` ("test") và ảnh `03a47b0c-5d44-44c0-8ea3-6d3079945877` (người gửi "An") — dữ liệu người dùng tự thử. Chúng là dữ liệu mẫu tốt để chụp bảng thông báo.
 
-Xong thì ghi `## EXECUTION_LOG` (file đã sửa, kết quả từng mục, id dữ liệu tạm và xác nhận đã dọn), đổi dòng đầu thành `# STATUS: READY_FOR_REVIEW`, dừng lại. **Không commit** (reviewer commit + push sau khi DONE).
+### 9. Kết thúc
+Ghi `EXECUTION_LOG` (file đã sửa, kết quả kiểm tra, id dữ liệu test đã xoá), đổi STATUS thành `READY_FOR_REVIEW`. Không commit. Không ghi `FINAL_REPORT`.
 
 ## EXECUTION_LOG
 
-### 1. Package đã cài (được duyệt ở mục 0)
-- `dependencies`: `leaflet@1.9.4`, `leaflet.markercluster@2.0.0`, `@googlemaps/markerclusterer@2.6.2`
-- `devDependencies`: `@types/leaflet@1.9.23`, `@types/leaflet.markercluster@1.5.6`
-- Đã giữ nguyên `package.json` và `yarn.lock` trong `lacadev-client-child`. Không cài thêm gói nào khác.
+### Tóm tắt thực hiện GP-23
+1. **Sửa đường dẫn `/gia-pha/...` bị lệch router (Mục 0)**:
+   - `app/src/GiaPha/Services/SubmissionService.php`: đổi `home_url('/gia-pha/cho-duyet')` thành `home_url('/gia-pha/dashboard/cho-duyet?tab=...')` (email ngay) và `home_url('/gia-pha/dashboard/cho-duyet')` (email tổng hợp).
+   - `app/src/GiaPha/Services/ApprovalService.php`: đổi cả 2 chỗ `home_url('/gia-pha/users')` (email + trang HTML xác nhận duyệt) thành `home_url('/gia-pha/dashboard/users')`.
+   - `app/src/GiaPha/Admin/GiaPhaAdminMenu.php`: đổi `spaPendingUrl` từ `/gia-pha/cho-duyet` thành `/gia-pha/dashboard/cho-duyet?tab=photos`.
+   - Đã rà soát toàn bộ `home_url('/gia-pha/...')` còn lại trong `app/src/GiaPha/` (`PublicShortcodes`, `ReminderService`, `IcsFeedService`: `/gia-pha/members/...`, `/gia-pha/mung-tho` đều khớp `toUpstreamPathname()` → `/dashboard/members/...`, `/dashboard/mung-tho` của `Router.tsx`).
+2. **Dịch vụ gom thông báo & REST (Mục 1–2, không tạo bảng DB mới)**:
+   - Tạo `app/src/GiaPha/Services/AdminNotificationService.php`:
+     - `collect(int $limit = 30, ?int $userId = null)` đọc trực tiếp từ `gp_submissions`, `gp_gallery_albums`, `gp_gallery` (ảnh bổ sung gom 1 dòng / album / `submission_id`), `WP_User_Query` (`AccountStatus::STATUS_PENDING`), và cảnh báo ảnh chờ duyệt sắp tự xoá (`<= 2` ngày theo `gallery_pending_ttl_days`, không cộng vào `total`). Mỗi nguồn 1 truy vấn có `LIMIT` (0 N+1; gom batch `target_id` cho `edit_person`).
+     - Cache thô 30 giây qua `wp_cache` (key `gp_admin_notifications_raw_v1`, nhóm `giapha`), dịch chuỗi theo locale lúc format; xoá cache ở `GalleryController::invalidateGalleryCaches()`, `GalleryModerationService::invalidateCaches()`, `SubmissionService::insertRow()` / `markReviewed()`, `AccountStatus::setStatus()`, `UsersController::delete()`.
+     - `seen_at` lưu user meta `gp_notif_seen_at` (UTC ISO) theo từng quản trị viên.
+   - Tạo `app/src/GiaPha/Rest/NotificationsController.php` & đăng ký trong `RestRoutes.php`:
+     - `GET /giapha/v1/notifications?limit=1..50` và `POST /giapha/v1/notifications/seen`, bảo vệ bằng `requireManage` (`Capabilities::CAP_MANAGE`), trả header `Cache-Control: private, no-store`.
+3. **Chuông trang công khai (Mục 3–4)**:
+   - `theme/header.php`: chỉ in markup `[data-gp-notif]` khi `Capabilities::can(CAP_MANAGE)` (giữa nút tìm kiếm và nút "Vào gia phả", nằm ngay trên thanh header cả desktop & mobile); truyền URL API, nonce, `admin-ajax.php`, locale và toàn bộ chuỗi i18n qua `data-*`.
+   - Tạo `resources/scripts/theme/components/gp-admin-notifications.js` (khởi tạo trong `resources/scripts/theme/index.js`): polling khi tải trang, khi `visibilitychange` (tab hiện) và mỗi 60s (dừng khi tab ẩn), nghe sự kiện `gp:notifications-refresh`; tự làm mới nonce qua `admin-ajax.php?action=rest-nonce` và thử lại 1 lần nếu gặp 403 `rest_cookie_invalid_nonce` do LiteSpeed cache; dựng DOM an toàn bằng `textContent` + `Intl.RelativeTimeFormat`; giữ chấm chưa đọc trong lần mở hiện tại, `POST /seen` 1 lần, Esc trả focus về nút chuông; tự tính `top` panel mobile theo đáy `.header` để không bị thanh WP Admin Bar che.
+   - SCSS (`resources/styles/theme/components/_gp-common.scss`, `resources/styles/theme/layout/_header.scss`): dựng theo token theme (không hardcode hex), căn lại khoảng cách & kích thước nút header ở `< $xs` để không tràn ngang ở 390px.
+4. **Chuông app gia phả SPA (Mục 3 & 5)**:
+   - Tạo `resources/scripts/giapha/src/utils/notifications.ts` (+ `notifications.test.ts`), `hooks/useAdminNotifications.ts`, `components/AdminNotificationBell.tsx`; thêm `getNotifications` / `markNotificationsSeen` trong `lib/api/endpoints.ts`.
+   - Gắn `<AdminNotificationBell />` vào `DashboardHeader.tsx` trước `<GlobalMemberSearch />`, chỉ render khi `isAdmin`.
+   - `ModerationPage.tsx`: đọc `?tab=new_person|edit_person|photos` để mở đúng tab khi vào từ chuông/email; phát `window.dispatchEvent(new Event('gp:notifications-refresh'))` sau mọi thao tác duyệt/từ chối (và ở `AdminUserList.tsx` sau duyệt/khoá/xoá tài khoản).
+5. **Email báo quản trị & Cron digest (Mục 6)**:
+   - `SubmissionService.php`: nâng cấp `notifyAdminsThrottled()` — khi đang trong khung chặn 15 phút thì đánh dấu có mục mới và hẹn 1 lịch `gp_admin_notify_digest` ở `lock_expiry + 30s`; `sendAdminDigestEmail()` gửi email gộp nếu còn mục mới kể từ `gp_admin_notify_last_sent`.
+   - Cả email ngay lẫn email gộp đều liệt kê tối đa 10 mục mới nhất từ `AdminNotificationService`, tổng số mục chờ xử lý, gửi từng quản trị viên với `switch_to_locale()` / `restore_previous_locale()`, chống gửi trùng `admin_email`.
+   - Sửa lỗi phát hiện trong lúc test: `SuperUserVisibility` của theme cha lọc bỏ Super Admin khỏi `get_users()` khi khách gửi/đăng ký hoặc chạy WP-Cron → cập nhật `SubmissionService::resolveAdminEmailRecipients()` và `ApprovalService::getActiveAdmins()` truy vấn trực tiếp `wp_usermeta` (`capabilities`) + `AccountStatus::isActive()` để không bỏ sót quản trị viên.
+   - Đăng ký hook `gp_admin_notify_digest` trong `CronScheduler::register()`.
+6. **i18n (Mục 7)**: chạy `yarn i18n:giapha`, thêm đầy đủ bản dịch en_US (gồm cả `msgid_plural` cho `_n`) vào `theme/languages/en_US.po`, biên dịch `theme/languages/en_US.mo` bằng `wp i18n make-mo`.
 
-### 2. Danh sách file mới & đã sửa (chỉ trong `lacadev-client-child`)
-- **PHP:**
-  - `theme/setup/theme-options.php`: thêm 3 field ngay sau `address` ở tab Liên hệ (`ancestral_hall_location`, `map_provider` mặc định `osm`, `google_maps_api_key` conditional theo `map_provider = google`).
-  - `app/src/GiaPha/Services/GeoParse.php` (mới): `GeoParse::parse(string $input): ?array` phân tích toạ độ (`lat, lng`, `lat lng`, `!3d!4d`, `q=`, `query=`, `ll=`, `destination=`, `@lat,lng`), từ chối link rút gọn & ngoài phạm vi, làm tròn 7 số, không gọi mạng.
-  - `app/src/GiaPha/Security/MapHeaders.php` (mới): lọc `laca_permissions_policy` → `geolocation=(self)` (giữ nguyên micro/camera); khi provider thực tế là Google Maps mới chạy `send_headers` priority 20 sửa directive `script-src` và `connect-src` trong CSP để bổ sung `https://maps.googleapis.com https://maps.gstatic.com`. *(Ghi chú đề xuất parent theme: `lacadev-client/app/src/Settings/Security/SecurityHeaders.php` hiện chưa có filter cho `script-src` và `connect-src`; nên báo người dùng bổ sung 2 filter này ở parent sau để child không phải đọc/ghi đè qua `headers_list()`.)*
-  - `app/src/GiaPha/Frontend/AppAssets.php`: bổ sung khối `map` (`provider`, `googleKey`, `hall`) vào `getConfig()`.
-  - `app/src/GiaPha/Bootstrap.php`: đăng ký `MapHeaders::register()`.
-- **SPA (React/TS):**
-  - `resources/scripts/giapha/src/lib/config.ts`: thêm kiểu `MapBootConfig`, `HallMapConfig`, `MapProvider`.
-  - `resources/scripts/giapha/src/hooks/useGraveLightbox.ts` (mới): tách logic mở `PhotoLightbox` ảnh mộ dùng chung giữa `GravesPage` và `GraveInfoCard`.
-  - `resources/scripts/giapha/src/components/map/geo.ts` & `geo.test.ts` (mới): `parseCoordinateInput`, `directionsUrl`, `hasCoords` kèm unit test.
-  - `resources/scripts/giapha/src/components/map/mapConfig.ts`, `mapIcons.ts`, `mapStyles.css` (mới): boot config, icon SVG pin mộ (nâu/đất + hoa sen trắng 32×40), pin nhà thờ họ (đỏ son viền vàng + mái đình 40×48), cụm tròn 32/40/48 px, CSS scoped trong `.gp-map-host`.
-  - `resources/scripts/giapha/src/components/map/GraveInfoCard.tsx` (mới): `GraveInfoCard` (avatar 48px, họ tên, đời, năm sinh–mất, ngày giỗ âm lịch, nơi an táng/khu/hàng/số mộ, thumbnail ảnh mộ 72px, nút Chỉ đường / Xem chi tiết / Xem ảnh mộ cao ≥40px) và `HallInfoCard`.
-  - `resources/scripts/giapha/src/components/map/leafletAdapter.ts` (mới): Leaflet/OSM + `MarkerClusterGroup` (nhà thờ không gộp vào cụm), hover 150ms mở / 300ms đóng (giữ mở khi rê vào thẻ), chạm cảm ứng (`touchend` + `preventDefault` tránh synthetic click 300ms), bàn phím Tab/Enter/Space/Esc (capture phase để không gom spiderfy ở lần Esc đầu), `focusPerson`, `fitAll`, `showUserLocation`, chế độ `picker`.
-  - `resources/scripts/giapha/src/components/map/googleAdapter.ts` (mới): nạp Google Maps JS bằng `<script>` cache 1 lần + `MarkerClusterer`, tự rơi về Leaflet khi lỗi tải / `gm_authFailure` / timeout 10s.
-  - `resources/scripts/giapha/src/components/map/GraveMap.tsx` (mới): component thống nhất 2 adapter (dynamic `import()`), banner lỗi Google Maps chỉ hiện cho quản trị, thanh công cụ góc phải trên (`Vị trí của tôi`, `Xem tất cả`, `Toàn màn hình`).
-  - `resources/scripts/giapha/src/components/map/MapPickerModal.tsx` (mới): modal chọn/kéo pin trên bản đồ, lazy-load từ `MemberDeathFields`.
-  - `resources/scripts/giapha/src/pages/GravesPage.tsx`: nút segmented `Bản đồ | Danh sách` lưu `localStorage` (`gp_graves_view`), mặc định Bản đồ khi có ≥1 mộ có toạ độ, đếm `Đã có vị trí: X/Y mộ`, link "Xem các mộ chưa có vị trí" cho người có quyền sửa, bộ lọc nghĩa trang/khu áp dụng cho cả 2 chế độ, deep-link `?mo=`, trạng thái rỗng, nút `Chỉ đường` + `Trên bản đồ` ở danh sách.
-  - `resources/scripts/giapha/src/context/MemberDetailContent.tsx`: đổi link `maps/search` sang nút `Chỉ đường` (`directionsUrl`) + thêm nút `Xem trên bản đồ dòng họ` (`/dashboard/mo-phan?mo={id}`).
-  - `resources/scripts/giapha/src/components/member/MemberDeathFields.tsx`: xử lý lỗi chi tiết & sai số GPS cho "Lấy vị trí hiện tại" (cảnh báo khi >50m), thêm ô "Dán link Google Maps hoặc toạ độ" (báo đúng hướng dẫn với link rút gọn/rác), nút "Chọn trên bản đồ" mở `MapPickerModal` (lazy).
-- **i18n:** `theme/languages/laca.pot`, `theme/languages/en_US.po`, `theme/languages/en_US.mo` (+ output `yarn i18n:giapha`).
+### Danh sách file đã tạo / sửa (GP-23, chỉ trong `lacadev-client-child`)
+- Tạo mới:
+  - `app/src/GiaPha/Services/AdminNotificationService.php`
+  - `app/src/GiaPha/Rest/NotificationsController.php`
+  - `resources/scripts/theme/components/gp-admin-notifications.js`
+  - `resources/scripts/giapha/src/components/AdminNotificationBell.tsx`
+  - `resources/scripts/giapha/src/hooks/useAdminNotifications.ts`
+  - `resources/scripts/giapha/src/utils/notifications.ts`
+  - `resources/scripts/giapha/src/utils/notifications.test.ts`
+- Chỉnh sửa:
+  - `app/src/GiaPha/Admin/GiaPhaAdminMenu.php`
+  - `app/src/GiaPha/Auth/AccountStatus.php`
+  - `app/src/GiaPha/Rest/GalleryController.php`
+  - `app/src/GiaPha/Rest/RestRoutes.php`
+  - `app/src/GiaPha/Rest/UsersController.php`
+  - `app/src/GiaPha/Services/ApprovalService.php`
+  - `app/src/GiaPha/Services/CronScheduler.php`
+  - `app/src/GiaPha/Services/GalleryModerationService.php`
+  - `app/src/GiaPha/Services/SubmissionService.php`
+  - `resources/scripts/giapha/src/components/AdminUserList.tsx`
+  - `resources/scripts/giapha/src/components/DashboardHeader.tsx`
+  - `resources/scripts/giapha/src/lib/api/endpoints.ts`
+  - `resources/scripts/giapha/src/pages/ModerationPage.tsx`
+  - `resources/scripts/theme/index.js`
+  - `resources/styles/theme/components/_gp-common.scss`
+  - `resources/styles/theme/layout/_header.scss`
+  - `theme/header.php`
+  - `theme/languages/laca.pot`, `theme/languages/en_US.po`, `theme/languages/en_US.mo`
 
-### 3. Kết quả PHP lint & PHP-CLI tests
-```text
-No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Services/GeoParse.php
-No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Security/MapHeaders.php
-No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Frontend/AppAssets.php
-No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/app/src/GiaPha/Bootstrap.php
-No syntax errors detected in app/public/wp-content/themes/lacadev-client-child/theme/setup/theme-options.php
+### Kết quả kiểm tra (Mục 8)
+- **Cú pháp, Typecheck, Unit Test, Lint, Build**:
+  - `php -l` trên toàn bộ 12 file PHP tạo/sửa: `No syntax errors detected` (exit 0).
+  - `yarn typecheck:giapha`: exit 0 (`Done in 6.98s`).
+  - `yarn test:giapha`: exit 0 (PASS toàn bộ suite, gồm `notifications.test.ts`: `99+`, `toSpaNotificationHref`, `parseModerationTabParam`, `formatRelativeTime`).
+  - `yarn lint` (`lint:scripts` + `lint:styles`): exit 0 (0 errors).
+  - `yarn build` (`build:theme`, `build:blocks`, `build:giapha`, `critical`): exit 0 (`Done in 68.89s`).
+- **REST & Khớp số đếm**:
+  - Khách `GET /giapha/v1/notifications` → HTTP `401`.
+  - Thành viên thường (`giapha_member` active) → HTTP `403`.
+  - Quản trị viên → HTTP `200`, `Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private`; `total` khớp chính xác `submissions.counts.total + counts.accounts`.
+  - `POST /notifications/seen` → `unread = 0`; tạo 2 submission mới → `total` +2 (`3 → 5`), `unread = 2`, có đủ 4 loại (`new_person`, `edit_person`, `photos`, `accounts`).
+- **Email & Digest Cron (chặn bằng `pre_wp_mail`, không gửi thư thật)**:
+  - `ApprovalService::notifyAdmins()`: gửi email chứa đúng link `/gia-pha/dashboard/users` (mở thực tế HTTP `200`, không 404).
+  - Gửi 2 submission trong khung 15 phút: gửi đúng `1` email ngay (`[Gia phả họ Hà] Có Đóng góp thành viên mới chờ duyệt`, link `/gia-pha/dashboard/cho-duyet?tab=new_person`, không gửi trùng recipient) và đặt lịch `gp_admin_notify_digest` (`timestamp = 1798614063`).
+  - Chạy `do_action('gp_admin_notify_digest')`: gửi `1` email gộp (`[Gia phả họ Hà] Tổng hợp 5 mục chờ duyệt`) liệt kê cả 2 submission (`Hà Văn Test GP23` và `Lê Thị Đề Xuất Sửa`) kèm link `/gia-pha/dashboard/cho-duyet`.
+- **Puppeteer E2E** (8 ảnh lưu tại `.ai-workflow/design/gp23/`, 0 page errors):
+  - Khách & thành viên thường trên `/`: `hasBell = false`, `notifReqs = 0`.
+  - Admin trên `/` (1366 & 390): chuông hiện badge `5`, mở bảng thấy 5 dòng thuộc 4 loại (gồm 2 dòng chưa đọc + 2 dòng dữ liệu thật của người dùng "An"/"AN"), Esc đóng và trả focus về chuông; 390px `scrollWidth = 390 <= innerWidth = 390`, bảng neo sạch ngay dưới header (`01`–`03`).
+  - Trạng thái rỗng (`04-home-empty-state.png`) & trạng thái lỗi API 500 (`05-home-error-state.png`): hiển thị đúng icon/nút "Thử lại".
+  - Admin trên SPA `/gia-pha/dashboard` (`06`–`08`): bấm dòng `edit_person` điều hướng nội bộ không reload (`noReloadPreserved = true`) sang `/gia-pha/dashboard/cho-duyet?tab=edit_person` mở đúng tab `"Đề xuất sửa"`; bấm "Từ chối" → badge giảm ngay `5 → 4` không cần reload; mobile 390px `scrollWidth = 390 <= innerWidth = 390`.
+- **Dọn dữ liệu test theo ID & xác nhận SQL**:
+  - Đã xoá đúng theo ID: users `[266, 267]`, submissions `["834db3e1-4d6d-4332-b2db-27f531b45eda", "3dc7152b-e08a-4147-af10-0dfe7b3c9354"]`, audit log `[1133]`; xoá user meta `gp_notif_seen_at` của user 1, transient `gp_submission_admin_notify_lock`, options `gp_admin_notify_last_sent` / `gp_admin_notify_digest_pending` và lịch cron `gp_admin_notify_digest` (`wp_next_scheduled = false`).
+  - SQL sau dọn khớp 100% baseline: `albums=2`, `gallery=18`, `submissions=3`, `users=1`, `audit_log=581`, `MAX(id)=1127`; album `"test"` (`cc50bc8a-277b-4ba7-847f-c74c23d9cfcf`) và ảnh của người gửi `"An"` (`03a47b0c-5d44-44c0-8ea3-6d3079945877`) **nguyên vẹn (`intact = 1`)**.
 
-GeoParse: 15/15 passed
-MapHeaders::augmentCsp: 4/4 passed
-```
-
-### 4. Typecheck, Unit Test, Lint, Build & Kích thước Bundle
-- `yarn i18n:giapha`: pass (`keys: 1341`, `giaphaPotEntries: 2430`, `messages.ts` không đổi). `wp i18n make-mo`: `Success: Created 1 file.`
-- `yarn typecheck:giapha`: exit 0 (`Done in 6.54s.`).
-- `yarn test:giapha`: `Test Suites: 78 passed, 78 total | Tests: 1062 passed, 1062 total` (gồm `components/map/geo.test.ts`).
-- `yarn lint`: exit 0 (0 errors).
-- `yarn build`: exit 0 (`build:theme`, `build:blocks`, `build:giapha`, `build:critical`).
-- **Kích thước bundle trước → sau:**
-  - `dist/giapha/app.js`: **518K → 519K** (`grep -ci leaflet` = **0**).
-  - `dist/giapha/app.css`: **371K → 372K** (`grep -ci leaflet-pane` = **0**).
-  - `GravesPage` chunk: **12K** (`chunks/595.7fdc5d98.js`) → **45K** (`chunks/621.af269fbf.js`).
-  - Lazy Leaflet chunk (chỉ tải khi mở bản đồ): `chunks/982.ef6d4dfc.js` (**182K**) + `461.css` (**15K**).
-- Kiểm tra `console.*` trong các file mới/sửa: `NO_CONSOLE_LOG`.
-
-### 5. Kiểm tra HTTP Header (`curl -sI http://giaphahagia.local/gia-pha/`)
-- **Mặc định (OSM):**
-  - `Permissions-Policy: geolocation=(self), microphone=(), camera=()`
-  - `Content-Security-Policy`: không chứa `maps.googleapis.com`.
-- **Đặt tạm `_map_provider=google` + `_google_maps_api_key=FAKE_KEY_GP21_HEADER_TEST`:**
-  - `Permissions-Policy: geolocation=(self), microphone=(), camera=()`
-  - `Content-Security-Policy`: `script-src ... blob: https://maps.googleapis.com https://maps.gstatic.com; ... connect-src ... ws: wss: https://maps.googleapis.com https://maps.gstatic.com;`
-- Đã xoá option tạm ngay sau khi kiểm tra.
-
-### 6. Dữ liệu toạ độ tạm & xác nhận đã dọn sạch
-- **6 thành viên đã mất dùng tạm (giá trị ban đầu đều `NULL` ở `grave_lat`, `grave_lng`, `burial_place`, `grave_area`, `grave_row`, `grave_number`):**
-  1. `aa000000-0000-4000-8000-000000000001` (Hà Văn Tăng) — 16.0544000, 108.2022000 (Nghĩa trang xã Hòa Tiến, Khu A)
-  2. `aa000000-0000-4000-8000-000000000002` (Hà Văn Hanh) — 16.0544400, 108.2022500 (~7 m, cùng nghĩa trang)
-  3. `aa000000-0000-4000-8000-000000000003` (Đoàn Thị Khái) — 16.0543600, 108.2022600 (~8 m, cùng nghĩa trang)
-  4. `aa000000-0000-4000-8000-000000000004` (Hà Văn Thăng) — 16.0544800, 108.2021400 (~11 m, cùng nghĩa trang)
-  5. `aa000000-0000-4000-8000-000000000005` (Hà Văn Siêu) — 16.0724000, 108.2022000 (~2 km, Nghĩa trang Hòa Châu)
-  6. `aa000000-0000-4000-8000-000000000006` (Hà Văn Cầm) — 15.6050000, 108.4750000 (~50 km, Nghĩa trang Tam Kỳ)
-- Tạm đặt `_ancestral_hall_location = 16.0600, 108.2100` cùng thông tin nhà thờ mẫu.
-- **SQL xác nhận sau khi dọn sạch:**
-```text
-RESTORED_GP21
-grave_lat_not_null=0
-burial_place_not_null=0
-ancestral_hall_location=null
-map_provider=null
-```
-
-### 7. Kết quả Puppeteer E2E (khách + quản trị, exit 0)
-```json
-{
-  "desktop1440": {
-    "mapBtnPressed": "true",
-    "coordCountText": "Đã có vị trí: 6/33 mộ",
-    "clusters": [4],
-    "hasClusterOf4": true,
-    "hasHallPin": true,
-    "hallFill": "#8a1c1c",
-    "graveFill": "#7c4a2d",
-    "distinctHallColor": true,
-    "individualGravePins": 5,
-    "hoverOpened": true,
-    "hoverDirUrlValid": true,
-    "stayedOpenOnCardHover": true,
-    "hallCardOpened": true,
-    "hallCardDirUrlValid": true,
-    "overflowX": false
-  },
-  "mobile390": {
-    "cardOpenedByTap": true,
-    "btnCount": 2,
-    "minBtnHeight": 40,
-    "overflowX": false
-  },
-  "deepLinkAndFilter": {
-    "deepLinkTitle": "Hà Văn Tăng",
-    "filteredPinCount": 1,
-    "storedAfterList": "list",
-    "listActiveAfterReload": "true",
-    "storedAfterMap": "map"
-  },
-  "keyboard": {
-    "closedAfterFirstEsc": true,
-    "focusedPinLabel": "Hà Văn Thăng — mộ phần",
-    "openedByEnter": true,
-    "closedByEsc": true
-  },
-  "googleFallback": {
-    "guest": { "providerAttr": "osm", "hasLeaflet": true, "bannerVisible": false },
-    "admin": { "providerAttr": "osm", "hasLeaflet": true, "bannerVisible": true, "bannerText": "Không tải được Google Maps, đang dùng OpenStreetMap. Kiểm tra API key trong Cài đặt giao diện." }
-  },
-  "editForm": {
-    "afterLongUrl": { "lat": "16.0544", "lng": "108.2022", "error": "" },
-    "shortLinkError": "Không đọc được toạ độ. Trên Google Maps: giữ tay vào vị trí mộ → chạm vào dòng số toạ độ để sao chép rồi dán vào đây.",
-    "pickedText": "Toạ độ đã chọn: 16.054784, 108.203133",
-    "afterPicker": { "modalClosed": true, "lat": "16.054784", "lng": "108.203133" }
-  },
-  "consoleErrors": [],
-  "pageErrors": []
-}
-```
-- Ảnh chụp lưu tại `.ai-workflow/design/gp21/`:
-  - `map-1440-clustered.png`, `map-1440-zoomed.png`, `map-1440-hover-card.png`, `map-1440-hall-card.png`
-  - `map-390.png`
-  - `map-admin-google-fallback.png`
-  - `form-map-picker.png`
-
-### Lượt 2 — F1–F3
-- **Các file đã sửa (chỉ trong `lacadev-client-child`):**
-  - `resources/scripts/giapha/src/components/map/mapConfig.ts`: thêm callback `onCardVisibilityChange?: (open: boolean) => void` vào `MapAdapterOptions`.
-  - `resources/scripts/giapha/src/components/map/GraveMap.tsx`: theo dõi `cardOpen` và `isNarrowMap` (`ResizeObserver` trên `.gp-map-host` với ngưỡng `< 640px`), gắn class `is-card-open` và `is-narrow` lên `.gp-map-host`, gắn class `gp-map-toolbar` cho thanh công cụ, reset `cardOpen` khi unmount adapter.
-  - `resources/scripts/giapha/src/components/map/mapStyles.css`:
-    - F1: `.gp-map-host.is-card-open.is-narrow .leaflet-control-zoom, .gp-map-host.is-card-open.is-narrow .gp-map-toolbar { display: none; }` để không đè lên thẻ trên màn hình hẹp; bỏ `width: auto !important` trên `.leaflet-popup-content` để thẻ nhận đúng bề rộng `min(300px, mapWidth - 32px)`.
-    - F2: thêm `.gp-map-host .leaflet-popup-content p { margin: 0; }` ghi đè rule `margin: 1.3em 0` của `leaflet.css` vốn gây khoảng trống lớn giữa họ tên và "Đời thứ N".
-  - `resources/scripts/giapha/src/components/map/leafletAdapter.ts` & `googleAdapter.ts`: tính `cardWidth = Math.max(220, Math.min(300, container.clientWidth - 32))`, đặt `div.style.width` + `minWidth`/`maxWidth` (Leaflet) và `infoWindow.setOptions({ maxWidth: cardWidth })` + ẩn/hiện `zoomControl` tạm thời khi `clientWidth < 640` (Google), gọi `onCardVisibilityChange(true/false)` khi mở/đóng thẻ (kể cả `closeclick` của Google InfoWindow).
-  - `resources/scripts/giapha/src/components/map/GraveInfoCard.tsx`: đặt nút `×` ở `absolute top-2 right-2` trong thẻ `relative w-full max-w-[300px]`, chừa `pr-8` và `space-y-0.5` cho khối tên / Đời / năm sinh–mất ở cả `GraveInfoCard` lẫn `HallInfoCard`.
-- **Kiểm tra typecheck, unit test, lint, build:**
-  - `yarn typecheck:giapha`: exit 0 (`Done in 7.87s.`).
-  - `yarn test:giapha`: `Test Suites: 78 passed, 78 total | Tests: 1062 passed, 1062 total`.
-  - `yarn lint`: exit 0 (0 errors).
-  - `yarn build`: exit 0 (`build:theme`, `build:blocks`, `build:giapha`, `build:critical` — `app.js` 519 KiB, `app.css` 372 KiB, 0 Leaflet trong bundle chính).
-- **Kiểm tra F1–F3 bằng Puppeteer (`e2e-gp21-r2.mjs` + hồi quy `e2e-gp21.mjs`, cả hai exit 0):**
-  - **Dữ liệu tạm F3 trên người #5 (`aa000000-0000-4000-8000-000000000005` — Hà Văn Siêu):**
-    - Giá trị gốc trước test (toàn bộ `NULL`): `avatar_path=NULL`, `birth_year/month/day=NULL`, `death_year/month/day=NULL`, `death_lunar_year/month/day=NULL`, `grave_lat/lng=NULL`, `burial_place/grave_area/grave_row/grave_number=NULL`, `grave_photo_path=NULL`, `gp_grave_photos=0`.
-    - Đặt tạm `avatar_path` trỏ ảnh sẵn có trong storage (`gallery/2026/055a2275-c281-4e81-b9cb-72f61b614965-lg8wJ98bYo-thumb.webp`), `15/03/1920 – 22/08/1998`, giỗ âm `01/07/1998`, toạ độ + nơi an táng, và tải 1 ảnh mộ thật qua `POST /wp-json/giapha/v1/persons/{id}/grave-photos` (HTTP `201`, `photoId=9b36a217-30c1-4a12-b657-337ce1b38c34`).
-  - **Kết quả kiểm chứng F1–F3:**
-```json
-{
-  "card1440Full": {
-    "cardWidth": 300,
-    "closeBtnPosition": "absolute",
-    "nameToGenGap": 0,
-    "nameText": "Hà Văn Siêu",
-    "genText": "Đời thứ 13",
-    "lifeText": "15/03/1920 – 22/08/1998",
-    "hasLunarDeath": true,
-    "hasPhotoCountText": true,
-    "imgs": [
-      { "alt": "Hà Văn Siêu", "w": 48, "h": 48, "naturalWidth": 214 },
-      { "alt": "Hà Văn Siêu", "w": 72, "h": 72, "naturalWidth": 624 }
-    ],
-    "allImgsLoaded": true,
-    "btnHeights": { "directions": 40, "detail": 53, "photos": 53 }
-  },
-  "card390Full": {
-    "hostHasCardOpenClass": true,
-    "hostHasNarrowClass": true,
-    "zoomVisibleWhileOpen": false,
-    "toolbarVisibleWhileOpen": false,
-    "mapWidth": 358,
-    "cardWidth": 300,
-    "expectedMaxWidth": 300,
-    "pinBelowCard": true,
-    "nameToGenGap": 0,
-    "minBtnHeight": 40,
-    "allImgsLoaded": true,
-    "overflowX": false
-  },
-  "lightboxCheck": {
-    "opened": true,
-    "imgLoaded": true,
-    "imgSrc": "http://giaphahagia.local/wp-json/giapha/v1/media?f=graves/20"
-  },
-  "mobileControlsReappear": true,
-  "deletedPhoto": { "status": 200 },
-  "consoleErrors": [],
-  "pageErrors": []
-}
-```
-  - Hồi quy `e2e-gp21.mjs`: 15/15 assertions pass (exit 0, 0 lỗi console/pageerror).
-  - Ảnh chụp mới/cập nhật trong `.ai-workflow/design/gp21/`: `map-1440-card-full.png`, `map-390-card-full.png`, `map-390.png`, `map-1440-hover-card.png`.
-- **SQL & đĩa xác nhận đã dọn sạch hoàn toàn về trạng thái ban đầu:**
-```text
-RESTORED_GP21_R2
-grave_lat_not_null=0
-burial_place_not_null=0
-grave_photos_count=0
-p5_restored={"avatar_path":null,"birth_year":null,"death_year":null,"death_lunar_year":null,"grave_lat":null,"grave_lng":null,"burial_place":null,"grave_photo_path":null}
-ancestral_hall_location=null
-map_provider=null
-=== CHECK GRAVES FILES ===
-0
-```
-
-### Lượt 3 — F4–F5
-- **F4 — File đã sửa:** `app/public/wp-content/themes/lacadev-client-child/resources/scripts/giapha/src/components/map/GraveInfoCard.tsx`
-  - Bỏ wrapper ngang `flex-wrap` quanh 2 nút phụ; xếp dọc cả 3 nút (`Chỉ đường`, `Xem chi tiết`, `Xem ảnh mộ`) trực tiếp trong `flex flex-col gap-2`, mỗi nút `w-full min-h-[40px] justify-center whitespace-nowrap`.
-  - Đồng nhất 2 nút phụ cùng kiểu `data-variant="secondary"` (có viền giống nhau).
-- **Kiểm tra lint & build:**
-  - `yarn lint`: exit 0 (0 errors).
-  - `yarn build`: exit 0 (`build:theme`, `build:blocks`, `build:giapha`, `build:critical`).
-- **Kiểm tra Puppeteer thẻ 1440 + 390 (`e2e-gp21-r2.mjs`, exit 0):**
-  - `card1440Full`: `cardWidth: 300`, `btnHeights: { directions: 40, detail: 40, photos: 40 }`, `btnWidths: { directions: 272, detail: 272, photos: 272 }`, `btnVariants: { detail: "secondary", photos: "secondary" }`, `allImgsLoaded: true`, `lightboxCheck: { opened: true, imgLoaded: true }`.
-  - `card390Full`: `cardWidth: 300`, `zoomVisibleWhileOpen: false`, `toolbarVisibleWhileOpen: false`, `pinBelowCard: true`, `minBtnHeight: 40`, `overflowX: false`, `mobileControlsReappear: true`.
-  - 0 lỗi console/pageerror. Đã chụp lại `.ai-workflow/design/gp21/map-1440-card-full.png` và `map-390-card-full.png`.
-- **F5 — Dọn dữ liệu tạm & đúng các dòng audit log theo ID:**
-  - 4 dòng audit log cũ cần xoá: `989, 990, 991, 992` (`entity_id = aa000000-0000-4000-8000-000000000005`).
-  - 2 dòng audit log mới phát sinh trong lượt test F4 (tải + xoá ảnh mộ tạm `a49c0646-3571-4a67-b272-a3a24ec4fb7c`): `993, 994` (`entity_id = aa000000-0000-4000-8000-000000000005`).
-  - Thực thi `DELETE FROM wp_gp_audit_log WHERE id IN (989, 990, 991, 992, 993, 994)` (chỉ theo đúng danh sách ID cụ thể) và trả toàn bộ dữ liệu tạm về `NULL`/gốc.
-  - **SQL & đĩa xác nhận sau dọn:**
-```text
-RESTORED_GP21_R2
-grave_lat_not_null=0
-burial_place_not_null=0
-grave_photos_count=0
-p5_restored={"avatar_path":null,"birth_year":null,"death_year":null,"death_lunar_year":null,"grave_lat":null,"grave_lng":null,"burial_place":null,"grave_photo_path":null}
-ancestral_hall_location=null
-map_provider=null
-DELETED_AUDIT_IDS=[989,990,991,992,993,994] rows_affected=6
-REMAINING_MATCHING=0
-AUDIT_TOTAL_AFTER=578
-AUDIT_MAX_ID_AFTER=977
-GRAVES_DISK_FILES=0
-```
+### Lượt 2 — F1, F2
+- **F1 — Hiện đầy đủ chữ khách nhập trên ảnh bổ sung (cả SPA lẫn WP Admin)**:
+  - `resources/scripts/giapha/src/pages/ModerationPage.tsx`: trong lưới ảnh bổ sung (`Ảnh bổ sung vào album đã có`), hiển thị dạng chữ thuần (JSX text node, không HTML): tiêu đề ảnh (1 dòng cắt `…`, có `title` đầy đủ), mô tả (tối đa 3 dòng cắt `…` kèm nút `"Xem thêm"` / `"Thu gọn"` mở toàn bộ), ngày chụp (`Ngày chụp: %s`), và dòng người gửi + liên hệ (`submitter_contact`) + ngày gửi.
+  - `resources/scripts/admin/gallery/PendingModerator.js` & `resources/styles/admin/gallery.scss`: đồng bộ hiển thị cùng bộ trường (tiêu đề 1 dòng, mô tả 3 dòng + `"Xem thêm"`/`"Thu gọn"`, ngày chụp, người gửi · liên hệ · ngày gửi) dưới mỗi ảnh bổ sung trong WP Admin (`admin.php?page=giapha-gallery-pending`).
+  - i18n: chạy `yarn i18n:giapha`, thêm `"Ngày chụp: %s"` → `"Taken: %s"` vào `theme/languages/en_US.po`, biên dịch `theme/languages/en_US.mo`.
+- **F2 — Giải trình về audit log 1134–1139 lúc 13:47:58–13:48:00 & `gp_notif_seen_at` (06:47:37Z)**:
+  - **Không** phải do agent thực hiện: lượt kiểm tra cuối của agent ở Lượt 1 (`task-10242`) kết thúc lúc `06:45:48Z` (`13:45:48`), và lệnh dọn dữ liệu + xác nhận SQL hoàn tất ngay lúc `13:45:55` với `audit_log=581`, `MAX(id)=1127`, `admin_seen_at=null`, album `cc50bc8a-…` ("test") và ảnh `03a47b0c-…` ("An") nguyên vẹn. Sau `13:46`, agent đã dừng lượt, không có tác vụ nền hay script nào chạy lúc `13:47–13:48` (các thao tác mở chuông lúc `13:47:37` và duyệt lúc `13:47:58–13:48:00` phát sinh từ phiên trình duyệt ngoài lượt chạy của agent — nhiều khả năng người dùng trực tiếp thử chuông và bấm duyệt).
+  - Theo đúng yêu cầu F2: **không tự hoàn tác**, giữ nguyên trạng thái album/ảnh, giữ nguyên `audit_log` 1134–1139 và `gp_notif_seen_at` của user 1 để người dùng tự quyết định.
+- **Kiểm tra Lượt 2**:
+  - `yarn typecheck:giapha`: exit 0 (`Done in 6.74s`).
+  - `yarn lint` (`lint:scripts` + `lint:styles`): exit 0 (0 errors).
+  - `yarn build` (`build:theme`, `build:blocks`, `build:giapha`, `critical`): exit 0 (`Done in 52.83s`).
+  - **Puppeteer F1** (tạo 1 ảnh bổ sung vào album `3b43fec7-1dd3-4f02-9b53-be9c88d4a3c0` có tiêu đề `anh-ky-niem-le-gio-to-2025`, mô tả > 220 ký tự chứa `<b>thẻ b phải hiện nguyên chữ không in đậm</b>` và `<script>alert("xss")</script>`, `taken_at=2025-04-12`, liên hệ `0909123456`):
+    - SPA (`09-additions-with-text.png`): hiện đủ tiêu đề, mô tả cắt 3 dòng với chuỗi `<b>...</b>` dạng chữ thuần (`boldOrScriptNodes = 0`), nút `"Xem thêm"` chuyển sang `"Thu gọn"` hoạt động đúng, ngày chụp và liên hệ rõ ràng.
+    - WP Admin (`10-additions-with-text-wpadmin.png`): hiện đủ tiêu đề, mô tả cắt 3 dòng dạng chữ thuần (`boldOrScriptNodes = 0`), nút `"Xem thêm"`, ngày chụp và liên hệ.
+- **Dọn dữ liệu test Lượt 2 theo đúng ID & xác nhận SQL**:
+  - Đã xoá đúng theo ID: ảnh `2f17d42c-8b2f-4cda-a5d8-0a167821c4c5` (+ tệp đĩa `pending/2026/5b1926c2-b647-4226-9539-0e83a4ee0256-Tv19Xp0U0B.webp`, `leftover_files = []`), submission `6ef4e0b4-4bcf-42e3-8d4b-802ea60023ee`, audit log `[1140]`; dọn `_gp_rl_%`, transient/options thông báo và cron `gp_admin_notify_digest` (`wp_next_scheduled = false`).
+  - SQL sau dọn khớp 100% baseline đầu Lượt 2: `albums=2`, `gallery=18`, `submissions=3`, `audit_log=587`, `MAX(id)=1139` (không đụng 1134–1139 hay `gp_notif_seen_at`).
 
 ## REVIEW_FEEDBACK
 
 ## FINAL_REPORT
 
-GP-21 đạt sau 3 lượt review (Claude).
-- Bản đồ mộ phần & nhà thờ họ ở `/dashboard/mo-phan` (Bản đồ | Danh sách, lọc chung, deep link `?mo=`, trạng thái rỗng). Leaflet/OSM mặc định, lazy-load (bundle chính 518K → 519K, 0 leaflet); Google Maps khi có key, lỗi thì tự rơi về OSM, banner chỉ cho quản trị.
-- Cụm có số khi thu nhỏ, pin hoa sen khi phóng to, pin nhà thờ họ riêng màu không gộp cụm. Thẻ thông tin mở khi rê chuột/chạm/Enter: ảnh, họ tên, đời, năm sinh–mất, ngày giỗ âm lịch, nơi an táng (khu/hàng/số), ảnh mộ; nút Chỉ đường (Google Maps dir), Xem chi tiết, Xem ảnh mộ xếp dọc 40px. Màn hẹp: ẩn nút bản đồ khi mở thẻ.
-- Trang chi tiết: nút "Chỉ đường" + "Xem trên bản đồ dòng họ". Form: dán link Google Maps/toạ độ, chọn trên bản đồ, báo sai số GPS.
-- Sửa lỗi sẵn có: Permissions-Policy `geolocation=()` của parent làm nút "Lấy vị trí hiện tại" không chạy → child mở `geolocation=(self)` qua filter `laca_permissions_policy`. CSP: child thêm host Google Maps vào script-src/connect-src (chỉ khi dùng Google) bằng cách gửi lại header ở `send_headers` priority 20 — **nợ kỹ thuật: nên thêm filter cho script-src/connect-src ở parent `SecurityHeaders.php`**.
-- Package mới: leaflet, leaflet.markercluster, @googlemaps/markerclusterer (+ types).
-- Kiểm tra: GeoParse 15/15, augmentCsp 4/4, 1062 unit test, lint 0 lỗi, build OK, E2E 1440/390/bàn phím/fallback/form. Dữ liệu tạm (toạ độ, ảnh mộ, option, audit log 989–994) đã dọn; Claude tự xác nhận DB: coords=0, grave_photos=0, audit hôm nay=0.
+GP-23 DONE sau 2 lượt review.
+- Chuông thông báo chỉ cho CAP_MANAGE: header trang công khai (vanilla JS, nonce tự làm mới qua `rest-nonce`) và header SPA (`AdminNotificationBell`). Badge = số mục cần xử lý (đóng góp thành viên, đề xuất sửa, album/ảnh bổ sung, tài khoản chờ duyệt); cảnh báo ảnh sắp tự xoá không cộng vào số. Danh sách kiểu "Hoạt động", dòng chưa xem tô nhạt, bấm vào đúng tab trang duyệt; cập nhật mỗi 60s, khi quay lại tab và ngay sau khi duyệt.
+- REST `GET /giapha/v1/notifications`, `POST /notifications/seen` (user meta `gp_notif_seen_at`); `AdminNotificationService` đọc bảng có sẵn, không bảng mới, cache 30s.
+- Email: sửa link 404 (`/gia-pha/dashboard/cho-duyet`, `/gia-pha/dashboard/users`); mục đến trong khung chặn 15 phút gom vào cron digest `gp_admin_notify_digest`; mỗi admin 1 email theo locale, liệt kê 10 mục mới nhất; người nhận lấy thẳng từ usermeta để không bị SuperUserVisibility lọc mất.
+- F1: màn duyệt ảnh bổ sung (SPA + WP admin) hiện tiêu đề, mô tả (3 dòng + Xem thêm), ngày chụp, liên hệ dạng chữ thường trước khi duyệt.
+- F2: người dùng xác nhận tự duyệt album "test" và ảnh của "An" lúc 13:47, giữ nguyên.
+- Kiểm: php -l, typecheck, test, lint, build sạch; REST 401/403/200; email chặn bằng `pre_wp_mail`; Puppeteer 10 ảnh `design/gp23/`; dữ liệu test xoá theo id.
+- Lưu ý vận hành: digest chạy bằng WP-Cron (cần có lượt truy cập hoặc cron hệ thống); nên cấu hình SMTP để email không vào Spam.
